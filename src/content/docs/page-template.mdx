@@ -1,0 +1,120 @@
+---
+title: "tbd"
+description: ""
+sidebar:
+    order: 5
+---
+
+import {
+    Card
+} from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro"
+import KeyConcepts from "@/components/KeyConcepts.astro"
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro"
+
+Frase iniziale 
+
+## Introduzione
+
+<ExpectedResults>
+- tbd
+- tbd
+- tbd
+</ExpectedResults>
+
+<Prerequisites>
+- tbd
+- tbd
+- tbd
+</Prerequisites>
+
+## paragrafo tbd
+
+
+## Riepilogo
+
+<KeyConcepts>
+- tbd
+- tbd
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-nodo-grafo">
+domanda 1
+- [ ] L'esecuzione obbligatoria di tutte le istruzioni una alla volta.
+- [x] L'esecuzione di più operazioni che possono avanzare contemporaneamente, rispettando le dipendenze.
+    > Esatto: le operazioni indipendenti possono procedere in parallelo, mentre le dipendenze impongono attese.
+- [ ] La ripetizione della stessa operazione fino al termine del programma.
+</Quiz>
+
+<Quiz id="quiz-freccia-precedenza">
+Che cosa rappresenta un **nodo** in un grafo delle precedenze?
+
+- [ ] Una freccia tra due operazioni.
+- [x] Un'operazione da eseguire.
+    > Esatto: ogni nodo identifica una singola operazione del programma.
+- [ ] Una risorsa condivisa utilizzata da tutti i processi.
+</Quiz>
+
+<Quiz id="quiz-operazioni-parallele">
+Nel grafo `A → B`, che cosa indica la freccia?
+
+- [ ] A può iniziare solo dopo il completamento di B.
+- [x] B può iniziare solo dopo il completamento di A.
+    > Esatto: la direzione della freccia rappresenta il vincolo di precedenza.
+- [ ] A e B devono necessariamente essere eseguite una dopo l'altra nello stesso processore.
+</Quiz>
+
+<Quiz id="quiz-esecuzione-esempio">
+Considera il grafo `A → B`, `A → C`, `B → D` e `C → D`. Quando può iniziare D?
+
+- [ ] Subito dopo il completamento di A.
+- [ ] Dopo il completamento di una sola tra B e C.
+- [x] Dopo il completamento sia di B sia di C.
+    > Esatto: D dipende da entrambe le operazioni.
+</Quiz>
+
+<Quiz id="quiz-grafo-join">
+Nell'esempio del grafo, perché F deve attendere C?
+
+- [x] Perché il calcolo di F utilizza il valore contenuto in C.
+    > Esatto: F può essere calcolata solo quando C ha prodotto il proprio risultato.
+- [ ] Perché F e C sono due operazioni uguali.
+- [ ] Perché F è l'ultima operazione del programma.
+</Quiz>
+
+<Quiz id="quiz-risposte-multiple-grafo">
+Nel grafo `A → B`, `A → C`, `B → D` e `C → D`, quali affermazioni sono corrette? Seleziona tutte le risposte corrette.
+
+- [x] B e C possono essere eseguite in parallelo.
+    > Esatto: entrambe dipendono da A, ma non dipendono l'una dall'altra.
+- [x] D può iniziare solo dopo il completamento sia di B sia di C.
+    > Esatto: D ha una dipendenza da entrambe le operazioni.
+- [ ] B può iniziare prima che A sia terminata.
+- [ ] D può iniziare dopo il completamento di B, anche se C non è terminata.
+</Quiz>
+
+
+
+<Quiz id="quiz-completa-definizione">
+In un grafo delle precedenze, una freccia da A a B indica che B può iniziare solo dopo il completamento di [[A]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
+

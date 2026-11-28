@@ -1,0 +1,187 @@
+---
+title: "I sistemi informativi prima delle macchine"
+description: "Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori."
+sidebar:
+  order: 1
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+
+Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori.
+
+<Card>
+Ben prima dell'elettricità, dei transistor e dei computer, le civiltà umane avevano già bisogno di raccogliere, conservare e consultare dati per governare, commerciare e amministrare risorse.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere chiaramente tra **sistema informativo** e **sistema informatico**.
+- Comprendere il passaggio da **dato** a **informazione**, **conoscenza** e **saggezza** (modello DIKW) e i suoi limiti interpretativi.
+- Riconoscere esempi storici di registri e codifiche manuali (tavolette cuneiformi, quipu, catasti, partita doppia).
+- Individuare i limiti operativi dei sistemi puramente manuali che hanno spinto verso l'automazione.
+</ExpectedResults>
+
+<Prerequisites>
+- Curiosità storica e attenzione ai processi con cui le persone organizzano le informazioni.
+- Nessuna conoscenza pregressa di programmazione o architettura dei calcolatori.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Con la nascita delle prime città, dei commerci su scala più ampia e delle amministrazioni statali, diventa indispensabile tenere traccia di ciò che non è immediato da ricordare a memoria: raccolti, scorte, tributi, proprietà, contratti e censimenti.
+
+Il bisogno di fondo di questa epoca è **mantenere memoria affidabile nel tempo e nello spazio**, permettendo a più persone o generazioni di consultare e verificare gli stessi dati. Senza un sistema informativo strutturato, la gestione di risorse e regole si affida alla memoria individuale o alla trasmissione orale, soggetta a oblio e ambiguità.
+
+## Come funziona e si rappresenta l'informazione
+
+In un sistema informativo pre-meccanico, l'essere umano svolge contemporaneamente il ruolo di **operatore, "processore" e controllore**: legge i simboli, applica le regole, esegue i calcoli e aggiorna i registri.
+
+* **Supporti:** materiali fisici durevoli o scritturali (argilla, cordicelle, papiro/pergamena, carta e registri rilegati).
+* **Codifica:** convenzioni simboliche condivise (segni cuneiformi, colori e tipi di nodi, cifre, voci contabili).
+* **Memoria:** archivi fisici ordinati per luogo, data o categoria (depositi di tavolette, mazzi di cordicelle, scaffali e protocolli).
+* **Calcolo:** conteggi, somme, sottrazioni e proporzioni svolti a mente o con appunti e procedure manuali.
+* **Controllo:** verifiche incrociate, riscontri tra copie, testimoni, sigilli e regole contabili (come il bilanciamento).
+
+### Dal dato alla decisione: la piramide DIKW
+
+Per capire a che cosa serva un sistema informativo (ieri come oggi), è utile osservare come i simboli registrati si trasformano gradualmente in supporto alle decisioni attraverso quattro livelli, spesso rappresentati con il modello **DIKW** (*Data, Information, Knowledge, Wisdom*):
+
+* **Dato (*Data*):** un simbolo, un numero o una misura grezza, ancora priva di contesto (es. `"12"` o `"grano"`).
+* **Informazione (*Information*):** un dato inserito in un contesto e dotato di struttura e significato (es. *"Nel magazzino nord sono registrati 12 sacchi di grano alla data odierna"*).
+* **Conoscenza (*Knowledge*):** l'insieme di relazioni, regole ed esperienza che permette di interpretare le informazioni e fare previsioni (es. *"Con un consumo medio di 5 sacchi a settimana e 10 giorni per il rifornimento, la scorta rischia di esaurirsi"*).
+* **Saggezza (*Wisdom*):** la capacità di giudizio consapevole nel scegliere come agire tenendo conto di priorità, rischi, conseguenze ed etica (es. *"Decidere se ordinare subito, razionare le scorte o diversificare i fornitori per proteggere la comunità"*).
+
+<Mermaid chart={`
+flowchart BT
+  D[Dato: simbolo o valore grezzo] --> I[Informazione: dato inserito in un contesto]
+  I --> C[Conoscenza: relazioni, regole ed esperienza]
+  C --> W[Saggezza: giudizio e scelta consapevole]
+`} />
+
+<AsideNote>
+**Come leggere questo modello senza fraintendimenti:** la piramide DIKW è una **metafora didattica**, non una legge rigida né un processo automatico. Accumulare più dati non produce automaticamente conoscenza o saggezza: servono domande chiare, regole di interpretazione e responsabilità umana. In particolare, mentre le tecnologie dell'informazione eccellono nel raccogliere, archiviare ed elaborare **dati** e **informazioni**, la **saggezza** resta una responsabilità tipicamente umana.
+</AsideNote>
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Tavolette cuneiformi in Mesopotamia:** uno dei più antichi sistemi di registrazione strutturata, usato per contabilizzare derrate alimentari, bestiame, razioni e transazioni.
+* **Quipu nell'Impero Inca:** un sistema non scritto basato su cordicelle annodate e colorate, capace di rappresentare valori numerici in base decimale e categorie amministrative per censimenti e tributi.
+* **Censimenti, catasti e archivi amministrativi (Egitto, Roma, età medievale e moderna):** raccolta sistematica di dati su persone, terre e imposte per governare territori e riscuotere risorse.
+* **La partita doppia e Luca Pacioli (1494):** formalizzazione di un metodo contabile rigoroso (dare/avere, scritture collegate, bilanci) che funge da vero e proprio "algoritmo" procedurale eseguito manualmente.
+
+<WikiCard
+  title="Quipu"
+  imageSrc="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/The_Ancient_Quipu_Plate_XXII.jpg/960px-The_Ancient_Quipu_Plate_XXII.jpg?utm_source=it.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+  imageCredit="Plate XXII from 'The Ancient Quipu, A Peruvian Knot Record' by Leslie Leland Locke, 1912"
+  biographyUrl="https://it.wikipedia.org/wiki/Quipu"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Sistema di registrazione e codifica non alfabetico usato nell'Impero Inca: la posizione, il tipo di nodo e il colore delle cordicelle consentivano di conservare dati numerici e amministrativi per censimenti, tributi e magazzini.
+</WikiCard>
+
+<WikiCard
+  title="Luca Pacioli e la partita doppia"
+  imageSrc="https://upload.wikimedia.org/wikipedia/commons/2/2a/Pacioli.jpg"
+  imageAlt="Portrait of Luca Pacioli (1445–1517) with a student, attributed to Jacopo de' Barbari"
+  imageCredit="Attribuito a Jacopo de' Barbari, Pubblico dominio"
+  biographyUrl="https://it.wikipedia.org/wiki/Luca_Pacioli"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Nella *Summa de arithmetica* (1494) sistematizzò il metodo della **partita doppia**, rendendo replicabile e verificabile un insieme preciso di regole contabili per registrare scambi, crediti, debiti e bilanci.
+</WikiCard>
+
+## Il limite superato e il prossimo salto
+
+Rispetto all'assenza di registri scritti o codificati, questi sistemi superano il limite della memoria volatile e permettono di gestire amministrazioni complesse. Tuttavia, restano fortemente vincolati alla **velocità e all'affidabilità del lavoro umano**: aggiornare grandi archivi, cercare informazioni o ripetere calcoli lunghi è lento, costoso e soggetto a errori di trascrizione o calcolo.
+
+Questo limite prepara il passo successivo: introdurre **strumenti manuali e macchine di calcolo** che alleggeriscano l'esecuzione delle operazioni ripetitive e rendano più rapido il trattamento dei dati.
+
+## Verifica rapida e spunto di laboratorio
+
+<AsideToDo>
+**Spunto di laboratorio / riflessione:** Immagina di dover tenere il registro di magazzino di una bottega con 200 articoli e movimenti quotidiani usando solo un quaderno a righe e una penna.
+1. Fai un esempio concreto di **dato**, **informazione**, **conoscenza** e **decisione (saggezza)** riferito a quel magazzino.
+2. Quali operazioni diventano più lente man mano che il registro cresce e come organizzeresti le pagine per ridurre gli errori?
+</AsideToDo>
+
+## Riepilogo
+
+<KeyConcepts>
+- Un **sistema informativo** esiste anche senza computer: combina dati, supporti, codifiche, procedure e persone per produrre informazioni utili alle decisioni.
+- Il modello **Dato → Informazione → Conoscenza → Saggezza** aiuta a distinguere i simboli grezzi dal loro significato e dal giudizio umano, ma non è un meccanismo automatico.
+- Nei sistemi pre-meccanici l'essere umano gestisce direttamente codifica, memoria, calcolo e controllo.
+- I limiti di lentezza ed errore umano nei compiti ripetitivi spingono verso ausili di calcolo sempre più evoluti.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-si-vs-informatica-1">
+Che cos'è un **sistema informativo** rispetto a un **sistema informatico**?
+
+- [ ] Un sinonimo di computer portatile o server.
+- [x] L'insieme organizzato di dati, supporti, procedure e persone per gestire informazioni, che può esistere anche senza computer.
+    > Esatto: un sistema informativo può essere manuale o automatizzato tramite sistemi informatici.
+- [ ] Un programma scritto esclusivamente in linguaggio macchina.
+</Quiz>
+
+<Quiz id="quiz-dato-vs-informazione">
+Qual è la differenza principale tra un **dato** e un'**informazione**?
+
+- [ ] Non c'è alcuna differenza: sono due termini perfettamente intercambiabili.
+- [x] Il dato è un valore o simbolo grezzo, mentre l'informazione è un dato inserito in un contesto e dotato di significato.
+    > Esatto: per esempio, "18" è un dato grezzo; "La temperatura dell'aula 3 alle ore 10:00 è 18 °C" è un'informazione.
+- [ ] Il dato esiste solo su supporti digitali, mentre l'informazione esiste solo su carta.
+</Quiz>
+
+<Quiz id="quiz-dikw-cautela">
+Quale affermazione sul modello **Dato → Informazione → Conoscenza → Saggezza** è corretta?
+
+- [x] È un utile schema concettuale, ma raccogliere più dati non garantisce automaticamente conoscenza o decisioni sagge.
+    > Esatto: il modello non è una legge deterministica; servono interpretazione, regole e giudizio umano.
+- [ ] È un algoritmo hardware che trasforma automaticamente qualsiasi file in saggezza.
+- [ ] Dimostra che l'intervento umano non è più necessario quando si dispone di grandi archivi.
+</Quiz>
+
+<Quiz id="quiz-quipu-codifica">
+Quale tra questi è un esempio storico di sistema di registrazione e codifica non elettronico?
+
+- [x] I quipu inca, basati su cordicelle annodate e colorate.
+    > Esatto: i quipu codificavano valori numerici e categorie amministrative tramite nodi e colori.
+- [ ] Un database relazionale su server cloud.
+- [ ] Un protocollo di rete TCP/IP.
+</Quiz>
+
+<Quiz id="quiz-limite-manuale">
+Quale limite era tipico dei sistemi informativi puramente manuali su larga scala?
+
+- [x] Lentezza nell'aggiornamento e rischio di errori umani nei calcoli ripetitivi.
+    > Esatto: copiare, sommare e incrociare grandi volumi di dati a mano richiede tempo ed è soggetto a sviste.
+- [ ] L'impossibilità di conservare registri per più di qualche giorno.
+- [ ] L'assenza totale di regole o procedure.
+</Quiz>
+
+<Quiz id="quiz-completa-info">
+I [[dati]] grezzi, una volta organizzati e interpretati all'interno di un contesto e di un processo, diventano informazioni utili alle decisioni.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

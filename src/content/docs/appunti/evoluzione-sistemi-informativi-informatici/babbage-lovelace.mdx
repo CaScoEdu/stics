@@ -1,0 +1,160 @@
+---
+title: "Babbage, Ada Lovelace e l'idea di programmabilità"
+description: "Difference Engine, Analytical Engine e Note di Ada Lovelace: come nasce il concetto di macchina programmabile di uso generale e di algoritmo."
+sidebar:
+  order: 3
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+
+Difference Engine, Analytical Engine e Note di Ada Lovelace: come nasce il concetto di macchina programmabile di uso generale e di algoritmo.
+
+<Card>
+Finora abbiamo visto strumenti per registrare dati e macchine per eseguire singole operazioni o tabelle rigide. Con Charles Babbage e Ada Lovelace compare l'idea decisiva: separare la memoria, l'unità di calcolo e il programma che guida l'esecuzione.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere tra la *Difference Engine* (calcolo automatico di tavole) e la *Analytical Engine* (macchina programmabile di uso generale).
+- Individuare i componenti concettuali dell'*Analytical Engine* (*Store*, *Mill*, schede per dati e operazioni, controllo del flusso).
+- Comprendere il contributo di Ada Lovelace sul concetto di algoritmo e sulla dimensione simbolica del calcolo oltre i soli numeri.
+- Riconoscere i limiti tecnologici e finanziari che impedirono il completamento fisico della macchina nell'Ottocento.
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscenza dei limiti di rigidità delle calcolatrici meccaniche e delle tabulatrici a schede perforate (Tappa 2).
+- Familiarità con il concetto di sequenza ordinata di istruzioni e di dato codificato.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Nell'Ottocento, tavole matematiche, astronomiche e nautiche venivano usate in ambiti critici come la navigazione e l'ingegneria, ma la loro compilazione manuale era piena di errori tipografici e di calcolo.
+
+Charles Babbage cerca prima di automatizzare il calcolo di queste tavole con il metodo delle differenze, poi compie un salto concettuale ben più ampio: progettare una macchina capace di eseguire **qualunque sequenza di operazioni** descritta da istruzioni, inclusi salti condizionali e cicli.
+
+## Come funziona e si rappresenta l'informazione
+
+Nell'*Analytical Engine*, l'informazione non è solo uno stato fisso su un singolo meccanismo, ma viene **separata per ruolo** tra memoria, unità aritmetica e schede di controllo:
+
+* **Supporti:** ingranaggi, assi e ruote meccaniche per lo stato interno; schede perforate distinte per **dati** (variabili) e per **istruzioni** (operazioni).
+* **Codifica:** posizioni angolari delle ruote decimali e sequenze di fori sulle schede per indicare numeri, indirizzi di memoria e operazioni.
+* **Memoria (*Store*):** l'insieme di colonne di ruote destinato a conservare i numeri di partenza, i risultati intermedi e i valori finali.
+* **Calcolo (*Mill*):** l'unità centrale dove avvengono addizioni, sottrazioni, moltiplicazioni e divisioni sui valori prelevati dallo *Store*.
+* **Controllo:** lettura sequenziale delle schede operative, con possibilità di ripetere istruzioni o cambiare flusso in base a condizioni (come il cambio di segno).
+
+<Mermaid chart={`
+flowchart TD
+  S1[Schede perforate: dati e istruzioni] --> M[Mill: unità di calcolo]
+  ST[Store: memoria delle variabili e dei risultati] <--> M
+  M --> S2[Risultati e nuove schede / stampa]
+`} />
+
+<AsideNote>
+**Perché l'Analytical Engine è una svolta concettuale:** anche se rimase incompiuta, anticipa l'idea moderna di separazione tra **memoria** (*Store*), **unità di elaborazione** (*Mill*) e **programma** (schede di istruzioni), introducendo concetti vicini a variabili, assegnazioni, cicli e diramazioni.
+</AsideNote>
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Difference Engine (Macchina Differenziale):** progettata per calcolare e stampare automaticamente tavole polinomiali tramite il metodo delle differenze finite, riducendo l'errore umano nella produzione di tabelle.
+* **Analytical Engine (Macchina Analitica):** progetto di macchina meccanica programmabile dotata di *Store* e *Mill*, capace di eseguire sequenze complesse di operazioni a partire da schede perforate.
+* **Ada Lovelace e le *Note* (1843):** traducendo e commentando una memoria sull'*Analytical Engine*, Ada Lovelace elabora un procedimento dettagliato per calcolare i numeri di Bernoulli (spesso indicato come il primo algoritmo pensato per una macchina programmabile) e intuisce che una macchina simile può operare su **simboli** e non solo su quantità numeriche.
+
+<WikiCard
+  title="Charles Babbage"
+  imageSrc="/images/Charles_Bubbage.jpg"
+  imageCredit="ritratto di Charles Bubbage, pubblico dominio"
+  imageAlt="ritratto di Charles Bubbage, 1960"
+  biographyUrl="https://it.wikipedia.org/wiki/Charles_Babbage"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Matematico e inventore inglese del XIX secolo: ideò la *Difference Engine* e progettò l'*Analytical Engine*, gettando le basi architetturali del calcolo programmabile ben prima dell'elettronica.
+</WikiCard>
+
+<WikiCard
+  title="Ada Lovelace"
+  imageSrc="/images/Ada_Lovelace_portrait.jpg"
+  imageCredit="Alfred Edward Chalon: Portrait of Ada Lovelace, pubblico dominio"
+  imageAlt="ritratto di Ada Lovelace"
+  biographyUrl="https://it.wikipedia.org/wiki/Ada_Lovelace"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Matematica e scrittrice, nelle sue *Note* del 1843 descrisse un algoritmo articolato per l'*Analytical Engine* e mise in luce la potenzialità di manipolare simboli e relazioni, andando oltre la semplice aritmetica.
+</WikiCard>
+
+## Il limite superato e il prossimo salto
+
+Con l'*Analytical Engine* viene superata l'idea di macchina "a funzione fissa": il comportamento non è più bloccato in un solo calcolo o in una singola tabella, ma può essere guidato da un **programma** e modulato da strutture di controllo.
+
+Il limite resta però **fisico e tecnologico**: costruire e far funzionare con tolleranze meccaniche strettissime migliaia di ingranaggi e aste nell'Ottocento era estremamente complesso, lento e costoso, e i finanziamenti si interruppero. Serviranno nuovi modelli teorici sul calcolo (Turing) e tecnologie elettriche/elettroniche per trasformare questa visione in macchine funzionanti su larga scala.
+
+## Verifica rapida e spunto di laboratorio
+
+<AsideToDo>
+**Spunto di laboratorio / riflessione:** Immagina di dover spiegare a un compagno la differenza tra lo **Store** e il **Mill** dell'*Analytical Engine* usando l'analogia di una cucina.
+1. A che cosa corrispondono lo *Store*, il *Mill* e le *schede perforate* nella metafora della cucina (dispensa, piano di lavoro, ricetta)?
+2. Perché avere una "ricetta" che può ripetere un passaggio finché non si raggiunge una condizione è più potente di una lista rigida di 100 righe identiche?
+</AsideToDo>
+
+## Riepilogo
+
+<KeyConcepts>
+- La *Difference Engine* nasce per calcolare tavole in modo affidabile; l'*Analytical Engine* punta alla programmabilità generale.
+- Nell'*Analytical Engine* compaiono la separazione tra memoria (*Store*) e unità di calcolo (*Mill*) e l'uso di istruzioni su schede perforate.
+- Ada Lovelace contribuisce con un algoritmo dettagliato e con la visione del calcolo simbolico oltre i soli numeri.
+- I limiti della meccanica di precisione ottocentesca e i costi bloccarono la realizzazione completa, aprendo la strada a nuovi modelli e tecnologie.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-store-mill">
+Nell'architettura progettata per l'*Analytical Engine* di Babbage, che ruolo avevano **Store** e **Mill**?
+
+- [ ] Lo *Store* era l'unità di calcolo e il *Mill* era la stampante esterna.
+- [x] Lo *Store* fungeva da memoria per i numeri/risultati e il *Mill* era l'unità di elaborazione aritmetica.
+    > Esatto: lo *Store* custodiva i valori e il *Mill* eseguiva le operazioni su di essi.
+- [ ] Erano due nomi diversi per indicare una scheda perforata di input.
+</Quiz>
+
+<Quiz id="quiz-ada-lovelace">
+Quale aspetto è particolarmente legato al lavoro di Ada Lovelace sull'*Analytical Engine*?
+
+- [x] L'elaborazione di un algoritmo dettagliato e la visione che la macchina potesse manipolare simboli oltre ai soli numeri.
+    > Esatto: nelle sue *Note* del 1843 approfondì il funzionamento algoritmico e la portata generale della macchina.
+- [ ] L'invenzione del primo microprocessore al silicio.
+- [ ] La definizione del protocollo TCP/IP per le reti di computer.
+</Quiz>
+
+<Quiz id="quiz-limite-babbage">
+Quale ostacolo principale impedì il completamento fisico dell'*Analytical Engine* nell'Ottocento?
+
+- [ ] L'assenza totale di algoritmi matematici conosciuti.
+- [x] La complessità costruttiva, i costi e i limiti della tecnologia meccanica di precisione dell'epoca.
+    > Esatto: la precisione richiesta ai componenti meccanici e le difficoltà di finanziamento ostacolarono la realizzazione completa.
+- [ ] L'impossibilità di usare schede perforate per rappresentare dati.
+</Quiz>
+
+<Quiz id="quiz-completa-programmabilita">
+L'idea di guidare una macchina tramite una sequenza di istruzioni e regole di controllo prende il nome di [[programmabilità]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

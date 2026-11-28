@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'stics',
-      favicon: './public/images/favicon.svg',
+      favicon: '/images/favicon.svg',
       expressiveCode: {
         // Primo tema = dark mode, secondo tema = light mode
         themes: ['github-dark', 'github-light'],
@@ -62,6 +62,14 @@ export default defineConfig({
             'en': 'Notes',
           },
           items: [
+            {
+              label: 'Evoluzione dei Sistemi Informativi e Informatici',
+              collapsed: true,
+              translations: {
+                en: 'Evolution of Information & Computing Systems',
+              },
+              items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
+            },
             {
               label: 'Programmazione Concorrente',
               collapsed: true,

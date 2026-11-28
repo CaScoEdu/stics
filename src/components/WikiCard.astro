@@ -3,47 +3,51 @@ import { Card } from "@astrojs/starlight/components";
 
 interface Props {
   title: string;
-  imageSrc: string;
-  imageAlt: string;
+  imageSrc?: string;
+  imageAlt?: string;
   imageCredit?: string;
-  biographyUrl: string;
-  biographyLabel: string;
+  biographyUrl?: string;
+  biographyLabel?: string;
 }
 
 const {
   title,
   imageSrc,
-  imageAlt,
+  imageAlt = "",
   imageCredit,
   biographyUrl,
-  biographyLabel,
+  biographyLabel = "Approfondisci",
 } = Astro.props;
 ---
 
 <Card title={title} icon="information">
   <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
-    <div style="flex: 0 0 150px; text-align: center;">
-      <img
-        src={imageSrc}
-        alt={imageAlt}
-        style="width: 100%; border-radius: 6px; border: 1px solid #30363d;"
-      />
-      {imageCredit && (
-        <small style="color: #8b949e; display: block; margin-top: 5px;">
-          {imageCredit}
-        </small>
-      )}
-    </div>
+    {imageSrc && (
+      <div style="flex: 0 0 150px; text-align: center;">
+        <img
+          src={imageSrc}
+          alt={imageAlt}
+          style="width: 100%; border-radius: 6px; border: 1px solid var(--sl-color-hairline);"
+        />
+        {imageCredit && (
+          <small style="color: var(--sl-color-gray-3); display: block; margin-top: 5px;">
+            {imageCredit}
+          </small>
+        )}
+      </div>
+    )}
     <div style="flex: 1; min-width: 250px;">
       <div style="margin-top: 0;">
         <slot />
       </div>
-      <p style="margin-bottom: 0;">
-        🔗{" "}
-        <a href={biographyUrl} target="_blank" rel="noopener noreferrer">
-          {biographyLabel}
-        </a>
-      </p>
+      {biographyUrl && (
+        <p style="margin-bottom: 0;">
+          🔗{" "}
+          <a href={biographyUrl} target="_blank" rel="noopener noreferrer">
+            {biographyLabel}
+          </a>
+        </p>
+      )}
     </div>
   </div>
 </Card>
