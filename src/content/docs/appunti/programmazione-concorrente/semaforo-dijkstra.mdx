@@ -14,6 +14,7 @@ import KeyConcepts from "@/components/KeyConcepts.astro"
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro"
 import WikiCard from "@/components/WikiCard.astro"
+import dijkstraImg from "@/assets/wiki/dijkstra.jpg";
 
 
 Introduzione ai semafori di Dijkstra, alle primitive wait e signal basate su variabile intera S, e alla risoluzione della mutua esclusione.
@@ -47,9 +48,9 @@ Quando il semaforo viene utilizzato specificamente per la [**mutua esclusione**]
 ### Approfondimento: Chi era Edsger W. Dijkstra?
 
 <WikiCard
-  title="Edsger W. Dijkstra (1930 - 2002)" icon="information"
-  imageSrc="https://upload.wikimedia.org/wikipedia/commons/d/d9/Edsger_Wybe_Dijkstra.jpg"
-  imageAlt="Edsger W. Dijkstra"
+  title="Edsger W. Dijkstra (1930 - 2002)"
+  imageSrc={dijkstraImg}
+  imageAlt="Ritratto di Edsger W. Dijkstra"
   imageCredit="Fonte: Wikimedia Commons"
   biographyUrl="https://en.wikipedia.org/wiki/Edsger_W._Dijkstra"
   biographyLabel="Leggi la biografia completa su Wikipedia"

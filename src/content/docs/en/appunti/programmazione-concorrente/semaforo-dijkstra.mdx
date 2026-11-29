@@ -1,6 +1,6 @@
 ---
 title: "Implementing Mutual Exclusion with Semaphores"
-description: "An introduction to Dijkstra's semaphores, the wait and signal primitives based on an integer variable S, and solving mutual exclusion."
+description: "Introduction to Dijkstra semaphores, the wait and signal primitives based on the integer variable S, and the solution of mutual exclusion."
 sidebar:
     order: 20
 ---
@@ -14,170 +14,171 @@ import KeyConcepts from "@/components/KeyConcepts.astro"
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro"
 import WikiCard from "@/components/WikiCard.astro"
+import dijkstraImg from "@/assets/wiki/dijkstra.jpg";
 
 
-An introduction to Dijkstra's semaphores, the wait and signal primitives based on an integer variable S, and solving mutual exclusion.
+Introduction to Dijkstra semaphores, the primitives `wait` and `signal` based on the integer variable `S`, and the resolution of mutual exclusion.
 
 ## Introduction
 
 <ExpectedResults>
-- Describe how [semaphores](https://en.wikipedia.org/wiki/Semaphore_(programming)) and the `wait(S)` and `signal(S)` primitives work.
-- Distinguish a general semaphore from a binary semaphore used as a [mutex](https://en.wikipedia.org/wiki/Mutual_exclusion).
+- Describe how [semaphores](https://en.wikipedia.org/wiki/Semaphore_(programming)) and the primitives `wait(S)` and `signal(S)` work.
+- Distinguish a generic semaphore from a binary semaphore used as a [mutex](https://en.wikipedia.org/wiki/Lock_(computer_science)).
 - Explain why `wait(S)` must be atomic and how a binary semaphore protects a critical section.
-- Apply the acquire–use–release protocol to prevent [race conditions](https://en.wikipedia.org/wiki/Race_condition).
+- Apply the acquisition–use–release protocol to prevent [race conditions](https://en.wikipedia.org/wiki/Race_condition).
 </ExpectedResults>
 
 <Prerequisites>
-- Basic concepts of processes and concurrent execution
-- Variables and resources shared between processes
-- An understanding of critical sections and mutual exclusion
+- basic concepts of processes and concurrent execution
+- variables and shared resources among processes
+- notions of critical sections and mutual exclusion
 </Prerequisites>
 
 ## Semaphores and the Integer Variable `S`
-In 1968, [**Edsger W. Dijkstra**](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) proposed using two fundamental primitives to solve problems of interaction and synchronization between processes: **`wait`** and **`signal`**.
+In 1968, [**Edsger W. Dijkstra**](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) proposed two fundamental primitives for solving any process interaction and synchronization problem: **`wait`** and **`signal`**.
 
 These primitives operate on a **non-negative integer variable `S`** (called a [*semaphore*](https://en.wikipedia.org/wiki/Semaphore_(programming))):
 - **`S = 0`**: red semaphore, meaning the resource is occupied or unavailable.
 - **`S > 0`**: green semaphore, meaning the resource is free or events are available.
 
-<AsideNote title="The mutex (binary semaphore)">
-When a semaphore is used specifically to enforce [**mutual exclusion**](https://en.wikipedia.org/wiki/Mutual_exclusion) for a resource, it takes binary values (`0` or `1`) and is commonly called a **mutex**. By convention, the operating system initializes it to `1` (the resource is initially free).
+<AsideNote title="The Mutex (Binary Semaphore)">
+When a semaphore is used specifically for [**mutual exclusion**](https://en.wikipedia.org/wiki/Mutual_exclusion) of a resource, it has binary values (`0` or `1`) and is commonly called a **mutex**. By convention, the operating system initializes it to `1` (the resource is initially free).
 </AsideNote>
 
-### Learn more: Who was Edsger W. Dijkstra?
+### In depth: Who was Edsger W. Dijkstra?
 
 <WikiCard
-  title="Edsger W. Dijkstra (1930 - 2002)" icon="information"
-  imageSrc="https://upload.wikimedia.org/wikipedia/commons/d/d9/Edsger_Wybe_Dijkstra.jpg"
-  imageAlt="Edsger W. Dijkstra"
+  title="Edsger W. Dijkstra (1930 - 2002)"
+  imageSrc={dijkstraImg}
+  imageAlt="Portrait of Edsger W. Dijkstra"
   imageCredit="Source: Wikimedia Commons"
   biographyUrl="https://en.wikipedia.org/wiki/Edsger_W._Dijkstra"
   biographyLabel="Read the full biography on Wikipedia"
 >
-  A Dutch computer scientist and mathematician, Dijkstra was one of the most influential figures in the development of modern computer science. In addition to introducing <strong>semaphores</strong> and the <code>wait</code> and <code>signal</code> primitives for concurrent programming, he is famous for the shortest-path algorithm named after him (Dijkstra's algorithm).
+  A Dutch computer scientist and mathematician, Dijkstra was one of the most influential figures in the development of modern computer science. In addition to introducing <strong>semaphores</strong> and the <code>wait</code> and <code>signal</code> primitives for concurrent programming, he is famous for the shortest-path algorithm named after him: Dijkstra's algorithm.
 </WikiCard>
 
 ## The `wait(S)` and `signal(S)` Primitives
-To manage access to the shared resource `R`, processes invoke two operations on the integer variable `S`:
+To manage access to the shared resource `R`, processes invoke the two operations on the integer variable `S`:
 
-* **`wait(S)`** (also called the acquire operation): checks the state of `S`. If **`S < 1`**, the process blocks or waits. If **`S >= 1`**, the process decrements the variable (`S--`) and enters the [**critical section**](https://en.wikipedia.org/wiki/Critical_section).
-* **`signal(S)`** (also called the release operation): increments the semaphore variable (`S++`) to free the resource or unblock any waiting processes.
+* **`wait(S)`** (also called the acquisition operation): checks the state of `S`. If **`S < 1`**, the process blocks or waits. If **`S >= 1`**, the process decrements the variable (`S--`) and enters the [**critical section**](https://en.wikipedia.org/wiki/Critical_section).
+* **`signal(S)`** (also called the release operation): increments the semaphore variable (`S++`) to release the resource or unblock any waiting processes.
 
-### Primitive Flowcharts
+### Flowcharts of the Primitives
 
 <Mermaid chart={`
 flowchart TD
     subgraph Signal ["signal(S) - Release"]
-      S_START([Start]) --> S_INC["S++ (Free)"] --> S_WAKE["Unblock queued process (if any)"] --> S_END([End])
+        S_START([Start]) --> S_INC["S++ (Free)"] --> S_WAKE["Unblock waiting process (if any)"] --> S_END([End])
     end
-    subgraph Wait ["wait(S) - Acquisizione"]
+    subgraph Wait ["wait(S) - Acquisition"]
         W_START([Start]) --> W_CHECK{"S < 1 ?"}
         W_CHECK -- Yes --> W_WAIT["Wait / Suspend"] --> W_CHECK
-        W_CHECK -- No --> W_DEC["S-- (Occupied)"] --> W_END([End])
+        W_CHECK -- No --> W_DEC["S-- (Busy)"] --> W_END([End])
     end
 
 `} />
 
 ## The Classic Mutual Exclusion Protocol
-To protect a shared resource and ensure that only one process can access it at a time, every process that intends to use it must follow a standard protocol consisting of three sequential steps:
+To protect a shared resource and ensure that only one process at a time can access it, every process that intends to use it must strictly follow a standard protocol composed of three sequential phases:
 <Steps>
-1. **Request the resource (`wait`)**: the process invokes the `wait(SR)` primitive to check the semaphore's state and acquire access.
-2. **Use the resource**: the process enters its **critical section** and performs the necessary operations on the shared resource `R`.
-3. **Release the resource (`signal`)**: once the operations are complete, the process invokes the `signal(SR)` primitive to restore the free state and allow any waiting processes to proceed.
+1. **Resource request (`wait`)**: the process invokes the `wait(SR)` primitive to check the semaphore state and acquire access.
+2. **Resource use**: the process enters its **critical section** and performs the necessary operations on the shared resource `R`.
+3. **Resource release (`signal`)**: at the end of the operations, the process invokes `signal(SR)` to restore the free state and allow waiting processes to proceed.
 </Steps>
 
 ## Interactive Simulator and Atomicity Test
 You can directly test semaphore behavior and the interaction of concurrent processes (P1, P2, P3) using the interactive simulator below.
 
 <AsideTip title="How to use the simulator">
-* Click **RUN P1**, **RUN P2**, or **RUN P3** to advance each process through the **Acquire**, **Use**, and **Release** steps.
-* Observe how the semaphore changes from **FREE** to **OCCUPIED**, and how processes wait if another thread already holds the resource.
+* Click the **RUN P1**, **RUN P2**, or **RUN P3** buttons to advance each process through the **Acquisition**, **Use**, and **Release** phases.
+* Observe how the semaphore changes from **FREE** to **BUSY** and how processes remain waiting if the resource is already occupied by another thread.
 * **Experiment with the "Atomic" switch**:
-* If the switch is **on**, the system protects the transition from interference by other processes, preserving mutex integrity.
-* If the switch is **off**, you can simulate and observe what happens when the check instructions (the wait loop) and the assignment (`SR <- OCCUPIED`) are not executed atomically, demonstrating the failure of mutual exclusion.
+* If the switch is **on**, the system protects the transition by preventing other processes from intervening, ensuring mutex integrity.
+* If the switch is **off**, you can simulate and observe what happens when the control instructions (the wait loop) and the assignment (`SR <- BUSY`) are not executed atomically, demonstrating failure of mutual exclusion.
 </AsideTip>
 
 <div class="iframe-container" style="margin: 2rem 0; text-align: center;">
   <iframe src="/simulatore-mutex.html" width="100%" style="height: 400px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"></iframe>
 </div>
 
-## Busy Waiting vs Blocking
-In early theoretical implementations, `wait` was performed using a continuous loop (e.g. `while (S < 1) { }`), wasting CPU cycles ([**busy waiting**](https://en.wikipedia.org/wiki/Busy_waiting)).
+## Busy Waiting vs. Blocking
+In early theoretical implementations, `wait` was executed through a continuous loop (for example, `while (S < 1) { }`), wasting CPU cycles ([**busy waiting**](https://en.wikipedia.org/wiki/Busy_waiting)).
 
-Modern operating systems handle waiting **passively**:
+In modern operating systems, waiting is handled in a **passive** manner:
 <Steps>
 1. A **waiting queue `Qs`** is associated with the semaphore.
-2. If a process executes `wait(S)` and finds `S < 1`, the operating system **suspends** it, moving it from the *Running* state to the *Waiting* state, and places its descriptor in queue `Qs`.
-3. When another process executes `signal(S)`, the system removes a process from queue `Qs` and moves it to the *Ready* state, avoiding any waste of computing resources.
+2. If a process executes `wait(S)` and finds `S < 1`, the operating system **suspends** it, moving it from the *Running* state to the *Waiting* state and adding its descriptor to the queue `Qs`.
+3. When another process executes `signal(S)`, the system removes one process from `Qs` and moves it to the *Ready* state, avoiding wasted computing resources.
 </Steps>
 
-## The Atomicity Problem in `wait`'s Critical Section
-To fully understand how a semaphore works, we need to examine what happens inside the `wait(S)` operation. Acquiring a resource through `wait` requires two distinct actions to be performed in sequence:
+## The Atomicity Problem in the `wait` Operation
+To understand how a semaphore works in depth, we must analyze what happens internally during `wait(S)`. Acquiring a resource with `wait` requires two distinct actions in sequence:
 <Steps>
-1. Check the semaphore's state (verify whether `S >= 1`).
+1. Check the semaphore state (verify whether `S >= 1`).
 2. Update the semaphore (decrement it or suspend the process if `S < 1`).
 </Steps>
 
 ### What does "atomic" execution mean?
-To avoid errors, these two operations must be performed **atomically** (or indivisibly). An atomic operation is a block of code that, once started by the processor, must run to completion without interruption or the possibility of another process stepping in midway.
+To avoid errors, these two operations must be performed **atomically** (indivisibly). An atomic operation is a block of code that, once started by the processor, must execute to completion without interruption or the possibility of another process interleaving within it.
 
 ### What would happen otherwise?
-If the check and subsequent update were not atomic, serious synchronization failures could occur. Consider the following sequence with two concurrent processes (`P1` and `P2`) and a semaphore `S` initialized to `1`:
+If the check and subsequent update were not atomic, serious synchronization failures could occur. Imagine this sequence with two concurrent processes (`P1` and `P2`) and a semaphore `S` initialized to `1`:
 
-- Process `P1` checks the semaphore and finds it free (`S = 1`). Before it can change the value to `0` (occupied), the operating system suspends `P1` and assigns the CPU to `P2`.
-- Process `P2` also checks the semaphore, finds it free (`S = 1`), and proceeds to occupy it.
-- When `P1` resumes execution, believing the resource is free, it occupies it as well.
+- Process `P1` performs the check and finds the semaphore free (`S = 1`). However, before it can change it to `0` (busy), the operating system suspends `P1` and assigns the CPU to `P2`.
+- Process `P2` also performs the check, likewise finds the semaphore free (`S = 1`), and proceeds to occupy it.
+- When `P1` resumes execution, believing the resource is free, it occupies it too.
 
 The result is disastrous: both processes access the shared resource simultaneously, completely violating the principle of **mutual exclusion**.
 
-### How will we solve this problem?
-In future practical exercises on concurrent programming in Java, we will see how the language provides built-in tools (such as the `synchronized` keyword or wait/notify blocks) that manage this atomicity at the system level, protecting critical sections and avoiding hidden conflicts between threads.
+### How do we solve this problem?
+In future practical Java concurrent-programming exercises, we will see how the language provides native tools (such as the `synchronized` keyword or wait/notify blocks) that automatically handle this atomicity at the system level, protecting critical sections and preventing hidden conflicts among threads.
 
 ### Mutual Exclusion Structure
 
-For two concurrent processes, `Q1` and `Q2`, accessing a resource `R` protected by a semaphore `SR` initialized to `1`, the code structure is as follows:
+Consider two concurrent processes, `Q1` and `Q2`, that access a resource `R` protected by a semaphore `SR` initialized to `1`. The code structure is as follows:
 
 ```javascript
-// Initialize the semaphore associated with the resource
+// Initialization of the semaphore associated with the resource
 SR = 1;
 
 // Concurrent execution of processes Q1 and Q2
 // --- Process Q1 ---
 wait(SR);
-  // === START OF CRITICAL SECTION (Use of R) ===
+  // === START CRITICAL SECTION (Use of R) ===
   // ... operations on the resource ...
-  // === END OF CRITICAL SECTION ===
+  // === END CRITICAL SECTION ===
 signal(SR);
 
 // --- Process Q2 ---
 wait(SR);
-  // === START OF CRITICAL SECTION (Use of R) ===
+  // === START CRITICAL SECTION (Use of R) ===
   // ... operations on the resource ...
-  // === END OF CRITICAL SECTION ===
+  // === END CRITICAL SECTION ===
 signal(SR);
 ```
 
-<AsideNote title="Key property">
-While process `Q1` holds the resource (it has executed `wait` and has not yet executed `signal`), process `Q2` will find **`SR < 1`** when it tries to access the resource and will be blocked, ensuring **mutual exclusion**.
+<AsideNote title="Fundamental property">
+While process `Q1` owns the resource (it has executed `wait` and has not yet executed `signal`), process `Q2`, if it tries to access the resource, will find **`SR < 1`** and will be blocked, guaranteeing **mutual exclusion**.
 </AsideNote>
 
 ## Summary
 
 <KeyConcepts>
-- [Semaphore](https://en.wikipedia.org/wiki/Semaphore_(programming)): a synchronization variable representing the availability of a resource or an event.
-- [Mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion): a property that allows only one process at a time to access a critical section.
-- [Mutex](https://en.wikipedia.org/wiki/Mutual_exclusion): a binary semaphore initialized to `1`, used to protect a shared resource.
-- [`wait(S)`](https://en.wikipedia.org/wiki/Semaphore_(programming)): an atomic operation that acquires the semaphore, decrementing it or blocking the process if it is unavailable.
+- [Semaphore](https://en.wikipedia.org/wiki/Semaphore_(programming)): a synchronization variable that represents the availability of a resource or event.
+- [Mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion): a property that allows only one process at a time to enter a critical section.
+- [Mutex](https://en.wikipedia.org/wiki/Lock_(computer_science)): a binary semaphore initialized to `1`, used to protect a shared resource.
+- [`wait(S)`](https://en.wikipedia.org/wiki/Semaphore_(programming)): an atomic operation that acquires the semaphore, decrements it, or blocks the process if it is unavailable.
 - [`signal(S)`](https://en.wikipedia.org/wiki/Semaphore_(programming)): an atomic operation that releases the semaphore and increments its value.
-- [Critical section](https://en.wikipedia.org/wiki/Critical_section): a section of code that accesses the resource protected by the semaphore.
-- [Busy waiting and blocking](https://en.wikipedia.org/wiki/Busy_waiting): the process can repeatedly check the semaphore or be suspended in a waiting queue.
+- [Critical section](https://en.wikipedia.org/wiki/Critical_section): a section of code that accesses a resource protected by the semaphore.
+- [Busy waiting and blocking](https://en.wikipedia.org/wiki/Busy_waiting): a process may repeatedly check the semaphore or be suspended in the waiting queue.
 </KeyConcepts>
 
 ## Knowledge Check
 
 <QuizIntro 
 resetLabel="Reset all answers"
-textLabel="Your answers to this page's quizzes are saved in your browser's local storage and will remain there between visits."
+textLabel="The answers to this page's quizzes are saved in your browser's local storage and remain stored between visits"
 />
 
 <Quiz id="quiz-significato-semaforo">
@@ -185,7 +186,7 @@ What does the value `S` of a semaphore represent?
 
 - [ ] The priority assigned to the running process.
 - [x] The availability of the resource or the number of available events.
-  > Correct: when `S = 0`, the resource is unavailable; when `S > 0`, it is available.
+    > Correct: with `S = 0` the resource is unavailable, while with `S > 0` it is available.
 - [ ] The number of processes currently running on the CPU.
 </Quiz>
 
@@ -194,26 +195,26 @@ What value is a binary semaphore used as a mutex initialized to?
 
 - [ ] `0`, because the resource is initially occupied.
 - [x] `1`, because the resource is initially free.
-  > Correct: a binary mutex takes the values `0` and `1` and, by this convention, is initialized to `1`.
+    > Correct: a binary mutex has values `0` and `1`, and under this convention it is initialized to `1`.
 - [ ] A negative value, because waiting has already begun.
 </Quiz>
 
 <Quiz id="quiz-wait-signal">
-What are the roles of the `wait(S)` and `signal(S)` primitives?
+What is the role of the primitives `wait(S)` and `signal(S)`?
 
 - [ ] `wait(S)` increments the semaphore and `signal(S)` decrements it.
-- [ ] Both only check the CPU state without modifying `S`.
+- [ ] Both only check the state of the CPU without modifying `S`.
 - [x] `wait(S)` acquires the semaphore by decrementing it or suspending the process, while `signal(S)` releases it by incrementing it.
-  > Correct: `wait` acquires a resource; `signal` releases it.
+    > Correct: `wait` acquires a resource; `signal` releases it.
 </Quiz>
 
 <Quiz id="quiz-protocollo-mutua-esclusione">
 What is the correct protocol for protecting a shared resource?
 
 - [ ] Critical section, `wait(S)`, `signal(S)`.
-- [ ] `signal(S)`, use the resource, `wait(S)`.
+- [ ] `signal(S)`, resource use, `wait(S)`.
 - [x] `wait(S)`, critical section, `signal(S)`.
-  > Correct: the process acquires the mutex, uses the resource in the critical section, and then releases it.
+    > Correct: the process acquires the mutex, uses the resource in the critical section, and finally releases it.
 </Quiz>
 
 <Quiz id="quiz-atomicita-wait">
@@ -221,14 +222,14 @@ Why must the check and decrement of `S` inside `wait(S)` be atomic?
 
 - [ ] To prevent the semaphore from taking values greater than `1`.
 - [x] To prevent two processes from simultaneously reading `S = 1` and both entering the critical section.
-  > Correct: if the check and update are interrupted, race conditions can occur and mutual exclusion can be violated.
-- [ ] To allow the operating system to increase process priorities.
+    > Correct: if the check and update are interrupted, race conditions and violations of mutual exclusion may occur.
+- [ ] To allow the operating system to increase process priority.
 </Quiz>
 
 <QuizResults 
 titleLabel="Your score"
 progressLabel="Quiz progress"
-answeredLabel="questions answered"
+answeredLabel="answers to the questions"
 correctLabel="correct answers"
 resetLabel="Reset all answers"
  />
