@@ -14,6 +14,8 @@ import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
+import pacioliImg from "@/assets/wiki/pacioli.jpg";
+import quipuImg from "@/assets/wiki/quipu.jpg";
 
 Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori.
 
@@ -80,7 +82,8 @@ flowchart BT
 
 <WikiCard
   title="Quipu"
-  imageSrc="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/The_Ancient_Quipu_Plate_XXII.jpg/960px-The_Ancient_Quipu_Plate_XXII.jpg?utm_source=it.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+  imageSrc={quipuImg}
+  imageAlt="Quipu inca con cordicelle e nodi, tavola illustrativa del 1912"
   imageCredit="Plate XXII from 'The Ancient Quipu, A Peruvian Knot Record' by Leslie Leland Locke, 1912"
   biographyUrl="https://it.wikipedia.org/wiki/Quipu"
   biographyLabel="Approfondisci su Wikipedia"
@@ -90,8 +93,8 @@ flowchart BT
 
 <WikiCard
   title="Luca Pacioli e la partita doppia"
-  imageSrc="https://upload.wikimedia.org/wikipedia/commons/2/2a/Pacioli.jpg"
-  imageAlt="Portrait of Luca Pacioli (1445–1517) with a student, attributed to Jacopo de' Barbari"
+  imageSrc={pacioliImg}
+  imageAlt="Ritratto di Luca Pacioli (1445–1517) con poliedro geometrico e allievo"
   imageCredit="Attribuito a Jacopo de' Barbari, Pubblico dominio"
   biographyUrl="https://it.wikipedia.org/wiki/Luca_Pacioli"
   biographyLabel="Approfondisci su Wikipedia"

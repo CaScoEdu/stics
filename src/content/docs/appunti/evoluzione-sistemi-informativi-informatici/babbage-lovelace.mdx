@@ -14,6 +14,8 @@ import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
+import babbageImg from "@/assets/wiki/babbage.jpg";
+import lovelaceImg from "@/assets/wiki/lovelace.jpg";
 
 Difference Engine, Analytical Engine e Note di Ada Lovelace: come nasce il concetto di macchina programmabile di uso generale e di algoritmo.
 
@@ -70,9 +72,9 @@ flowchart TD
 
 <WikiCard
   title="Charles Babbage"
-  imageSrc="/images/Charles_Bubbage.jpg"
-  imageCredit="ritratto di Charles Bubbage, pubblico dominio"
-  imageAlt="ritratto di Charles Bubbage, 1960"
+  imageSrc={babbageImg}
+  imageAlt="Ritratto di Charles Babbage"
+  imageCredit="Wikimedia Commons"
   biographyUrl="https://it.wikipedia.org/wiki/Charles_Babbage"
   biographyLabel="Approfondisci su Wikipedia"
 >
@@ -81,9 +83,9 @@ flowchart TD
 
 <WikiCard
   title="Ada Lovelace"
-  imageSrc="/images/Ada_Lovelace_portrait.jpg"
-  imageCredit="Alfred Edward Chalon: Portrait of Ada Lovelace, pubblico dominio"
-  imageAlt="ritratto di Ada Lovelace"
+  imageSrc={lovelaceImg}
+  imageAlt="Ritratto di Ada Lovelace"
+  imageCredit="Wikimedia Commons"
   biographyUrl="https://it.wikipedia.org/wiki/Ada_Lovelace"
   biographyLabel="Approfondisci su Wikipedia"
 >

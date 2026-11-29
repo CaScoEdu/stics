@@ -1,0 +1,150 @@
+---
+title: "La Macchina di Turing e la calcolabilità"
+description: "Modello astratto di calcolo, nastro, testina e stati interni: cosa significa 'calcolabile' e quali sono i confini teorici dell'algoritmo."
+sidebar:
+  order: 4
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import turingImg from "@/assets/wiki/turing.jpg";
+
+Modello astratto di calcolo, nastro, testina e stati interni: cosa significa "calcolabile" e quali sono i confini teorici dell'algoritmo.
+
+<Card>
+Con Charles Babbage e Ada Lovelace avevamo visto l'idea di una macchina programmabile; con Alan Turing il focus si sposta dal ferro e dagli ingranaggi al modello matematico stesso: che cos'è un calcolo e cosa può essere calcolato in modo meccanico?
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere il ruolo di un modello formale astratto per studiare il calcolo indipendentemente da uno specifico hardware.
+- Riconoscere gli elementi fondamentali di una Macchina di Turing (nastro, testina di lettura/scrittura, stato interno, tabella delle regole).
+- Distinguere tra ciò che è algoritmicamente calcolabile e i limiti intrinseci della computazione (come il problema della fermata).
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il concetto di programma, istruzioni e controllo del flusso (Tappa 3).
+- Conoscenza intuitiva del termine "algoritmo" come sequenza finita e precisa di passi.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Negli anni Trenta del Novecento la matematica si interroga sui fondamenti stessi del ragionamento formale e sulla possibilità di decidere in modo automatico la verità o la risolvibilità di determinati problemi (il cosiddetto *Entscheidungsproblem*, problema della decisione).
+
+Per rispondere in modo rigoroso, non basta costruire una macchina più veloce: serve una **definizione matematica precisa** di "procedura effettiva" o "calcolo meccanico", libera dalle ambiguità del linguaggio comune e dai limiti fisici di un singolo dispositivo.
+
+## Come funziona e si rappresenta l'informazione
+
+La Macchina di Turing è un modello teorico minimale ma straordinariamente espressivo: riduce l'elaborazione a poche operazioni elementari su simboli discreti.
+
+* **Supporti:** un nastro ideale suddiviso in celle (potenzialmente estendibile quanto serve) che ospita simboli di un alfabeto finito.
+* **Codifica:** simboli discreti (ad esempio `0`, `1`, simbolo bianco o marcatori) scritti una cella alla volta.
+* **Memoria:** il contenuto del nastro rappresenta la memoria esterna/dati, mentre lo **stato interno** (un numero finito di stati) sintetizza la "situazione" in cui si trova la macchina.
+* **Calcolo:** a ogni passo, in base allo **stato corrente** e al **simbolo letto** dalla testina, la macchina esegue una regola: scrive un simbolo, sposta la testina a sinistra o a destra e passa a un nuovo stato.
+* **Controllo:** la tabella di transizione (o programma) determina l'evoluzione passo dopo passo fino a un eventuale stato di arresto.
+
+<Mermaid chart={`
+flowchart TD
+  C[Stato corrente + Simbolo letto sulla cella] --> R[Regola di transizione: programma]
+  R --> W[Scrittura simbolo sulla cella]
+  W --> M[Spostamento testina: Sinistra / Destra]
+  M --> S[Aggiornamento stato interno e passo successivo]
+`} />
+
+<AsideNote>
+**Macchina Universale di Turing:** una singola Macchina di Turing può simulare il comportamento di qualunque altra Macchina di Turing, purché riceva sul nastro la descrizione (codifica) della macchina da simulare e i relativi dati. È il fondamento teorico del computer programmabile di uso generale capace di eseguire software diversi senza cambiare hardware.
+</AsideNote>
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Alan Turing e il modello del 1936:** formalizza il concetto di calcolo tramite un dispositivo astratto dotato di nastro, testina e stati finiti, fornendo una base matematica condivisa per la teoria della computabilità (insieme ad altri modelli equivalenti come il lambda-calcolo di Church).
+* **Tesi di Church-Turing:** l'ipotesi fondamentale secondo cui ogni funzione o procedura intuitivamente "calcolabile mediante un algoritmo" può essere calcolata da una Macchina di Turing.
+* **Limiti della calcolabilità (Problema della fermata):** Turing dimostra che esistono problemi ben definiti per i quali non può esistere un singolo algoritmo generale che risponda sempre correttamente in un tempo finito (ad esempio stabilire in generale se un programma arbitrario si fermerà o continuerà all'infinito su un dato input).
+
+<WikiCard
+  title="Alan Turing"
+  imageSrc={turingImg}
+  imageAlt="Ritratto di Alan Turing"
+  imageCredit="Wikimedia Commons"
+  biographyUrl="https://it.wikipedia.org/wiki/Alan_Turing"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Matematico e logico britannico: nel 1936 introdusse la **Macchina di Turing** per formalizzare il concetto di algoritmo e calcolabilità, e durante la Seconda guerra mondiale contribuì in modo decisivo alla decrittazione dei cifrari a Bletchley Park.
+</WikiCard>
+
+## Il limite superato e il prossimo salto
+
+Il modello di Turing supera l'incertezza su cosa significhi "calcolare meccanicamente" e dimostra che un'unica architettura programmabile (Macchina Universale) può incarnare infiniti programmi diversi.
+
+Restano però **due grandi questioni**: da un lato i **limiti teorici** (non tutto ciò che si può enunciare è calcolabile in modo generale); dall'altro il passaggio dal modello astratto alle **macchine elettroniche reali** veloci, affidabili e dotate di memorie e architetture pratiche (come i calcolatori elettronici e il modello di Von Neumann).
+
+## Verifica rapida e spunto di laboratorio
+
+<AsideToDo>
+**Spunto di laboratorio / riflessione:** Considera un nastro con una sequenza di `1` separati da spazi bianchi.
+1. Quali informazioni deve "ricordare" lo **stato interno** di una macchina che vuole contare o trasformare quei simboli muovendosi avanti e indietro?
+2. Perché non fermarsi mai (andare in loop) è diverso dall'aver prodotto un risultato sbagliato? Che cosa significa questo per il problema della fermata?
+</AsideToDo>
+
+## Riepilogo
+
+<KeyConcepts>
+- La Macchina di Turing è un modello formale astratto basato su nastro, testina, stati interni e regole di transizione.
+- La Macchina Universale mostra che un unico esecutore può interpretare programmi codificati come dati.
+- Esistono limiti intrinseci alla calcolabilità algoritmica, come il problema della fermata.
+- Il modello teorico prepara la realizzazione concreta dei calcolatori elettronici e delle architetture hardware moderne.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-elementi-turing">
+Quali elementi caratterizzano una **Macchina di Turing** nel suo modello teorico?
+
+- [ ] Una scheda grafica dedicata, un disco SSD e una connessione Wi-Fi.
+- [x] Un nastro diviso in celle, una testina di lettura/scrittura, un insieme finito di stati e regole di transizione.
+    > Esatto: sono gli elementi essenziali che definiscono lo stato e il passo computazionale del modello.
+- [ ] Un compilatore JavaScript e un browser web.
+</Quiz>
+
+<Quiz id="quiz-macchina-universale">
+Che cosa rappresenta l'idea di **Macchina Universale di Turing**?
+
+- [ ] Una macchina capace di risolvere qualsiasi problema matematico, anche quelli non calcolabili.
+- [x] Una macchina in grado di simulare qualunque altra Macchina di Turing leggendone la descrizione e l'input come dati.
+    > Esatto: è il cuore concettuale della programmabilità generale via software su un'unica macchina.
+- [ ] Un calcolatore alimentato esclusivamente a energia solare.
+</Quiz>
+
+<Quiz id="quiz-problema-fermata">
+Che cosa mette in luce il **problema della fermata**?
+
+- [x] Che non esiste un algoritmo generale che possa decidere in tutti i casi se un programma arbitrario terminerà o meno su un dato input.
+    > Esatto: dimostra che esistono barriere teoriche alla risoluzione algoritmica generale di certi problemi.
+- [ ] Che i programmi scritti con cicli sono sempre errati.
+- [ ] Che i computer elettronici non possono eseguire più di un'istruzione al secondo.
+</Quiz>
+
+<Quiz id="quiz-completa-turing">
+Il modello formale introdotto da Alan Turing nel 1936 per definire il calcolo meccanico è noto come [[Macchina di Turing]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
