@@ -142,15 +142,35 @@
     <div id="top-bar">
       <h1 id="page-title">Mutex Semaphore Simulation</h1>
       <div class="lang-switch" role="group" aria-label="Language selector">
-        <button type="button" id="btn-lang-it" class="lang-btn" onclick="setLanguage('it')">IT</button>
-        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button
+          type="button"
+          id="btn-lang-it"
+          class="lang-btn"
+          onclick="setLanguage('it')"
+        >
+          IT
+        </button>
+        <button
+          type="button"
+          id="btn-lang-en"
+          class="lang-btn"
+          onclick="setLanguage('en')"
+        >
+          EN
+        </button>
       </div>
     </div>
 
     <div id="controls">
-      <button id="btn-P1" class="proc-btn" onclick="runProcess('P1')">RUN P1</button>
-      <button id="btn-P2" class="proc-btn" onclick="runProcess('P2')">RUN P2</button>
-      <button id="btn-P3" class="proc-btn" onclick="runProcess('P3')">RUN P3</button>
+      <button id="btn-P1" class="proc-btn" onclick="runProcess('P1')">
+        RUN P1
+      </button>
+      <button id="btn-P2" class="proc-btn" onclick="runProcess('P2')">
+        RUN P2
+      </button>
+      <button id="btn-P3" class="proc-btn" onclick="runProcess('P3')">
+        RUN P3
+      </button>
     </div>
 
     <div id="simulation">
@@ -169,7 +189,9 @@
         </ul>
         <div class="atomic-container">
           <input type="checkbox" id="atomic-switch" checked />
-          <label for="atomic-switch"><strong id="atomic-label">Atomic</strong></label>
+          <label for="atomic-switch"
+            ><strong id="atomic-label">Atomic</strong></label
+          >
         </div>
       </div>
 
@@ -209,7 +231,7 @@
           useTitle: "USE",
           useR: "USE OF R",
           relTitle: "RELEASE",
-          setFree: "SR <- FREE"
+          setFree: "SR <- FREE",
         },
         it: {
           docTitle: "Simulazione Semaforo Mutex",
@@ -224,14 +246,17 @@
           useTitle: "USO",
           useR: "USO DI R",
           relTitle: "RILASCIO",
-          setFree: "SR <- LIBERO"
-        }
+          setFree: "SR <- LIBERO",
+        },
       };
 
       function detectInitialLang() {
         const q = new URLSearchParams(window.location.search).get("lang");
         if (q === "it" || q === "en") return q;
-        return navigator.language && navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
       }
 
       let currentLang = detectInitialLang();
@@ -239,7 +264,7 @@
       let processes = {
         P1: "WAIT_LOOP",
         P2: "WAIT_LOOP",
-        P3: "WAIT_LOOP"
+        P3: "WAIT_LOOP",
       };
 
       function applyLanguage() {
@@ -249,19 +274,26 @@
         document.getElementById("page-title").textContent = tr.heading;
         document.getElementById("panel-acq-title").textContent = tr.acqTitle;
         document.getElementById("wait-loop-text").textContent = tr.waitLoop;
-        document.getElementById("occupato-assignment-text").textContent = tr.setBusy;
+        document.getElementById("occupato-assignment-text").textContent =
+          tr.setBusy;
         document.getElementById("atomic-label").textContent = tr.atomic;
         document.getElementById("panel-use-title").textContent = tr.useTitle;
         document.getElementById("uso-text").textContent = tr.useR;
         document.getElementById("panel-rel-title").textContent = tr.relTitle;
-        document.getElementById("libero-assignment-text").textContent = tr.setFree;
+        document.getElementById("libero-assignment-text").textContent =
+          tr.setFree;
 
         for (const process of ["P1", "P2", "P3"]) {
-          document.getElementById(`btn-${process}`).textContent = `${tr.runPrefix} ${process}`;
+          document.getElementById(`btn-${process}`).textContent =
+            `${tr.runPrefix} ${process}`;
         }
 
-        document.getElementById("btn-lang-it").classList.toggle("active", currentLang === "it");
-        document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
+        document
+          .getElementById("btn-lang-it")
+          .classList.toggle("active", currentLang === "it");
+        document
+          .getElementById("btn-lang-en")
+          .classList.toggle("active", currentLang === "en");
       }
 
       function setLanguage(lang) {
@@ -284,13 +316,17 @@
 
         for (const [process, state] of Object.entries(processes)) {
           if (state === "WAIT_LOOP") {
-            document.getElementById("wait-loop-process").textContent += `${process} `;
+            document.getElementById("wait-loop-process").textContent +=
+              `${process} `;
           } else if (state === "OCCUPATO_ASSIGNMENT") {
-            document.getElementById("occupato-assignment-process").textContent += `${process} `;
+            document.getElementById(
+              "occupato-assignment-process",
+            ).textContent += `${process} `;
           } else if (state === "USO") {
             document.getElementById("uso-process").textContent += `${process} `;
           } else if (state === "LIBERO_ASSIGNMENT") {
-            document.getElementById("libero-assignment-process").textContent += `${process} `;
+            document.getElementById("libero-assignment-process").textContent +=
+              `${process} `;
           }
         }
 
@@ -308,7 +344,9 @@
 
         for (const process of ["P1", "P2", "P3"]) {
           const btn = document.getElementById(`btn-${process}`);
-          btn.disabled = Boolean(processInTransition && process !== processInTransition);
+          btn.disabled = Boolean(
+            processInTransition && process !== processInTransition,
+          );
         }
       }
 
@@ -340,6 +378,41 @@
 
       applyLanguage();
       updateUI();
+    </script>
+    <script>
+      (function () {
+        let lastSentHeight = 0;
+
+        function reportHeight() {
+          const docHeight = document.documentElement
+            ? document.documentElement.scrollHeight
+            : 0;
+          const bodyHeight = document.body ? document.body.scrollHeight : 0;
+          const height = Math.max(docHeight, bodyHeight);
+
+          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
+            lastSentHeight = height;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { type: "SIMULATOR_RESIZE", height },
+                "*",
+              );
+            }
+          }
+        }
+
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(reportHeight);
+          if (document.documentElement)
+            observer.observe(document.documentElement);
+          if (document.body) observer.observe(document.body);
+        }
+
+        setTimeout(reportHeight, 120);
+      })();
     </script>
   </body>
 </html>

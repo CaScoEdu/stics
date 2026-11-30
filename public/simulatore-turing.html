@@ -1,596 +1,673 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini Turing Machine Simulator</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
-      --accent-soft: #dbeafe;
-      --head: #f59e0b;
-      --head-soft: #fef3c7;
-      --halt: #16a34a;
-      --halt-soft: #dcfce7;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Turing Machine Simulator</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --head: #f59e0b;
+        --head-soft: #fef3c7;
+        --halt: #16a34a;
+        --halt-soft: #dcfce7;
+      }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 14px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-    }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 14px;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+      }
 
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
 
-    .controls, .preset-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+      .controls,
+      .preset-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
 
-    select, input[type="text"], button {
-      font-family: inherit;
-      font-size: 13px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-    }
+      select,
+      input[type="text"],
+      button {
+        font-family: inherit;
+        font-size: 13px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+      }
 
-    input[type="text"] {
-      width: 115px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      letter-spacing: 1px;
-    }
+      input[type="text"] {
+        width: 115px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        letter-spacing: 1px;
+      }
 
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.15s;
-    }
-    button:hover:not(:disabled) { background: #f1f5f9; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    button.primary:hover:not(:disabled) { background: #1d4ed8; }
-    button.lang-btn {
-      padding: 5px 8px;
-      font-size: 12px;
-    }
-    button.lang-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.15s;
+      }
+      button:hover:not(:disabled) {
+        background: #f1f5f9;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      button.primary:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+      button.lang-btn {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      button.lang-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
 
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      background: #f1f5f9;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
+      .status-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        background: #f1f5f9;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
 
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-family: ui-monospace, monospace;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .badge.halt {
-      background: var(--halt-soft);
-      color: var(--halt);
-    }
+      .badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-family: ui-monospace, monospace;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .badge.halt {
+        background: var(--halt-soft);
+        color: var(--halt);
+      }
 
-    .tape-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 0;
-      overflow-x: auto;
-    }
+      .tape-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 0;
+        overflow-x: auto;
+      }
 
-    .tape {
-      display: flex;
-      gap: 4px;
-    }
+      .tape {
+        display: flex;
+        gap: 4px;
+      }
 
-    .cell {
-      width: 38px;
-      height: 42px;
-      border: 2px solid var(--border);
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 17px;
-      font-weight: 700;
-      background: #fff;
-      position: relative;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
-    }
+      .cell {
+        width: 38px;
+        height: 42px;
+        border: 2px solid var(--border);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 17px;
+        font-weight: 700;
+        background: #fff;
+        position: relative;
+        transition:
+          transform 0.15s,
+          border-color 0.15s,
+          background 0.15s;
+      }
 
-    .cell.active {
-      border-color: var(--head);
-      background: var(--head-soft);
-      transform: translateY(-2px);
-    }
+      .cell.active {
+        border-color: var(--head);
+        background: var(--head-soft);
+        transform: translateY(-2px);
+      }
 
-    .cell.active::before {
-      content: "▼";
-      position: absolute;
-      top: -16px;
-      font-size: 11px;
-      color: #d97706;
-    }
+      .cell.active::before {
+        content: "▼";
+        position: absolute;
+        top: -16px;
+        font-size: 11px;
+        color: #d97706;
+      }
 
-    .cell .blank {
-      color: #94a3b8;
-      font-weight: 400;
-    }
+      .cell .blank {
+        color: #94a3b8;
+        font-weight: 400;
+      }
 
-    .rules-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
+      .rules-box {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
 
-    .rules-header {
-      background: #f1f5f9;
-      padding: 6px 10px;
-      font-weight: 600;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: space-between;
-    }
+      .rules-header {
+        background: #f1f5f9;
+        padding: 6px 10px;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: space-between;
+      }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
 
-    th, td {
-      padding: 5px 8px;
-      text-align: center;
-      border-top: 1px solid #e2e8f0;
-    }
+      th,
+      td {
+        padding: 5px 8px;
+        text-align: center;
+        border-top: 1px solid #e2e8f0;
+      }
 
-    th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-family: system-ui, sans-serif;
-      font-weight: 600;
-    }
+      th {
+        background: #f8fafc;
+        color: var(--muted);
+        font-family: system-ui, sans-serif;
+        font-weight: 600;
+      }
 
-    tr.highlight {
-      background: var(--head-soft);
-      font-weight: 700;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="toolbar">
-      <div class="preset-group">
-        <label for="preset"><strong id="lblProgram">Programma:</strong></label>
-        <select id="preset">
-          <option value="invert"></option>
-          <option value="increment"></option>
-          <option value="parity"></option>
-        </select>
-        <input type="text" id="tapeInput" value="10110" maxlength="9" />
-        <button id="btnLoad"></button>
+      tr.highlight {
+        background: var(--head-soft);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="toolbar">
+        <div class="preset-group">
+          <label for="preset"
+            ><strong id="lblProgram">Programma:</strong></label
+          >
+          <select id="preset">
+            <option value="invert"></option>
+            <option value="increment"></option>
+            <option value="parity"></option>
+          </select>
+          <input type="text" id="tapeInput" value="10110" maxlength="9" />
+          <button id="btnLoad"></button>
+        </div>
+
+        <div class="controls">
+          <button id="btnStep" class="primary"></button>
+          <button id="btnRun"></button>
+          <button id="btnReset"></button>
+          <button id="btnLangIT" class="lang-btn">IT</button>
+          <button id="btnLangEN" class="lang-btn">EN</button>
+        </div>
       </div>
 
-      <div class="controls">
-        <button id="btnStep" class="primary"></button>
-        <button id="btnRun"></button>
-        <button id="btnReset"></button>
-        <button id="btnLangIT" class="lang-btn">IT</button>
-        <button id="btnLangEN" class="lang-btn">EN</button>
+      <div class="status-bar">
+        <span
+          ><span id="lblState">Stato corrente:</span>
+          <span id="stateBadge" class="badge">q0</span></span
+        >
+        <span
+          ><span id="lblRead">Simbolo letto:</span>
+          <strong id="readSymbol">1</strong></span
+        >
+        <span
+          ><span id="lblSteps">Passi:</span>
+          <strong id="stepCount">0</strong></span
+        >
+        <span id="msg" style="color: var(--muted); margin-left: auto"></span>
+      </div>
+
+      <div class="tape-wrapper">
+        <div class="tape" id="tape"></div>
+      </div>
+
+      <div class="rules-box">
+        <div class="rules-header">
+          <span id="lblRulesTitle"
+            >Tabella di transizione (Regole del programma)</span
+          >
+          <span id="programDesc"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th id="thState">Stato attuale</th>
+              <th id="thRead">Simbolo letto</th>
+              <th id="thWrite">Scrivi</th>
+              <th id="thMove">Sposta</th>
+              <th id="thNext">Nuovo stato</th>
+            </tr>
+          </thead>
+          <tbody id="rulesBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="status-bar">
-      <span><span id="lblState">Stato corrente:</span> <span id="stateBadge" class="badge">q0</span></span>
-      <span><span id="lblRead">Simbolo letto:</span> <strong id="readSymbol">1</strong></span>
-      <span><span id="lblSteps">Passi:</span> <strong id="stepCount">0</strong></span>
-      <span id="msg" style="color: var(--muted); margin-left: auto;"></span>
-    </div>
+    <script>
+      const BLANK = "_";
+      const TAPE_LEN = 13;
+      const START_POS = 2;
 
-    <div class="tape-wrapper">
-      <div class="tape" id="tape"></div>
-    </div>
-
-    <div class="rules-box">
-      <div class="rules-header">
-        <span id="lblRulesTitle">Tabella di transizione (Regole del programma)</span>
-        <span id="programDesc"></span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th id="thState">Stato attuale</th>
-            <th id="thRead">Simbolo letto</th>
-            <th id="thWrite">Scrivi</th>
-            <th id="thMove">Sposta</th>
-            <th id="thNext">Nuovo stato</th>
-          </tr>
-        </thead>
-        <tbody id="rulesBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <script>
-    const BLANK = "_";
-    const TAPE_LEN = 13;
-    const START_POS = 2;
-
-    const I18N = {
-      it: {
-        programLabel: "Programma:",
-        load: "Carica",
-        step: "Passo ⏭",
-        run: "Avvia ▶",
-        pause: "Pausa ⏸",
-        reset: "Reset ↺",
-        inputTitle: "Simboli ammessi: 0 e 1",
-        blankLabel: "␣ (bianco)",
-        stateLabel: "Stato corrente:",
-        readLabel: "Simbolo letto:",
-        stepsLabel: "Passi:",
-        readyMsg: 'Pronto. Premi "Passo" o "Avvia".',
-        noRuleMsg: "Nessuna regola trovata: arresto.",
-        haltMsg: "Elaborazione completata (stato HALT)!",
-        appliedRule: (r, b) => `Applicata regola (${r.state}, ${r.read === "_" ? b : r.read}) → (${r.write === "_" ? b : r.write}, ${r.move}, ${r.next})`,
-        rulesTitle: "Tabella di transizione (Regole del programma)",
-        thState: "Stato attuale",
-        thRead: "Simbolo letto",
-        thWrite: "Scrivi",
-        thMove: "Sposta",
-        thNext: "Nuovo stato",
-        moveR: "Destra (R)",
-        moveL: "Sinistra (L)",
-        moveS: "Ferma (S)",
-        programs: {
-          invert: {
-            name: "1. Inversione bit (NOT)",
-            desc: "Trasforma ogni 0 in 1 e ogni 1 in 0 fino al simbolo bianco (␣)"
+      const I18N = {
+        it: {
+          programLabel: "Programma:",
+          load: "Carica",
+          step: "Passo ⏭",
+          run: "Avvia ▶",
+          pause: "Pausa ⏸",
+          reset: "Reset ↺",
+          inputTitle: "Simboli ammessi: 0 e 1",
+          blankLabel: "␣ (bianco)",
+          stateLabel: "Stato corrente:",
+          readLabel: "Simbolo letto:",
+          stepsLabel: "Passi:",
+          readyMsg: 'Pronto. Premi "Passo" o "Avvia".',
+          noRuleMsg: "Nessuna regola trovata: arresto.",
+          haltMsg: "Elaborazione completata (stato HALT)!",
+          appliedRule: (r, b) =>
+            `Applicata regola (${r.state}, ${r.read === "_" ? b : r.read}) → (${r.write === "_" ? b : r.write}, ${r.move}, ${r.next})`,
+          rulesTitle: "Tabella di transizione (Regole del programma)",
+          thState: "Stato attuale",
+          thRead: "Simbolo letto",
+          thWrite: "Scrivi",
+          thMove: "Sposta",
+          thNext: "Nuovo stato",
+          moveR: "Destra (R)",
+          moveL: "Sinistra (L)",
+          moveS: "Ferma (S)",
+          programs: {
+            invert: {
+              name: "1. Inversione bit (NOT)",
+              desc: "Trasforma ogni 0 in 1 e ogni 1 in 0 fino al simbolo bianco (␣)",
+            },
+            increment: {
+              name: "2. Incremento binario (+1)",
+              desc: "Scorre a destra e somma 1 in binario (gestendo il riporto)",
+            },
+            parity: {
+              name: "3. Parità degli 1 (Pari=1, Dispari=0)",
+              desc: "Verifica se il numero di '1' è pari (scrive 1) o dispari (scrive 0)",
+            },
           },
-          increment: {
-            name: "2. Incremento binario (+1)",
-            desc: "Scorre a destra e somma 1 in binario (gestendo il riporto)"
+        },
+        en: {
+          programLabel: "Program:",
+          load: "Load",
+          step: "Step ⏭",
+          run: "Run ▶",
+          pause: "Pause ⏸",
+          reset: "Reset ↺",
+          inputTitle: "Allowed symbols: 0 and 1",
+          blankLabel: "␣ (blank)",
+          stateLabel: "Current state:",
+          readLabel: "Read symbol:",
+          stepsLabel: "Steps:",
+          readyMsg: 'Ready. Press "Step" or "Run".',
+          noRuleMsg: "No rule found: halting.",
+          haltMsg: "Computation finished (HALT state)!",
+          appliedRule: (r, b) =>
+            `Applied rule (${r.state}, ${r.read === "_" ? b : r.read}) → (${r.write === "_" ? b : r.write}, ${r.move}, ${r.next})`,
+          rulesTitle: "Transition Table (Program Rules)",
+          thState: "Current State",
+          thRead: "Read Symbol",
+          thWrite: "Write",
+          thMove: "Move",
+          thNext: "Next State",
+          moveR: "Right (R)",
+          moveL: "Left (L)",
+          moveS: "Stay (S)",
+          programs: {
+            invert: {
+              name: "1. Bitwise NOT (Invert)",
+              desc: "Flips each 0 to 1 and each 1 to 0 until a blank symbol (␣)",
+            },
+            increment: {
+              name: "2. Binary Increment (+1)",
+              desc: "Scans right and adds 1 in binary (handling carries)",
+            },
+            parity: {
+              name: "3. Parity of 1s (Even=1, Odd=0)",
+              desc: "Checks whether the count of '1's is even (writes 1) or odd (writes 0)",
+            },
           },
-          parity: {
-            name: "3. Parità degli 1 (Pari=1, Dispari=0)",
-            desc: "Verifica se il numero di '1' è pari (scrive 1) o dispari (scrive 0)"
-          }
+        },
+      };
+
+      const PROGRAMS = {
+        invert: {
+          defaultInput: "10110",
+          initialState: "q0",
+          rules: [
+            { state: "q0", read: "0", write: "1", move: "R", next: "q0" },
+            { state: "q0", read: "1", write: "0", move: "R", next: "q0" },
+            { state: "q0", read: "_", write: "_", move: "S", next: "HALT" },
+          ],
+        },
+        increment: {
+          defaultInput: "1011",
+          initialState: "q0",
+          rules: [
+            { state: "q0", read: "0", write: "0", move: "R", next: "q0" },
+            { state: "q0", read: "1", write: "1", move: "R", next: "q0" },
+            { state: "q0", read: "_", write: "_", move: "L", next: "q1" },
+            { state: "q1", read: "1", write: "0", move: "L", next: "q1" },
+            { state: "q1", read: "0", write: "1", move: "S", next: "HALT" },
+            { state: "q1", read: "_", write: "1", move: "S", next: "HALT" },
+          ],
+        },
+        parity: {
+          defaultInput: "1101",
+          initialState: "qEven",
+          rules: [
+            { state: "qEven", read: "0", write: "0", move: "R", next: "qEven" },
+            { state: "qEven", read: "1", write: "1", move: "R", next: "qOdd" },
+            { state: "qEven", read: "_", write: "1", move: "S", next: "HALT" },
+            { state: "qOdd", read: "0", write: "0", move: "R", next: "qOdd" },
+            { state: "qOdd", read: "1", write: "1", move: "R", next: "qEven" },
+            { state: "qOdd", read: "_", write: "0", move: "S", next: "HALT" },
+          ],
+        },
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "en" || q === "it") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("en")
+          ? "en"
+          : "it";
+      }
+
+      let lang = detectInitialLang();
+      let currentKey = "invert";
+      let tape = [];
+      let head = START_POS;
+      let state = "q0";
+      let steps = 0;
+      let timer = null;
+      let lastRule = null;
+      let statusType = "ready"; // ready | step | halt | norule
+
+      const presetEl = document.getElementById("preset");
+      const inputEl = document.getElementById("tapeInput");
+      const tapeEl = document.getElementById("tape");
+      const rulesBodyEl = document.getElementById("rulesBody");
+      const stateBadgeEl = document.getElementById("stateBadge");
+      const readSymbolEl = document.getElementById("readSymbol");
+      const stepCountEl = document.getElementById("stepCount");
+      const msgEl = document.getElementById("msg");
+      const descEl = document.getElementById("programDesc");
+      const btnLoad = document.getElementById("btnLoad");
+      const btnStep = document.getElementById("btnStep");
+      const btnRun = document.getElementById("btnRun");
+      const btnReset = document.getElementById("btnReset");
+      const btnLangIT = document.getElementById("btnLangIT");
+      const btnLangEN = document.getElementById("btnLangEN");
+
+      function stopAuto() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
         }
-      },
-      en: {
-        programLabel: "Program:",
-        load: "Load",
-        step: "Step ⏭",
-        run: "Run ▶",
-        pause: "Pause ⏸",
-        reset: "Reset ↺",
-        inputTitle: "Allowed symbols: 0 and 1",
-        blankLabel: "␣ (blank)",
-        stateLabel: "Current state:",
-        readLabel: "Read symbol:",
-        stepsLabel: "Steps:",
-        readyMsg: 'Ready. Press "Step" or "Run".',
-        noRuleMsg: "No rule found: halting.",
-        haltMsg: "Computation finished (HALT state)!",
-        appliedRule: (r, b) => `Applied rule (${r.state}, ${r.read === "_" ? b : r.read}) → (${r.write === "_" ? b : r.write}, ${r.move}, ${r.next})`,
-        rulesTitle: "Transition Table (Program Rules)",
-        thState: "Current State",
-        thRead: "Read Symbol",
-        thWrite: "Write",
-        thMove: "Move",
-        thNext: "Next State",
-        moveR: "Right (R)",
-        moveL: "Left (L)",
-        moveS: "Stay (S)",
-        programs: {
-          invert: {
-            name: "1. Bitwise NOT (Invert)",
-            desc: "Flips each 0 to 1 and each 1 to 0 until a blank symbol (␣)"
-          },
-          increment: {
-            name: "2. Binary Increment (+1)",
-            desc: "Scans right and adds 1 in binary (handling carries)"
-          },
-          parity: {
-            name: "3. Parity of 1s (Even=1, Odd=0)",
-            desc: "Checks whether the count of '1's is even (writes 1) or odd (writes 0)"
-          }
-        }
+        btnRun.textContent = I18N[lang].run;
       }
-    };
 
-    const PROGRAMS = {
-      invert: {
-        defaultInput: "10110",
-        initialState: "q0",
-        rules: [
-          { state: "q0", read: "0", write: "1", move: "R", next: "q0" },
-          { state: "q0", read: "1", write: "0", move: "R", next: "q0" },
-          { state: "q0", read: "_", write: "_", move: "S", next: "HALT" }
-        ]
-      },
-      increment: {
-        defaultInput: "1011",
-        initialState: "q0",
-        rules: [
-          { state: "q0", read: "0", write: "0", move: "R", next: "q0" },
-          { state: "q0", read: "1", write: "1", move: "R", next: "q0" },
-          { state: "q0", read: "_", write: "_", move: "L", next: "q1" },
-          { state: "q1", read: "1", write: "0", move: "L", next: "q1" },
-          { state: "q1", read: "0", write: "1", move: "S", next: "HALT" },
-          { state: "q1", read: "_", write: "1", move: "S", next: "HALT" }
-        ]
-      },
-      parity: {
-        defaultInput: "1101",
-        initialState: "qEven",
-        rules: [
-          { state: "qEven", read: "0", write: "0", move: "R", next: "qEven" },
-          { state: "qEven", read: "1", write: "1", move: "R", next: "qOdd" },
-          { state: "qEven", read: "_", write: "1", move: "S", next: "HALT" },
-          { state: "qOdd", read: "0", write: "0", move: "R", next: "qOdd" },
-          { state: "qOdd", read: "1", write: "1", move: "R", next: "qEven" },
-          { state: "qOdd", read: "_", write: "0", move: "S", next: "HALT" }
-        ]
+      function applyStaticTranslations() {
+        const t = I18N[lang];
+        document.documentElement.lang = lang;
+        document.getElementById("lblProgram").textContent = t.programLabel;
+        inputEl.title = t.inputTitle;
+        btnLoad.textContent = t.load;
+        btnStep.textContent = t.step;
+        btnRun.textContent = timer ? t.pause : t.run;
+        btnReset.textContent = t.reset;
+        btnLangIT.className = "lang-btn" + (lang === "it" ? " active" : "");
+        btnLangEN.className = "lang-btn" + (lang === "en" ? " active" : "");
+
+        document.getElementById("lblState").textContent = t.stateLabel;
+        document.getElementById("lblRead").textContent = t.readLabel;
+        document.getElementById("lblSteps").textContent = t.stepsLabel;
+        document.getElementById("lblRulesTitle").textContent = t.rulesTitle;
+        document.getElementById("thState").textContent = t.thState;
+        document.getElementById("thRead").textContent = t.thRead;
+        document.getElementById("thWrite").textContent = t.thWrite;
+        document.getElementById("thMove").textContent = t.thMove;
+        document.getElementById("thNext").textContent = t.thNext;
+
+        Array.from(presetEl.options).forEach((opt) => {
+          opt.textContent = t.programs[opt.value].name;
+        });
+        descEl.textContent = t.programs[currentKey].desc;
+
+        if (statusType === "ready") msgEl.textContent = t.readyMsg;
+        else if (statusType === "halt") msgEl.textContent = t.haltMsg;
+        else if (statusType === "norule") msgEl.textContent = t.noRuleMsg;
+        else if (statusType === "step" && lastRule)
+          msgEl.textContent = t.appliedRule(lastRule, "␣");
       }
-    };
 
-    function detectInitialLang() {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "it") return q;
-      return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "it";
-    }
-
-    let lang = detectInitialLang();
-    let currentKey = "invert";
-    let tape = [];
-    let head = START_POS;
-    let state = "q0";
-    let steps = 0;
-    let timer = null;
-    let lastRule = null;
-    let statusType = "ready"; // ready | step | halt | norule
-
-    const presetEl = document.getElementById("preset");
-    const inputEl = document.getElementById("tapeInput");
-    const tapeEl = document.getElementById("tape");
-    const rulesBodyEl = document.getElementById("rulesBody");
-    const stateBadgeEl = document.getElementById("stateBadge");
-    const readSymbolEl = document.getElementById("readSymbol");
-    const stepCountEl = document.getElementById("stepCount");
-    const msgEl = document.getElementById("msg");
-    const descEl = document.getElementById("programDesc");
-    const btnLoad = document.getElementById("btnLoad");
-    const btnStep = document.getElementById("btnStep");
-    const btnRun = document.getElementById("btnRun");
-    const btnReset = document.getElementById("btnReset");
-    const btnLangIT = document.getElementById("btnLangIT");
-    const btnLangEN = document.getElementById("btnLangEN");
-
-    function stopAuto() {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-      btnRun.textContent = I18N[lang].run;
-    }
-
-    function applyStaticTranslations() {
-      const t = I18N[lang];
-      document.documentElement.lang = lang;
-      document.getElementById("lblProgram").textContent = t.programLabel;
-      inputEl.title = t.inputTitle;
-      btnLoad.textContent = t.load;
-      btnStep.textContent = t.step;
-      btnRun.textContent = timer ? t.pause : t.run;
-      btnReset.textContent = t.reset;
-      btnLangIT.className = "lang-btn" + (lang === "it" ? " active" : "");
-      btnLangEN.className = "lang-btn" + (lang === "en" ? " active" : "");
-
-      document.getElementById("lblState").textContent = t.stateLabel;
-      document.getElementById("lblRead").textContent = t.readLabel;
-      document.getElementById("lblSteps").textContent = t.stepsLabel;
-      document.getElementById("lblRulesTitle").textContent = t.rulesTitle;
-      document.getElementById("thState").textContent = t.thState;
-      document.getElementById("thRead").textContent = t.thRead;
-      document.getElementById("thWrite").textContent = t.thWrite;
-      document.getElementById("thMove").textContent = t.thMove;
-      document.getElementById("thNext").textContent = t.thNext;
-
-      Array.from(presetEl.options).forEach(opt => {
-        opt.textContent = t.programs[opt.value].name;
-      });
-      descEl.textContent = t.programs[currentKey].desc;
-
-      if (statusType === "ready") msgEl.textContent = t.readyMsg;
-      else if (statusType === "halt") msgEl.textContent = t.haltMsg;
-      else if (statusType === "norule") msgEl.textContent = t.noRuleMsg;
-      else if (statusType === "step" && lastRule) msgEl.textContent = t.appliedRule(lastRule, "␣");
-    }
-
-    function setLanguage(newLang) {
-      lang = newLang;
-      applyStaticTranslations();
-      render();
-    }
-
-    function initMachine(keepInput = false) {
-      stopAuto();
-      const prog = PROGRAMS[currentKey];
-      if (!keepInput) {
-        inputEl.value = prog.defaultInput;
-      }
-      const clean = inputEl.value.replace(/[^01]/g, "") || "0";
-      inputEl.value = clean;
-
-      tape = Array(TAPE_LEN).fill(BLANK);
-      for (let i = 0; i < clean.length && START_POS + i < TAPE_LEN; i++) {
-        tape[START_POS + i] = clean[i];
-      }
-      head = START_POS;
-      state = prog.initialState;
-      steps = 0;
-      lastRule = null;
-      statusType = "ready";
-      btnStep.disabled = false;
-      btnRun.disabled = false;
-      applyStaticTranslations();
-      render();
-    }
-
-    function findRule() {
-      const prog = PROGRAMS[currentKey];
-      const sym = tape[head];
-      return prog.rules.find(r => r.state === state && r.read === sym);
-    }
-
-    function step() {
-      if (state === "HALT") return;
-      const rule = findRule();
-      if (!rule) {
-        state = "HALT";
-        statusType = "norule";
-        stopAuto();
+      function setLanguage(newLang) {
+        lang = newLang;
         applyStaticTranslations();
         render();
-        return;
       }
 
-      tape[head] = rule.write;
-      if (rule.move === "R" && head < TAPE_LEN - 1) head++;
-      if (rule.move === "L" && head > 0) head--;
-      state = rule.next;
-      steps++;
-      lastRule = rule;
-
-      if (state === "HALT") {
-        statusType = "halt";
+      function initMachine(keepInput = false) {
         stopAuto();
-        btnStep.disabled = true;
-        btnRun.disabled = true;
-      } else {
-        statusType = "step";
-      }
-      applyStaticTranslations();
-      render();
-    }
-
-    function render() {
-      const t = I18N[lang];
-      tapeEl.innerHTML = "";
-      tape.forEach((sym, idx) => {
-        const div = document.createElement("div");
-        div.className = "cell" + (idx === head ? " active" : "");
-        if (sym === BLANK) {
-          div.innerHTML = `<span class="blank">␣</span>`;
-        } else {
-          div.textContent = sym;
+        const prog = PROGRAMS[currentKey];
+        if (!keepInput) {
+          inputEl.value = prog.defaultInput;
         }
-        tapeEl.appendChild(div);
-      });
+        const clean = inputEl.value.replace(/[^01]/g, "") || "0";
+        inputEl.value = clean;
 
-      const currentSym = tape[head];
-      stateBadgeEl.textContent = state;
-      stateBadgeEl.className = "badge" + (state === "HALT" ? " halt" : "");
-      readSymbolEl.textContent = currentSym === BLANK ? t.blankLabel : currentSym;
-      stepCountEl.textContent = steps;
+        tape = Array(TAPE_LEN).fill(BLANK);
+        for (let i = 0; i < clean.length && START_POS + i < TAPE_LEN; i++) {
+          tape[START_POS + i] = clean[i];
+        }
+        head = START_POS;
+        state = prog.initialState;
+        steps = 0;
+        lastRule = null;
+        statusType = "ready";
+        btnStep.disabled = false;
+        btnRun.disabled = false;
+        applyStaticTranslations();
+        render();
+      }
 
-      const prog = PROGRAMS[currentKey];
-      const nextRule = state === "HALT" ? null : findRule();
-      rulesBodyEl.innerHTML = "";
-      prog.rules.forEach(r => {
-        const tr = document.createElement("tr");
-        if (nextRule === r) tr.className = "highlight";
-        const moveLabel = r.move === "R" ? t.moveR : r.move === "L" ? t.moveL : t.moveS;
-        tr.innerHTML = `
+      function findRule() {
+        const prog = PROGRAMS[currentKey];
+        const sym = tape[head];
+        return prog.rules.find((r) => r.state === state && r.read === sym);
+      }
+
+      function step() {
+        if (state === "HALT") return;
+        const rule = findRule();
+        if (!rule) {
+          state = "HALT";
+          statusType = "norule";
+          stopAuto();
+          applyStaticTranslations();
+          render();
+          return;
+        }
+
+        tape[head] = rule.write;
+        if (rule.move === "R" && head < TAPE_LEN - 1) head++;
+        if (rule.move === "L" && head > 0) head--;
+        state = rule.next;
+        steps++;
+        lastRule = rule;
+
+        if (state === "HALT") {
+          statusType = "halt";
+          stopAuto();
+          btnStep.disabled = true;
+          btnRun.disabled = true;
+        } else {
+          statusType = "step";
+        }
+        applyStaticTranslations();
+        render();
+      }
+
+      function render() {
+        const t = I18N[lang];
+        tapeEl.innerHTML = "";
+        tape.forEach((sym, idx) => {
+          const div = document.createElement("div");
+          div.className = "cell" + (idx === head ? " active" : "");
+          if (sym === BLANK) {
+            div.innerHTML = `<span class="blank">␣</span>`;
+          } else {
+            div.textContent = sym;
+          }
+          tapeEl.appendChild(div);
+        });
+
+        const currentSym = tape[head];
+        stateBadgeEl.textContent = state;
+        stateBadgeEl.className = "badge" + (state === "HALT" ? " halt" : "");
+        readSymbolEl.textContent =
+          currentSym === BLANK ? t.blankLabel : currentSym;
+        stepCountEl.textContent = steps;
+
+        const prog = PROGRAMS[currentKey];
+        const nextRule = state === "HALT" ? null : findRule();
+        rulesBodyEl.innerHTML = "";
+        prog.rules.forEach((r) => {
+          const tr = document.createElement("tr");
+          if (nextRule === r) tr.className = "highlight";
+          const moveLabel =
+            r.move === "R" ? t.moveR : r.move === "L" ? t.moveL : t.moveS;
+          tr.innerHTML = `
           <td>${r.state}</td>
           <td>${r.read === "_" ? "␣" : r.read}</td>
           <td>${r.write === "_" ? "␣" : r.write}</td>
           <td>${moveLabel}</td>
           <td><strong>${r.next}</strong></td>
         `;
-        rulesBodyEl.appendChild(tr);
-      });
-    }
-
-    presetEl.addEventListener("change", () => {
-      currentKey = presetEl.value;
-      initMachine(false);
-    });
-
-    btnLoad.addEventListener("click", () => initMachine(true));
-    btnReset.addEventListener("click", () => initMachine(true));
-    btnStep.addEventListener("click", step);
-
-    btnRun.addEventListener("click", () => {
-      if (timer) {
-        stopAuto();
-      } else {
-        btnRun.textContent = I18N[lang].pause;
-        timer = setInterval(step, 550);
+          rulesBodyEl.appendChild(tr);
+        });
       }
-    });
 
-    btnLangIT.addEventListener("click", () => setLanguage("it"));
-    btnLangEN.addEventListener("click", () => setLanguage("en"));
+      presetEl.addEventListener("change", () => {
+        currentKey = presetEl.value;
+        initMachine(false);
+      });
 
-    initMachine(false);
-  </script>
-</body>
+      btnLoad.addEventListener("click", () => initMachine(true));
+      btnReset.addEventListener("click", () => initMachine(true));
+      btnStep.addEventListener("click", step);
+
+      btnRun.addEventListener("click", () => {
+        if (timer) {
+          stopAuto();
+        } else {
+          btnRun.textContent = I18N[lang].pause;
+          timer = setInterval(step, 550);
+        }
+      });
+
+      btnLangIT.addEventListener("click", () => setLanguage("it"));
+      btnLangEN.addEventListener("click", () => setLanguage("en"));
+
+      initMachine(false);
+    </script>
+    <script>
+      (function () {
+        let lastSentHeight = 0;
+
+        function reportHeight() {
+          const docHeight = document.documentElement
+            ? document.documentElement.scrollHeight
+            : 0;
+          const bodyHeight = document.body ? document.body.scrollHeight : 0;
+          const height = Math.max(docHeight, bodyHeight);
+
+          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
+            lastSentHeight = height;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { type: "SIMULATOR_RESIZE", height },
+                "*",
+              );
+            }
+          }
+        }
+
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(reportHeight);
+          if (document.documentElement)
+            observer.observe(document.documentElement);
+          if (document.body) observer.observe(document.body);
+        }
+
+        setTimeout(reportHeight, 120);
+      })();
+    </script>
+  </body>
 </html>

@@ -1,280 +1,351 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Produttore-Consumatore</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
-            background-color: #f5f5f5;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        box-sizing: border-box;
+        background-color: #f5f5f5;
+      }
 
-        #top-bar {
-            width: 80%;
-            max-width: 1200px;
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 14px;
-        }
+      #top-bar {
+        width: 80%;
+        max-width: 1200px;
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 14px;
+      }
 
-        .lang-switch {
-            display: inline-flex;
-            border: 1px solid #333;
-            border-radius: 6px;
-            overflow: hidden;
-            background: #fff;
-        }
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid #333;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+      }
 
-        .lang-btn {
-            padding: 6px 12px;
-            font-size: 12px;
-            font-weight: bold;
-            border: none;
-            background: transparent;
-            color: #222;
-            cursor: pointer;
-        }
+      .lang-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: bold;
+        border: none;
+        background: transparent;
+        color: #222;
+        cursor: pointer;
+      }
 
-        .lang-btn.active {
-            background-color: #222;
-            color: #fff;
-        }
+      .lang-btn.active {
+        background-color: #222;
+        color: #fff;
+      }
 
+      #container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        width: 80%;
+        max-width: 1200px;
+      }
+
+      #producer,
+      #buffer,
+      #consumer {
+        padding: 20px;
+        border: 2px solid #333;
+        border-radius: 10px;
+        text-align: center;
+        background-color: #ffffff;
+      }
+
+      h2 {
+        margin-bottom: 10px;
+      }
+
+      #MESSAGE_BOX {
+        padding: 20px;
+        border: 1px solid #333;
+        border-radius: 5px;
+        background-color: #eee;
+        margin: 20px 0;
+        font-size: 18px;
+      }
+
+      .semaphore {
+        padding: 10px 20px;
+        margin: 10px 0;
+        border-radius: 20px;
+        color: white;
+        font-weight: bold;
+      }
+
+      .semaphore.green {
+        background-color: green;
+      }
+
+      .semaphore.red {
+        background-color: red;
+      }
+
+      button.action-btn {
+        margin-top: 10px;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+      }
+
+      button.action-btn:disabled {
+        background-color: #aaa;
+        cursor: not-allowed;
+      }
+
+      p {
+        font-size: 18px;
+      }
+
+      @media (max-width: 820px) {
+        #top-bar,
         #container {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            width: 80%;
-            max-width: 1200px;
+          width: 100%;
         }
-
-        #producer, #buffer, #consumer {
-            padding: 20px;
-            border: 2px solid #333;
-            border-radius: 10px;
-            text-align: center;
-            background-color: #ffffff;
+        #container {
+          grid-template-columns: 1fr;
         }
-
-        h2 {
-            margin-bottom: 10px;
-        }
-
-        #MESSAGE_BOX {
-            padding: 20px;
-            border: 1px solid #333;
-            border-radius: 5px;
-            background-color: #eee;
-            margin: 20px 0;
-            font-size: 18px;
-        }
-
-        .semaphore {
-            padding: 10px 20px;
-            margin: 10px 0;
-            border-radius: 20px;
-            color: white;
-            font-weight: bold;
-        }
-
-        .semaphore.green {
-            background-color: green;
-        }
-
-        .semaphore.red {
-            background-color: red;
-        }
-
-        button.action-btn {
-            margin-top: 10px;
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-        }
-
-        button.action-btn:disabled {
-            background-color: #aaa;
-            cursor: not-allowed;
-        }
-
-        p {
-            font-size: 18px;
-        }
-
-        @media (max-width: 820px) {
-            #top-bar, #container {
-                width: 100%;
-            }
-            #container {
-                grid-template-columns: 1fr;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div id="top-bar">
-        <div class="lang-switch" role="group" aria-label="Language selector">
-            <button type="button" id="btn-lang-it" class="lang-btn" onclick="setLanguage('it')">IT</button>
-            <button type="button" id="btn-lang-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
-        </div>
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button
+          type="button"
+          id="btn-lang-it"
+          class="lang-btn"
+          onclick="setLanguage('it')"
+        >
+          IT
+        </button>
+        <button
+          type="button"
+          id="btn-lang-en"
+          class="lang-btn"
+          onclick="setLanguage('en')"
+        >
+          EN
+        </button>
+      </div>
     </div>
 
     <div id="container">
-        <!-- Produttore -->
-        <div id="producer">
-            <h2 id="producer-title">Produttore</h2>
-            <p id="WAIT_PRELEVATO">WAIT(PRELEVATO)</p>
-            <div class="semaphore" id="SEMAPHORE_PRELEVATO">PRELEVATO</div>
-            <button id="PRODUCE_BTN" class="action-btn">Genera Messaggio</button>
-        </div>
-        
-        <!-- Buffer -->
-        <div id="buffer">
-            <h2 id="buffer-title">Buffer</h2>
-            <div id="MESSAGE_BOX">Vuoto</div>
-        </div>
-        
-        <!-- Consumatore -->
-        <div id="consumer">
-            <h2 id="consumer-title">Consumatore</h2>
-            <p id="WAIT_DEPOSITATO">WAIT(DEPOSITATO)</p>
-            <div class="semaphore" id="SEMAPHORE_DEPOSITATO">DEPOSITATO</div>
-            <button id="CONSUME_BTN" class="action-btn" disabled>Consuma Messaggio</button>
-        </div>
+      <!-- Produttore -->
+      <div id="producer">
+        <h2 id="producer-title">Produttore</h2>
+        <p id="WAIT_PRELEVATO">WAIT(PRELEVATO)</p>
+        <div class="semaphore" id="SEMAPHORE_PRELEVATO">PRELEVATO</div>
+        <button id="PRODUCE_BTN" class="action-btn">Genera Messaggio</button>
+      </div>
+
+      <!-- Buffer -->
+      <div id="buffer">
+        <h2 id="buffer-title">Buffer</h2>
+        <div id="MESSAGE_BOX">Vuoto</div>
+      </div>
+
+      <!-- Consumatore -->
+      <div id="consumer">
+        <h2 id="consumer-title">Consumatore</h2>
+        <p id="WAIT_DEPOSITATO">WAIT(DEPOSITATO)</p>
+        <div class="semaphore" id="SEMAPHORE_DEPOSITATO">DEPOSITATO</div>
+        <button id="CONSUME_BTN" class="action-btn" disabled>
+          Consuma Messaggio
+        </button>
+      </div>
     </div>
 
     <script>
-        const I18N = {
-            it: {
-                docTitle: "Produttore-Consumatore",
-                producerTitle: "Produttore",
-                waitConsumed: "WAIT(PRELEVATO)",
-                semConsumed: "PRELEVATO",
-                produceBtn: "Genera Messaggio",
-                bufferTitle: "Buffer",
-                empty: "Vuoto",
-                message: "Messaggio",
-                consumerTitle: "Consumatore",
-                waitDeposited: "WAIT(DEPOSITATO)",
-                semDeposited: "DEPOSITATO",
-                consumeBtn: "Consuma Messaggio"
-            },
-            en: {
-                docTitle: "Producer-Consumer",
-                producerTitle: "Producer",
-                waitConsumed: "WAIT(CONSUMED)",
-                semConsumed: "CONSUMED",
-                produceBtn: "Produce Message",
-                bufferTitle: "Buffer",
-                empty: "Empty",
-                message: "Message",
-                consumerTitle: "Consumer",
-                waitDeposited: "WAIT(DEPOSITED)",
-                semDeposited: "DEPOSITED",
-                consumeBtn: "Consume Message"
-            }
-        };
+      const I18N = {
+        it: {
+          docTitle: "Produttore-Consumatore",
+          producerTitle: "Produttore",
+          waitConsumed: "WAIT(PRELEVATO)",
+          semConsumed: "PRELEVATO",
+          produceBtn: "Genera Messaggio",
+          bufferTitle: "Buffer",
+          empty: "Vuoto",
+          message: "Messaggio",
+          consumerTitle: "Consumatore",
+          waitDeposited: "WAIT(DEPOSITATO)",
+          semDeposited: "DEPOSITATO",
+          consumeBtn: "Consuma Messaggio",
+        },
+        en: {
+          docTitle: "Producer-Consumer",
+          producerTitle: "Producer",
+          waitConsumed: "WAIT(CONSUMED)",
+          semConsumed: "CONSUMED",
+          produceBtn: "Produce Message",
+          bufferTitle: "Buffer",
+          empty: "Empty",
+          message: "Message",
+          consumerTitle: "Consumer",
+          waitDeposited: "WAIT(DEPOSITED)",
+          semDeposited: "DEPOSITED",
+          consumeBtn: "Consume Message",
+        },
+      };
 
-        function detectInitialLang() {
-            const q = new URLSearchParams(window.location.search).get("lang");
-            if (q === "it" || q === "en") return q;
-            return navigator.language && navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
-        }
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
+      }
 
-        let currentLang = detectInitialLang();
-        const PRODUCE_BTN = document.getElementById("PRODUCE_BTN");
-        const CONSUME_BTN = document.getElementById("CONSUME_BTN");
-        const MESSAGE_BOX = document.getElementById("MESSAGE_BOX");
+      let currentLang = detectInitialLang();
+      const PRODUCE_BTN = document.getElementById("PRODUCE_BTN");
+      const CONSUME_BTN = document.getElementById("CONSUME_BTN");
+      const MESSAGE_BOX = document.getElementById("MESSAGE_BOX");
 
-        const SEMAPHORE_PRELEVATO = document.getElementById("SEMAPHORE_PRELEVATO");
-        const SEMAPHORE_DEPOSITATO = document.getElementById("SEMAPHORE_DEPOSITATO");
-        const WAIT_PRELEVATO = document.getElementById("WAIT_PRELEVATO");
-        const WAIT_DEPOSITATO = document.getElementById("WAIT_DEPOSITATO");
+      const SEMAPHORE_PRELEVATO = document.getElementById(
+        "SEMAPHORE_PRELEVATO",
+      );
+      const SEMAPHORE_DEPOSITATO = document.getElementById(
+        "SEMAPHORE_DEPOSITATO",
+      );
+      const WAIT_PRELEVATO = document.getElementById("WAIT_PRELEVATO");
+      const WAIT_DEPOSITATO = document.getElementById("WAIT_DEPOSITATO");
 
-        let BUFFER = null; // Buffer con un solo spazio
-        let PRELEVATO = true; // Semaforo PRELEVATO
-        let DEPOSITATO = false; // Semaforo DEPOSITATO
+      let BUFFER = null; // Buffer con un solo spazio
+      let PRELEVATO = true; // Semaforo PRELEVATO
+      let DEPOSITATO = false; // Semaforo DEPOSITATO
 
-        function t() {
-            return I18N[currentLang];
-        }
+      function t() {
+        return I18N[currentLang];
+      }
 
-        function applyLanguage() {
-            const tr = t();
-            document.documentElement.lang = currentLang;
-            document.title = tr.docTitle;
+      function applyLanguage() {
+        const tr = t();
+        document.documentElement.lang = currentLang;
+        document.title = tr.docTitle;
 
-            document.getElementById("producer-title").textContent = tr.producerTitle;
-            WAIT_PRELEVATO.textContent = tr.waitConsumed;
-            SEMAPHORE_PRELEVATO.textContent = tr.semConsumed;
-            PRODUCE_BTN.textContent = tr.produceBtn;
+        document.getElementById("producer-title").textContent =
+          tr.producerTitle;
+        WAIT_PRELEVATO.textContent = tr.waitConsumed;
+        SEMAPHORE_PRELEVATO.textContent = tr.semConsumed;
+        PRODUCE_BTN.textContent = tr.produceBtn;
 
-            document.getElementById("buffer-title").textContent = tr.bufferTitle;
-            MESSAGE_BOX.textContent = BUFFER !== null ? tr.message : tr.empty;
+        document.getElementById("buffer-title").textContent = tr.bufferTitle;
+        MESSAGE_BOX.textContent = BUFFER !== null ? tr.message : tr.empty;
 
-            document.getElementById("consumer-title").textContent = tr.consumerTitle;
-            WAIT_DEPOSITATO.textContent = tr.waitDeposited;
-            SEMAPHORE_DEPOSITATO.textContent = tr.semDeposited;
-            CONSUME_BTN.textContent = tr.consumeBtn;
+        document.getElementById("consumer-title").textContent =
+          tr.consumerTitle;
+        WAIT_DEPOSITATO.textContent = tr.waitDeposited;
+        SEMAPHORE_DEPOSITATO.textContent = tr.semDeposited;
+        CONSUME_BTN.textContent = tr.consumeBtn;
 
-            document.getElementById("btn-lang-it").classList.toggle("active", currentLang === "it");
-            document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
-        }
+        document
+          .getElementById("btn-lang-it")
+          .classList.toggle("active", currentLang === "it");
+        document
+          .getElementById("btn-lang-en")
+          .classList.toggle("active", currentLang === "en");
+      }
 
-        function setLanguage(lang) {
-            if (lang !== "it" && lang !== "en") return;
-            currentLang = lang;
-            applyLanguage();
-            updateColors();
-        }
-
-        function updateColors() {
-            SEMAPHORE_PRELEVATO.className = PRELEVATO ? "semaphore green" : "semaphore red";
-            SEMAPHORE_DEPOSITATO.className = DEPOSITATO ? "semaphore green" : "semaphore red";
-
-            WAIT_PRELEVATO.style.color = PRELEVATO ? "black" : "red";
-            WAIT_DEPOSITATO.style.color = DEPOSITATO ? "black" : "red";
-        }
-
-        PRODUCE_BTN.addEventListener("click", () => {
-            if (PRELEVATO) {
-                BUFFER = "Messaggio";
-                MESSAGE_BOX.textContent = t().message;
-                PRELEVATO = false;
-                DEPOSITATO = true;
-                PRODUCE_BTN.disabled = true;
-                CONSUME_BTN.disabled = false;
-                updateColors();
-            }
-        });
-
-        CONSUME_BTN.addEventListener("click", () => {
-            if (DEPOSITATO) {
-                BUFFER = null;
-                MESSAGE_BOX.textContent = t().empty;
-                PRELEVATO = true;
-                DEPOSITATO = false;
-                PRODUCE_BTN.disabled = false;
-                CONSUME_BTN.disabled = true;
-                updateColors();
-            }
-        });
-
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        currentLang = lang;
         applyLanguage();
         updateColors();
+      }
+
+      function updateColors() {
+        SEMAPHORE_PRELEVATO.className = PRELEVATO
+          ? "semaphore green"
+          : "semaphore red";
+        SEMAPHORE_DEPOSITATO.className = DEPOSITATO
+          ? "semaphore green"
+          : "semaphore red";
+
+        WAIT_PRELEVATO.style.color = PRELEVATO ? "black" : "red";
+        WAIT_DEPOSITATO.style.color = DEPOSITATO ? "black" : "red";
+      }
+
+      PRODUCE_BTN.addEventListener("click", () => {
+        if (PRELEVATO) {
+          BUFFER = "Messaggio";
+          MESSAGE_BOX.textContent = t().message;
+          PRELEVATO = false;
+          DEPOSITATO = true;
+          PRODUCE_BTN.disabled = true;
+          CONSUME_BTN.disabled = false;
+          updateColors();
+        }
+      });
+
+      CONSUME_BTN.addEventListener("click", () => {
+        if (DEPOSITATO) {
+          BUFFER = null;
+          MESSAGE_BOX.textContent = t().empty;
+          PRELEVATO = true;
+          DEPOSITATO = false;
+          PRODUCE_BTN.disabled = false;
+          CONSUME_BTN.disabled = true;
+          updateColors();
+        }
+      });
+
+      applyLanguage();
+      updateColors();
     </script>
-</body>
+    <script>
+      (function () {
+        let lastSentHeight = 0;
+
+        function reportHeight() {
+          const docHeight = document.documentElement
+            ? document.documentElement.scrollHeight
+            : 0;
+          const bodyHeight = document.body ? document.body.scrollHeight : 0;
+          const height = Math.max(docHeight, bodyHeight);
+
+          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
+            lastSentHeight = height;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { type: "SIMULATOR_RESIZE", height },
+                "*",
+              );
+            }
+          }
+        }
+
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(reportHeight);
+          if (document.documentElement)
+            observer.observe(document.documentElement);
+          if (document.body) observer.observe(document.body);
+        }
+
+        setTimeout(reportHeight, 120);
+      })();
+    </script>
+  </body>
 </html>

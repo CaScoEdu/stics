@@ -1,798 +1,1180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dining Philosophers Problem — Concurrent Simulation</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dining Philosophers Problem — Concurrent Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      .font-mono-code {
+        font-family: "JetBrains Mono", monospace;
+      }
 
-    /* Transizioni fluide per elementi SVG */
-    .phil-group {
-      cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .phil-group:hover .phil-halo {
-      opacity: 0.35;
-    }
-    .phil-circle {
-      transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.25s ease;
-    }
-    .fork-group {
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .fork-shape {
-      transition: fill 0.25s ease, stroke 0.25s ease;
-    }
-
-    /* Animazione pulsazione quando il filosofo sta mangiando */
-    @keyframes eatPulse {
-      0%, 100% {
-        transform: scale(1);
+      /* Transizioni fluide per elementi SVG */
+      .phil-group {
+        cursor: pointer;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .phil-group:hover .phil-halo {
         opacity: 0.35;
       }
-      50% {
-        transform: scale(1.16);
-        opacity: 0.7;
+      .phil-circle {
+        transition:
+          fill 0.3s ease,
+          stroke 0.3s ease,
+          stroke-width 0.25s ease;
       }
-    }
-    .eating-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: eatPulse 1.3s ease-in-out infinite;
-    }
-
-    /* Animazione allarme deadlock */
-    @keyframes deadlockPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+      .fork-group {
+        transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
-      50% {
-        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+      .fork-shape {
+        transition:
+          fill 0.25s ease,
+          stroke 0.25s ease;
       }
-    }
-    .deadlock-banner {
-      animation: deadlockPulse 1.6s infinite;
-    }
 
-    /* Scrollbar discreta per il log */
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    .dark .custom-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
-    }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+      /* Animazione pulsazione quando il filosofo sta mangiando */
+      @keyframes eatPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.35;
+        }
+        50% {
+          transform: scale(1.16);
+          opacity: 0.7;
+        }
+      }
+      .eating-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: eatPulse 1.3s ease-in-out infinite;
+      }
 
-  <!-- Header Didattico -->
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-          5F
-        </div>
-        <div>
-          <h1 id="header-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Il Problema dei 5 Filosofi a Cena
-          </h1>
-          <p id="header-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Simulatore interattivo di concorrenza, mutua esclusione, deadlock e starvation (E. W. Dijkstra, 1965)
-          </p>
-        </div>
-      </div>
+      /* Animazione allarme deadlock */
+      @keyframes deadlockPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+        }
+        50% {
+          box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+      }
+      .deadlock-banner {
+        animation: deadlockPulse 1.6s infinite;
+      }
 
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Legenda compatta stati -->
-        <div id="legend-badges" class="flex flex-wrap items-center gap-2 text-xs font-medium"></div>
-
-        <!-- Selettore lingua -->
-        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-          <button type="button" id="btn-lang-it" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">IT</button>
-          <button type="button" id="btn-lang-en" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">EN</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-    <!-- Banner Alert Deadlock (visibile solo in stallo) -->
-    <div id="deadlock-alert" class="hidden mb-5 rounded-2xl bg-rose-600 text-white p-4 shadow-lg deadlock-banner flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <svg class="w-6 h-6 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-        </svg>
-        <div>
-          <h2 id="deadlock-title" class="font-bold text-base">DEADLOCK RILEVATO — Stallo Circolare!</h2>
-          <p id="deadlock-desc" class="text-sm text-rose-100">
-            Tutti e 5 i filosofi possiedono esattamente una forchetta e attendono indefinitamente la seconda forchetta tenuta dal vicino. Nessun thread può avanzare.
-          </p>
-        </div>
-      </div>
-      <button id="btn-deadlock-reset" class="px-4 py-2 rounded-xl bg-white text-rose-700 font-semibold text-sm hover:bg-rose-50 transition shrink-0 shadow cursor-pointer">
-        Ripristina Tavolo
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Colonna Sinistra: Controlli + Tavolo Interattivo SVG (7 colonne su desktop) -->
-      <section class="lg:col-span-7 flex flex-col gap-5">
-        <!-- Barra Controlli e Strategia -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-            <!-- Selettore Strategia -->
-            <div>
-              <label id="label-strategy" for="strategy-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                Strategia / Algoritmo di Sincronizzazione
-              </label>
-              <select id="strategy-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="naive"></option>
-                <option value="force-deadlock"></option>
-                <option value="asymmetric"></option>
-                <option value="waiter"></option>
-              </select>
-            </div>
-
-            <!-- Controlli Riproduzione -->
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-play-pause" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm cursor-pointer">
-                <span id="play-icon">▶</span>
-                <span id="play-label">Avvia</span>
-              </button>
-              <button id="btn-step" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition border border-slate-200 dark:border-slate-700 cursor-pointer">
-                <span id="step-label">⏭ Passo</span>
-              </button>
-              <button id="btn-reset" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition border border-slate-200 dark:border-slate-700 cursor-pointer">
-                <span id="reset-label">↺ Reset</span>
-              </button>
-            </div>
+      /* Scrollbar discreta per il log */
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      .dark .custom-scroll::-webkit-scrollbar-thumb {
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors"
+  >
+    <!-- Header Didattico -->
+    <header
+      class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm"
+          >
+            5F
           </div>
-
-          <!-- Slider Velocità + Contatore Tick -->
-          <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3 flex-1 min-w-[220px]">
-              <label id="label-speed" for="speed-slider" class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                Velocità:
-              </label>
-              <input id="speed-slider" type="range" min="1" max="10" value="5" class="w-full accent-indigo-600 cursor-pointer" />
-              <span id="speed-label" class="text-xs font-mono-code font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                1.0x
-              </span>
-            </div>
-
-            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span><span id="label-tick">Tick</span>: <strong id="tick-counter" class="font-mono-code text-slate-800 dark:text-slate-200">0</strong></span>
-              <span class="hidden sm:inline">•</span>
-              <span id="hint-click-desktop" class="hidden sm:inline text-indigo-600 dark:text-indigo-400 font-medium">
-                💡 Clicca su un filosofo (F0–F4) per renderlo Affamato
-              </span>
-            </div>
+          <div>
+            <h1
+              id="header-title"
+              class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+            >
+              Il Problema dei 5 Filosofi a Cena
+            </h1>
+            <p
+              id="header-subtitle"
+              class="text-xs sm:text-sm text-slate-500 dark:text-slate-400"
+            >
+              Simulatore interattivo di concorrenza, mutua esclusione, deadlock
+              e starvation (E. W. Dijkstra, 1965)
+            </p>
           </div>
         </div>
 
-        <!-- Canvas Tavolo Rotondo SVG -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col items-center">
-          <div class="w-full max-w-[540px] aspect-square relative">
-            <svg id="table-svg" viewBox="0 0 560 560" class="w-full h-full select-none" role="img" aria-label="Dining philosophers round table">
-              <defs>
-                <radialGradient id="tableWood" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#f8fafc" />
-                  <stop offset="82%" stop-color="#e2e8f0" />
-                  <stop offset="100%" stop-color="#cbd5e1" />
-                </radialGradient>
-                <radialGradient id="tableWoodDark" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#1e293b" />
-                  <stop offset="85%" stop-color="#0f172a" />
-                  <stop offset="100%" stop-color="#334155" />
-                </radialGradient>
-                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
-                </filter>
-              </defs>
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Legenda compatta stati -->
+          <div
+            id="legend-badges"
+            class="flex flex-wrap items-center gap-2 text-xs font-medium"
+          ></div>
 
-              <!-- Sfondo Tavolo Rotondo -->
-              <circle cx="280" cy="280" r="158" fill="url(#tableWood)" stroke="#94a3b8" stroke-width="3" filter="url(#softShadow)" class="dark:hidden" />
-              <circle cx="280" cy="280" r="158" fill="url(#tableWoodDark)" stroke="#475569" stroke-width="3" filter="url(#softShadow)" class="hidden dark:block" />
-              <circle cx="280" cy="280" r="144" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4" class="dark:stroke-slate-700" />
-
-              <!-- Centro Tavolo: Indicatore Stato / Cameriere -->
-              <g id="table-center-badge" transform="translate(280, 280)">
-                <circle r="46" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" class="dark:fill-slate-800 dark:stroke-slate-600" />
-                <text id="center-title" y="-6" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" class="dark:fill-slate-300">
-                  TAVOLO
-                </text>
-                <text id="center-subtitle" y="12" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b" class="dark:fill-slate-400">
-                  5 Risorse
-                </text>
-              </g>
-
-              <!-- Layer Piatti, Forchette, Filosofi e Connessioni (popolato via JS) -->
-              <g id="layer-plates"></g>
-              <g id="layer-links"></g>
-              <g id="layer-forks"></g>
-              <g id="layer-philosophers"></g>
-            </svg>
-          </div>
-          <p id="hint-click-mobile" class="text-xs text-slate-500 dark:text-slate-400 text-center mt-1 sm:hidden">
-            💡 Tocca un filosofo (F0–F4) per farlo passare da Pensando ad Affamato
-          </p>
-        </div>
-      </section>
-
-      <!-- Colonna Destra: Pannello Didattico (5 colonne su desktop) -->
-      <aside class="lg:col-span-5 flex flex-col gap-5">
-        <!-- Scheda Spiegazione Teorica Dinamica -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span id="theory-eyebrow" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              📚 Analisi Teorica della Strategia
-            </span>
-            <span id="deadlock-risk-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
-              Rischio Deadlock: Alto
-            </span>
-          </div>
-          <h2 id="theory-title" class="text-base font-bold text-slate-900 dark:text-white mb-1.5"></h2>
-          <p id="theory-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3"></p>
-          <div id="coffman-box" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1"></div>
-        </div>
-
-        <!-- Tabella Stato in Tempo Reale -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 id="table-heading" class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Stato dei Filosofi & Equità
-            </h2>
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-              <span id="label-total-meals">Pasti totali</span>: <strong id="total-meals" class="text-slate-800 dark:text-slate-200 font-mono-code">0</strong>
-            </span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
-                  <th id="th-phil" class="py-2 pr-2 font-semibold">Filosofo</th>
-                  <th id="th-state" class="py-2 px-2 font-semibold">Stato</th>
-                  <th id="th-forks" class="py-2 px-2 font-semibold">Forchette</th>
-                  <th id="th-meals" class="py-2 pl-2 text-right font-semibold">Pasti</th>
-                </tr>
-              </thead>
-              <tbody id="status-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Log Eventi in Tempo Reale -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 id="log-heading" class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Log Concorrenza (Tempo Reale)
-            </h2>
-            <button id="btn-clear-log" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer">
-              Pulisci log
+          <!-- Selettore lingua -->
+          <div
+            class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700"
+          >
+            <button
+              type="button"
+              id="btn-lang-it"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer"
+            >
+              IT
+            </button>
+            <button
+              type="button"
+              id="btn-lang-en"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer"
+            >
+              EN
             </button>
           </div>
-          <div id="event-log" class="h-52 overflow-y-auto custom-scroll rounded-xl bg-slate-950 text-slate-200 p-3 font-mono-code text-xs space-y-1.5"></div>
         </div>
-      </aside>
-    </div>
-  </main>
+      </div>
+    </header>
 
-  <script>
-    /**
-     * SIMULATORE DEL PROBLEMA DEI 5 FILOSOFI A CENA (DINING PHILOSOPHERS)
-     * Bilingue IT / EN tramite parametro URL ?lang=it|en o selettore UI.
-     */
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <!-- Banner Alert Deadlock (visibile solo in stallo) -->
+      <div
+        id="deadlock-alert"
+        class="hidden mb-5 rounded-2xl bg-rose-600 text-white p-4 shadow-lg deadlock-banner flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+      >
+        <div class="flex items-start gap-3">
+          <svg
+            class="w-6 h-6 shrink-0 mt-0.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+            />
+          </svg>
+          <div>
+            <h2 id="deadlock-title" class="font-bold text-base">
+              DEADLOCK RILEVATO — Stallo Circolare!
+            </h2>
+            <p id="deadlock-desc" class="text-sm text-rose-100">
+              Tutti e 5 i filosofi possiedono esattamente una forchetta e
+              attendono indefinitamente la seconda forchetta tenuta dal vicino.
+              Nessun thread può avanzare.
+            </p>
+          </div>
+        </div>
+        <button
+          id="btn-deadlock-reset"
+          class="px-4 py-2 rounded-xl bg-white text-rose-700 font-semibold text-sm hover:bg-rose-50 transition shrink-0 shadow cursor-pointer"
+        >
+          Ripristina Tavolo
+        </button>
+      </div>
 
-    const NUM_PHILOSOPHERS = 5;
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Colonna Sinistra: Controlli + Tavolo Interattivo SVG (7 colonne su desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+          <!-- Barra Controlli e Strategia -->
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+              <!-- Selettore Strategia -->
+              <div>
+                <label
+                  id="label-strategy"
+                  for="strategy-select"
+                  class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+                >
+                  Strategia / Algoritmo di Sincronizzazione
+                </label>
+                <select
+                  id="strategy-select"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="naive"></option>
+                  <option value="force-deadlock"></option>
+                  <option value="asymmetric"></option>
+                  <option value="waiter"></option>
+                </select>
+              </div>
 
-    const STATE = {
-      THINKING: 'THINKING',
-      HUNGRY: 'HUNGRY',
-      EATING: 'EATING',
-      DEADLOCK: 'DEADLOCK'
-    };
+              <!-- Controlli Riproduzione -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btn-play-pause"
+                  class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm cursor-pointer"
+                >
+                  <span id="play-icon">▶</span>
+                  <span id="play-label">Avvia</span>
+                </button>
+                <button
+                  id="btn-step"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition border border-slate-200 dark:border-slate-700 cursor-pointer"
+                >
+                  <span id="step-label">⏭ Passo</span>
+                </button>
+                <button
+                  id="btn-reset"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition border border-slate-200 dark:border-slate-700 cursor-pointer"
+                >
+                  <span id="reset-label">↺ Reset</span>
+                </button>
+              </div>
+            </div>
 
-    const I18N = {
-      it: {
-        pageTitle: "Problema dei 5 Filosofi a Cena — Simulazione Concorrente",
-        headerTitle: "Il Problema dei 5 Filosofi a Cena",
-        headerSubtitle: "Simulatore interattivo di concorrenza, mutua esclusione, deadlock e starvation (E. W. Dijkstra, 1965)",
-        deadlockTitle: "DEADLOCK RILEVATO — Stallo Circolare!",
-        deadlockDesc: "Tutti e 5 i filosofi possiedono esattamente una forchetta e attendono indefinitamente la seconda forchetta tenuta dal vicino. Nessun thread può avanzare.",
-        deadlockReset: "Ripristina Tavolo",
-        labelStrategy: "Strategia / Algoritmo di Sincronizzazione",
-        play: "Avvia",
-        pause: "Pausa",
-        step: "⏭ Passo",
-        stepTitle: "Esegui un singolo tick di simulazione",
-        reset: "↺ Reset",
-        resetTitle: "Azzera stati e statistiche",
-        labelSpeed: "Velocità:",
-        labelTick: "Tick",
-        hintDesktop: "💡 Clicca su un filosofo (F0–F4) per renderlo Affamato",
-        hintMobile: "💡 Tocca un filosofo (F0–F4) per farlo passare da Pensando ad Affamato",
-        centerTable: "TAVOLO",
-        centerFree: (n) => `Libere: ${n}/5`,
-        centerWaiter: "CAMERIERE",
-        centerSeats: (n) => `Posti: ${n}/4`,
-        centerStall: "STALLO",
-        centerDeadlock: "Deadlock 5/5",
-        theoryEyebrow: "📚 Analisi Teorica della Strategia",
-        tableHeading: "Stato dei Filosofi & Equità",
-        labelTotalMeals: "Pasti totali",
-        thPhil: "Filosofo",
-        thState: "Stato",
-        thForks: "Forchette",
-        thMeals: "Pasti",
-        logHeading: "Log Concorrenza (Tempo Reale)",
-        clearLog: "Pulisci log",
-        noForks: "Nessuna",
-        leftShort: "sx",
-        rightShort: "dx",
-        leftFull: "sinistra",
-        rightFull: "destra",
-        evenLabel: "pari",
-        oddLabel: "dispari",
-        philClickTitle: (id) => `Clicca per far passare F${id} da Pensando ad Affamato`,
-        stateMeta: {
-          [STATE.THINKING]: { label: 'Pensando', short: 'PENSA', fill: '#0ea5e9', stroke: '#0369a1', badgeBg: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300', dot: 'bg-sky-500' },
-          [STATE.HUNGRY]:   { label: 'Affamato', short: 'FAME',  fill: '#f59e0b', stroke: '#b45309', badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', dot: 'bg-amber-500' },
-          [STATE.EATING]:   { label: 'Mangiando',short: 'MANGIA',fill: '#10b981', stroke: '#047857', badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', dot: 'bg-emerald-500' },
-          [STATE.DEADLOCK]: { label: 'Bloccato', short: 'STALLO',fill: '#e11d48', stroke: '#9f1239', badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300', dot: 'bg-rose-600' }
-        },
-        strategies: {
-          'naive': {
-            option: '1. Ingenua (Rischio Deadlock)',
-            title: 'Strategia Ingenua (Acquisizione Simmetrica)',
-            riskLabel: 'Rischio Deadlock: Alto',
-            riskClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-            desc: 'Ogni filosofo Fi esegue lo stesso algoritmo: quando ha fame prende prima la forchetta sinistra (Bi) e successivamente tenta di prendere la destra (B(i+4)%5).',
-            coffman: [
-              '<strong>Condizioni di Coffman tutte attive:</strong>',
-              '1. <em>Mutua esclusione</em>: ogni forchetta è usata da un solo filosofo.',
-              '2. <em>Hold & Wait</em>: chi ha la sinistra la trattiene mentre aspetta la destra.',
-              '3. <em>No Preemption</em>: le forchette non vengono sottratte a forza.',
-              '4. <em>Attesa Circolare</em>: F0 → B4 → F4 → ... → F0 può chiudersi in ciclo.'
-            ]
-          },
-          'force-deadlock': {
-            option: '2. Forza Deadlock (Acquisizione Sincrona)',
-            title: 'Forza Deadlock (Scenario Deterministico)',
-            riskLabel: 'Deadlock Garantito',
-            riskClass: 'bg-rose-600 text-white',
-            desc: 'Simula una schedulazione sfortunata (interleaving critico): tutti e 5 i filosofi diventano affamati nello stesso istante e acquisiscono simultaneamente la propria forchetta sinistra.',
-            coffman: [
-              '<strong>Dimostrazione pratica dello stallo:</strong>',
-              '• Al passo 1 tutti passano allo stato <em>Affamato</em>.',
-              '• Al passo 2 ciascun Fi acquisisce la forchetta sinistra Bi.',
-              '• Al passo 3 tutti richiedono la destra (già occupata) → <strong>Stallo immediato</strong>.'
-            ]
-          },
-          'asymmetric': {
-            option: '3. Asimmetrica (Soluzione Dijkstra / Gerarchia)',
-            title: 'Soluzione Asimmetrica (Gerarchia delle Risorse)',
-            riskLabel: 'Deadlock-Free ✓',
-            riskClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-            desc: 'Rompe la simmetria: i filosofi con indice PARI (F0, F2, F4) prendono prima la forchetta sinistra e poi la destra; i DISPARI (F1, F3) prendono prima la destra e poi la sinistra.',
-            coffman: [
-              '<strong>Condizione di Coffman negata: Attesa Circolare</strong>',
-              '• Imponendo un ordine diverso ad almeno un thread, non può mai formarsi un ciclo chiuso di dipendenze.',
-              '• Almeno un filosofo tra due adiacenti riuscirà sempre ad acquisire entrambe le forchette.'
-            ]
-          },
-          'waiter': {
-            option: '4. Cameriere / Arbitro (Max 4 a tavola)',
-            title: 'Cameriere / Arbitro (Semaforo Contatore N-1)',
-            riskLabel: 'Deadlock-Free ✓',
-            riskClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-            desc: 'Un "cameriere" centrale (semaforo inizializzato a 4) autorizza al massimo 4 filosofi contemporaneamente a competere per le forchette sul tavolo.',
-            coffman: [
-              '<strong>Condizione di Coffman negata: Attesa Circolare / Hold & Wait</strong>',
-              '• Con 5 forchette e al massimo 4 filosofi autorizzati, per il <em>Principio dei cassetti (Pigeonhole)</em> almeno un filosofo trova entrambe le forchette libere.',
-              '• Il 5° filosofo attende finché qualcuno non libera un posto.'
-            ]
-          }
-        },
-        logs: {
-          init: (title) => `Simulazione inizializzata. Strategia: "${title}".`,
-          forcePrep: 'Modalità Forza Deadlock attiva: al prossimo passo tutti i filosofi avranno fame insieme.',
-          deadlockLocked: (id) => `Impossibile interagire con F${id}: il sistema è in Deadlock. Premi Reset.`,
-          userHungry: (id) => `👆 Intervento utente: <strong>F${id}</strong> passa manualmente a <strong>Affamato</strong>.`,
-          alreadyState: (id, label) => `F${id} è già nello stato "${label}".`,
-          allHungry: '⚡ Tutti e 5 i filosofi diventano <strong>Affamati</strong> nello stesso istante!',
-          nowHungry: (id) => `<strong>F${id}</strong> ha smesso di pensare ed è ora <strong>Affamato</strong>.`,
-          finishedEating: (id, left, right) => `<strong>F${id}</strong> ha finito di mangiare e posa <strong>B${left}</strong> e <strong>B${right}</strong>.`,
-          tookLeft: (id, left) => `<strong>F${id}</strong> prende la forchetta sinistra <strong>B${left}</strong>.`,
-          tookRightEat: (id, right, meals) => `🍝 <strong>F${id}</strong> prende anche la destra <strong>B${right}</strong> e inizia a <strong>Mangiare</strong> (pasto #${meals}).`,
-          tookFirstAsym: (id, parity, side, fork) => `<strong>F${id}</strong> (${parity}) prende prima la ${side} <strong>B${fork}</strong>.`,
-          tookSecondEat: (id, side, fork, meals) => `🍝 <strong>F${id}</strong> prende anche la ${side} <strong>B${fork}</strong> e <strong>Mangia</strong> (pasto #${meals}).`,
-          waiterGrant: (id, count) => `🤵 Il Cameriere autorizza <strong>F${id}</strong> a sedersi per prendere le forchette (${count}/4 posti).`,
-          deadlockAlarm: '🚨 DEADLOCK! Tutti e 5 i filosofi tengono una forchetta e attendono il vicino in ciclo chiuso.'
-        }
-      },
-      en: {
-        pageTitle: "Dining Philosophers Problem — Concurrent Simulation",
-        headerTitle: "The Dining Philosophers Problem",
-        headerSubtitle: "Interactive simulator for concurrency, mutual exclusion, deadlock, and starvation (E. W. Dijkstra, 1965)",
-        deadlockTitle: "DEADLOCK DETECTED — Circular Wait!",
-        deadlockDesc: "All 5 philosophers hold one fork and wait indefinitely for the second fork held by a neighbor. No thread can make progress.",
-        deadlockReset: "Reset Table",
-        labelStrategy: "Synchronization Strategy / Algorithm",
-        play: "Run",
-        pause: "Pause",
-        step: "⏭ Step",
-        stepTitle: "Advance a single simulation tick",
-        reset: "↺ Reset",
-        resetTitle: "Reset states and statistics",
-        labelSpeed: "Speed:",
-        labelTick: "Tick",
-        hintDesktop: "💡 Click a philosopher (F0–F4) to make them Hungry",
-        hintMobile: "💡 Tap a philosopher (F0–F4) to switch from Thinking to Hungry",
-        centerTable: "TABLE",
-        centerFree: (n) => `Free: ${n}/5`,
-        centerWaiter: "WAITER",
-        centerSeats: (n) => `Seats: ${n}/4`,
-        centerStall: "STALL",
-        centerDeadlock: "Deadlock 5/5",
-        theoryEyebrow: "📚 Strategy Theoretical Analysis",
-        tableHeading: "Philosopher States & Fairness",
-        labelTotalMeals: "Total meals",
-        thPhil: "Philosopher",
-        thState: "State",
-        thForks: "Forks",
-        thMeals: "Meals",
-        logHeading: "Concurrency Log (Real-Time)",
-        clearLog: "Clear log",
-        noForks: "None",
-        leftShort: "L",
-        rightShort: "R",
-        leftFull: "left",
-        rightFull: "right",
-        evenLabel: "even",
-        oddLabel: "odd",
-        philClickTitle: (id) => `Click to switch F${id} from Thinking to Hungry`,
-        stateMeta: {
-          [STATE.THINKING]: { label: 'Thinking', short: 'THINK', fill: '#0ea5e9', stroke: '#0369a1', badgeBg: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300', dot: 'bg-sky-500' },
-          [STATE.HUNGRY]:   { label: 'Hungry',   short: 'HUNGRY',fill: '#f59e0b', stroke: '#b45309', badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', dot: 'bg-amber-500' },
-          [STATE.EATING]:   { label: 'Eating',   short: 'EAT',   fill: '#10b981', stroke: '#047857', badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', dot: 'bg-emerald-500' },
-          [STATE.DEADLOCK]: { label: 'Deadlock', short: 'LOCK',  fill: '#e11d48', stroke: '#9f1239', badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300', dot: 'bg-rose-600' }
-        },
-        strategies: {
-          'naive': {
-            option: '1. Naive (Deadlock Risk)',
-            title: 'Naive Strategy (Symmetric Acquisition)',
-            riskLabel: 'Deadlock Risk: High',
-            riskClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-            desc: 'Every philosopher Fi runs the same code: when hungry, pick up the left fork (Bi) first and then try to pick up the right fork (B(i+4)%5).',
-            coffman: [
-              '<strong>All four Coffman conditions can hold:</strong>',
-              '1. <em>Mutual exclusion</em>: each fork is used by at most one philosopher.',
-              '2. <em>Hold & Wait</em>: holding the left fork while waiting for the right.',
-              '3. <em>No Preemption</em>: forks cannot be forcibly taken away.',
-              '4. <em>Circular Wait</em>: F0 → B4 → F4 → ... → F0 can form a cycle.'
-            ]
-          },
-          'force-deadlock': {
-            option: '2. Force Deadlock (Synchronous Grab)',
-            title: 'Force Deadlock (Deterministic Scenario)',
-            riskLabel: 'Deadlock Guaranteed',
-            riskClass: 'bg-rose-600 text-white',
-            desc: 'Simulates an unlucky interleaving: all 5 philosophers become hungry at the same tick and simultaneously grab their left fork.',
-            coffman: [
-              '<strong>Practical deadlock demonstration:</strong>',
-              '• Step 1: all 5 move to <em>Hungry</em>.',
-              '• Step 2: each Fi grabs its left fork Bi.',
-              '• Step 3: all request the right fork (already held) → <strong>Immediate deadlock</strong>.'
-            ]
-          },
-          'asymmetric': {
-            option: '3. Asymmetric (Dijkstra / Resource Hierarchy)',
-            title: 'Asymmetric Solution (Resource Ordering)',
-            riskLabel: 'Deadlock-Free ✓',
-            riskClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-            desc: 'Breaks symmetry: EVEN philosophers (F0, F2, F4) pick up left then right; ODD philosophers (F1, F3) pick up right then left.',
-            coffman: [
-              '<strong>Coffman condition prevented: Circular Wait</strong>',
-              '• Enforcing a different acquisition order on at least one thread prevents a closed cycle of dependencies.',
-              '• At least one philosopher between any two neighbors can always acquire both forks.'
-            ]
-          },
-          'waiter': {
-            option: '4. Waiter / Arbitrator (Max 4 at Table)',
-            title: 'Waiter / Arbitrator (Counting Semaphore N-1)',
-            riskLabel: 'Deadlock-Free ✓',
-            riskClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-            desc: 'A central "waiter" (semaphore initialized to 4) allows at most 4 philosophers at a time to compete for forks on the table.',
-            coffman: [
-              '<strong>Coffman condition prevented: Circular Wait / Hold & Wait</strong>',
-              '• With 5 forks and at most 4 permitted philosophers, by the <em>Pigeonhole Principle</em> at least one philosopher finds both forks free.',
-              '• The 5th philosopher waits until a seat/permit is released.'
-            ]
-          }
-        },
-        logs: {
-          init: (title) => `Simulation initialized. Strategy: "${title}".`,
-          forcePrep: 'Force Deadlock mode active: on the next step all philosophers will get hungry together.',
-          deadlockLocked: (id) => `Cannot interact with F${id}: system is in Deadlock. Click Reset.`,
-          userHungry: (id) => `👆 User action: <strong>F${id}</strong> switches manually to <strong>Hungry</strong>.`,
-          alreadyState: (id, label) => `F${id} is already in state "${label}".`,
-          allHungry: '⚡ All 5 philosophers become <strong>Hungry</strong> at the same tick!',
-          nowHungry: (id) => `<strong>F${id}</strong> stopped thinking and is now <strong>Hungry</strong>.`,
-          finishedEating: (id, left, right) => `<strong>F${id}</strong> finished eating and puts down <strong>B${left}</strong> and <strong>B${right}</strong>.`,
-          tookLeft: (id, left) => `<strong>F${id}</strong> picks up left fork <strong>B${left}</strong>.`,
-          tookRightEat: (id, right, meals) => `🍝 <strong>F${id}</strong> also picks up right fork <strong>B${right}</strong> and starts <strong>Eating</strong> (meal #${meals}).`,
-          tookFirstAsym: (id, parity, side, fork) => `<strong>F${id}</strong> (${parity}) picks up ${side} fork <strong>B${fork}</strong> first.`,
-          tookSecondEat: (id, side, fork, meals) => `🍝 <strong>F${id}</strong> also picks up ${side} fork <strong>B${fork}</strong> and <strong>Eats</strong> (meal #${meals}).`,
-          waiterGrant: (id, count) => `🤵 Waiter grants <strong>F${id}</strong> permission to grab forks (${count}/4 seats).`,
-          deadlockAlarm: '🚨 DEADLOCK! All 5 philosophers hold one fork and wait on their neighbor in a closed cycle.'
-        }
-      }
-    };
+            <!-- Slider Velocità + Contatore Tick -->
+            <div
+              class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+                <label
+                  id="label-speed"
+                  for="speed-slider"
+                  class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap"
+                >
+                  Velocità:
+                </label>
+                <input
+                  id="speed-slider"
+                  type="range"
+                  min="1"
+                  max="10"
+                  value="5"
+                  class="w-full accent-indigo-600 cursor-pointer"
+                />
+                <span
+                  id="speed-label"
+                  class="text-xs font-mono-code font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                >
+                  1.0x
+                </span>
+              </div>
 
-    function detectInitialLang() {
-      const q = new URLSearchParams(window.location.search).get('lang');
-      if (q === 'it' || q === 'en') return q;
-      return navigator.language && navigator.language.toLowerCase().startsWith('en') ? 'en' : 'it';
-    }
+              <div
+                class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400"
+              >
+                <span
+                  ><span id="label-tick">Tick</span>:
+                  <strong
+                    id="tick-counter"
+                    class="font-mono-code text-slate-800 dark:text-slate-200"
+                    >0</strong
+                  ></span
+                >
+                <span class="hidden sm:inline">•</span>
+                <span
+                  id="hint-click-desktop"
+                  class="hidden sm:inline text-indigo-600 dark:text-indigo-400 font-medium"
+                >
+                  💡 Clicca su un filosofo (F0–F4) per renderlo Affamato
+                </span>
+              </div>
+            </div>
+          </div>
 
-    let currentLang = detectInitialLang();
-    let philosophers = [];
-    let forks = [];
-    let tickCount = 0;
-    let isRunning = false;
-    let timerId = null;
-    let speedMultiplier = 1.0;
-    let isDeadlocked = false;
+          <!-- Canvas Tavolo Rotondo SVG -->
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col items-center"
+          >
+            <div class="w-full max-w-[540px] aspect-square relative">
+              <svg
+                id="table-svg"
+                viewBox="0 0 560 560"
+                class="w-full h-full select-none"
+                role="img"
+                aria-label="Dining philosophers round table"
+              >
+                <defs>
+                  <radialGradient id="tableWood" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="82%" stop-color="#e2e8f0" />
+                    <stop offset="100%" stop-color="#cbd5e1" />
+                  </radialGradient>
+                  <radialGradient id="tableWoodDark" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="85%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#334155" />
+                  </radialGradient>
+                  <filter
+                    id="softShadow"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="140%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="4"
+                      stdDeviation="6"
+                      flood-color="#0f172a"
+                      flood-opacity="0.12"
+                    />
+                  </filter>
+                </defs>
 
-    const svgPlates = document.getElementById('layer-plates');
-    const svgLinks = document.getElementById('layer-links');
-    const svgForks = document.getElementById('layer-forks');
-    const svgPhilosophers = document.getElementById('layer-philosophers');
-    const strategySelect = document.getElementById('strategy-select');
-    const btnPlayPause = document.getElementById('btn-play-pause');
-    const playIcon = document.getElementById('play-icon');
-    const playLabel = document.getElementById('play-label');
-    const btnStep = document.getElementById('btn-step');
-    const btnReset = document.getElementById('btn-reset');
-    const btnDeadlockReset = document.getElementById('btn-deadlock-reset');
-    const speedSlider = document.getElementById('speed-slider');
-    const speedLabel = document.getElementById('speed-label');
-    const tickCounterEl = document.getElementById('tick-counter');
-    const deadlockAlert = document.getElementById('deadlock-alert');
-    const statusTableBody = document.getElementById('status-table-body');
-    const totalMealsEl = document.getElementById('total-meals');
-    const eventLogEl = document.getElementById('event-log');
-    const btnClearLog = document.getElementById('btn-clear-log');
-    const centerTitle = document.getElementById('center-title');
-    const centerSubtitle = document.getElementById('center-subtitle');
-    const btnLangIT = document.getElementById('btn-lang-it');
-    const btnLangEN = document.getElementById('btn-lang-en');
+                <!-- Sfondo Tavolo Rotondo -->
+                <circle
+                  cx="280"
+                  cy="280"
+                  r="158"
+                  fill="url(#tableWood)"
+                  stroke="#94a3b8"
+                  stroke-width="3"
+                  filter="url(#softShadow)"
+                  class="dark:hidden"
+                />
+                <circle
+                  cx="280"
+                  cy="280"
+                  r="158"
+                  fill="url(#tableWoodDark)"
+                  stroke="#475569"
+                  stroke-width="3"
+                  filter="url(#softShadow)"
+                  class="hidden dark:block"
+                />
+                <circle
+                  cx="280"
+                  cy="280"
+                  r="144"
+                  fill="none"
+                  stroke="#cbd5e1"
+                  stroke-width="1"
+                  stroke-dasharray="4 4"
+                  class="dark:stroke-slate-700"
+                />
 
-    function t() {
-      return I18N[currentLang];
-    }
+                <!-- Centro Tavolo: Indicatore Stato / Cameriere -->
+                <g id="table-center-badge" transform="translate(280, 280)">
+                  <circle
+                    r="46"
+                    fill="#ffffff"
+                    stroke="#cbd5e1"
+                    stroke-width="2"
+                    class="dark:fill-slate-800 dark:stroke-slate-600"
+                  />
+                  <text
+                    id="center-title"
+                    y="-6"
+                    text-anchor="middle"
+                    font-size="11"
+                    font-weight="700"
+                    fill="#475569"
+                    class="dark:fill-slate-300"
+                  >
+                    TAVOLO
+                  </text>
+                  <text
+                    id="center-subtitle"
+                    y="12"
+                    text-anchor="middle"
+                    font-size="10"
+                    font-weight="600"
+                    fill="#64748b"
+                    class="dark:fill-slate-400"
+                  >
+                    5 Risorse
+                  </text>
+                </g>
 
-    function applyStaticTranslations() {
-      const tr = t();
-      const selectedStrategy = strategySelect.value || 'naive';
-      document.documentElement.lang = currentLang;
-      document.title = tr.pageTitle;
+                <!-- Layer Piatti, Forchette, Filosofi e Connessioni (popolato via JS) -->
+                <g id="layer-plates"></g>
+                <g id="layer-links"></g>
+                <g id="layer-forks"></g>
+                <g id="layer-philosophers"></g>
+              </svg>
+            </div>
+            <p
+              id="hint-click-mobile"
+              class="text-xs text-slate-500 dark:text-slate-400 text-center mt-1 sm:hidden"
+            >
+              💡 Tocca un filosofo (F0–F4) per farlo passare da Pensando ad
+              Affamato
+            </p>
+          </div>
+        </section>
 
-      document.getElementById('header-title').textContent = tr.headerTitle;
-      document.getElementById('header-subtitle').textContent = tr.headerSubtitle;
-      document.getElementById('deadlock-title').textContent = tr.deadlockTitle;
-      document.getElementById('deadlock-desc').textContent = tr.deadlockDesc;
-      btnDeadlockReset.textContent = tr.deadlockReset;
+        <!-- Colonna Destra: Pannello Didattico (5 colonne su desktop) -->
+        <aside class="lg:col-span-5 flex flex-col gap-5">
+          <!-- Scheda Spiegazione Teorica Dinamica -->
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span
+                id="theory-eyebrow"
+                class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"
+              >
+                📚 Analisi Teorica della Strategia
+              </span>
+              <span
+                id="deadlock-risk-badge"
+                class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+              >
+                Rischio Deadlock: Alto
+              </span>
+            </div>
+            <h2
+              id="theory-title"
+              class="text-base font-bold text-slate-900 dark:text-white mb-1.5"
+            ></h2>
+            <p
+              id="theory-desc"
+              class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3"
+            ></p>
+            <div
+              id="coffman-box"
+              class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1"
+            ></div>
+          </div>
 
-      document.getElementById('label-strategy').textContent = tr.labelStrategy;
-      Array.from(strategySelect.options).forEach(opt => {
-        if (tr.strategies[opt.value]) {
-          opt.textContent = tr.strategies[opt.value].option;
-        }
-      });
-      strategySelect.value = selectedStrategy;
+          <!-- Tabella Stato in Tempo Reale -->
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <h2
+                id="table-heading"
+                class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+              >
+                Stato dei Filosofi & Equità
+              </h2>
+              <span class="text-xs text-slate-500 dark:text-slate-400">
+                <span id="label-total-meals">Pasti totali</span>:
+                <strong
+                  id="total-meals"
+                  class="text-slate-800 dark:text-slate-200 font-mono-code"
+                  >0</strong
+                >
+              </span>
+            </div>
 
-      document.getElementById('step-label').textContent = tr.step;
-      btnStep.title = tr.stepTitle;
-      document.getElementById('reset-label').textContent = tr.reset;
-      btnReset.title = tr.resetTitle;
-      document.getElementById('label-speed').textContent = tr.labelSpeed;
-      document.getElementById('label-tick').textContent = tr.labelTick;
-      document.getElementById('hint-click-desktop').textContent = tr.hintDesktop;
-      document.getElementById('hint-click-mobile').textContent = tr.hintMobile;
+            <div class="overflow-x-auto">
+              <table
+                class="w-full text-left border-collapse text-xs sm:text-sm"
+              >
+                <thead>
+                  <tr
+                    class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs"
+                  >
+                    <th id="th-phil" class="py-2 pr-2 font-semibold">
+                      Filosofo
+                    </th>
+                    <th id="th-state" class="py-2 px-2 font-semibold">Stato</th>
+                    <th id="th-forks" class="py-2 px-2 font-semibold">
+                      Forchette
+                    </th>
+                    <th
+                      id="th-meals"
+                      class="py-2 pl-2 text-right font-semibold"
+                    >
+                      Pasti
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="status-table-body"
+                  class="divide-y divide-slate-100 dark:divide-slate-800/80"
+                ></tbody>
+              </table>
+            </div>
+          </div>
 
-      document.getElementById('theory-eyebrow').textContent = tr.theoryEyebrow;
-      document.getElementById('table-heading').textContent = tr.tableHeading;
-      document.getElementById('label-total-meals').textContent = tr.labelTotalMeals;
-      document.getElementById('th-phil').textContent = tr.thPhil;
-      document.getElementById('th-state').textContent = tr.thState;
-      document.getElementById('th-forks').textContent = tr.thForks;
-      document.getElementById('th-meals').textContent = tr.thMeals;
-      document.getElementById('log-heading').textContent = tr.logHeading;
-      btnClearLog.textContent = tr.clearLog;
+          <!-- Log Eventi in Tempo Reale -->
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center justify-between mb-2.5">
+              <h2
+                id="log-heading"
+                class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300"
+              >
+                Log Concorrenza (Tempo Reale)
+              </h2>
+              <button
+                id="btn-clear-log"
+                class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline cursor-pointer"
+              >
+                Pulisci log
+              </button>
+            </div>
+            <div
+              id="event-log"
+              class="h-52 overflow-y-auto custom-scroll rounded-xl bg-slate-950 text-slate-200 p-3 font-mono-code text-xs space-y-1.5"
+            ></div>
+          </div>
+        </aside>
+      </div>
+    </main>
 
-      btnLangIT.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${currentLang === 'it' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}`;
-      btnLangEN.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${currentLang === 'en' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}`;
+    <script>
+      /**
+       * SIMULATORE DEL PROBLEMA DEI 5 FILOSOFI A CENA (DINING PHILOSOPHERS)
+       * Bilingue IT / EN tramite parametro URL ?lang=it|en o selettore UI.
+       */
 
-      const legendContainer = document.getElementById('legend-badges');
-      legendContainer.innerHTML = [STATE.THINKING, STATE.HUNGRY, STATE.EATING, STATE.DEADLOCK].map(st => {
-        const m = tr.stateMeta[st];
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${m.badgeBg} border border-black/5 dark:border-white/10"><span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span> ${m.label}</span>`;
-      }).join('');
+      const NUM_PHILOSOPHERS = 5;
 
-      playIcon.textContent = isRunning ? '⏸' : '▶';
-      playLabel.textContent = isRunning ? tr.pause : tr.play;
-
-      for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
-        const philG = document.getElementById(`phil-${i}`);
-        if (philG) {
-          const titleEl = philG.querySelector('title');
-          if (titleEl) titleEl.textContent = tr.philClickTitle(i);
-        }
-      }
-    }
-
-    function setLanguage(newLang) {
-      currentLang = newLang;
-      applyStaticTranslations();
-      updateTheoryPanel();
-      renderAll();
-    }
-
-    function polarToCartesian(cx, cy, radius, angleDeg) {
-      const rad = (angleDeg * Math.PI) / 180;
-      return {
-        x: cx + radius * Math.cos(rad),
-        y: cy + radius * Math.sin(rad)
+      const STATE = {
+        THINKING: "THINKING",
+        HUNGRY: "HUNGRY",
+        EATING: "EATING",
+        DEADLOCK: "DEADLOCK",
       };
-    }
 
-    function getAdjacentForks(i) {
-      const left = i;
-      const right = (i + NUM_PHILOSOPHERS - 1) % NUM_PHILOSOPHERS;
-      return { left, right };
-    }
-
-    function logEvent(message, type = 'info') {
-      const colorMap = {
-        info: 'text-slate-300',
-        hungry: 'text-amber-400',
-        fork: 'text-indigo-300',
-        eat: 'text-emerald-400',
-        deadlock: 'text-rose-400 font-bold'
+      const I18N = {
+        it: {
+          pageTitle: "Problema dei 5 Filosofi a Cena — Simulazione Concorrente",
+          headerTitle: "Il Problema dei 5 Filosofi a Cena",
+          headerSubtitle:
+            "Simulatore interattivo di concorrenza, mutua esclusione, deadlock e starvation (E. W. Dijkstra, 1965)",
+          deadlockTitle: "DEADLOCK RILEVATO — Stallo Circolare!",
+          deadlockDesc:
+            "Tutti e 5 i filosofi possiedono esattamente una forchetta e attendono indefinitamente la seconda forchetta tenuta dal vicino. Nessun thread può avanzare.",
+          deadlockReset: "Ripristina Tavolo",
+          labelStrategy: "Strategia / Algoritmo di Sincronizzazione",
+          play: "Avvia",
+          pause: "Pausa",
+          step: "⏭ Passo",
+          stepTitle: "Esegui un singolo tick di simulazione",
+          reset: "↺ Reset",
+          resetTitle: "Azzera stati e statistiche",
+          labelSpeed: "Velocità:",
+          labelTick: "Tick",
+          hintDesktop: "💡 Clicca su un filosofo (F0–F4) per renderlo Affamato",
+          hintMobile:
+            "💡 Tocca un filosofo (F0–F4) per farlo passare da Pensando ad Affamato",
+          centerTable: "TAVOLO",
+          centerFree: (n) => `Libere: ${n}/5`,
+          centerWaiter: "CAMERIERE",
+          centerSeats: (n) => `Posti: ${n}/4`,
+          centerStall: "STALLO",
+          centerDeadlock: "Deadlock 5/5",
+          theoryEyebrow: "📚 Analisi Teorica della Strategia",
+          tableHeading: "Stato dei Filosofi & Equità",
+          labelTotalMeals: "Pasti totali",
+          thPhil: "Filosofo",
+          thState: "Stato",
+          thForks: "Forchette",
+          thMeals: "Pasti",
+          logHeading: "Log Concorrenza (Tempo Reale)",
+          clearLog: "Pulisci log",
+          noForks: "Nessuna",
+          leftShort: "sx",
+          rightShort: "dx",
+          leftFull: "sinistra",
+          rightFull: "destra",
+          evenLabel: "pari",
+          oddLabel: "dispari",
+          philClickTitle: (id) =>
+            `Clicca per far passare F${id} da Pensando ad Affamato`,
+          stateMeta: {
+            [STATE.THINKING]: {
+              label: "Pensando",
+              short: "PENSA",
+              fill: "#0ea5e9",
+              stroke: "#0369a1",
+              badgeBg:
+                "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
+              dot: "bg-sky-500",
+            },
+            [STATE.HUNGRY]: {
+              label: "Affamato",
+              short: "FAME",
+              fill: "#f59e0b",
+              stroke: "#b45309",
+              badgeBg:
+                "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+              dot: "bg-amber-500",
+            },
+            [STATE.EATING]: {
+              label: "Mangiando",
+              short: "MANGIA",
+              fill: "#10b981",
+              stroke: "#047857",
+              badgeBg:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              dot: "bg-emerald-500",
+            },
+            [STATE.DEADLOCK]: {
+              label: "Bloccato",
+              short: "STALLO",
+              fill: "#e11d48",
+              stroke: "#9f1239",
+              badgeBg:
+                "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
+              dot: "bg-rose-600",
+            },
+          },
+          strategies: {
+            naive: {
+              option: "1. Ingenua (Rischio Deadlock)",
+              title: "Strategia Ingenua (Acquisizione Simmetrica)",
+              riskLabel: "Rischio Deadlock: Alto",
+              riskClass:
+                "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
+              desc: "Ogni filosofo Fi esegue lo stesso algoritmo: quando ha fame prende prima la forchetta sinistra (Bi) e successivamente tenta di prendere la destra (B(i+4)%5).",
+              coffman: [
+                "<strong>Condizioni di Coffman tutte attive:</strong>",
+                "1. <em>Mutua esclusione</em>: ogni forchetta è usata da un solo filosofo.",
+                "2. <em>Hold & Wait</em>: chi ha la sinistra la trattiene mentre aspetta la destra.",
+                "3. <em>No Preemption</em>: le forchette non vengono sottratte a forza.",
+                "4. <em>Attesa Circolare</em>: F0 → B4 → F4 → ... → F0 può chiudersi in ciclo.",
+              ],
+            },
+            "force-deadlock": {
+              option: "2. Forza Deadlock (Acquisizione Sincrona)",
+              title: "Forza Deadlock (Scenario Deterministico)",
+              riskLabel: "Deadlock Garantito",
+              riskClass: "bg-rose-600 text-white",
+              desc: "Simula una schedulazione sfortunata (interleaving critico): tutti e 5 i filosofi diventano affamati nello stesso istante e acquisiscono simultaneamente la propria forchetta sinistra.",
+              coffman: [
+                "<strong>Dimostrazione pratica dello stallo:</strong>",
+                "• Al passo 1 tutti passano allo stato <em>Affamato</em>.",
+                "• Al passo 2 ciascun Fi acquisisce la forchetta sinistra Bi.",
+                "• Al passo 3 tutti richiedono la destra (già occupata) → <strong>Stallo immediato</strong>.",
+              ],
+            },
+            asymmetric: {
+              option: "3. Asimmetrica (Soluzione Dijkstra / Gerarchia)",
+              title: "Soluzione Asimmetrica (Gerarchia delle Risorse)",
+              riskLabel: "Deadlock-Free ✓",
+              riskClass:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              desc: "Rompe la simmetria: i filosofi con indice PARI (F0, F2, F4) prendono prima la forchetta sinistra e poi la destra; i DISPARI (F1, F3) prendono prima la destra e poi la sinistra.",
+              coffman: [
+                "<strong>Condizione di Coffman negata: Attesa Circolare</strong>",
+                "• Imponendo un ordine diverso ad almeno un thread, non può mai formarsi un ciclo chiuso di dipendenze.",
+                "• Almeno un filosofo tra due adiacenti riuscirà sempre ad acquisire entrambe le forchette.",
+              ],
+            },
+            waiter: {
+              option: "4. Cameriere / Arbitro (Max 4 a tavola)",
+              title: "Cameriere / Arbitro (Semaforo Contatore N-1)",
+              riskLabel: "Deadlock-Free ✓",
+              riskClass:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              desc: 'Un "cameriere" centrale (semaforo inizializzato a 4) autorizza al massimo 4 filosofi contemporaneamente a competere per le forchette sul tavolo.',
+              coffman: [
+                "<strong>Condizione di Coffman negata: Attesa Circolare / Hold & Wait</strong>",
+                "• Con 5 forchette e al massimo 4 filosofi autorizzati, per il <em>Principio dei cassetti (Pigeonhole)</em> almeno un filosofo trova entrambe le forchette libere.",
+                "• Il 5° filosofo attende finché qualcuno non libera un posto.",
+              ],
+            },
+          },
+          logs: {
+            init: (title) =>
+              `Simulazione inizializzata. Strategia: "${title}".`,
+            forcePrep:
+              "Modalità Forza Deadlock attiva: al prossimo passo tutti i filosofi avranno fame insieme.",
+            deadlockLocked: (id) =>
+              `Impossibile interagire con F${id}: il sistema è in Deadlock. Premi Reset.`,
+            userHungry: (id) =>
+              `👆 Intervento utente: <strong>F${id}</strong> passa manualmente a <strong>Affamato</strong>.`,
+            alreadyState: (id, label) => `F${id} è già nello stato "${label}".`,
+            allHungry:
+              "⚡ Tutti e 5 i filosofi diventano <strong>Affamati</strong> nello stesso istante!",
+            nowHungry: (id) =>
+              `<strong>F${id}</strong> ha smesso di pensare ed è ora <strong>Affamato</strong>.`,
+            finishedEating: (id, left, right) =>
+              `<strong>F${id}</strong> ha finito di mangiare e posa <strong>B${left}</strong> e <strong>B${right}</strong>.`,
+            tookLeft: (id, left) =>
+              `<strong>F${id}</strong> prende la forchetta sinistra <strong>B${left}</strong>.`,
+            tookRightEat: (id, right, meals) =>
+              `🍝 <strong>F${id}</strong> prende anche la destra <strong>B${right}</strong> e inizia a <strong>Mangiare</strong> (pasto #${meals}).`,
+            tookFirstAsym: (id, parity, side, fork) =>
+              `<strong>F${id}</strong> (${parity}) prende prima la ${side} <strong>B${fork}</strong>.`,
+            tookSecondEat: (id, side, fork, meals) =>
+              `🍝 <strong>F${id}</strong> prende anche la ${side} <strong>B${fork}</strong> e <strong>Mangia</strong> (pasto #${meals}).`,
+            waiterGrant: (id, count) =>
+              `🤵 Il Cameriere autorizza <strong>F${id}</strong> a sedersi per prendere le forchette (${count}/4 posti).`,
+            deadlockAlarm:
+              "🚨 DEADLOCK! Tutti e 5 i filosofi tengono una forchetta e attendono il vicino in ciclo chiuso.",
+          },
+        },
+        en: {
+          pageTitle: "Dining Philosophers Problem — Concurrent Simulation",
+          headerTitle: "The Dining Philosophers Problem",
+          headerSubtitle:
+            "Interactive simulator for concurrency, mutual exclusion, deadlock, and starvation (E. W. Dijkstra, 1965)",
+          deadlockTitle: "DEADLOCK DETECTED — Circular Wait!",
+          deadlockDesc:
+            "All 5 philosophers hold one fork and wait indefinitely for the second fork held by a neighbor. No thread can make progress.",
+          deadlockReset: "Reset Table",
+          labelStrategy: "Synchronization Strategy / Algorithm",
+          play: "Run",
+          pause: "Pause",
+          step: "⏭ Step",
+          stepTitle: "Advance a single simulation tick",
+          reset: "↺ Reset",
+          resetTitle: "Reset states and statistics",
+          labelSpeed: "Speed:",
+          labelTick: "Tick",
+          hintDesktop: "💡 Click a philosopher (F0–F4) to make them Hungry",
+          hintMobile:
+            "💡 Tap a philosopher (F0–F4) to switch from Thinking to Hungry",
+          centerTable: "TABLE",
+          centerFree: (n) => `Free: ${n}/5`,
+          centerWaiter: "WAITER",
+          centerSeats: (n) => `Seats: ${n}/4`,
+          centerStall: "STALL",
+          centerDeadlock: "Deadlock 5/5",
+          theoryEyebrow: "📚 Strategy Theoretical Analysis",
+          tableHeading: "Philosopher States & Fairness",
+          labelTotalMeals: "Total meals",
+          thPhil: "Philosopher",
+          thState: "State",
+          thForks: "Forks",
+          thMeals: "Meals",
+          logHeading: "Concurrency Log (Real-Time)",
+          clearLog: "Clear log",
+          noForks: "None",
+          leftShort: "L",
+          rightShort: "R",
+          leftFull: "left",
+          rightFull: "right",
+          evenLabel: "even",
+          oddLabel: "odd",
+          philClickTitle: (id) =>
+            `Click to switch F${id} from Thinking to Hungry`,
+          stateMeta: {
+            [STATE.THINKING]: {
+              label: "Thinking",
+              short: "THINK",
+              fill: "#0ea5e9",
+              stroke: "#0369a1",
+              badgeBg:
+                "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
+              dot: "bg-sky-500",
+            },
+            [STATE.HUNGRY]: {
+              label: "Hungry",
+              short: "HUNGRY",
+              fill: "#f59e0b",
+              stroke: "#b45309",
+              badgeBg:
+                "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+              dot: "bg-amber-500",
+            },
+            [STATE.EATING]: {
+              label: "Eating",
+              short: "EAT",
+              fill: "#10b981",
+              stroke: "#047857",
+              badgeBg:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              dot: "bg-emerald-500",
+            },
+            [STATE.DEADLOCK]: {
+              label: "Deadlock",
+              short: "LOCK",
+              fill: "#e11d48",
+              stroke: "#9f1239",
+              badgeBg:
+                "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
+              dot: "bg-rose-600",
+            },
+          },
+          strategies: {
+            naive: {
+              option: "1. Naive (Deadlock Risk)",
+              title: "Naive Strategy (Symmetric Acquisition)",
+              riskLabel: "Deadlock Risk: High",
+              riskClass:
+                "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
+              desc: "Every philosopher Fi runs the same code: when hungry, pick up the left fork (Bi) first and then try to pick up the right fork (B(i+4)%5).",
+              coffman: [
+                "<strong>All four Coffman conditions can hold:</strong>",
+                "1. <em>Mutual exclusion</em>: each fork is used by at most one philosopher.",
+                "2. <em>Hold & Wait</em>: holding the left fork while waiting for the right.",
+                "3. <em>No Preemption</em>: forks cannot be forcibly taken away.",
+                "4. <em>Circular Wait</em>: F0 → B4 → F4 → ... → F0 can form a cycle.",
+              ],
+            },
+            "force-deadlock": {
+              option: "2. Force Deadlock (Synchronous Grab)",
+              title: "Force Deadlock (Deterministic Scenario)",
+              riskLabel: "Deadlock Guaranteed",
+              riskClass: "bg-rose-600 text-white",
+              desc: "Simulates an unlucky interleaving: all 5 philosophers become hungry at the same tick and simultaneously grab their left fork.",
+              coffman: [
+                "<strong>Practical deadlock demonstration:</strong>",
+                "• Step 1: all 5 move to <em>Hungry</em>.",
+                "• Step 2: each Fi grabs its left fork Bi.",
+                "• Step 3: all request the right fork (already held) → <strong>Immediate deadlock</strong>.",
+              ],
+            },
+            asymmetric: {
+              option: "3. Asymmetric (Dijkstra / Resource Hierarchy)",
+              title: "Asymmetric Solution (Resource Ordering)",
+              riskLabel: "Deadlock-Free ✓",
+              riskClass:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              desc: "Breaks symmetry: EVEN philosophers (F0, F2, F4) pick up left then right; ODD philosophers (F1, F3) pick up right then left.",
+              coffman: [
+                "<strong>Coffman condition prevented: Circular Wait</strong>",
+                "• Enforcing a different acquisition order on at least one thread prevents a closed cycle of dependencies.",
+                "• At least one philosopher between any two neighbors can always acquire both forks.",
+              ],
+            },
+            waiter: {
+              option: "4. Waiter / Arbitrator (Max 4 at Table)",
+              title: "Waiter / Arbitrator (Counting Semaphore N-1)",
+              riskLabel: "Deadlock-Free ✓",
+              riskClass:
+                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              desc: 'A central "waiter" (semaphore initialized to 4) allows at most 4 philosophers at a time to compete for forks on the table.',
+              coffman: [
+                "<strong>Coffman condition prevented: Circular Wait / Hold & Wait</strong>",
+                "• With 5 forks and at most 4 permitted philosophers, by the <em>Pigeonhole Principle</em> at least one philosopher finds both forks free.",
+                "• The 5th philosopher waits until a seat/permit is released.",
+              ],
+            },
+          },
+          logs: {
+            init: (title) => `Simulation initialized. Strategy: "${title}".`,
+            forcePrep:
+              "Force Deadlock mode active: on the next step all philosophers will get hungry together.",
+            deadlockLocked: (id) =>
+              `Cannot interact with F${id}: system is in Deadlock. Click Reset.`,
+            userHungry: (id) =>
+              `👆 User action: <strong>F${id}</strong> switches manually to <strong>Hungry</strong>.`,
+            alreadyState: (id, label) =>
+              `F${id} is already in state "${label}".`,
+            allHungry:
+              "⚡ All 5 philosophers become <strong>Hungry</strong> at the same tick!",
+            nowHungry: (id) =>
+              `<strong>F${id}</strong> stopped thinking and is now <strong>Hungry</strong>.`,
+            finishedEating: (id, left, right) =>
+              `<strong>F${id}</strong> finished eating and puts down <strong>B${left}</strong> and <strong>B${right}</strong>.`,
+            tookLeft: (id, left) =>
+              `<strong>F${id}</strong> picks up left fork <strong>B${left}</strong>.`,
+            tookRightEat: (id, right, meals) =>
+              `🍝 <strong>F${id}</strong> also picks up right fork <strong>B${right}</strong> and starts <strong>Eating</strong> (meal #${meals}).`,
+            tookFirstAsym: (id, parity, side, fork) =>
+              `<strong>F${id}</strong> (${parity}) picks up ${side} fork <strong>B${fork}</strong> first.`,
+            tookSecondEat: (id, side, fork, meals) =>
+              `🍝 <strong>F${id}</strong> also picks up ${side} fork <strong>B${fork}</strong> and <strong>Eats</strong> (meal #${meals}).`,
+            waiterGrant: (id, count) =>
+              `🤵 Waiter grants <strong>F${id}</strong> permission to grab forks (${count}/4 seats).`,
+            deadlockAlarm:
+              "🚨 DEADLOCK! All 5 philosophers hold one fork and wait on their neighbor in a closed cycle.",
+          },
+        },
       };
-      const entry = document.createElement('div');
-      entry.className = `leading-snug ${colorMap[type] || 'text-slate-300'}`;
-      const tickStr = String(tickCount).padStart(3, '0');
-      entry.innerHTML = `<span class="text-slate-500">[t=${tickStr}]</span> ${message}`;
-      eventLogEl.appendChild(entry);
 
-      while (eventLogEl.children.length > 80) {
-        eventLogEl.removeChild(eventLogEl.firstChild);
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("en")
+          ? "en"
+          : "it";
       }
-      eventLogEl.scrollTop = eventLogEl.scrollHeight;
-    }
 
-    function updateTheoryPanel() {
-      const key = strategySelect.value;
-      const info = t().strategies[key];
-      document.getElementById('theory-title').textContent = info.title;
-      document.getElementById('theory-desc').textContent = info.desc;
+      let currentLang = detectInitialLang();
+      let philosophers = [];
+      let forks = [];
+      let tickCount = 0;
+      let isRunning = false;
+      let timerId = null;
+      let speedMultiplier = 1.0;
+      let isDeadlocked = false;
 
-      const badge = document.getElementById('deadlock-risk-badge');
-      badge.textContent = info.riskLabel;
-      badge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${info.riskClass}`;
+      const svgPlates = document.getElementById("layer-plates");
+      const svgLinks = document.getElementById("layer-links");
+      const svgForks = document.getElementById("layer-forks");
+      const svgPhilosophers = document.getElementById("layer-philosophers");
+      const strategySelect = document.getElementById("strategy-select");
+      const btnPlayPause = document.getElementById("btn-play-pause");
+      const playIcon = document.getElementById("play-icon");
+      const playLabel = document.getElementById("play-label");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnDeadlockReset = document.getElementById("btn-deadlock-reset");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedLabel = document.getElementById("speed-label");
+      const tickCounterEl = document.getElementById("tick-counter");
+      const deadlockAlert = document.getElementById("deadlock-alert");
+      const statusTableBody = document.getElementById("status-table-body");
+      const totalMealsEl = document.getElementById("total-meals");
+      const eventLogEl = document.getElementById("event-log");
+      const btnClearLog = document.getElementById("btn-clear-log");
+      const centerTitle = document.getElementById("center-title");
+      const centerSubtitle = document.getElementById("center-subtitle");
+      const btnLangIT = document.getElementById("btn-lang-it");
+      const btnLangEN = document.getElementById("btn-lang-en");
 
-      const coffmanBox = document.getElementById('coffman-box');
-      coffmanBox.innerHTML = info.coffman.map(line => `<p>${line}</p>`).join('');
-    }
+      function t() {
+        return I18N[currentLang];
+      }
 
-    function resetSimulation() {
-      stopLoop();
-      tickCount = 0;
-      isDeadlocked = false;
-      deadlockAlert.classList.add('hidden');
+      function applyStaticTranslations() {
+        const tr = t();
+        const selectedStrategy = strategySelect.value || "naive";
+        document.documentElement.lang = currentLang;
+        document.title = tr.pageTitle;
 
-      philosophers = Array.from({ length: NUM_PHILOSOPHERS }, (_, i) => ({
-        id: i,
-        name: `F${i}`,
-        state: STATE.THINKING,
-        timer: 2 + Math.floor(Math.random() * 4),
-        hasLeft: false,
-        hasRight: false,
-        hasPermission: false,
-        meals: 0
-      }));
+        document.getElementById("header-title").textContent = tr.headerTitle;
+        document.getElementById("header-subtitle").textContent =
+          tr.headerSubtitle;
+        document.getElementById("deadlock-title").textContent =
+          tr.deadlockTitle;
+        document.getElementById("deadlock-desc").textContent = tr.deadlockDesc;
+        btnDeadlockReset.textContent = tr.deadlockReset;
 
-      forks = Array.from({ length: NUM_PHILOSOPHERS }, (_, i) => ({
-        id: i,
-        name: `B${i}`,
-        owner: null
-      }));
-
-      eventLogEl.innerHTML = '';
-      logEvent(t().logs.init(t().strategies[strategySelect.value].title), 'info');
-
-      if (strategySelect.value === 'force-deadlock') {
-        philosophers.forEach(p => {
-          p.timer = 1;
+        document.getElementById("label-strategy").textContent =
+          tr.labelStrategy;
+        Array.from(strategySelect.options).forEach((opt) => {
+          if (tr.strategies[opt.value]) {
+            opt.textContent = tr.strategies[opt.value].option;
+          }
         });
-        logEvent(t().logs.forcePrep, 'hungry');
+        strategySelect.value = selectedStrategy;
+
+        document.getElementById("step-label").textContent = tr.step;
+        btnStep.title = tr.stepTitle;
+        document.getElementById("reset-label").textContent = tr.reset;
+        btnReset.title = tr.resetTitle;
+        document.getElementById("label-speed").textContent = tr.labelSpeed;
+        document.getElementById("label-tick").textContent = tr.labelTick;
+        document.getElementById("hint-click-desktop").textContent =
+          tr.hintDesktop;
+        document.getElementById("hint-click-mobile").textContent =
+          tr.hintMobile;
+
+        document.getElementById("theory-eyebrow").textContent =
+          tr.theoryEyebrow;
+        document.getElementById("table-heading").textContent = tr.tableHeading;
+        document.getElementById("label-total-meals").textContent =
+          tr.labelTotalMeals;
+        document.getElementById("th-phil").textContent = tr.thPhil;
+        document.getElementById("th-state").textContent = tr.thState;
+        document.getElementById("th-forks").textContent = tr.thForks;
+        document.getElementById("th-meals").textContent = tr.thMeals;
+        document.getElementById("log-heading").textContent = tr.logHeading;
+        btnClearLog.textContent = tr.clearLog;
+
+        btnLangIT.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${currentLang === "it" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`;
+        btnLangEN.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${currentLang === "en" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`;
+
+        const legendContainer = document.getElementById("legend-badges");
+        legendContainer.innerHTML = [
+          STATE.THINKING,
+          STATE.HUNGRY,
+          STATE.EATING,
+          STATE.DEADLOCK,
+        ]
+          .map((st) => {
+            const m = tr.stateMeta[st];
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${m.badgeBg} border border-black/5 dark:border-white/10"><span class="w-2.5 h-2.5 rounded-full ${m.dot}"></span> ${m.label}</span>`;
+          })
+          .join("");
+
+        playIcon.textContent = isRunning ? "⏸" : "▶";
+        playLabel.textContent = isRunning ? tr.pause : tr.play;
+
+        for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+          const philG = document.getElementById(`phil-${i}`);
+          if (philG) {
+            const titleEl = philG.querySelector("title");
+            if (titleEl) titleEl.textContent = tr.philClickTitle(i);
+          }
+        }
       }
 
-      renderAll();
-    }
+      function setLanguage(newLang) {
+        currentLang = newLang;
+        applyStaticTranslations();
+        updateTheoryPanel();
+        renderAll();
+      }
 
-    function buildSvgScene() {
-      svgPlates.innerHTML = '';
-      svgLinks.innerHTML = '';
-      svgForks.innerHTML = '';
-      svgPhilosophers.innerHTML = '';
+      function polarToCartesian(cx, cy, radius, angleDeg) {
+        const rad = (angleDeg * Math.PI) / 180;
+        return {
+          x: cx + radius * Math.cos(rad),
+          y: cy + radius * Math.sin(rad),
+        };
+      }
 
-      const cx = 280;
-      const cy = 280;
-      const philRadius = 212;
-      const plateRadius = 112;
-      const forkRadius = 112;
+      function getAdjacentForks(i) {
+        const left = i;
+        const right = (i + NUM_PHILOSOPHERS - 1) % NUM_PHILOSOPHERS;
+        return { left, right };
+      }
 
-      for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
-        const angle = -90 + i * 72;
-        const pPos = polarToCartesian(cx, cy, philRadius, angle);
-        const platePos = polarToCartesian(cx, cy, plateRadius, angle);
+      function logEvent(message, type = "info") {
+        const colorMap = {
+          info: "text-slate-300",
+          hungry: "text-amber-400",
+          fork: "text-indigo-300",
+          eat: "text-emerald-400",
+          deadlock: "text-rose-400 font-bold",
+        };
+        const entry = document.createElement("div");
+        entry.className = `leading-snug ${colorMap[type] || "text-slate-300"}`;
+        const tickStr = String(tickCount).padStart(3, "0");
+        entry.innerHTML = `<span class="text-slate-500">[t=${tickStr}]</span> ${message}`;
+        eventLogEl.appendChild(entry);
 
-        const plateG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        plateG.setAttribute('transform', `translate(${platePos.x.toFixed(1)}, ${platePos.y.toFixed(1)})`);
-        plateG.innerHTML = `
+        while (eventLogEl.children.length > 80) {
+          eventLogEl.removeChild(eventLogEl.firstChild);
+        }
+        eventLogEl.scrollTop = eventLogEl.scrollHeight;
+      }
+
+      function updateTheoryPanel() {
+        const key = strategySelect.value;
+        const info = t().strategies[key];
+        document.getElementById("theory-title").textContent = info.title;
+        document.getElementById("theory-desc").textContent = info.desc;
+
+        const badge = document.getElementById("deadlock-risk-badge");
+        badge.textContent = info.riskLabel;
+        badge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${info.riskClass}`;
+
+        const coffmanBox = document.getElementById("coffman-box");
+        coffmanBox.innerHTML = info.coffman
+          .map((line) => `<p>${line}</p>`)
+          .join("");
+      }
+
+      function resetSimulation() {
+        stopLoop();
+        tickCount = 0;
+        isDeadlocked = false;
+        deadlockAlert.classList.add("hidden");
+
+        philosophers = Array.from({ length: NUM_PHILOSOPHERS }, (_, i) => ({
+          id: i,
+          name: `F${i}`,
+          state: STATE.THINKING,
+          timer: 2 + Math.floor(Math.random() * 4),
+          hasLeft: false,
+          hasRight: false,
+          hasPermission: false,
+          meals: 0,
+        }));
+
+        forks = Array.from({ length: NUM_PHILOSOPHERS }, (_, i) => ({
+          id: i,
+          name: `B${i}`,
+          owner: null,
+        }));
+
+        eventLogEl.innerHTML = "";
+        logEvent(
+          t().logs.init(t().strategies[strategySelect.value].title),
+          "info",
+        );
+
+        if (strategySelect.value === "force-deadlock") {
+          philosophers.forEach((p) => {
+            p.timer = 1;
+          });
+          logEvent(t().logs.forcePrep, "hungry");
+        }
+
+        renderAll();
+      }
+
+      function buildSvgScene() {
+        svgPlates.innerHTML = "";
+        svgLinks.innerHTML = "";
+        svgForks.innerHTML = "";
+        svgPhilosophers.innerHTML = "";
+
+        const cx = 280;
+        const cy = 280;
+        const philRadius = 212;
+        const plateRadius = 112;
+        const forkRadius = 112;
+
+        for (let i = 0; i < NUM_PHILOSOPHERS; i++) {
+          const angle = -90 + i * 72;
+          const pPos = polarToCartesian(cx, cy, philRadius, angle);
+          const platePos = polarToCartesian(cx, cy, plateRadius, angle);
+
+          const plateG = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g",
+          );
+          plateG.setAttribute(
+            "transform",
+            `translate(${platePos.x.toFixed(1)}, ${platePos.y.toFixed(1)})`,
+          );
+          plateG.innerHTML = `
           <circle r="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" class="dark:fill-slate-800 dark:stroke-slate-600" />
           <circle r="16" fill="none" stroke="#e2e8f0" stroke-width="1.5" class="dark:stroke-slate-700" />
           <circle id="pasta-${i}" r="11" fill="#fbbf24" opacity="0" style="transition: opacity 0.3s ease;" />
         `;
-        svgPlates.appendChild(plateG);
+          svgPlates.appendChild(plateG);
 
-        const linkLeft = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        linkLeft.setAttribute('id', `link-${i}-left`);
-        linkLeft.setAttribute('stroke-width', '2.5');
-        linkLeft.setAttribute('stroke-linecap', 'round');
-        linkLeft.setAttribute('opacity', '0');
-        svgLinks.appendChild(linkLeft);
+          const linkLeft = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "line",
+          );
+          linkLeft.setAttribute("id", `link-${i}-left`);
+          linkLeft.setAttribute("stroke-width", "2.5");
+          linkLeft.setAttribute("stroke-linecap", "round");
+          linkLeft.setAttribute("opacity", "0");
+          svgLinks.appendChild(linkLeft);
 
-        const linkRight = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        linkRight.setAttribute('id', `link-${i}-right`);
-        linkRight.setAttribute('stroke-width', '2.5');
-        linkRight.setAttribute('stroke-linecap', 'round');
-        linkRight.setAttribute('opacity', '0');
-        svgLinks.appendChild(linkRight);
+          const linkRight = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "line",
+          );
+          linkRight.setAttribute("id", `link-${i}-right`);
+          linkRight.setAttribute("stroke-width", "2.5");
+          linkRight.setAttribute("stroke-linecap", "round");
+          linkRight.setAttribute("opacity", "0");
+          svgLinks.appendChild(linkRight);
 
-        const forkAngle = angle + 36;
-        const fPos = polarToCartesian(cx, cy, forkRadius, forkAngle);
-        const forkG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        forkG.setAttribute('id', `fork-${i}`);
-        forkG.setAttribute('class', 'fork-group');
-        forkG.dataset.baseX = fPos.x.toFixed(1);
-        forkG.dataset.baseY = fPos.y.toFixed(1);
-        forkG.dataset.baseAngle = (forkAngle + 90).toFixed(1);
-        forkG.setAttribute('transform', `translate(${fPos.x.toFixed(1)}, ${fPos.y.toFixed(1)}) rotate(${(forkAngle + 90).toFixed(1)})`);
+          const forkAngle = angle + 36;
+          const fPos = polarToCartesian(cx, cy, forkRadius, forkAngle);
+          const forkG = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g",
+          );
+          forkG.setAttribute("id", `fork-${i}`);
+          forkG.setAttribute("class", "fork-group");
+          forkG.dataset.baseX = fPos.x.toFixed(1);
+          forkG.dataset.baseY = fPos.y.toFixed(1);
+          forkG.dataset.baseAngle = (forkAngle + 90).toFixed(1);
+          forkG.setAttribute(
+            "transform",
+            `translate(${fPos.x.toFixed(1)}, ${fPos.y.toFixed(1)}) rotate(${(forkAngle + 90).toFixed(1)})`,
+          );
 
-        forkG.innerHTML = `
+          forkG.innerHTML = `
           <rect x="-14" y="-24" width="28" height="48" rx="8" fill="transparent" />
           <g class="fork-shape" id="fork-shape-${i}" fill="#64748b" stroke="#475569" stroke-width="1">
             <rect x="-2.2" y="2" width="4.4" height="18" rx="2" />
@@ -808,18 +1190,24 @@
             </text>
           </g>
         `;
-        svgForks.appendChild(forkG);
+          svgForks.appendChild(forkG);
 
-        const philG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        philG.setAttribute('id', `phil-${i}`);
-        philG.setAttribute('class', 'phil-group');
-        philG.setAttribute('transform', `translate(${pPos.x.toFixed(1)}, ${pPos.y.toFixed(1)})`);
-        philG.dataset.x = pPos.x.toFixed(1);
-        philG.dataset.y = pPos.y.toFixed(1);
+          const philG = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g",
+          );
+          philG.setAttribute("id", `phil-${i}`);
+          philG.setAttribute("class", "phil-group");
+          philG.setAttribute(
+            "transform",
+            `translate(${pPos.x.toFixed(1)}, ${pPos.y.toFixed(1)})`,
+          );
+          philG.dataset.x = pPos.x.toFixed(1);
+          philG.dataset.y = pPos.y.toFixed(1);
 
-        philG.addEventListener('click', () => handlePhilosopherClick(i));
+          philG.addEventListener("click", () => handlePhilosopherClick(i));
 
-        philG.innerHTML = `
+          philG.innerHTML = `
           <title>${t().philClickTitle(i)}</title>
           <circle id="phil-eating-ring-${i}" class="eating-ring hidden" r="39" fill="none" stroke="#10b981" stroke-width="3" />
           <circle class="phil-halo" r="37" fill="#6366f1" opacity="0" style="transition: opacity 0.2s;" />
@@ -837,285 +1225,330 @@
             </text>
           </g>
         `;
-        svgPhilosophers.appendChild(philG);
+          svgPhilosophers.appendChild(philG);
+        }
       }
-    }
 
-    function handlePhilosopherClick(id) {
-      const tr = t();
-      if (isDeadlocked) {
-        logEvent(tr.logs.deadlockLocked(id), 'deadlock');
-        return;
-      }
-      const p = philosophers[id];
-      if (p.state === STATE.THINKING) {
-        p.state = STATE.HUNGRY;
-        p.timer = 0;
-        logEvent(tr.logs.userHungry(id), 'hungry');
-        renderAll();
-      } else {
-        logEvent(tr.logs.alreadyState(id, tr.stateMeta[p.state].label), 'info');
-      }
-    }
-
-    function tryAcquireFork(pId, fId) {
-      if (forks[fId].owner === null) {
-        forks[fId].owner = pId;
-        return true;
-      }
-      return forks[fId].owner === pId;
-    }
-
-    function releaseForks(p) {
-      const { left, right } = getAdjacentForks(p.id);
-      if (forks[left].owner === p.id) forks[left].owner = null;
-      if (forks[right].owner === p.id) forks[right].owner = null;
-      p.hasLeft = false;
-      p.hasRight = false;
-      p.hasPermission = false;
-    }
-
-    function stepSimulation() {
-      if (isDeadlocked) return;
-
-      tickCount++;
-      const strategy = strategySelect.value;
-      const tr = t();
-
-      if (strategy === 'force-deadlock' && tickCount === 1) {
-        philosophers.forEach(p => {
+      function handlePhilosopherClick(id) {
+        const tr = t();
+        if (isDeadlocked) {
+          logEvent(tr.logs.deadlockLocked(id), "deadlock");
+          return;
+        }
+        const p = philosophers[id];
+        if (p.state === STATE.THINKING) {
           p.state = STATE.HUNGRY;
           p.timer = 0;
-        });
-        logEvent(tr.logs.allHungry, 'hungry');
-        renderAll();
-        return;
-      }
-
-      const order = [0, 1, 2, 3, 4];
-      if (strategy !== 'force-deadlock') {
-        for (let i = order.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
+          logEvent(tr.logs.userHungry(id), "hungry");
+          renderAll();
+        } else {
+          logEvent(
+            tr.logs.alreadyState(id, tr.stateMeta[p.state].label),
+            "info",
+          );
         }
       }
 
-      for (const id of order) {
-        const p = philosophers[id];
-        const { left, right } = getAdjacentForks(id);
+      function tryAcquireFork(pId, fId) {
+        if (forks[fId].owner === null) {
+          forks[fId].owner = pId;
+          return true;
+        }
+        return forks[fId].owner === pId;
+      }
 
-        if (p.state === STATE.THINKING) {
-          p.timer--;
-          if (p.timer <= 0) {
+      function releaseForks(p) {
+        const { left, right } = getAdjacentForks(p.id);
+        if (forks[left].owner === p.id) forks[left].owner = null;
+        if (forks[right].owner === p.id) forks[right].owner = null;
+        p.hasLeft = false;
+        p.hasRight = false;
+        p.hasPermission = false;
+      }
+
+      function stepSimulation() {
+        if (isDeadlocked) return;
+
+        tickCount++;
+        const strategy = strategySelect.value;
+        const tr = t();
+
+        if (strategy === "force-deadlock" && tickCount === 1) {
+          philosophers.forEach((p) => {
             p.state = STATE.HUNGRY;
-            logEvent(tr.logs.nowHungry(id), 'hungry');
-          }
-          continue;
+            p.timer = 0;
+          });
+          logEvent(tr.logs.allHungry, "hungry");
+          renderAll();
+          return;
         }
 
-        if (p.state === STATE.EATING) {
-          p.timer--;
-          if (p.timer <= 0) {
-            releaseForks(p);
-            p.state = STATE.THINKING;
-            p.timer = 3 + Math.floor(Math.random() * 4);
-            logEvent(tr.logs.finishedEating(id, left, right), 'info');
-          }
-          continue;
-        }
-
-        if (p.state === STATE.HUNGRY) {
-          if (strategy === 'naive' || strategy === 'force-deadlock') {
-            if (!p.hasLeft) {
-              if (tryAcquireFork(id, left)) {
-                p.hasLeft = true;
-                logEvent(tr.logs.tookLeft(id, left), 'fork');
-              }
-            } else if (!p.hasRight) {
-              if (tryAcquireFork(id, right)) {
-                p.hasRight = true;
-                p.state = STATE.EATING;
-                p.timer = 3 + Math.floor(Math.random() * 2);
-                p.meals++;
-                logEvent(tr.logs.tookRightEat(id, right, p.meals), 'eat');
-              }
-            }
-          } else if (strategy === 'asymmetric') {
-            const isEven = id % 2 === 0;
-            const firstFork = isEven ? left : right;
-            const secondFork = isEven ? right : left;
-            const firstKey = isEven ? 'hasLeft' : 'hasRight';
-            const secondKey = isEven ? 'hasRight' : 'hasLeft';
-            const firstSideLabel = isEven ? tr.leftFull : tr.rightFull;
-            const secondSideLabel = isEven ? tr.rightFull : tr.leftFull;
-            const parityLabel = isEven ? tr.evenLabel : tr.oddLabel;
-
-            if (!p[firstKey]) {
-              if (tryAcquireFork(id, firstFork)) {
-                p[firstKey] = true;
-                logEvent(tr.logs.tookFirstAsym(id, parityLabel, firstSideLabel, firstFork), 'fork');
-              }
-            } else if (!p[secondKey]) {
-              if (tryAcquireFork(id, secondFork)) {
-                p[secondKey] = true;
-                p.state = STATE.EATING;
-                p.timer = 3 + Math.floor(Math.random() * 2);
-                p.meals++;
-                logEvent(tr.logs.tookSecondEat(id, secondSideLabel, secondFork, p.meals), 'eat');
-              }
-            }
-          } else if (strategy === 'waiter') {
-            const activeCount = philosophers.filter(other => other.hasPermission).length;
-            if (!p.hasPermission) {
-              if (activeCount < NUM_PHILOSOPHERS - 1) {
-                p.hasPermission = true;
-                logEvent(tr.logs.waiterGrant(id, activeCount + 1), 'info');
-              } else {
-                continue;
-              }
-            }
-
-            if (!p.hasLeft) {
-              if (tryAcquireFork(id, left)) {
-                p.hasLeft = true;
-                logEvent(tr.logs.tookLeft(id, left), 'fork');
-              }
-            } else if (!p.hasRight) {
-              if (tryAcquireFork(id, right)) {
-                p.hasRight = true;
-                p.state = STATE.EATING;
-                p.timer = 3 + Math.floor(Math.random() * 2);
-                p.meals++;
-                logEvent(tr.logs.tookRightEat(id, right, p.meals), 'eat');
-              }
-            }
+        const order = [0, 1, 2, 3, 4];
+        if (strategy !== "force-deadlock") {
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
           }
         }
+
+        for (const id of order) {
+          const p = philosophers[id];
+          const { left, right } = getAdjacentForks(id);
+
+          if (p.state === STATE.THINKING) {
+            p.timer--;
+            if (p.timer <= 0) {
+              p.state = STATE.HUNGRY;
+              logEvent(tr.logs.nowHungry(id), "hungry");
+            }
+            continue;
+          }
+
+          if (p.state === STATE.EATING) {
+            p.timer--;
+            if (p.timer <= 0) {
+              releaseForks(p);
+              p.state = STATE.THINKING;
+              p.timer = 3 + Math.floor(Math.random() * 4);
+              logEvent(tr.logs.finishedEating(id, left, right), "info");
+            }
+            continue;
+          }
+
+          if (p.state === STATE.HUNGRY) {
+            if (strategy === "naive" || strategy === "force-deadlock") {
+              if (!p.hasLeft) {
+                if (tryAcquireFork(id, left)) {
+                  p.hasLeft = true;
+                  logEvent(tr.logs.tookLeft(id, left), "fork");
+                }
+              } else if (!p.hasRight) {
+                if (tryAcquireFork(id, right)) {
+                  p.hasRight = true;
+                  p.state = STATE.EATING;
+                  p.timer = 3 + Math.floor(Math.random() * 2);
+                  p.meals++;
+                  logEvent(tr.logs.tookRightEat(id, right, p.meals), "eat");
+                }
+              }
+            } else if (strategy === "asymmetric") {
+              const isEven = id % 2 === 0;
+              const firstFork = isEven ? left : right;
+              const secondFork = isEven ? right : left;
+              const firstKey = isEven ? "hasLeft" : "hasRight";
+              const secondKey = isEven ? "hasRight" : "hasLeft";
+              const firstSideLabel = isEven ? tr.leftFull : tr.rightFull;
+              const secondSideLabel = isEven ? tr.rightFull : tr.leftFull;
+              const parityLabel = isEven ? tr.evenLabel : tr.oddLabel;
+
+              if (!p[firstKey]) {
+                if (tryAcquireFork(id, firstFork)) {
+                  p[firstKey] = true;
+                  logEvent(
+                    tr.logs.tookFirstAsym(
+                      id,
+                      parityLabel,
+                      firstSideLabel,
+                      firstFork,
+                    ),
+                    "fork",
+                  );
+                }
+              } else if (!p[secondKey]) {
+                if (tryAcquireFork(id, secondFork)) {
+                  p[secondKey] = true;
+                  p.state = STATE.EATING;
+                  p.timer = 3 + Math.floor(Math.random() * 2);
+                  p.meals++;
+                  logEvent(
+                    tr.logs.tookSecondEat(
+                      id,
+                      secondSideLabel,
+                      secondFork,
+                      p.meals,
+                    ),
+                    "eat",
+                  );
+                }
+              }
+            } else if (strategy === "waiter") {
+              const activeCount = philosophers.filter(
+                (other) => other.hasPermission,
+              ).length;
+              if (!p.hasPermission) {
+                if (activeCount < NUM_PHILOSOPHERS - 1) {
+                  p.hasPermission = true;
+                  logEvent(tr.logs.waiterGrant(id, activeCount + 1), "info");
+                } else {
+                  continue;
+                }
+              }
+
+              if (!p.hasLeft) {
+                if (tryAcquireFork(id, left)) {
+                  p.hasLeft = true;
+                  logEvent(tr.logs.tookLeft(id, left), "fork");
+                }
+              } else if (!p.hasRight) {
+                if (tryAcquireFork(id, right)) {
+                  p.hasRight = true;
+                  p.state = STATE.EATING;
+                  p.timer = 3 + Math.floor(Math.random() * 2);
+                  p.meals++;
+                  logEvent(tr.logs.tookRightEat(id, right, p.meals), "eat");
+                }
+              }
+            }
+          }
+        }
+
+        const allHungryWithOneFork = philosophers.every(
+          (p) =>
+            p.state === STATE.HUNGRY &&
+            ((p.hasLeft && !p.hasRight) || (!p.hasLeft && p.hasRight)),
+        );
+        const noFreeForks = forks.every((f) => f.owner !== null);
+
+        if (allHungryWithOneFork && noFreeForks) {
+          isDeadlocked = true;
+          philosophers.forEach((p) => {
+            p.state = STATE.DEADLOCK;
+          });
+          stopLoop();
+          deadlockAlert.classList.remove("hidden");
+          logEvent(tr.logs.deadlockAlarm, "deadlock");
+        }
+
+        renderAll();
       }
 
-      const allHungryWithOneFork = philosophers.every(
-        p => p.state === STATE.HUNGRY && ((p.hasLeft && !p.hasRight) || (!p.hasLeft && p.hasRight))
-      );
-      const noFreeForks = forks.every(f => f.owner !== null);
+      function renderAll() {
+        const tr = t();
+        tickCounterEl.textContent = tickCount;
 
-      if (allHungryWithOneFork && noFreeForks) {
-        isDeadlocked = true;
-        philosophers.forEach(p => {
-          p.state = STATE.DEADLOCK;
-        });
-        stopLoop();
-        deadlockAlert.classList.remove('hidden');
-        logEvent(tr.logs.deadlockAlarm, 'deadlock');
-      }
-
-      renderAll();
-    }
-
-    function renderAll() {
-      const tr = t();
-      tickCounterEl.textContent = tickCount;
-
-      if (isDeadlocked) {
-        centerTitle.textContent = tr.centerStall;
-        centerTitle.setAttribute('fill', '#e11d48');
-        centerSubtitle.textContent = tr.centerDeadlock;
-      } else if (strategySelect.value === 'waiter') {
-        const permitted = philosophers.filter(p => p.hasPermission).length;
-        centerTitle.textContent = tr.centerWaiter;
-        centerTitle.setAttribute('fill', '#4f46e5');
-        centerSubtitle.textContent = tr.centerSeats(permitted);
-      } else {
-        centerTitle.textContent = tr.centerTable;
-        centerTitle.setAttribute('fill', '#475569');
-        const freeCount = forks.filter(f => f.owner === null).length;
-        centerSubtitle.textContent = tr.centerFree(freeCount);
-      }
-
-      philosophers.forEach((p, i) => {
-        const meta = tr.stateMeta[p.state];
-        const circle = document.getElementById(`phil-circle-${i}`);
-        const shortText = document.getElementById(`phil-state-short-${i}`);
-        const badgeText = document.getElementById(`phil-badge-${i}`);
-        const eatingRing = document.getElementById(`phil-eating-ring-${i}`);
-        const pasta = document.getElementById(`pasta-${i}`);
-
-        circle.setAttribute('fill', meta.fill);
-        circle.setAttribute('stroke', meta.stroke);
-
-        shortText.textContent = meta.short;
-        badgeText.textContent = meta.label;
-
-        if (p.state === STATE.EATING) {
-          eatingRing.classList.remove('hidden');
-          pasta.setAttribute('opacity', '1');
+        if (isDeadlocked) {
+          centerTitle.textContent = tr.centerStall;
+          centerTitle.setAttribute("fill", "#e11d48");
+          centerSubtitle.textContent = tr.centerDeadlock;
+        } else if (strategySelect.value === "waiter") {
+          const permitted = philosophers.filter((p) => p.hasPermission).length;
+          centerTitle.textContent = tr.centerWaiter;
+          centerTitle.setAttribute("fill", "#4f46e5");
+          centerSubtitle.textContent = tr.centerSeats(permitted);
         } else {
-          eatingRing.classList.add('hidden');
-          pasta.setAttribute('opacity', '0');
+          centerTitle.textContent = tr.centerTable;
+          centerTitle.setAttribute("fill", "#475569");
+          const freeCount = forks.filter((f) => f.owner === null).length;
+          centerSubtitle.textContent = tr.centerFree(freeCount);
         }
-      });
 
-      forks.forEach((fork, fId) => {
-        const forkG = document.getElementById(`fork-${fId}`);
-        const forkShape = document.getElementById(`fork-shape-${fId}`);
-        const baseX = parseFloat(forkG.dataset.baseX);
-        const baseY = parseFloat(forkG.dataset.baseY);
-        const baseAngle = parseFloat(forkG.dataset.baseAngle);
-
-        if (fork.owner === null) {
-          forkG.setAttribute('transform', `translate(${baseX}, ${baseY}) rotate(${baseAngle})`);
-          forkShape.setAttribute('fill', '#64748b');
-          forkShape.setAttribute('stroke', '#475569');
-        } else {
-          const ownerPhil = document.getElementById(`phil-${fork.owner}`);
-          const px = parseFloat(ownerPhil.dataset.x);
-          const py = parseFloat(ownerPhil.dataset.y);
-
-          const nx = baseX + (px - baseX) * 0.48;
-          const ny = baseY + (py - baseY) * 0.48;
-          const angleToPhil = (Math.atan2(py - ny, px - nx) * 180) / Math.PI + 90;
-          forkG.setAttribute('transform', `translate(${nx.toFixed(1)}, ${ny.toFixed(1)}) rotate(${angleToPhil.toFixed(1)})`);
-
-          const ownerState = philosophers[fork.owner].state;
-          if (ownerState === STATE.EATING) {
-            forkShape.setAttribute('fill', '#10b981');
-            forkShape.setAttribute('stroke', '#047857');
-          } else if (ownerState === STATE.DEADLOCK) {
-            forkShape.setAttribute('fill', '#e11d48');
-            forkShape.setAttribute('stroke', '#9f1239');
-          } else {
-            forkShape.setAttribute('fill', '#f59e0b');
-            forkShape.setAttribute('stroke', '#b45309');
-          }
-        }
-      });
-
-      philosophers.forEach((p, i) => {
-        const { left, right } = getAdjacentForks(i);
-        const philEl = document.getElementById(`phil-${i}`);
-        const px = parseFloat(philEl.dataset.x);
-        const py = parseFloat(philEl.dataset.y);
-
-        updateLinkLine(`link-${i}-left`, px, py, left, p.hasLeft, p.state === STATE.HUNGRY || p.state === STATE.DEADLOCK);
-        updateLinkLine(`link-${i}-right`, px, py, right, p.hasRight, p.hasLeft && (p.state === STATE.HUNGRY || p.state === STATE.DEADLOCK));
-      });
-
-      let totalMeals = 0;
-      statusTableBody.innerHTML = philosophers
-        .map(p => {
-          totalMeals += p.meals;
+        philosophers.forEach((p, i) => {
           const meta = tr.stateMeta[p.state];
-          const { left, right } = getAdjacentForks(p.id);
+          const circle = document.getElementById(`phil-circle-${i}`);
+          const shortText = document.getElementById(`phil-state-short-${i}`);
+          const badgeText = document.getElementById(`phil-badge-${i}`);
+          const eatingRing = document.getElementById(`phil-eating-ring-${i}`);
+          const pasta = document.getElementById(`pasta-${i}`);
 
-          const heldForks = [];
-          if (p.hasLeft) heldForks.push(`B${left} (${tr.leftShort})`);
-          if (p.hasRight) heldForks.push(`B${right} (${tr.rightShort})`);
+          circle.setAttribute("fill", meta.fill);
+          circle.setAttribute("stroke", meta.stroke);
 
-          const forksHtml =
-            heldForks.length > 0
-              ? `<span class="font-mono-code text-xs font-semibold text-slate-700 dark:text-slate-200">${heldForks.join(', ')}</span>`
-              : `<span class="text-slate-400 text-xs">${tr.noForks}</span>`;
+          shortText.textContent = meta.short;
+          badgeText.textContent = meta.label;
 
-          return `
+          if (p.state === STATE.EATING) {
+            eatingRing.classList.remove("hidden");
+            pasta.setAttribute("opacity", "1");
+          } else {
+            eatingRing.classList.add("hidden");
+            pasta.setAttribute("opacity", "0");
+          }
+        });
+
+        forks.forEach((fork, fId) => {
+          const forkG = document.getElementById(`fork-${fId}`);
+          const forkShape = document.getElementById(`fork-shape-${fId}`);
+          const baseX = parseFloat(forkG.dataset.baseX);
+          const baseY = parseFloat(forkG.dataset.baseY);
+          const baseAngle = parseFloat(forkG.dataset.baseAngle);
+
+          if (fork.owner === null) {
+            forkG.setAttribute(
+              "transform",
+              `translate(${baseX}, ${baseY}) rotate(${baseAngle})`,
+            );
+            forkShape.setAttribute("fill", "#64748b");
+            forkShape.setAttribute("stroke", "#475569");
+          } else {
+            const ownerPhil = document.getElementById(`phil-${fork.owner}`);
+            const px = parseFloat(ownerPhil.dataset.x);
+            const py = parseFloat(ownerPhil.dataset.y);
+
+            const nx = baseX + (px - baseX) * 0.48;
+            const ny = baseY + (py - baseY) * 0.48;
+            const angleToPhil =
+              (Math.atan2(py - ny, px - nx) * 180) / Math.PI + 90;
+            forkG.setAttribute(
+              "transform",
+              `translate(${nx.toFixed(1)}, ${ny.toFixed(1)}) rotate(${angleToPhil.toFixed(1)})`,
+            );
+
+            const ownerState = philosophers[fork.owner].state;
+            if (ownerState === STATE.EATING) {
+              forkShape.setAttribute("fill", "#10b981");
+              forkShape.setAttribute("stroke", "#047857");
+            } else if (ownerState === STATE.DEADLOCK) {
+              forkShape.setAttribute("fill", "#e11d48");
+              forkShape.setAttribute("stroke", "#9f1239");
+            } else {
+              forkShape.setAttribute("fill", "#f59e0b");
+              forkShape.setAttribute("stroke", "#b45309");
+            }
+          }
+        });
+
+        philosophers.forEach((p, i) => {
+          const { left, right } = getAdjacentForks(i);
+          const philEl = document.getElementById(`phil-${i}`);
+          const px = parseFloat(philEl.dataset.x);
+          const py = parseFloat(philEl.dataset.y);
+
+          updateLinkLine(
+            `link-${i}-left`,
+            px,
+            py,
+            left,
+            p.hasLeft,
+            p.state === STATE.HUNGRY || p.state === STATE.DEADLOCK,
+          );
+          updateLinkLine(
+            `link-${i}-right`,
+            px,
+            py,
+            right,
+            p.hasRight,
+            p.hasLeft &&
+              (p.state === STATE.HUNGRY || p.state === STATE.DEADLOCK),
+          );
+        });
+
+        let totalMeals = 0;
+        statusTableBody.innerHTML = philosophers
+          .map((p) => {
+            totalMeals += p.meals;
+            const meta = tr.stateMeta[p.state];
+            const { left, right } = getAdjacentForks(p.id);
+
+            const heldForks = [];
+            if (p.hasLeft) heldForks.push(`B${left} (${tr.leftShort})`);
+            if (p.hasRight) heldForks.push(`B${right} (${tr.rightShort})`);
+
+            const forksHtml =
+              heldForks.length > 0
+                ? `<span class="font-mono-code text-xs font-semibold text-slate-700 dark:text-slate-200">${heldForks.join(", ")}</span>`
+                : `<span class="text-slate-400 text-xs">${tr.noForks}</span>`;
+
+            return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
               <td class="py-2 pr-2 font-mono-code font-bold text-slate-800 dark:text-slate-100">
                 ${p.name}
@@ -1132,112 +1565,147 @@
               </td>
             </tr>
           `;
-        })
-        .join('');
+          })
+          .join("");
 
-      totalMealsEl.textContent = totalMeals;
-    }
-
-    function updateLinkLine(lineId, px, py, forkId, isOwned, isWaiting) {
-      const line = document.getElementById(lineId);
-      const forkEl = document.getElementById(`fork-${forkId}`);
-      const fx = parseFloat(forkEl.dataset.baseX);
-      const fy = parseFloat(forkEl.dataset.baseY);
-
-      if (isOwned) {
-        line.setAttribute('x1', px);
-        line.setAttribute('y1', py);
-        line.setAttribute('x2', fx);
-        line.setAttribute('y2', fy);
-        line.setAttribute('stroke', isDeadlocked ? '#e11d48' : '#10b981');
-        line.removeAttribute('stroke-dasharray');
-        line.setAttribute('opacity', '0.45');
-      } else if (isWaiting) {
-        line.setAttribute('x1', px);
-        line.setAttribute('y1', py);
-        line.setAttribute('x2', fx);
-        line.setAttribute('y2', fy);
-        line.setAttribute('stroke', isDeadlocked ? '#e11d48' : '#f59e0b');
-        line.setAttribute('stroke-dasharray', '4 4');
-        line.setAttribute('opacity', '0.65');
-      } else {
-        line.setAttribute('opacity', '0');
+        totalMealsEl.textContent = totalMeals;
       }
-    }
 
-    function startLoop() {
-      if (isDeadlocked) resetSimulation();
-      if (isRunning) return;
-      isRunning = true;
-      playIcon.textContent = '⏸';
-      playLabel.textContent = t().pause;
-      scheduleNextTick();
-    }
+      function updateLinkLine(lineId, px, py, forkId, isOwned, isWaiting) {
+        const line = document.getElementById(lineId);
+        const forkEl = document.getElementById(`fork-${forkId}`);
+        const fx = parseFloat(forkEl.dataset.baseX);
+        const fy = parseFloat(forkEl.dataset.baseY);
 
-    function stopLoop() {
-      isRunning = false;
-      playIcon.textContent = '▶';
-      playLabel.textContent = t().play;
-      if (timerId) {
-        clearTimeout(timerId);
-        timerId = null;
+        if (isOwned) {
+          line.setAttribute("x1", px);
+          line.setAttribute("y1", py);
+          line.setAttribute("x2", fx);
+          line.setAttribute("y2", fy);
+          line.setAttribute("stroke", isDeadlocked ? "#e11d48" : "#10b981");
+          line.removeAttribute("stroke-dasharray");
+          line.setAttribute("opacity", "0.45");
+        } else if (isWaiting) {
+          line.setAttribute("x1", px);
+          line.setAttribute("y1", py);
+          line.setAttribute("x2", fx);
+          line.setAttribute("y2", fy);
+          line.setAttribute("stroke", isDeadlocked ? "#e11d48" : "#f59e0b");
+          line.setAttribute("stroke-dasharray", "4 4");
+          line.setAttribute("opacity", "0.65");
+        } else {
+          line.setAttribute("opacity", "0");
+        }
       }
-    }
 
-    function scheduleNextTick() {
-      if (!isRunning) return;
-      const intervalMs = Math.round(900 / speedMultiplier);
-      timerId = setTimeout(() => {
-        stepSimulation();
-        if (isRunning) scheduleNextTick();
-      }, intervalMs);
-    }
+      function startLoop() {
+        if (isDeadlocked) resetSimulation();
+        if (isRunning) return;
+        isRunning = true;
+        playIcon.textContent = "⏸";
+        playLabel.textContent = t().pause;
+        scheduleNextTick();
+      }
 
-    btnLangIT.addEventListener('click', () => setLanguage('it'));
-    btnLangEN.addEventListener('click', () => setLanguage('en'));
+      function stopLoop() {
+        isRunning = false;
+        playIcon.textContent = "▶";
+        playLabel.textContent = t().play;
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
 
-    btnPlayPause.addEventListener('click', () => {
-      if (isRunning) {
+      function scheduleNextTick() {
+        if (!isRunning) return;
+        const intervalMs = Math.round(900 / speedMultiplier);
+        timerId = setTimeout(() => {
+          stepSimulation();
+          if (isRunning) scheduleNextTick();
+        }, intervalMs);
+      }
+
+      btnLangIT.addEventListener("click", () => setLanguage("it"));
+      btnLangEN.addEventListener("click", () => setLanguage("en"));
+
+      btnPlayPause.addEventListener("click", () => {
+        if (isRunning) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+
+      btnStep.addEventListener("click", () => {
         stopLoop();
-      } else {
-        startLoop();
-      }
-    });
+        stepSimulation();
+      });
 
-    btnStep.addEventListener('click', () => {
-      stopLoop();
-      stepSimulation();
-    });
+      btnReset.addEventListener("click", () => {
+        resetSimulation();
+      });
 
-    btnReset.addEventListener('click', () => {
-      resetSimulation();
-    });
+      btnDeadlockReset.addEventListener("click", () => {
+        resetSimulation();
+      });
 
-    btnDeadlockReset.addEventListener('click', () => {
-      resetSimulation();
-    });
+      strategySelect.addEventListener("change", () => {
+        updateTheoryPanel();
+        resetSimulation();
+      });
 
-    strategySelect.addEventListener('change', () => {
-      updateTheoryPanel();
-      resetSimulation();
-    });
+      speedSlider.addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        speedMultiplier = Number((val / 5).toFixed(1));
+        speedLabel.textContent = `${speedMultiplier.toFixed(1)}x`;
+      });
 
-    speedSlider.addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      speedMultiplier = Number((val / 5).toFixed(1));
-      speedLabel.textContent = `${speedMultiplier.toFixed(1)}x`;
-    });
+      btnClearLog.addEventListener("click", () => {
+        eventLogEl.innerHTML = "";
+      });
 
-    btnClearLog.addEventListener('click', () => {
-      eventLogEl.innerHTML = '';
-    });
+      window.addEventListener("DOMContentLoaded", () => {
+        buildSvgScene();
+        applyStaticTranslations();
+        updateTheoryPanel();
+        resetSimulation();
+      });
+    </script>
+    <script>
+      (function () {
+        let lastSentHeight = 0;
 
-    window.addEventListener('DOMContentLoaded', () => {
-      buildSvgScene();
-      applyStaticTranslations();
-      updateTheoryPanel();
-      resetSimulation();
-    });
-  </script>
-</body>
+        function reportHeight() {
+          const docHeight = document.documentElement
+            ? document.documentElement.scrollHeight
+            : 0;
+          const bodyHeight = document.body ? document.body.scrollHeight : 0;
+          const height = Math.max(docHeight, bodyHeight);
+
+          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
+            lastSentHeight = height;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { type: "SIMULATOR_RESIZE", height },
+                "*",
+              );
+            }
+          }
+        }
+
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(reportHeight);
+          if (document.documentElement)
+            observer.observe(document.documentElement);
+          if (document.body) observer.observe(document.body);
+        }
+
+        setTimeout(reportHeight, 120);
+      })();
+    </script>
+  </body>
 </html>

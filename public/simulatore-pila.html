@@ -150,8 +150,22 @@
   <body>
     <div id="top-bar">
       <div class="lang-switch" role="group" aria-label="Language selector">
-        <button type="button" id="btn-lang-it" class="lang-btn" onclick="setLanguage('it')">IT</button>
-        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button
+          type="button"
+          id="btn-lang-it"
+          class="lang-btn"
+          onclick="setLanguage('it')"
+        >
+          IT
+        </button>
+        <button
+          type="button"
+          id="btn-lang-en"
+          class="lang-btn"
+          onclick="setLanguage('en')"
+        >
+          EN
+        </button>
       </div>
     </div>
 
@@ -160,11 +174,23 @@
       <div class="panel" id="push-instructions">
         <h2 id="push-title">Process 1 - Push Instructions</h2>
         <p id="push-step1-desc">1) Increment the <code>stackTop</code> index</p>
-        <button id="increment-button" class="action-btn" onclick="incrementTop()" disabled>
+        <button
+          id="increment-button"
+          class="action-btn"
+          onclick="incrementTop()"
+          disabled
+        >
           Execute Instruction 1
         </button>
-        <p id="push-step2-desc">2) Insert value into <code>stack[stackTop]</code></p>
-        <button id="insert-button" class="action-btn" onclick="insertValue()" disabled>
+        <p id="push-step2-desc">
+          2) Insert value into <code>stack[stackTop]</code>
+        </p>
+        <button
+          id="insert-button"
+          class="action-btn"
+          onclick="insertValue()"
+          disabled
+        >
           Execute Instruction 2
         </button>
       </div>
@@ -183,18 +209,29 @@
             class="largerCheckbox"
           />
         </fieldset>
-        <button id="reset-button" class="action-btn" onclick="resetStack()">Reset</button>
+        <button id="reset-button" class="action-btn" onclick="resetStack()">
+          Reset
+        </button>
         <div id="stack">
           <div id="stack-container"></div>
         </div>
-        <div id="top-value"><span id="top-label">Top index</span>: <span id="top-index">-1</span></div>
+        <div id="top-value">
+          <span id="top-label">Top index</span>: <span id="top-index">-1</span>
+        </div>
       </div>
 
       <!-- Process 2: pop instructions -->
       <div class="panel" id="pop-instructions">
         <h2 id="pop-title">Process 2 - Pop Instructions</h2>
-        <p id="pop-step1-desc">1) Remove value from <code>stack[stackTop]</code></p>
-        <button id="remove-button" class="action-btn" onclick="removeValue()" disabled>
+        <p id="pop-step1-desc">
+          1) Remove value from <code>stack[stackTop]</code>
+        </p>
+        <button
+          id="remove-button"
+          class="action-btn"
+          onclick="removeValue()"
+          disabled
+        >
           Execute Instruction 1
         </button>
         <input
@@ -204,7 +241,12 @@
           readonly
         />
         <p id="pop-step2-desc">2) Decrement the <code>stackTop</code> index</p>
-        <button id="decrement-button" class="action-btn" onclick="decrementTop()" disabled>
+        <button
+          id="decrement-button"
+          class="action-btn"
+          onclick="decrementTop()"
+          disabled
+        >
           Execute Instruction 2
         </button>
       </div>
@@ -227,10 +269,11 @@
           popStep1: "1) Remove value from <code>stack[stackTop]</code>",
           popPlaceholder: "Extracted value",
           popStep2: "2) Decrement the <code>stackTop</code> index",
-          inconsistencyAlert: "Inconsistency detected! You can continue, but the updated cells will be highlighted in red.",
+          inconsistencyAlert:
+            "Inconsistency detected! You can continue, but the updated cells will be highlighted in red.",
           stackFullAlert: "Stack is full! The index cannot be incremented.",
           stackEmptyAlert: "Stack is empty! You cannot remove a value.",
-          lowerLimitAlert: "Index already at the lower limit!"
+          lowerLimitAlert: "Index already at the lower limit!",
         },
         it: {
           docTitle: "Simulazione Pila con Mutua Esclusione",
@@ -247,17 +290,22 @@
           popStep1: "1) Rimuovi il valore da <code>stack[stackTop]</code>",
           popPlaceholder: "Valore estratto",
           popStep2: "2) Decrementa l'indice <code>stackTop</code>",
-          inconsistencyAlert: "Inconsistenza rilevata! Puoi continuare, ma le celle aggiornate saranno evidenziate in rosso.",
-          stackFullAlert: "La pila è piena! L'indice non può essere incrementato.",
+          inconsistencyAlert:
+            "Inconsistenza rilevata! Puoi continuare, ma le celle aggiornate saranno evidenziate in rosso.",
+          stackFullAlert:
+            "La pila è piena! L'indice non può essere incrementato.",
           stackEmptyAlert: "La pila è vuota! Non puoi rimuovere un valore.",
-          lowerLimitAlert: "L'indice è già al limite inferiore!"
-        }
+          lowerLimitAlert: "L'indice è già al limite inferiore!",
+        },
       };
 
       function detectInitialLang() {
         const q = new URLSearchParams(window.location.search).get("lang");
         if (q === "it" || q === "en") return q;
-        return navigator.language && navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
       }
 
       let currentLang = detectInitialLang();
@@ -297,8 +345,12 @@
         document.getElementById("pop-step2-desc").innerHTML = tr.popStep2;
         document.getElementById("decrement-button").textContent = tr.execStep2;
 
-        document.getElementById("btn-lang-it").classList.toggle("active", currentLang === "it");
-        document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
+        document
+          .getElementById("btn-lang-it")
+          .classList.toggle("active", currentLang === "it");
+        document
+          .getElementById("btn-lang-en")
+          .classList.toggle("active", currentLang === "en");
       }
 
       function setLanguage(lang) {
@@ -432,6 +484,41 @@
       updateStackView();
       enablePushStep(1);
       enablePopStep(1);
+    </script>
+    <script>
+      (function () {
+        let lastSentHeight = 0;
+
+        function reportHeight() {
+          const docHeight = document.documentElement
+            ? document.documentElement.scrollHeight
+            : 0;
+          const bodyHeight = document.body ? document.body.scrollHeight : 0;
+          const height = Math.max(docHeight, bodyHeight);
+
+          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
+            lastSentHeight = height;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(
+                { type: "SIMULATOR_RESIZE", height },
+                "*",
+              );
+            }
+          }
+        }
+
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(reportHeight);
+          if (document.documentElement)
+            observer.observe(document.documentElement);
+          if (document.body) observer.observe(document.body);
+        }
+
+        setTimeout(reportHeight, 120);
+      })();
     </script>
   </body>
 </html>

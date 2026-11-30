@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pascaline Simulator — External Behavior</title>
+    <style>
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --brass-dark: #5c3d1e;
+        --brass: #b47b38;
+        --brass-light: #e2b979;
+        --accent: #1d4ed8;
+        --carry: #dc2626;
+        --comp: #0f766e;
+        --border: #cbd5e1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 20px;
+      }
+
+      .app {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        padding: 16px 22px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8fafc;
+      }
+
+      .lang-btn {
+        border: none;
+        background: transparent;
+        padding: 7px 12px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        color: var(--muted);
+      }
+
+      .lang-btn.active {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8fafc;
+      }
+
+      .mode-btn {
+        border: none;
+        background: transparent;
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        color: var(--muted);
+      }
+
+      .mode-btn.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--ink);
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background: #f8fafc;
+      }
+
+      .btn-danger {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      /* Scatola esterna della Pascalina */
+      .pascaline-box {
+        margin-top: 20px;
+        background: linear-gradient(145deg, #7c5228, #4b3015);
+        border: 3px solid var(--brass-dark);
+        border-radius: 20px;
+        padding: 24px;
+        color: #fff8eb;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      }
+
+      .box-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 248, 235, 0.2);
+      }
+
+      .box-label {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--brass-light);
+        font-weight: 700;
+      }
+
+      .status-banner {
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 248, 235, 0.22);
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+      }
+
+      .wheels-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(115px, 1fr));
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+
+      .digit-column {
+        background: rgba(255, 248, 235, 0.08);
+        border: 1px solid rgba(255, 248, 235, 0.2);
+        border-radius: 14px;
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .digit-column.selected {
+        box-shadow: 0 0 0 3px #60a5fa;
+        background: rgba(96, 165, 250, 0.14);
+      }
+
+      .digit-column.carry-flash {
+        box-shadow: 0 0 0 3px #f87171;
+        background: rgba(248, 113, 113, 0.22);
+      }
+
+      .place-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--brass-light);
+      }
+
+      .carry-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(220, 38, 38, 0.22);
+        border: 1px solid #fca5a5;
+        color: #fecaca;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+
+      .carry-badge.visible {
+        opacity: 1;
+      }
+
+      /* Finestra superiore di lettura */
+      .result-window {
+        width: 68px;
+        height: 54px;
+        background: #0f172a;
+        border: 3px solid var(--brass-light);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      }
+
+      .result-digit {
+        font-family: "JetBrains Mono", "Consolas", monospace;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1;
+        color: #fef08a;
+      }
+
+      .window-sub {
+        font-size: 9px;
+        text-transform: uppercase;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
+
+      /* Finestra complementare (sottrazione) */
+      .comp-window {
+        width: 68px;
+        height: 36px;
+        background: #042f2e;
+        border: 1px dashed #5eead4;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .comp-digit {
+        font-family: "JetBrains Mono", "Consolas", monospace;
+        font-size: 15px;
+        font-weight: 700;
+        color: #99f6e4;
+        line-height: 1;
+      }
+
+      /* Ghiera / Ruota di inserimento esterna */
+      .dial-btn {
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #f3d59b,
+          #b47b38 72%,
+          #6e471c
+        );
+        border: 3px solid #3b240d;
+        color: #1e1307;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35);
+        transition: transform 0.12s ease;
+      }
+
+      .dial-btn:active {
+        transform: scale(0.95);
+      }
+
+      .dial-add-label {
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .dial-hint {
+        font-size: 10px;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+
+      /* Pannello inferiore: tastiera numerica + spiegazione esterna */
+      .bottom-grid {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 16px;
+      }
+
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .key-btn {
+        padding: 12px 0;
+        font-size: 16px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .key-btn:hover {
+        background: #e2e8f0;
+      }
+
+      .sub-guide {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        color: #134e4a;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .log-list {
+        margin: 10px 0 0;
+        padding-left: 18px;
+        max-height: 180px;
+        overflow-y: auto;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      @media (max-width: 860px) {
+        .bottom-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div>
+          <h1 id="title-main">Simulatore Pascalina — Comportamento Esterno</h1>
+          <p id="subtitle-main">
+            Ruote numeriche, finestre di lettura, riporto automatico e
+            sottrazione per complemento a 9
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <div class="mode-switch" role="group">
+            <button
+              type="button"
+              id="mode-add"
+              class="mode-btn active"
+              onclick="setMode('add')"
+            >
+              + Addizione
+            </button>
+            <button
+              type="button"
+              id="mode-sub"
+              class="mode-btn"
+              onclick="setMode('sub')"
+            >
+              − Sottrazione (Comp. 9)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-reset"
+            class="btn btn-danger"
+            onclick="resetMachine()"
+          >
+            Reset (000000)
+          </button>
+
+          <div class="lang-switch" role="group" aria-label="Language selector">
+            <button
+              type="button"
+              id="btn-lang-it"
+              class="lang-btn"
+              onclick="setLanguage('it')"
+            >
+              IT
+            </button>
+            <button
+              type="button"
+              id="btn-lang-en"
+              class="lang-btn"
+              onclick="setLanguage('en')"
+            >
+              EN
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="pascaline-box">
+        <div class="box-topbar">
+          <span id="box-label" class="box-label"
+            >Scatola Esterna • 6 Cifre Decimali</span
+          >
+          <div id="status-banner" class="status-banner">
+            Pronto. Clicca una ruota o usa la tastiera per sommare una cifra.
+          </div>
+        </div>
+
+        <div id="wheels-grid" class="wheels-grid"></div>
+      </section>
+
+      <div class="bottom-grid">
+        <section class="card">
+          <h2 id="keypad-title">Tastierino di Inserimento</h2>
+          <p
+            id="keypad-desc"
+            style="margin: 0; font-size: 13px; color: var(--muted)"
+          >
+            Ruota selezionata:
+            <strong id="selected-wheel-label">Unità (10⁰)</strong>. Scegli una
+            cifra (0–9) da sommare sulla ruota selezionata.
+          </p>
+
+          <div id="keypad" class="keypad"></div>
+
+          <div id="sub-guide" class="sub-guide" style="display: none">
+            <strong>Come si sottrae fuori dalla scatola?</strong> Sulla ruota da
+            sottrarre si somma il <em>complemento a 9</em> della cifra
+            sottraenda (<code>9 - d</code>): nella finestra complementare
+            compare subito la cifra sottratta (<code>9 - finestra</code>),
+            mentre la finestra principale aggiorna il totale con il riporto.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 id="log-title">Registro Osservazioni Esterne</h2>
+          <ul id="log-list" class="log-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const NUM_DIGITS = 6;
+
+      const I18N = {
+        it: {
+          docTitle: "Simulatore Pascalina — Comportamento Esterno",
+          titleMain: "Simulatore Pascalina — Comportamento Esterno",
+          subtitleMain:
+            "Ruote numeriche, finestre di lettura, riporto automatico e sottrazione per complemento a 9",
+          modeAdd: "+ Addizione",
+          modeSub: "− Sottrazione (Comp. 9)",
+          resetBtn: "Reset (000000)",
+          boxLabel: "Scatola Esterna • 6 Cifre Decimali",
+          readyAdd:
+            "Pronto. Clicca una ruota o usa il tastierino per sommare una cifra.",
+          readySub:
+            "Modalità sottrazione: inserendo d, sulla ruota viene sommato (9 − d) e nella finestra verde leggi d.",
+          keypadTitle: "Tastierino di Inserimento",
+          selectedWheelPrefix: "Ruota selezionata:",
+          keypadDescAdd:
+            "Scegli una cifra (0–9) da sommare sulla ruota selezionata.",
+          keypadDescSub:
+            "Scegli la cifra d (0–9) da sottrarre: la macchina somma (9 − d) sulla ruota.",
+          subGuideHtml:
+            "<strong>Come si sottrae fuori dalla scatola?</strong> Sulla ruota si somma il <em>complemento a 9</em> (<code>9 − d</code>): la finestra complementare mostra la cifra sottratta, mentre la finestra principale espone il risultato con riporto automatico.",
+          logTitle: "Registro Osservazioni Esterne",
+          places: [
+            "Unità (10⁰)",
+            "Decine (10¹)",
+            "Centinaia (10²)",
+            "Migliaia (10³)",
+            "Decine di migliaia (10⁴)",
+            "Centinaia di migliaia (10⁵)",
+          ],
+          winMain: "Risultato",
+          winComp: "Comp. 9",
+          dialAdd: "+ Cifra",
+          dialSelect: "Seleziona",
+          carryBadge: "RIPORTO +1",
+          logInit: "Macchina azzerata su 000000.",
+          logMode: (m) =>
+            m === "add"
+              ? "Modalità impostata su Addizione diretta."
+              : "Modalità impostata su Sottrazione (complemento a 9).",
+          logSelected: (place) => `Selezionata la ruota: ${place}.`,
+          logStepAdd: (place, d, carries) => {
+            const cText = carries.length
+              ? ` → Riporto +1 propagato su: ${carries.join(", ")}.`
+              : " (nessun riporto).";
+            return `${place}: sommato +${d}${cText}`;
+          },
+          logStepSub: (place, d, comp, carries) => {
+            const cText = carries.length
+              ? ` → Riporto +1 su: ${carries.join(", ")}.`
+              : "";
+            return `${place}: sottratto −${d} (sommato complemento ${comp})${cText}`;
+          },
+        },
+        en: {
+          docTitle: "Pascaline Simulator — External Behavior",
+          titleMain: "Pascaline Simulator — External Behavior",
+          subtitleMain:
+            "Input dials, display windows, automatic carry propagation, and nines'-complement subtraction",
+          modeAdd: "+ Addition",
+          modeSub: "− Subtraction (9s Comp.)",
+          resetBtn: "Reset (000000)",
+          boxLabel: "External Casing • 6 Decimal Digits",
+          readyAdd: "Ready. Click a dial or use the keypad to add a digit.",
+          readySub:
+            "Subtraction mode: entering d adds (9 − d) on the dial while the teal window shows d.",
+          keypadTitle: "Digit Entry Keypad",
+          selectedWheelPrefix: "Selected dial:",
+          keypadDescAdd: "Pick a digit (0–9) to add onto the selected dial.",
+          keypadDescSub:
+            "Pick digit d (0–9) to subtract: the machine adds (9 − d) onto the dial.",
+          subGuideHtml:
+            "<strong>How subtraction works externally:</strong> The machine adds the <em>nines' complement</em> (<code>9 − d</code>) onto the dial: the complement window displays the subtracted digit, while the main window updates with automatic carry.",
+          logTitle: "External Observation Log",
+          places: [
+            "Units (10⁰)",
+            "Tens (10¹)",
+            "Hundreds (10²)",
+            "Thousands (10³)",
+            "Ten-thousands (10⁴)",
+            "Hundred-thousands (10⁵)",
+          ],
+          winMain: "Display",
+          winComp: "9s Comp.",
+          dialAdd: "+ Digit",
+          dialSelect: "Select",
+          carryBadge: "CARRY +1",
+          logInit: "Machine reset to 000000.",
+          logMode: (m) =>
+            m === "add"
+              ? "Switched to direct Addition mode."
+              : "Switched to Subtraction (nines' complement) mode.",
+          logSelected: (place) => `Selected dial: ${place}.`,
+          logStepAdd: (place, d, carries) => {
+            const cText = carries.length
+              ? ` → Carry +1 propagated to: ${carries.join(", ")}.`
+              : " (no carry).";
+            return `${place}: added +${d}${cText}`;
+          },
+          logStepSub: (place, d, comp, carries) => {
+            const cText = carries.length
+              ? ` → Carry +1 on: ${carries.join(", ")}.`
+              : "";
+            return `${place}: subtracted −${d} (added complement ${comp})${cText}`;
+          },
+        },
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
+      }
+
+      let currentLang = detectInitialLang();
+      let mode = "add"; // "add" | "sub"
+      let selectedIdx = 0; // 0 = unità (destra), 5 = centinaia di migliaia (sinistra)
+      let digits = new Array(NUM_DIGITS).fill(0);
+      let carries = new Array(NUM_DIGITS).fill(false);
+      let logs = [];
+
+      function t() {
+        return I18N[currentLang];
+      }
+
+      function pushLog(msg) {
+        logs.unshift(msg);
+        if (logs.length > 30) logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const ul = document.getElementById("log-list");
+        ul.innerHTML = logs.map((item) => `<li>${item}</li>`).join("");
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        currentLang = lang;
+        applyTranslations();
+        renderWheels();
+      }
+
+      function setMode(newMode) {
+        mode = newMode;
+        document
+          .getElementById("mode-add")
+          .classList.toggle("active", mode === "add");
+        document
+          .getElementById("mode-sub")
+          .classList.toggle("active", mode === "sub");
+        document.getElementById("sub-guide").style.display =
+          mode === "sub" ? "block" : "none";
+        document.getElementById("status-banner").textContent =
+          mode === "add" ? t().readyAdd : t().readySub;
+        pushLog(t().logMode(mode));
+        updateKeypadHint();
+      }
+
+      function selectWheel(idx) {
+        selectedIdx = idx;
+        pushLog(t().logSelected(t().places[idx]));
+        renderWheels();
+        updateKeypadHint();
+      }
+
+      function applyDigit(idx, rawDigit) {
+        selectedIdx = idx;
+        carries = new Array(NUM_DIGITS).fill(false);
+
+        const d = Number(rawDigit);
+        const effectiveAdd = mode === "sub" ? 9 - d : d;
+        const propagated = [];
+
+        let currentPos = idx;
+        let toAdd = effectiveAdd;
+
+        while (toAdd > 0 && currentPos < NUM_DIGITS) {
+          const sum = digits[currentPos] + toAdd;
+          if (sum >= 10) {
+            digits[currentPos] = sum - 10;
+            if (currentPos + 1 < NUM_DIGITS) {
+              carries[currentPos + 1] = true;
+              propagated.push(t().places[currentPos + 1]);
+            }
+            currentPos++;
+            toAdd = 1; // riporto singolo verso la cifra superiore
+          } else {
+            digits[currentPos] = sum;
+            toAdd = 0;
+          }
+        }
+
+        const banner = document.getElementById("status-banner");
+        if (mode === "add") {
+          const msg = t().logStepAdd(t().places[idx], d, propagated);
+          banner.textContent = msg;
+          pushLog(msg);
+        } else {
+          const msg = t().logStepSub(
+            t().places[idx],
+            d,
+            effectiveAdd,
+            propagated,
+          );
+          banner.textContent = msg;
+          pushLog(msg);
+        }
+
+        renderWheels();
+        updateKeypadHint();
+      }
+
+      function resetMachine() {
+        digits = new Array(NUM_DIGITS).fill(0);
+        carries = new Array(NUM_DIGITS).fill(false);
+        selectedIdx = 0;
+        logs = [];
+        pushLog(t().logInit);
+        document.getElementById("status-banner").textContent =
+          mode === "add" ? t().readyAdd : t().readySub;
+        renderWheels();
+        updateKeypadHint();
+      }
+
+      function updateKeypadHint() {
+        const tr = t();
+        const desc = mode === "add" ? tr.keypadDescAdd : tr.keypadDescSub;
+        document.getElementById("keypad-desc").innerHTML =
+          `${tr.selectedWheelPrefix} <strong>${tr.places[selectedIdx]}</strong>. ${desc}`;
+      }
+
+      function applyTranslations() {
+        const tr = t();
+        document.documentElement.lang = currentLang;
+        document.title = tr.docTitle;
+        document.getElementById("title-main").textContent = tr.titleMain;
+        document.getElementById("subtitle-main").textContent = tr.subtitleMain;
+        document.getElementById("mode-add").textContent = tr.modeAdd;
+        document.getElementById("mode-sub").textContent = tr.modeSub;
+        document.getElementById("btn-reset").textContent = tr.resetBtn;
+        document.getElementById("box-label").textContent = tr.boxLabel;
+        document.getElementById("keypad-title").textContent = tr.keypadTitle;
+        document.getElementById("sub-guide").innerHTML = tr.subGuideHtml;
+        document.getElementById("log-title").textContent = tr.logTitle;
+        document.getElementById("status-banner").textContent =
+          mode === "add" ? tr.readyAdd : tr.readySub;
+
+        document
+          .getElementById("btn-lang-it")
+          .classList.toggle("active", currentLang === "it");
+        document
+          .getElementById("btn-lang-en")
+          .classList.toggle("active", currentLang === "en");
+
+        updateKeypadHint();
+      }
+
+      function renderWheels() {
+        const tr = t();
+        const grid = document.getElementById("wheels-grid");
+        grid.innerHTML = "";
+
+        // Mostriamo da sinistra (cifra più significativa, idx 5) a destra (unità, idx 0)
+        for (let i = NUM_DIGITS - 1; i >= 0; i--) {
+          const val = digits[i];
+          const comp = 9 - val;
+          const isSelected = i === selectedIdx;
+          const hasCarry = carries[i];
+
+          const col = document.createElement("div");
+          col.className = `digit-column ${isSelected ? "selected" : ""} ${hasCarry ? "carry-flash" : ""}`;
+
+          col.innerHTML = `
+          <div class="place-title">${tr.places[i]}</div>
+          <div class="carry-badge ${hasCarry ? "visible" : ""}">${tr.carryBadge}</div>
+
+          <div class="result-window" title="${tr.winMain}">
+            <span class="result-digit">${val}</span>
+            <span class="window-sub">${tr.winMain}</span>
+          </div>
+
+          <div class="comp-window" title="${tr.winComp}">
+            <span class="comp-digit">${comp}</span>
+            <span class="window-sub">${tr.winComp}</span>
+          </div>
+
+          <button type="button" class="dial-btn" onclick="applyDigit(${i}, 1)" aria-label="${tr.places[i]} +1">
+            <span class="dial-add-label">${mode === "add" ? "+1" : "−1"}</span>
+            <span class="dial-hint">${tr.dialAdd}</span>
+          </button>
+
+          <button type="button" class="btn" style="padding:4px 10px; font-size:11px;" onclick="selectWheel(${i})">
+            ${tr.dialSelect}
+          </button>
+        `;
+
+          grid.appendChild(col);
+        }
+      }
+
+      function buildKeypad() {
+        const kp = document.getElementById("keypad");
+        kp.innerHTML = "";
+        for (let d = 0; d <= 9; d++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key-btn";
+          btn.textContent = String(d);
+          btn.onclick = () => applyDigit(selectedIdx, d);
+          kp.appendChild(btn);
+        }
+      }
+
+      buildKeypad();
+      applyTranslations();
+      pushLog(t().logInit);
+      renderWheels();
+    </script>
+    <script>
+      (function () {
+        let lastHeight = 0;
+        let rafId = null;
+
+        function getContentHeight() {
+          const root =
+            document.querySelector(".app") ||
+            document.querySelector(".container") ||
+            document.querySelector(".wrap") ||
+            document.body;
+          if (!root) return 0;
+
+          const rect = root.getBoundingClientRect();
+          const styles = window.getComputedStyle(root);
+          const marginY =
+            (parseFloat(styles.marginTop) || 0) +
+            (parseFloat(styles.marginBottom) || 0);
+
+          return Math.ceil(rect.height + marginY + 16);
+        }
+
+        function sendHeight() {
+          rafId = null;
+          const height = getContentHeight();
+          if (!height || Math.abs(height - lastHeight) < 4) return;
+
+          lastHeight = height;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "SIMULATOR_RESIZE", height },
+              "*",
+            );
+          }
+        }
+
+        function scheduleHeightReport() {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(sendHeight);
+        }
+
+        window.addEventListener("load", () => {
+          scheduleHeightReport();
+          setTimeout(scheduleHeightReport, 150);
+        });
+        window.addEventListener("resize", scheduleHeightReport);
+
+        if ("ResizeObserver" in window) {
+          const target =
+            document.querySelector(".app") ||
+            document.querySelector(".container") ||
+            document.querySelector(".wrap") ||
+            document.body;
+          if (target) {
+            const ro = new ResizeObserver(scheduleHeightReport);
+            ro.observe(target);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+---
+interface Props {
+  src: string;
+  lang?: "it" | "en";
+  title?: string;
+  minHeight?: number;
+}
+
+const {
+  src,
+  lang = "it",
+  title = "Interactive Simulator",
+  minHeight = 420,
+} = Astro.props;
+
+const separator = src.includes("?") ? "&" : "?";
+const resolvedSrc = `${src}${separator}lang=${lang}`;
+const frameId = `sim-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="sim-frame-wrapper" style="margin: 1.5rem 0; overflow-anchor: none;">
+  <iframe
+    id={frameId}
+    data-sim-frame
+    src={resolvedSrc}
+    title={title}
+    width="100%"
+    loading="lazy"
+    style={`min-height: ${minHeight}px; height: ${minHeight}px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; display: block; overflow: hidden;`}
+  ></iframe>
+</div>
+
+<script is:inline>
+  if (!window.__simFrameResizeBound) {
+    window.__simFrameResizeBound = true;
+    let isScrolling = false;
+    let scrollTimer = null;
+    const pendingUpdates = new Map();
+
+    function applyHeight(frame, targetHeight) {
+      const clamped = Math.max(240, Math.min(1400, Math.ceil(targetHeight)));
+      const prevHeight = frame.getBoundingClientRect().height;
+      const diff = clamped - prevHeight;
+      if (Math.abs(diff) < 4) return;
+
+      const rect = frame.getBoundingClientRect();
+      frame.style.height = `${clamped}px`;
+
+      // Se l'iframe è sopra la posizione corrente di scroll, compensa scrollY per evitare strappi
+      if (rect.bottom < 0) {
+        window.scrollBy({ top: diff, left: 0, behavior: "instant" });
+      }
+    }
+
+    function flushPending() {
+      if (isScrolling) return;
+      for (const [frame, height] of pendingUpdates.entries()) {
+        applyHeight(frame, height);
+      }
+      pendingUpdates.clear();
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        isScrolling = true;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          isScrolling = false;
+          flushPending();
+        }, 120);
+      },
+      { passive: true },
+    );
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (
+        !data ||
+        data.type !== "SIMULATOR_RESIZE" ||
+        typeof data.height !== "number"
+      ) {
+        return;
+      }
+
+      const frames = document.querySelectorAll("iframe[data-sim-frame]");
+      for (const frame of frames) {
+        if (event.source && frame.contentWindow === event.source) {
+          if (isScrolling) {
+            pendingUpdates.set(frame, data.height);
+          } else {
+            applyHeight(frame, data.height);
+          }
+          break;
+        }
+      }
+    });
+  }
+</script>
