@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Simulation: Process Starvation & Aging in CPU Scheduling</title>
+    <title>Process Starvation &amp; Aging Technique</title>
     <!-- Load Tailwind CSS for responsive, high-contrast styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter font for crisp legibility on classroom projectors and whiteboards -->
@@ -48,16 +48,20 @@
     <header class="bg-slate-950 text-white py-5 px-4 sm:px-8 shadow-lg border-b border-slate-800">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2 text-amber-400 text-sm font-extrabold uppercase tracking-wider mb-1">
+                <div id="header-eyebrow" class="flex items-center gap-2 text-amber-400 text-sm font-extrabold uppercase tracking-wider mb-1">
                     <span>Operating Systems &bull; CPU Process Scheduling</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+                <h1 id="header-title" class="text-2xl sm:text-3xl font-black tracking-tight">
                     Process Starvation &amp; Aging Technique
                 </h1>
             </div>
-            <div class="flex flex-wrap items-center gap-3 bg-slate-900 px-4 py-3 rounded-xl border border-slate-700">
-                <div class="text-sm text-slate-200">
+            <div class="flex flex-wrap items-center gap-3">
+                <div id="priority-rule-box" class="text-sm text-slate-200 bg-slate-900 px-4 py-3 rounded-xl border border-slate-700">
                     <span class="font-extrabold text-amber-400">Priority Rule:</span> Lower number = Higher priority (<strong class="text-white">1 = Highest</strong>, <strong class="text-white">10 = Lowest</strong>)
+                </div>
+                <div class="flex items-center gap-1 bg-slate-900 p-1.5 rounded-xl border border-slate-700">
+                    <button type="button" id="btn-lang-it" class="px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer">IT</button>
+                    <button type="button" id="btn-lang-en" class="px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer">EN</button>
                 </div>
             </div>
         </div>
@@ -98,16 +102,16 @@
 
                     <button id="btn-reset" class="flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 active:scale-95 transition border-2 border-slate-300 cursor-pointer text-base">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                        <span>Reset</span>
+                        <span id="text-reset">Reset</span>
                     </button>
 
                     <!-- Speed Selector -->
                     <div class="flex items-center gap-2 bg-slate-100 px-3.5 py-2.5 rounded-xl border-2 border-slate-200">
-                        <label for="speed-select" class="text-sm font-bold text-slate-700">Speed:</label>
+                        <label id="label-speed" for="speed-select" class="text-sm font-bold text-slate-700">Speed:</label>
                         <select id="speed-select" class="bg-white text-slate-900 text-sm font-extrabold rounded-lg px-2.5 py-1.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
-                            <option value="1300">Slow (0.75x)</option>
-                            <option value="850" selected>Normal (1x)</option>
-                            <option value="420">Fast (2x)</option>
+                            <option value="1300" id="opt-slow">Slow (0.75x)</option>
+                            <option value="850" id="opt-normal" selected>Normal (1x)</option>
+                            <option value="420" id="opt-fast">Fast (2x)</option>
                         </select>
                     </div>
                 </div>
@@ -115,11 +119,11 @@
                 <!-- Manual Process Injection Buttons -->
                 <div class="flex flex-wrap items-center gap-3">
                     <button id="btn-add-high" class="flex items-center gap-2 px-4 py-3 rounded-xl font-extrabold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition shadow-sm cursor-pointer text-sm sm:text-base">
-                        <span>+ Add High Priority Process</span>
+                        <span id="text-add-high">+ Add High Priority Process</span>
                     </button>
 
                     <button id="btn-add-med" class="flex items-center gap-2 px-4 py-3 rounded-xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 transition shadow-sm cursor-pointer text-sm sm:text-base">
-                        <span>+ Add Medium Priority Process</span>
+                        <span id="text-add-med">+ Add Medium Priority Process</span>
                     </button>
                 </div>
             </div>
@@ -130,8 +134,8 @@
                 <!-- Toggle Continuous High-Priority Stream -->
                 <label class="flex items-center justify-between gap-4 p-4 rounded-xl bg-rose-50 border-2 border-rose-200 cursor-pointer select-none hover:bg-rose-100/70 transition">
                     <div>
-                        <span class="block font-extrabold text-rose-950 text-base">Continuous High-Priority Stream</span>
-                        <span class="block text-xs sm:text-sm font-medium text-rose-800">Automatically spawns incoming urgent processes (P_high) that preempt or enter ahead of P_low</span>
+                        <span id="title-auto-high" class="block font-extrabold text-rose-950 text-base">Continuous High-Priority Stream</span>
+                        <span id="desc-auto-high" class="block text-xs sm:text-sm font-medium text-rose-800">Automatically spawns incoming urgent processes (P_high) that preempt or enter ahead of P_low</span>
                     </div>
                     <div class="relative inline-flex items-center shrink-0">
                         <input type="checkbox" id="toggle-auto-high" class="sr-only peer" checked>
@@ -142,8 +146,8 @@
                 <!-- Prominent Toggle Switch for Aging -->
                 <label class="flex items-center justify-between gap-4 p-4 rounded-xl bg-indigo-50 border-2 border-indigo-300 cursor-pointer select-none hover:bg-indigo-100/70 transition shadow-xs">
                     <div>
-                        <span class="block font-black text-indigo-950 text-base">Enable Aging (Priority Boost)</span>
-                        <span class="block text-xs sm:text-sm font-medium text-indigo-800">Every 3 waiting ticks, a waiting process improves its priority by 1 level until it reaches the CPU</span>
+                        <span id="title-aging" class="block font-black text-indigo-950 text-base">Enable Aging (Priority Boost)</span>
+                        <span id="desc-aging" class="block text-xs sm:text-sm font-medium text-indigo-800">Every 3 waiting ticks, a waiting process improves its priority by 1 level until it reaches the CPU</span>
                     </div>
                     <div class="relative inline-flex items-center shrink-0">
                         <input type="checkbox" id="toggle-aging" class="sr-only peer">
@@ -163,7 +167,7 @@
                 <!-- Active CPU Box -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200">
                     <div class="flex items-center justify-between gap-2 mb-4">
-                        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2.5">
+                        <h2 id="title-cpu-slot" class="text-xl font-black text-slate-900 flex items-center gap-2.5">
                             <span id="cpu-pulse-dot" class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping"></span>
                             CPU Execution Slot
                         </h2>
@@ -180,11 +184,11 @@
                     <!-- Global Live Metrics -->
                     <div class="grid grid-cols-2 gap-3 mt-4">
                         <div class="bg-slate-100 p-3.5 rounded-xl border border-slate-300">
-                            <span class="block text-xs font-extrabold text-slate-600 uppercase">Current Time (t)</span>
+                            <span id="label-total-ticks" class="block text-xs font-extrabold text-slate-600 uppercase">Current Time (t)</span>
                             <span id="stat-total-ticks" class="text-2xl sm:text-3xl font-black text-slate-900">t = 0</span>
                         </div>
                         <div class="bg-slate-100 p-3.5 rounded-xl border border-slate-300">
-                            <span class="block text-xs font-extrabold text-slate-600 uppercase">Completed Processes</span>
+                            <span id="label-completed" class="block text-xs font-extrabold text-slate-600 uppercase">Completed Processes</span>
                             <span id="stat-completed" class="text-2xl sm:text-3xl font-black text-emerald-700">0</span>
                         </div>
                     </div>
@@ -193,22 +197,22 @@
                 <!-- Observed Process Card (P_low) -->
                 <div id="victim-monitor-card" class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 transition-all">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <h3 class="text-lg font-black text-slate-900">Observed Process: P_low</h3>
+                        <h3 id="title-victim-card" class="text-lg font-black text-slate-900">Observed Process: P_low</h3>
                         <span id="victim-state-badge" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
                             WAITING IN QUEUE
                         </span>
                     </div>
-                    <p class="text-sm text-slate-700 font-medium mb-4">
+                    <p id="desc-victim-card" class="text-sm text-slate-700 font-medium mb-4">
                         <strong>P_low</strong> arrived at <code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">t = 0</code> with Low Priority (<code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">10</code>). Notice how the CPU keeps executing other processes while P_low waits indefinitely unless Aging is enabled.
                     </p>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-200">
-                            <span class="block text-xs font-extrabold text-amber-900 uppercase">P_low Wait Time</span>
+                            <span id="label-victim-wait" class="block text-xs font-extrabold text-amber-900 uppercase">P_low Wait Time</span>
                             <span id="victim-wait-time" class="text-2xl sm:text-3xl font-black text-amber-950">0 ticks</span>
                         </div>
                         <div class="p-3.5 rounded-xl bg-slate-50 border-2 border-slate-200">
-                            <span class="block text-xs font-extrabold text-slate-600 uppercase">P_low Current Priority</span>
+                            <span id="label-victim-priority" class="block text-xs font-extrabold text-slate-600 uppercase">P_low Current Priority</span>
                             <span id="victim-priority" class="text-2xl sm:text-3xl font-black text-slate-900">10 (Low)</span>
                         </div>
                     </div>
@@ -220,8 +224,8 @@
             <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 flex flex-col">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
-                        <h2 class="text-xl font-black text-slate-900">Ready Queue (Sorted by Priority)</h2>
-                        <p class="text-sm text-slate-600 font-medium">Highest priority process (position #1) is always dispatched to the CPU next.</p>
+                        <h2 id="title-ready-queue" class="text-xl font-black text-slate-900">Ready Queue (Sorted by Priority)</h2>
+                        <p id="desc-ready-queue" class="text-sm text-slate-600 font-medium">Highest priority process (position #1) is always dispatched to the CPU next.</p>
                     </div>
                     <span id="queue-count-badge" class="self-start sm:self-auto px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white">
                         0 waiting
@@ -234,7 +238,7 @@
                 </div>
 
                 <!-- Priority Level Legend -->
-                <div class="mt-4 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center gap-5 text-xs sm:text-sm font-bold text-slate-700">
+                <div id="priority-legend" class="mt-4 pt-3 border-t-2 border-slate-100 flex flex-wrap items-center gap-5 text-xs sm:text-sm font-bold text-slate-700">
                     <span class="flex items-center gap-2">
                         <span class="w-3.5 h-3.5 rounded-full bg-rose-600"></span> High Priority (1–3)
                     </span>
@@ -253,10 +257,10 @@
         <section class="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900">Live CPU Execution Timeline (Gantt Chart)</h2>
-                    <p class="text-sm text-slate-600 font-medium">Displays which process occupied the CPU during each time tick.</p>
+                    <h2 id="title-gantt" class="text-xl font-black text-slate-900">Live CPU Execution Timeline (Gantt Chart)</h2>
+                    <p id="desc-gantt" class="text-sm text-slate-600 font-medium">Displays which process occupied the CPU during each time tick.</p>
                 </div>
-                <span class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg">
+                <span id="hint-gantt" class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg">
                     Scroll horizontally to inspect full history &rarr;
                 </span>
             </div>
@@ -270,7 +274,7 @@
 
         <!-- Didactic Comparison Cards (Classroom Summary) -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-sm border border-slate-800">
+            <div id="card-starvation-vs-deadlock" class="bg-slate-900 text-white p-6 rounded-2xl shadow-sm border border-slate-800">
                 <h3 class="text-base font-black text-amber-400 uppercase tracking-wide mb-2.5">
                     Starvation vs. Deadlock: Key Difference
                 </h3>
@@ -284,7 +288,7 @@
                 </ul>
             </div>
 
-            <div class="bg-indigo-950 text-white p-6 rounded-2xl shadow-sm border border-indigo-900">
+            <div id="card-aging-solution" class="bg-indigo-950 text-white p-6 rounded-2xl shadow-sm border border-indigo-900">
                 <h3 class="text-base font-black text-indigo-300 uppercase tracking-wide mb-2.5">
                     How Operating Systems Solve Starvation: Aging
                 </h3>
@@ -304,7 +308,187 @@
 
         const STARVATION_THRESHOLD = 8; // Ticks waited before flagging Starvation
 
+        const I18N = {
+            en: {
+                pageTitle: "Process Starvation & Aging Technique",
+                eyebrow: "Operating Systems &bull; CPU Process Scheduling",
+                headerTitle: "Process Starvation &amp; Aging Technique",
+                priorityRule: '<span class="font-extrabold text-amber-400">Priority Rule:</span> Lower number = Higher priority (<strong class="text-white">1 = Highest</strong>, <strong class="text-white">10 = Lowest</strong>)',
+                pause: "Pause",
+                start: "Start",
+                reset: "Reset",
+                speedLabel: "Speed:",
+                slow: "Slow (0.75x)",
+                normal: "Normal (1x)",
+                fast: "Fast (2x)",
+                addHigh: "+ Add High Priority Process",
+                addMed: "+ Add Medium Priority Process",
+                titleAutoHigh: "Continuous High-Priority Stream",
+                descAutoHigh: "Automatically spawns incoming urgent processes (P_high) that preempt or enter ahead of P_low",
+                titleAging: "Enable Aging (Priority Boost)",
+                descAging: "Every 3 waiting ticks, a waiting process improves its priority by 1 level until it reaches the CPU",
+                titleCpuSlot: "CPU Execution Slot",
+                cpuActive: "ACTIVE &amp; WORKING",
+                cpuIdle: "CPU IDLE",
+                cpuIdleDesc: "CPU is idle — Ready Queue is empty",
+                targetProcess: "Target Process!",
+                priorityLabel: "Priority",
+                burstProgress: "CPU Burst Progress",
+                burstRemaining: (rem, burst) => `Burst Remaining: ${rem} / ${burst} ticks`,
+                waitedBeforeDispatch: (w) => `Waited in Ready Queue before dispatch: <strong class="text-slate-900">${w} ticks</strong>`,
+                labelTotalTicks: "Current Time (t)",
+                labelCompleted: "Completed Processes",
+                titleVictimCard: "Observed Process: P_low",
+                descVictimCard: '<strong>P_low</strong> arrived at <code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">t = 0</code> with Low Priority (<code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">10</code>). Notice how the CPU keeps executing other processes while P_low waits indefinitely unless Aging is enabled.',
+                labelVictimWait: "P_low Wait Time",
+                labelVictimPriority: "P_low Current Priority",
+                ticksUnit: (n) => `${n} ticks`,
+                victimExecutingBadge: "P_low EXECUTING",
+                victimAgingBadge: "AGING BOOSTING PRIORITY",
+                victimStarvationBadge: "STARVATION IN PROGRESS",
+                victimWaitingBadge: "WAITING IN QUEUE",
+                victimCompletedBadge: "COMPLETED",
+                titleReadyQueue: "Ready Queue (Sorted by Priority)",
+                descReadyQueue: "Highest priority process (position #1) is always dispatched to the CPU next.",
+                waitingCount: (n) => `${n} waiting`,
+                queueEmpty: "The Ready Queue is currently empty.",
+                targetTag: "Target (t=0)",
+                nextOnCpu: "Next on CPU",
+                procMeta: (burst, wait) => `Burst: <strong>${burst} ticks</strong> &bull; Waiting: <strong>${wait} ticks</strong>`,
+                agedBoost: (b) => `&uarr; +${b} Aging`,
+                legend: `
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-600"></span> High Priority (1–3)</span>
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span> Medium Priority (4–7)</span>
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-slate-600"></span> Low Priority (8–10)</span>
+                `,
+                titleGantt: "Live CPU Execution Timeline (Gantt Chart)",
+                descGantt: "Displays which process occupied the CPU during each time tick.",
+                hintGantt: "Scroll horizontally to inspect full history &rarr;",
+                ganttEmpty: "Waiting for simulation ticks...",
+                cardStarvationTitle: "Starvation vs. Deadlock: Key Difference",
+                cardStarvationBody: `
+                    <ul class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+                        <li><strong class="text-white">&bull; Deadlock:</strong> Processes are mutually blocked waiting for each other's resources. No progress is made.</li>
+                        <li><strong class="text-white">&bull; Starvation:</strong> The CPU <em>remains active and productive</em> executing high-priority processes, while a low-priority process (<code class="text-amber-300 font-bold">P_low</code>) is perpetually bypassed in the Ready Queue.</li>
+                    </ul>
+                `,
+                cardAgingTitle: "How Operating Systems Solve Starvation: Aging",
+                cardAgingBody: `To prevent indefinite blocking, the scheduler applies <strong>Aging</strong>: the longer a process waits in the Ready Queue without CPU time, the higher its priority becomes. Eventually, <code class="text-indigo-200 font-bold">P_low</code> reaches High Priority (1) and is guaranteed CPU execution.`,
+                prioCat: { High: "High", Medium: "Medium", Low: "Low" },
+                bannerExecutingTitle: "P_low EXECUTING ON CPU!",
+                bannerExecutingSub: (w) => `After waiting ${w} ticks, P_low finally acquired the CPU.`,
+                bannerCompletedTitle: "P_low COMPLETED EXECUTION",
+                bannerCompletedSub: "Click Reset to run the Starvation experiment again.",
+                bannerAgingTitle: (p) => `AGING ACTIVE: Priority Boosted (P_low Priority = ${p})`,
+                bannerAgingSub: "Waiting processes gain +1 priority every 3 ticks until P_low reaches the front of the queue.",
+                bannerStarvationTitle: (w) => `STARVATION IN PROGRESS — P_low blocked for ${w} ticks!`,
+                bannerStarvationSub: 'CPU is busy with high-priority processes, starving P_low. Toggle "Enable Aging" to resolve.',
+                bannerRunningTitle: "SCHEDULER RUNNING: P_low waiting in Ready Queue",
+                bannerRunningSub: "Higher-priority processes are dispatched ahead of P_low.",
+                toastVictimCpu: "P_low has reached the CPU! Starvation resolved.",
+                toastReset: "Simulation reset to t = 0 with P_low waiting.",
+                toastAddedHigh: (id, prio) => `Added ${id} (High Priority ${prio}) ahead of P_low!`,
+                toastAddedMed: (id, prio) => `Added ${id} (Medium Priority ${prio}) ahead of P_low.`,
+                toastAutoHighOn: "Continuous High-Priority Stream enabled.",
+                toastAutoHighOff: "Continuous High-Priority Stream paused.",
+                toastAgingOn: "Aging enabled: waiting processes gain +1 priority every 3 ticks!",
+                toastAgingOff: "Aging disabled: process priorities remain static."
+            },
+            it: {
+                pageTitle: "Starvation dei Processi e Tecnica di Aging",
+                eyebrow: "Sistemi Operativi &bull; Scheduling della CPU",
+                headerTitle: "Starvation dei Processi e Tecnica di Aging",
+                priorityRule: '<span class="font-extrabold text-amber-400">Regola di Priorità:</span> Numero più basso = Priorità più alta (<strong class="text-white">1 = Massima</strong>, <strong class="text-white">10 = Minima</strong>)',
+                pause: "Pausa",
+                start: "Avvia",
+                reset: "Reset",
+                speedLabel: "Velocità:",
+                slow: "Lenta (0.75x)",
+                normal: "Normale (1x)",
+                fast: "Veloce (2x)",
+                addHigh: "+ Aggiungi Processo Alta Priorità",
+                addMed: "+ Aggiungi Processo Media Priorità",
+                titleAutoHigh: "Flusso Continuo ad Alta Priorità",
+                descAutoHigh: "Genera automaticamente nuovi processi urgenti (P_high) che entrano davanti a P_low nella coda",
+                titleAging: "Attiva Aging (Incremento Priorità)",
+                descAging: "Ogni 3 tick di attesa, un processo in coda migliora la propria priorità di 1 livello fino a raggiungere la CPU",
+                titleCpuSlot: "Slot di Esecuzione CPU",
+                cpuActive: "ATTIVA E IN ESECUZIONE",
+                cpuIdle: "CPU A RIPOSO (IDLE)",
+                cpuIdleDesc: "CPU a riposo — la Ready Queue è vuota",
+                targetProcess: "Processo osservato!",
+                priorityLabel: "Priorità",
+                burstProgress: "Avanzamento CPU Burst",
+                burstRemaining: (rem, burst) => `Burst residuo: ${rem} / ${burst} tick`,
+                waitedBeforeDispatch: (w) => `Attesa in Ready Queue prima dell'assegnazione: <strong class="text-slate-900">${w} tick</strong>`,
+                labelTotalTicks: "Tempo Corrente (t)",
+                labelCompleted: "Processi Completati",
+                titleVictimCard: "Processo Osservato: P_low",
+                descVictimCard: '<strong>P_low</strong> è arrivato a <code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">t = 0</code> con priorità bassa (<code class="font-bold bg-slate-100 px-1.5 py-0.5 rounded">10</code>). Osserva come la CPU continua a eseguire altri processi mentre P_low attende a tempo indeterminato, a meno che non sia attivo l\'Aging.',
+                labelVictimWait: "Attesa di P_low",
+                labelVictimPriority: "Priorità Attuale di P_low",
+                ticksUnit: (n) => `${n} tick`,
+                victimExecutingBadge: "P_low IN ESECUZIONE",
+                victimAgingBadge: "AGING: PRIORITÀ IN AUMENTO",
+                victimStarvationBadge: "STARVATION IN CORSO",
+                victimWaitingBadge: "IN ATTESA IN CODA",
+                victimCompletedBadge: "COMPLETATO",
+                titleReadyQueue: "Ready Queue (Ordinata per Priorità)",
+                descReadyQueue: "Il processo a priorità più alta (posizione #1) viene sempre assegnato per primo alla CPU.",
+                waitingCount: (n) => `${n} in attesa`,
+                queueEmpty: "La Ready Queue è attualmente vuota.",
+                targetTag: "Target (t=0)",
+                nextOnCpu: "Prossimo su CPU",
+                procMeta: (burst, wait) => `Burst: <strong>${burst} tick</strong> &bull; Attesa: <strong>${wait} tick</strong>`,
+                agedBoost: (b) => `&uarr; +${b} Aging`,
+                legend: `
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-600"></span> Alta Priorità (1–3)</span>
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span> Media Priorità (4–7)</span>
+                    <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-slate-600"></span> Bassa Priorità (8–10)</span>
+                `,
+                titleGantt: "Timeline Esecuzione CPU (Diagramma di Gantt)",
+                descGantt: "Mostra quale processo ha occupato la CPU in ciascun tick temporale.",
+                hintGantt: "Scorri orizzontalmente per vedere tutta la cronologia &rarr;",
+                ganttEmpty: "In attesa dei tick di simulazione...",
+                cardStarvationTitle: "Starvation vs. Deadlock: Differenza Chiave",
+                cardStarvationBody: `
+                    <ul class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+                        <li><strong class="text-white">&bull; Deadlock:</strong> I processi sono bloccati a vicenda in attesa di risorse reciproche. Nessun avanzamento avviene.</li>
+                        <li><strong class="text-white">&bull; Starvation:</strong> La CPU <em>resta attiva e produttiva</em> eseguendo processi ad alta priorità, mentre un processo a bassa priorità (<code class="text-amber-300 font-bold">P_low</code>) viene sistematicamente superato nella Ready Queue.</li>
+                    </ul>
+                `,
+                cardAgingTitle: "Come i Sistemi Operativi Risolvono la Starvation: Aging",
+                cardAgingBody: `Per evitare il blocco indefinito, lo scheduler applica l'<strong>Aging</strong>: più a lungo un processo attende nella Ready Queue senza CPU, più la sua priorità migliora. Alla fine <code class="text-indigo-200 font-bold">P_low</code> raggiunge l'alta priorità (1) e ottiene l'esecuzione.`,
+                prioCat: { High: "Alta", Medium: "Media", Low: "Bassa" },
+                bannerExecutingTitle: "P_low IN ESECUZIONE SULLA CPU!",
+                bannerExecutingSub: (w) => `Dopo ${w} tick di attesa, P_low ha finalmente ottenuto la CPU.`,
+                bannerCompletedTitle: "P_low HA COMPLETATO L'ESECUZIONE",
+                bannerCompletedSub: "Premi Reset per ripetere l'esperimento di Starvation.",
+                bannerAgingTitle: (p) => `AGING ATTIVO: Priorità Potenziata (Priorità P_low = ${p})`,
+                bannerAgingSub: "I processi in attesa guadagnano +1 priorità ogni 3 tick finché P_low arriva in testa alla coda.",
+                bannerStarvationTitle: (w) => `STARVATION IN CORSO — P_low bloccato da ${w} tick!`,
+                bannerStarvationSub: 'La CPU esegue processi ad alta priorità, affamando P_low. Attiva "Aging" per risolvere.',
+                bannerRunningTitle: "SCHEDULER ATTIVO: P_low in attesa nella Ready Queue",
+                bannerRunningSub: "I processi a priorità più alta vengono eseguiti prima di P_low.",
+                toastVictimCpu: "P_low ha raggiunto la CPU! Starvation risolta.",
+                toastReset: "Simulazione resettata a t = 0 con P_low in attesa.",
+                toastAddedHigh: (id, prio) => `Aggiunto ${id} (Alta Priorità ${prio}) davanti a P_low!`,
+                toastAddedMed: (id, prio) => `Aggiunto ${id} (Media Priorità ${prio}) davanti a P_low.`,
+                toastAutoHighOn: "Flusso continuo ad alta priorità attivato.",
+                toastAutoHighOff: "Flusso continuo ad alta priorità in pausa.",
+                toastAgingOn: "Aging attivato: i processi in attesa guadagnano +1 priorità ogni 3 tick!",
+                toastAgingOff: "Aging disattivato: le priorità restano statiche."
+            }
+        };
+
+        function detectInitialLang() {
+            const q = new URLSearchParams(window.location.search).get("lang");
+            if (q === "it" || q === "en") return q;
+            return navigator.language && navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+        }
+
         const state = {
+            lang: detectInitialLang(),
             isRunning: true,
             tickDuration: 850,
             totalTicks: 0,
@@ -325,6 +509,10 @@
 
         let timerId = null;
 
+        function t() {
+            return I18N[state.lang];
+        }
+
         // DOM References
         const elBtnPlayPause = document.getElementById('btn-play-pause');
         const elTextPlayPause = document.getElementById('text-play-pause');
@@ -336,6 +524,8 @@
         const elBtnAddMed = document.getElementById('btn-add-med');
         const elToggleAutoHigh = document.getElementById('toggle-auto-high');
         const elToggleAging = document.getElementById('toggle-aging');
+        const elBtnLangIT = document.getElementById('btn-lang-it');
+        const elBtnLangEN = document.getElementById('btn-lang-en');
 
         const elGlobalBanner = document.getElementById('global-status-banner');
         const elBannerDot = document.getElementById('banner-dot');
@@ -356,6 +546,63 @@
         const elVictimStateBadge = document.getElementById('victim-state-badge');
         const elVictimWaitTime = document.getElementById('victim-wait-time');
         const elVictimPriority = document.getElementById('victim-priority');
+
+        function applyStaticTranslations() {
+            const tr = t();
+            document.documentElement.lang = state.lang;
+            document.title = tr.pageTitle;
+
+            document.getElementById('header-eyebrow').innerHTML = `<span>${tr.eyebrow}</span>`;
+            document.getElementById('header-title').innerHTML = tr.headerTitle;
+            document.getElementById('priority-rule-box').innerHTML = tr.priorityRule;
+
+            elBtnLangIT.className = `px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${state.lang === 'it' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`;
+            elBtnLangEN.className = `px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${state.lang === 'en' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}`;
+
+            document.getElementById('text-reset').textContent = tr.reset;
+            document.getElementById('label-speed').textContent = tr.speedLabel;
+            document.getElementById('opt-slow').textContent = tr.slow;
+            document.getElementById('opt-normal').textContent = tr.normal;
+            document.getElementById('opt-fast').textContent = tr.fast;
+
+            document.getElementById('text-add-high').textContent = tr.addHigh;
+            document.getElementById('text-add-med').textContent = tr.addMed;
+
+            document.getElementById('title-auto-high').textContent = tr.titleAutoHigh;
+            document.getElementById('desc-auto-high').textContent = tr.descAutoHigh;
+            document.getElementById('title-aging').textContent = tr.titleAging;
+            document.getElementById('desc-aging').textContent = tr.descAging;
+
+            document.getElementById('label-total-ticks').textContent = tr.labelTotalTicks;
+            document.getElementById('label-completed').textContent = tr.labelCompleted;
+
+            document.getElementById('title-victim-card').textContent = tr.titleVictimCard;
+            document.getElementById('desc-victim-card').innerHTML = tr.descVictimCard;
+            document.getElementById('label-victim-wait').textContent = tr.labelVictimWait;
+            document.getElementById('label-victim-priority').textContent = tr.labelVictimPriority;
+
+            document.getElementById('title-ready-queue').textContent = tr.titleReadyQueue;
+            document.getElementById('desc-ready-queue').textContent = tr.descReadyQueue;
+            document.getElementById('priority-legend').innerHTML = tr.legend;
+
+            document.getElementById('title-gantt').textContent = tr.titleGantt;
+            document.getElementById('desc-gantt').textContent = tr.descGantt;
+            document.getElementById('hint-gantt').innerHTML = tr.hintGantt;
+
+            document.querySelector('#card-starvation-vs-deadlock h3').textContent = tr.cardStarvationTitle;
+            document.querySelector('#card-starvation-vs-deadlock ul').outerHTML = tr.cardStarvationBody;
+
+            document.querySelector('#card-aging-solution h3').textContent = tr.cardAgingTitle;
+            document.querySelector('#card-aging-solution p').innerHTML = tr.cardAgingBody;
+
+            updatePlayPauseUI();
+        }
+
+        function setLanguage(newLang) {
+            state.lang = newLang;
+            applyStaticTranslations();
+            renderAll();
+        }
 
         /**
          * Displays a non-blocking notification toast (replaces alert())
@@ -389,26 +636,27 @@
          * Returns high-contrast Tailwind classes and category labels for a numeric priority
          */
         function getPriorityStyle(priority) {
+            const cats = t().prioCat;
             if (priority <= 3) {
                 return {
                     badge: 'bg-rose-100 text-rose-900 border-rose-400',
                     border: 'border-rose-300 bg-rose-50/70',
                     gantt: 'bg-rose-600 text-white border-rose-700',
-                    label: 'High'
+                    label: cats.High
                 };
             } else if (priority <= 7) {
                 return {
                     badge: 'bg-amber-100 text-amber-900 border-amber-400',
                     border: 'border-amber-300 bg-amber-50/70',
                     gantt: 'bg-amber-500 text-slate-950 border-amber-600',
-                    label: 'Medium'
+                    label: cats.Medium
                 };
             } else {
                 return {
                     badge: 'bg-slate-200 text-slate-900 border-slate-400',
                     border: 'border-slate-300 bg-slate-50',
                     gantt: 'bg-slate-700 text-white border-slate-800',
-                    label: 'Low'
+                    label: cats.Low
                 };
             }
         }
@@ -475,9 +723,7 @@
             state.victimWaitTicks = 0;
             state.victimCurrentPriority = 10;
 
-            // Initialize P_low at t = 0 with lowest priority (10)
             createProcess({ isVictim: true, priority: 10, burstTime: 3 });
-            // Initialize incoming high-priority processes
             createProcess({ category: 'high', priority: 1, burstTime: 2 });
             createProcess({ category: 'high', priority: 2, burstTime: 2 });
 
@@ -490,7 +736,6 @@
         function stepSimulation() {
             state.totalTicks++;
 
-            // 1. Continuous High-Priority Stream: spawns new urgent processes before Ready Queue empties
             if (state.autoHighPriority && !state.victimExecuted) {
                 const highCount = state.readyQueue.filter(p => p.priority <= 2).length;
                 if (highCount < 2 && state.totalTicks % 2 === 1) {
@@ -499,19 +744,16 @@
                 }
             }
 
-            // 2. Preemptive check or Dispatch: if Aging is active and a waiting process now strictly outranks
-            // the running process, or if CPU is idle, schedule highest-priority process
             if (!state.cpuProcess && state.readyQueue.length > 0) {
                 sortReadyQueue();
                 state.cpuProcess = state.readyQueue.shift();
 
                 if (state.cpuProcess.isVictim && !state.victimExecuted) {
                     state.victimExecuted = true;
-                    showToast('P_low has reached the CPU! Starvation resolved.', 'success');
+                    showToast(t().toastVictimCpu, 'success');
                 }
             }
 
-            // 3. Execute 1 tick of the active CPU process
             if (state.cpuProcess) {
                 state.cpuProcess.remainingTime--;
 
@@ -530,7 +772,6 @@
                     state.cpuProcess = null;
                 }
             } else {
-                // CPU Idle tick
                 state.ganttHistory.push({
                     tick: state.totalTicks,
                     id: 'IDLE',
@@ -539,7 +780,6 @@
                 });
             }
 
-            // 4. Increment wait time for all queued processes and apply Aging if enabled
             let reordered = false;
             state.readyQueue.forEach(proc => {
                 proc.waitTicks++;
@@ -564,9 +804,6 @@
             renderAll();
         }
 
-        /**
-         * Renders all UI panels
-         */
         function renderAll() {
             renderStatusBanner();
             renderCpu();
@@ -576,48 +813,49 @@
             renderGantt();
         }
 
-        /**
-         * Updates the top classroom status banner based on Starvation / Aging / Execution state
-         */
         function renderStatusBanner() {
+            const tr = t();
             const victimInCpu = state.cpuProcess && state.cpuProcess.isVictim;
             const victimInQueue = state.readyQueue.find(p => p.isVictim);
 
             if (victimInCpu) {
                 elGlobalBanner.className = 'bg-emerald-600 border-b-2 border-emerald-800 text-white py-3.5 px-4 sm:px-8 transition-colors duration-300';
                 elBannerDot.className = 'w-3.5 h-3.5 rounded-full bg-white animate-ping shrink-0';
-                elBannerTitle.textContent = 'P_low EXECUTING ON CPU!';
-                elBannerSubtitle.textContent = `After waiting ${state.victimWaitTicks} ticks, P_low finally acquired the CPU.`;
+                elBannerTitle.textContent = tr.bannerExecutingTitle;
+                elBannerSubtitle.textContent = tr.bannerExecutingSub(state.victimWaitTicks);
             } else if (state.victimCompleted) {
                 elGlobalBanner.className = 'bg-emerald-100 border-b-2 border-emerald-400 text-emerald-950 py-3.5 px-4 sm:px-8 transition-colors duration-300';
                 elBannerDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-600 shrink-0';
-                elBannerTitle.textContent = 'P_low COMPLETED EXECUTION';
-                elBannerSubtitle.textContent = 'Click Reset to run the Starvation experiment again.';
+                elBannerTitle.textContent = tr.bannerCompletedTitle;
+                elBannerSubtitle.textContent = tr.bannerCompletedSub;
             } else if (state.agingEnabled && victimInQueue) {
                 elGlobalBanner.className = 'bg-indigo-600 border-b-2 border-indigo-800 text-white py-3.5 px-4 sm:px-8 transition-colors duration-300';
                 elBannerDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-300 animate-pulse shrink-0';
-                elBannerTitle.textContent = `AGING ACTIVE: Priority Boosted (P_low Priority = ${victimInQueue.priority})`;
-                elBannerSubtitle.textContent = 'Waiting processes gain +1 priority every 3 ticks until P_low reaches the front of the queue.';
+                elBannerTitle.textContent = tr.bannerAgingTitle(victimInQueue.priority);
+                elBannerSubtitle.textContent = tr.bannerAgingSub;
             } else if (victimInQueue && victimInQueue.waitTicks >= STARVATION_THRESHOLD) {
                 elGlobalBanner.className = 'bg-rose-600 border-b-2 border-rose-800 text-white py-3.5 px-4 sm:px-8 transition-colors duration-300';
                 elBannerDot.className = 'w-3.5 h-3.5 rounded-full bg-white animate-ping shrink-0';
-                elBannerTitle.textContent = `STARVATION IN PROGRESS — P_low blocked for ${victimInQueue.waitTicks} ticks!`;
-                elBannerSubtitle.textContent = 'CPU is busy with high-priority processes, starving P_low. Toggle "Enable Aging" to resolve.';
+                elBannerTitle.textContent = tr.bannerStarvationTitle(victimInQueue.waitTicks);
+                elBannerSubtitle.textContent = tr.bannerStarvationSub;
             } else {
                 elGlobalBanner.className = 'bg-amber-100 border-b-2 border-amber-300 text-amber-950 py-3.5 px-4 sm:px-8 transition-colors duration-300';
                 elBannerDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-600 shrink-0';
-                elBannerTitle.textContent = 'SCHEDULER RUNNING: P_low waiting in Ready Queue';
-                elBannerSubtitle.textContent = 'Higher-priority processes are dispatched ahead of P_low.';
+                elBannerTitle.textContent = tr.bannerRunningTitle;
+                elBannerSubtitle.textContent = tr.bannerRunningSub;
             }
         }
 
         function renderCpu() {
+            const tr = t();
+            elCpuSlot.previousElementSibling?.querySelector('#title-cpu-slot');
+            document.getElementById('title-cpu-slot').innerHTML = `<span id="cpu-pulse-dot" class="w-3.5 h-3.5 rounded-full ${state.cpuProcess ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'}"></span> ${tr.titleCpuSlot}`;
+
             if (!state.cpuProcess) {
-                elCpuStatusBadge.textContent = 'CPU IDLE';
+                elCpuStatusBadge.textContent = tr.cpuIdle;
                 elCpuStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 border border-slate-300';
-                elCpuPulseDot.className = 'w-3.5 h-3.5 rounded-full bg-slate-400';
                 elCpuSlot.className = 'p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 min-h-[155px] flex flex-col justify-center items-center text-center transition-all';
-                elCpuSlot.innerHTML = `<span class="text-slate-500 font-bold text-base">CPU is idle — Ready Queue is empty</span>`;
+                elCpuSlot.innerHTML = `<span class="text-slate-500 font-bold text-base">${tr.cpuIdleDesc}</span>`;
                 return;
             }
 
@@ -625,32 +863,31 @@
             const style = getPriorityStyle(p.priority);
             const progressPercent = Math.round(((p.burstTime - p.remainingTime) / p.burstTime) * 100);
 
-            elCpuStatusBadge.textContent = 'ACTIVE & WORKING';
+            elCpuStatusBadge.innerHTML = tr.cpuActive;
             elCpuStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
-            elCpuPulseDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping';
 
             elCpuSlot.className = `p-5 rounded-xl border-2 ${p.isVictim ? 'border-emerald-600 bg-emerald-50' : 'border-indigo-500 bg-indigo-50/50'} min-h-[155px] flex flex-col justify-between transition-all`;
             elCpuSlot.innerHTML = `
                 <div class="flex items-center justify-between w-full gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="text-2xl sm:text-3xl font-black text-slate-950">${p.id}</span>
-                        ${p.isVictim ? '<span class="px-2.5 py-0.5 text-xs font-extrabold bg-emerald-600 text-white rounded-md">Target Process!</span>' : ''}
+                        ${p.isVictim ? `<span class="px-2.5 py-0.5 text-xs font-extrabold bg-emerald-600 text-white rounded-md">${tr.targetProcess}</span>` : ''}
                     </div>
                     <span class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold border-2 ${style.badge}">
-                        Priority: ${p.priority} (${style.label})
+                        ${tr.priorityLabel}: ${p.priority} (${style.label})
                     </span>
                 </div>
                 <div class="w-full my-3">
                     <div class="flex justify-between text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
-                        <span>CPU Burst Progress</span>
-                        <span>Burst Remaining: ${p.remainingTime} / ${p.burstTime} ticks</span>
+                        <span>${tr.burstProgress}</span>
+                        <span>${tr.burstRemaining(p.remainingTime, p.burstTime)}</span>
                     </div>
                     <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden border border-slate-300">
                         <div class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: ${progressPercent}%"></div>
                     </div>
                 </div>
                 <div class="text-xs sm:text-sm text-slate-600 text-left font-medium">
-                    Waited in Ready Queue before dispatch: <strong class="text-slate-900">${p.waitTicks} ticks</strong>
+                    ${tr.waitedBeforeDispatch(p.waitTicks)}
                 </div>
             `;
         }
@@ -661,15 +898,16 @@
         }
 
         function renderVictimMonitor() {
+            const tr = t();
             const victimInQueue = state.readyQueue.find(p => p.isVictim);
             const victimInCpu = state.cpuProcess && state.cpuProcess.isVictim;
 
-            elVictimWaitTime.textContent = `${state.victimWaitTicks} ticks`;
+            elVictimWaitTime.textContent = tr.ticksUnit(state.victimWaitTicks);
 
             if (victimInCpu) {
                 const style = getPriorityStyle(state.cpuProcess.priority);
                 elVictimPriority.textContent = `${state.cpuProcess.priority} (${style.label})`;
-                elVictimStateBadge.textContent = 'P_low EXECUTING';
+                elVictimStateBadge.textContent = tr.victimExecutingBadge;
                 elVictimStateBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white';
                 elVictimCard.className = 'bg-emerald-50 p-6 rounded-2xl shadow-sm border-2 border-emerald-600 transition-all';
             } else if (victimInQueue) {
@@ -677,32 +915,33 @@
                 elVictimPriority.textContent = `${victimInQueue.priority} (${style.label})`;
 
                 if (state.agingEnabled) {
-                    elVictimStateBadge.textContent = 'AGING BOOSTING PRIORITY';
+                    elVictimStateBadge.textContent = tr.victimAgingBadge;
                     elVictimStateBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white';
                     elVictimCard.className = 'bg-indigo-50/60 p-6 rounded-2xl shadow-sm border-2 border-indigo-500 transition-all';
                 } else if (victimInQueue.waitTicks >= STARVATION_THRESHOLD) {
-                    elVictimStateBadge.textContent = 'STARVATION IN PROGRESS';
+                    elVictimStateBadge.textContent = tr.victimStarvationBadge;
                     elVictimStateBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-rose-600 text-white';
                     elVictimCard.className = 'bg-rose-50/80 p-6 rounded-2xl shadow-sm border-2 border-rose-600 starvation-alert transition-all';
                 } else {
-                    elVictimStateBadge.textContent = 'WAITING IN QUEUE';
+                    elVictimStateBadge.textContent = tr.victimWaitingBadge;
                     elVictimStateBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
                     elVictimCard.className = 'bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 transition-all';
                 }
             } else {
-                elVictimStateBadge.textContent = 'COMPLETED';
+                elVictimStateBadge.textContent = tr.victimCompletedBadge;
                 elVictimStateBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
                 elVictimCard.className = 'bg-white p-6 rounded-2xl shadow-sm border-2 border-emerald-400 transition-all';
             }
         }
 
         function renderReadyQueue() {
-            elQueueCountBadge.textContent = `${state.readyQueue.length} waiting`;
+            const tr = t();
+            elQueueCountBadge.textContent = tr.waitingCount(state.readyQueue.length);
 
             if (state.readyQueue.length === 0) {
                 elReadyQueueList.innerHTML = `
                     <div class="p-10 text-center border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-bold">
-                        The Ready Queue is currently empty.
+                        ${tr.queueEmpty}
                     </div>
                 `;
                 return;
@@ -722,19 +961,19 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-black text-slate-950 text-base sm:text-lg">${proc.id}</span>
-                                    ${proc.isVictim ? '<span class="px-2 py-0.5 text-xs font-extrabold bg-indigo-700 text-white rounded">Target (t=0)</span>' : ''}
-                                    ${isNext ? '<span class="px-2 py-0.5 text-xs font-extrabold bg-emerald-100 text-emerald-900 rounded border border-emerald-400">Next on CPU</span>' : ''}
+                                    ${proc.isVictim ? `<span class="px-2 py-0.5 text-xs font-extrabold bg-indigo-700 text-white rounded">${tr.targetTag}</span>` : ''}
+                                    ${isNext ? `<span class="px-2 py-0.5 text-xs font-extrabold bg-emerald-100 text-emerald-900 rounded border border-emerald-400">${tr.nextOnCpu}</span>` : ''}
                                 </div>
                                 <span class="text-xs sm:text-sm text-slate-700 font-medium">
-                                    Burst: <strong>${proc.burstTime} ticks</strong> &bull; Waiting: <strong>${proc.waitTicks} ticks</strong>
+                                    ${tr.procMeta(proc.burstTime, proc.waitTicks)}
                                 </span>
                             </div>
                         </div>
 
                         <div class="flex items-center gap-2 self-end sm:self-center">
-                            ${agedBoost > 0 ? `<span class="text-xs font-extrabold text-indigo-800 bg-indigo-100 border border-indigo-300 px-2.5 py-1 rounded-md" title="Priority boosted via Aging">&uarr; +${agedBoost} Aging</span>` : ''}
+                            ${agedBoost > 0 ? `<span class="text-xs font-extrabold text-indigo-800 bg-indigo-100 border border-indigo-300 px-2.5 py-1 rounded-md">${tr.agedBoost(agedBoost)}</span>` : ''}
                             <span class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold border-2 ${style.badge}">
-                                Priority: ${proc.priority} (${style.label})
+                                ${tr.priorityLabel}: ${proc.priority} (${style.label})
                             </span>
                         </div>
                     </div>
@@ -743,8 +982,9 @@
         }
 
         function renderGantt() {
+            const tr = t();
             if (state.ganttHistory.length === 0) {
-                elGanttTrack.innerHTML = `<div class="text-sm text-slate-500 font-semibold italic self-center px-3">Waiting for simulation ticks...</div>`;
+                elGanttTrack.innerHTML = `<div class="text-sm text-slate-500 font-semibold italic self-center px-3">${tr.ganttEmpty}</div>`;
                 return;
             }
 
@@ -770,13 +1010,9 @@
                 `;
             }).join('');
 
-            // Auto-scroll right to follow live execution
             elGanttContainer.scrollLeft = elGanttContainer.scrollWidth;
         }
 
-        /**
-         * Simulation Loop Management
-         */
         function startLoop() {
             stopLoop();
             timerId = setInterval(stepSimulation, state.tickDuration);
@@ -790,13 +1026,14 @@
         }
 
         function updatePlayPauseUI() {
+            const tr = t();
             if (state.isRunning) {
-                elTextPlayPause.textContent = 'Pause';
+                elTextPlayPause.textContent = tr.pause;
                 elIconPlay.classList.add('hidden');
                 elIconPause.classList.remove('hidden');
                 elBtnPlayPause.className = 'flex items-center gap-2 px-5 py-3 rounded-xl font-extrabold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 transition shadow-sm cursor-pointer text-base';
             } else {
-                elTextPlayPause.textContent = 'Start';
+                elTextPlayPause.textContent = tr.start;
                 elIconPlay.classList.remove('hidden');
                 elIconPause.classList.add('hidden');
                 elBtnPlayPause.className = 'flex items-center gap-2 px-5 py-3 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition shadow-sm cursor-pointer text-base';
@@ -804,6 +1041,9 @@
         }
 
         // Control Event Listeners
+        elBtnLangIT.addEventListener('click', () => setLanguage('it'));
+        elBtnLangEN.addEventListener('click', () => setLanguage('en'));
+
         elBtnPlayPause.addEventListener('click', () => {
             state.isRunning = !state.isRunning;
             updatePlayPauseUI();
@@ -816,7 +1056,7 @@
 
         elBtnReset.addEventListener('click', () => {
             resetSimulation();
-            showToast('Simulation reset to t = 0 with P_low waiting.', 'info');
+            showToast(t().toastReset, 'info');
         });
 
         elSpeedSelect.addEventListener('change', (e) => {
@@ -830,22 +1070,20 @@
             const prio = Math.random() < 0.5 ? 1 : 2;
             const proc = createProcess({ category: 'high', priority: prio, burstTime: 2 });
             renderReadyQueue();
-            showToast(`Added ${proc.id} (High Priority ${prio}) ahead of P_low!`, 'danger');
+            showToast(t().toastAddedHigh(proc.id, prio), 'danger');
         });
 
         elBtnAddMed.addEventListener('click', () => {
             const prio = Math.random() < 0.5 ? 4 : 5;
             const proc = createProcess({ category: 'medium', priority: prio, burstTime: 2 });
             renderReadyQueue();
-            showToast(`Added ${proc.id} (Medium Priority ${prio}) ahead of P_low.`, 'warning');
+            showToast(t().toastAddedMed(proc.id, prio), 'warning');
         });
 
         elToggleAutoHigh.addEventListener('change', (e) => {
             state.autoHighPriority = e.target.checked;
             showToast(
-                state.autoHighPriority
-                    ? 'Continuous High-Priority Stream enabled.'
-                    : 'Continuous High-Priority Stream paused.',
+                state.autoHighPriority ? t().toastAutoHighOn : t().toastAutoHighOff,
                 'info'
             );
         });
@@ -855,17 +1093,14 @@
             renderStatusBanner();
             renderVictimMonitor();
             showToast(
-                state.agingEnabled
-                    ? 'Aging enabled: waiting processes gain +1 priority every 3 ticks!'
-                    : 'Aging disabled: process priorities remain static.',
+                state.agingEnabled ? t().toastAgingOn : t().toastAgingOff,
                 state.agingEnabled ? 'success' : 'warning'
             );
         });
 
-        // Start simulation on window load
         window.onload = function () {
+            applyStaticTranslations();
             resetSimulation();
-            updatePlayPauseUI();
             startLoop();
         };
     </script>

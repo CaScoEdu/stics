@@ -5,16 +5,19 @@ sidebar:
   order: 4
 ---
 
-import { Card } from "@astrojs/starlight/components";
+import { Image } from "astro:assets";
+import { Card} from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from "@/components/AsideNote.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
+import AsideTip from "@/components/AsideTip.astro";
 import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
 import turingImg from "@/assets/wiki/turing.jpg";
+import turingMachineImg from "@/assets/wiki/turing-machine.png"
 
 Modello astratto di calcolo, nastro, testina e stati interni: cosa significa "calcolabile" e quali sono i confini teorici dell'algoritmo.
 
@@ -39,9 +42,22 @@ Con Charles Babbage e Ada Lovelace avevamo visto l'idea di una macchina programm
 
 Negli anni Trenta del Novecento la matematica si interroga sui fondamenti stessi del ragionamento formale e sulla possibilità di decidere in modo automatico la verità o la risolvibilità di determinati problemi (il cosiddetto *Entscheidungsproblem*, problema della decisione).
 
+<AsideNote title="Il problema da risolvere">
 Per rispondere in modo rigoroso, non basta costruire una macchina più veloce: serve una **definizione matematica precisa** di "procedura effettiva" o "calcolo meccanico", libera dalle ambiguità del linguaggio comune e dai limiti fisici di un singolo dispositivo.
+</AsideNote>
 
 ## Come funziona e si rappresenta l'informazione
+
+<WikiCard
+  title="Macchina di Turing"
+  imageSrc={turingMachineImg}
+  imageAlt="Schema di funzionamento di una Macchina di Turing"
+  imageCredit="Wikimedia Commons"
+  biographyUrl="https://it.wikipedia.org/wiki/Macchina_di_Turing"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Modello matematico astratto di calcolo introdotto da Alan Turing nel 1936: opera su un nastro suddiviso in celle tramite una testina di lettura/scrittura, uno stato interno finito e una funzione di transizione che definisce ogni passo elementare.
+</WikiCard>
 
 La Macchina di Turing è un modello teorico minimale ma straordinariamente espressivo: riduce l'elaborazione a poche operazioni elementari su simboli discreti.
 
@@ -50,6 +66,7 @@ La Macchina di Turing è un modello teorico minimale ma straordinariamente espre
 * **Memoria:** il contenuto del nastro rappresenta la memoria esterna/dati, mentre lo **stato interno** (un numero finito di stati) sintetizza la "situazione" in cui si trova la macchina.
 * **Calcolo:** a ogni passo, in base allo **stato corrente** e al **simbolo letto** dalla testina, la macchina esegue una regola: scrive un simbolo, sposta la testina a sinistra o a destra e passa a un nuovo stato.
 * **Controllo:** la tabella di transizione (o programma) determina l'evoluzione passo dopo passo fino a un eventuale stato di arresto.
+
 
 <Mermaid chart={`
 flowchart TD
@@ -80,19 +97,29 @@ flowchart TD
   Matematico e logico britannico: nel 1936 introdusse la **Macchina di Turing** per formalizzare il concetto di algoritmo e calcolabilità, e durante la Seconda guerra mondiale contribuì in modo decisivo alla decrittazione dei cifrari a Bletchley Park.
 </WikiCard>
 
-## Il limite superato e il prossimo salto
+## Il limite superato e il prossimo passo
 
 Il modello di Turing supera l'incertezza su cosa significhi "calcolare meccanicamente" e dimostra che un'unica architettura programmabile (Macchina Universale) può incarnare infiniti programmi diversi.
 
-Restano però **due grandi questioni**: da un lato i **limiti teorici** (non tutto ciò che si può enunciare è calcolabile in modo generale); dall'altro il passaggio dal modello astratto alle **macchine elettroniche reali** veloci, affidabili e dotate di memorie e architetture pratiche (come i calcolatori elettronici e il modello di Von Neumann).
+<AsideNote title="Il prossimo passo">
+Restano però **due grandi questioni**:
+- da un lato i **limiti teorici** (non tutto ciò che si può enunciare è calcolabile in modo generale);
+- dall'altro il passaggio dal modello astratto alle **macchine elettroniche reali** veloci, affidabili e dotate di memorie e architetture pratiche (come i calcolatori elettronici e il modello di Von Neumann).
+</AsideNote>
 
 ## Verifica rapida e spunto di laboratorio
 
-<AsideToDo>
-**Spunto di laboratorio / riflessione:** Considera un nastro con una sequenza di `1` separati da spazi bianchi.
-1. Quali informazioni deve "ricordare" lo **stato interno** di una macchina che vuole contare o trasformare quei simboli muovendosi avanti e indietro?
-2. Perché non fermarsi mai (andare in loop) è diverso dall'aver prodotto un risultato sbagliato? Che cosa significa questo per il problema della fermata?
-</AsideToDo>
+## Simulatore Interattivo della Macchina di Turing
+
+<AsideTip title="Prova pratica in laboratorio">
+- Seleziona uno dei programmi dal menu a tendina (**Inversione bit**, **Incremento binario +1** o **Parità degli 1**).
+- Premi **Passo** più volte per osservare la riga evidenziata nella tabella di transizione: la macchina legge il simbolo sotto la testina (`▼`), scrive il nuovo simbolo, sposta la testina e aggiorna lo stato interno.
+- Prova a inserire il valore `1111` nel programma **Incremento binario (+1)**: osserva come lo stato `q1` gestisce il riporto fino a scrivere un nuovo `1` a sinistra.
+</AsideTip>
+
+<div class="iframe-container" style="margin: 1.5rem 0; text-align: center;">
+  <iframe src="/simulatore-turing.html?lang=it" width="100%" style="height: 430px !important; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; overflow: hidden; display: block;"></iframe>
+</div>
 
 ## Riepilogo
 

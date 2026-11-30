@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,22 +8,67 @@
       body {
         font-family: Arial, sans-serif;
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 20px;
+      }
+
+      #top-bar {
+        width: 100%;
+        max-width: 1120px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid #333;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .lang-btn {
+        width: auto;
+        margin: 0;
+        padding: 6px 12px;
+        background-color: transparent;
+        color: #222;
+        font-size: 12px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+      }
+
+      .lang-btn.active {
+        background-color: #222;
+        color: #fff;
+      }
+
+      #panels-container {
+        width: 100%;
+        max-width: 1120px;
+        display: flex;
         flex-direction: row;
         justify-content: space-around;
         align-items: flex-start;
-        margin: 20px;
+        gap: 16px;
       }
 
       .panel {
         background-color: antiquewhite;
         border: 1px solid #333;
         padding: 20px;
-        width: 30%;
+        width: 32%;
         min-height: 300px;
+        box-sizing: border-box;
       }
 
       .panel h2 {
         text-align: center;
+        margin-top: 0;
       }
 
       #stack {
@@ -34,6 +79,7 @@
         border: 1px solid #000;
         margin: 10px 0;
         position: relative;
+        background-color: #fff;
       }
 
       .stack-cell {
@@ -51,6 +97,7 @@
 
       .error {
         background-color: red;
+        color: #fff;
       }
 
       #top-value {
@@ -59,89 +106,206 @@
         margin-top: 10px;
       }
 
-      button {
+      .action-btn {
         background-color: aquamarine;
-        margin: 5px;
+        margin: 5px 0;
         padding: 10px;
         width: 100%;
+        cursor: pointer;
+        border: 1px solid #333;
+        font-weight: bold;
       }
 
-      input {
+      .action-btn:disabled {
+        background-color: #cccccc;
+        color: #666666;
+        cursor: not-allowed;
+      }
+
+      input[type="text"] {
         width: 100%;
         padding: 5px;
         margin-top: 5px;
+        box-sizing: border-box;
       }
 
       input.largerCheckbox {
         width: 80px;
         height: 40px;
+        cursor: pointer;
+      }
+
+      @media (max-width: 820px) {
+        #panels-container {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .panel {
+          width: 100%;
+        }
       }
     </style>
   </head>
 
   <body>
-    <!-- Process 1: push instructions -->
-    <div class="panel" id="push-instructions">
-      <h2>Process 1 - Push Instructions</h2>
-      <p>1) Increment the <code>stackTop</code> index</p>
-      <button id="increment-button" onclick="incrementTop()" disabled>
-        Execute Instruction 1
-      </button>
-      <p>2) Insert value into <code>stack[stackTop]</code></p>
-      <button id="insert-button" onclick="insertValue()" disabled>
-        Execute Instruction 2
-      </button>
-    </div>
-
-    <!-- Pannello centrale: visualizzazione pila -->
-    <div class="panel" id="stack-view">
-      <h2>Pila</h2>
-
-      <fieldset>
-        <legend>Enable Mutual Exclusion</legend>
-        <input
-          type="checkbox"
-          id="mutual-exclusion-toggle"
-          checked
-          onchange="toggleMutualExclusion()"
-          class="largerCheckbox"
-        />
-      </fieldset>
-      <button onclick="resetStack()">Reset</button>
-      <div id="stack">
-        <div id="stack-container"></div>
+    <div id="top-bar">
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button type="button" id="btn-lang-it" class="lang-btn" onclick="setLanguage('it')">IT</button>
+        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
       </div>
-      <div id="top-value">Top index: <span id="top-index">-1</span></div>
     </div>
 
-    <!-- Process 2: pop instructions -->
-    <div class="panel" id="pop-instructions">
-      <h2>Process 2 - Pop Instructions</h2>
-      <p>1) Remove value from <code>stack[stackTop]</code></p>
-      <button id="remove-button" onclick="removeValue()" disabled>
-        Execute Instruction 1
-      </button>
-      <input
-        type="text"
-        id="pop-value"
-        placeholder="Extracted value"
-        readonly
-      />
-      <p>2) Decrement the <code>stackTop</code> index</p>
-      <button id="decrement-button" onclick="decrementTop()" disabled>
-        Execute Instruction 2
-      </button>
+    <div id="panels-container">
+      <!-- Process 1: push instructions -->
+      <div class="panel" id="push-instructions">
+        <h2 id="push-title">Process 1 - Push Instructions</h2>
+        <p id="push-step1-desc">1) Increment the <code>stackTop</code> index</p>
+        <button id="increment-button" class="action-btn" onclick="incrementTop()" disabled>
+          Execute Instruction 1
+        </button>
+        <p id="push-step2-desc">2) Insert value into <code>stack[stackTop]</code></p>
+        <button id="insert-button" class="action-btn" onclick="insertValue()" disabled>
+          Execute Instruction 2
+        </button>
+      </div>
+
+      <!-- Pannello centrale: visualizzazione pila -->
+      <div class="panel" id="stack-view">
+        <h2 id="stack-title">Pila</h2>
+
+        <fieldset>
+          <legend id="mutex-legend">Enable Mutual Exclusion</legend>
+          <input
+            type="checkbox"
+            id="mutual-exclusion-toggle"
+            checked
+            onchange="toggleMutualExclusion()"
+            class="largerCheckbox"
+          />
+        </fieldset>
+        <button id="reset-button" class="action-btn" onclick="resetStack()">Reset</button>
+        <div id="stack">
+          <div id="stack-container"></div>
+        </div>
+        <div id="top-value"><span id="top-label">Top index</span>: <span id="top-index">-1</span></div>
+      </div>
+
+      <!-- Process 2: pop instructions -->
+      <div class="panel" id="pop-instructions">
+        <h2 id="pop-title">Process 2 - Pop Instructions</h2>
+        <p id="pop-step1-desc">1) Remove value from <code>stack[stackTop]</code></p>
+        <button id="remove-button" class="action-btn" onclick="removeValue()" disabled>
+          Execute Instruction 1
+        </button>
+        <input
+          type="text"
+          id="pop-value"
+          placeholder="Extracted value"
+          readonly
+        />
+        <p id="pop-step2-desc">2) Decrement the <code>stackTop</code> index</p>
+        <button id="decrement-button" class="action-btn" onclick="decrementTop()" disabled>
+          Execute Instruction 2
+        </button>
+      </div>
     </div>
 
     <script>
+      const I18N = {
+        en: {
+          docTitle: "Stack Simulation with Mutual Exclusion",
+          pushTitle: "Process 1 - Push Instructions",
+          pushStep1: "1) Increment the <code>stackTop</code> index",
+          pushStep2: "2) Insert value into <code>stack[stackTop]</code>",
+          execStep1: "Execute Instruction 1",
+          execStep2: "Execute Instruction 2",
+          stackTitle: "Pila",
+          mutexLegend: "Enable Mutual Exclusion",
+          resetBtn: "Reset",
+          topLabel: "Top index",
+          popTitle: "Process 2 - Pop Instructions",
+          popStep1: "1) Remove value from <code>stack[stackTop]</code>",
+          popPlaceholder: "Extracted value",
+          popStep2: "2) Decrement the <code>stackTop</code> index",
+          inconsistencyAlert: "Inconsistency detected! You can continue, but the updated cells will be highlighted in red.",
+          stackFullAlert: "Stack is full! The index cannot be incremented.",
+          stackEmptyAlert: "Stack is empty! You cannot remove a value.",
+          lowerLimitAlert: "Index already at the lower limit!"
+        },
+        it: {
+          docTitle: "Simulazione Pila con Mutua Esclusione",
+          pushTitle: "Processo 1 - Istruzioni Push",
+          pushStep1: "1) Incrementa l'indice <code>stackTop</code>",
+          pushStep2: "2) Inserisci il valore in <code>stack[stackTop]</code>",
+          execStep1: "Esegui Istruzione 1",
+          execStep2: "Esegui Istruzione 2",
+          stackTitle: "Pila",
+          mutexLegend: "Attiva Mutua Esclusione",
+          resetBtn: "Reset",
+          topLabel: "Indice cima",
+          popTitle: "Processo 2 - Istruzioni Pop",
+          popStep1: "1) Rimuovi il valore da <code>stack[stackTop]</code>",
+          popPlaceholder: "Valore estratto",
+          popStep2: "2) Decrementa l'indice <code>stackTop</code>",
+          inconsistencyAlert: "Inconsistenza rilevata! Puoi continuare, ma le celle aggiornate saranno evidenziate in rosso.",
+          stackFullAlert: "La pila è piena! L'indice non può essere incrementato.",
+          stackEmptyAlert: "La pila è vuota! Non puoi rimuovere un valore.",
+          lowerLimitAlert: "L'indice è già al limite inferiore!"
+        }
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language && navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+      }
+
+      let currentLang = detectInitialLang();
       const STACK_SIZE = 10;
       let stackTop = -1;
       const STACK = new Array(STACK_SIZE).fill(null);
-      let nuovoValore = 0; // valore da inserire nello stack
+      let nuovoValore = 0;
       let mutuaEsclusione = true;
       let ultimaOperazione = null;
       let operazioneParziale = false;
       let statoInconsistente = false;
+
+      function t() {
+        return I18N[currentLang];
+      }
+
+      function applyLanguage() {
+        const tr = t();
+        document.documentElement.lang = currentLang;
+        document.title = tr.docTitle;
+
+        document.getElementById("push-title").textContent = tr.pushTitle;
+        document.getElementById("push-step1-desc").innerHTML = tr.pushStep1;
+        document.getElementById("increment-button").textContent = tr.execStep1;
+        document.getElementById("push-step2-desc").innerHTML = tr.pushStep2;
+        document.getElementById("insert-button").textContent = tr.execStep2;
+
+        document.getElementById("stack-title").textContent = tr.stackTitle;
+        document.getElementById("mutex-legend").textContent = tr.mutexLegend;
+        document.getElementById("reset-button").textContent = tr.resetBtn;
+        document.getElementById("top-label").textContent = tr.topLabel;
+
+        document.getElementById("pop-title").textContent = tr.popTitle;
+        document.getElementById("pop-step1-desc").innerHTML = tr.popStep1;
+        document.getElementById("remove-button").textContent = tr.execStep1;
+        document.getElementById("pop-value").placeholder = tr.popPlaceholder;
+        document.getElementById("pop-step2-desc").innerHTML = tr.popStep2;
+        document.getElementById("decrement-button").textContent = tr.execStep2;
+
+        document.getElementById("btn-lang-it").classList.toggle("active", currentLang === "it");
+        document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        currentLang = lang;
+        applyLanguage();
+      }
 
       function updateStackView() {
         const STACK_CONTAINER = document.getElementById("stack-container");
@@ -202,15 +366,13 @@
 
       function enterInconsistencyState() {
         statoInconsistente = true;
-        alert(
-          "Inconsistency detected! You can continue, but the updated cells will be highlighted in red.",
-        );
+        alert(t().inconsistencyAlert);
         updateStackView();
       }
 
       function incrementTop() {
         if (stackTop >= STACK_SIZE - 1) {
-          alert("Stack is full! The index cannot be incremented.");
+          alert(t().stackFullAlert);
           return;
         }
         stackTop++;
@@ -236,7 +398,7 @@
 
       function removeValue() {
         if (stackTop < 0) {
-          alert("Stack is empty! You cannot remove a value.");
+          alert(t().stackEmptyAlert);
           return;
         }
         const POP_OUTPUT = document.getElementById("pop-value");
@@ -256,7 +418,7 @@
 
       function decrementTop() {
         if (stackTop < 0) {
-          alert("Index already at the lower limit!");
+          alert(t().lowerLimitAlert);
           return;
         }
         stackTop--;
@@ -266,6 +428,7 @@
         if (mutuaEsclusione) enablePushStep(1);
       }
 
+      applyLanguage();
       updateStackView();
       enablePushStep(1);
       enablePopStep(1);

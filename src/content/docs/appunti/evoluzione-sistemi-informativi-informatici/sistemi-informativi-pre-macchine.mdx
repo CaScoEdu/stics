@@ -16,6 +16,7 @@ import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
 import pacioliImg from "@/assets/wiki/pacioli.jpg";
 import quipuImg from "@/assets/wiki/quipu.jpg";
+import clayTablet from "@/assets/wiki/clay-tablet.jpg"
 
 Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori.
 
@@ -41,7 +42,9 @@ Ben prima dell'elettricità, dei transistor e dei computer, le civiltà umane av
 
 Con la nascita delle prime città, dei commerci su scala più ampia e delle amministrazioni statali, diventa indispensabile tenere traccia di ciò che non è immediato da ricordare a memoria: raccolti, scorte, tributi, proprietà, contratti e censimenti.
 
+<AsideNote title="Il problema da risolvere">
 Il bisogno di fondo di questa epoca è **mantenere memoria affidabile nel tempo e nello spazio**, permettendo a più persone o generazioni di consultare e verificare gli stessi dati. Senza un sistema informativo strutturato, la gestione di risorse e regole si affida alla memoria individuale o alla trasmissione orale, soggetta a oblio e ambiguità.
+</AsideNote>
 
 ## Come funziona e si rappresenta l'informazione
 
@@ -81,6 +84,17 @@ flowchart BT
 * **La partita doppia e Luca Pacioli (1494):** formalizzazione di un metodo contabile rigoroso (dare/avere, scritture collegate, bilanci) che funge da vero e proprio "algoritmo" procedurale eseguito manualmente.
 
 <WikiCard
+  title="Tavolette cuneiformi"
+  imageSrc={clayTablet}
+  imageAlt="Tavoletta d'argilla con scrittura cuneiforme"
+  imageCredit="Wikimedia Commons"
+  biographyUrl="https://it.wikipedia.org/wiki/Scrittura_cuneiforme"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Supporto scritturale tra i più antichi e durevoli: imprimendo segni a cuneo sull'argilla fresca tramite uno stilo si registravano inventari, razioni, contratti e transazioni amministrative nell'antica Mesopotamia.
+</WikiCard>
+
+<WikiCard
   title="Quipu"
   imageSrc={quipuImg}
   imageAlt="Quipu inca con cordicelle e nodi, tavola illustrativa del 1912"
@@ -102,11 +116,13 @@ flowchart BT
   Nella *Summa de arithmetica* (1494) sistematizzò il metodo della **partita doppia**, rendendo replicabile e verificabile un insieme preciso di regole contabili per registrare scambi, crediti, debiti e bilanci.
 </WikiCard>
 
-## Il limite superato e il prossimo salto
+## Il limite superato e il prossimo passo
 
 Rispetto all'assenza di registri scritti o codificati, questi sistemi superano il limite della memoria volatile e permettono di gestire amministrazioni complesse. Tuttavia, restano fortemente vincolati alla **velocità e all'affidabilità del lavoro umano**: aggiornare grandi archivi, cercare informazioni o ripetere calcoli lunghi è lento, costoso e soggetto a errori di trascrizione o calcolo.
 
+<AsideNote title="Il prossimo passo">
 Questo limite prepara il passo successivo: introdurre **strumenti manuali e macchine di calcolo** che alleggeriscano l'esecuzione delle operazioni ripetitive e rendano più rapido il trattamento dei dati.
+</AsideNote>
 
 ## Verifica rapida e spunto di laboratorio
 

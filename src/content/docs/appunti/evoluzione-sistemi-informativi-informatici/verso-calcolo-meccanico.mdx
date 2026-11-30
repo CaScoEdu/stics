@@ -14,8 +14,8 @@ import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
-import pascaline from "@/assets/wiki/Pascaline_calculator_front.png";
-import punchedCard from "@/assets/wiki/Unused_punch_card_from_UIC.jpg";
+import pascaline from "@/assets/wiki/pascaline.png";
+import punchCard from "@/assets/wiki/punch-card.jpg";
 
 Abaco, regolo calcolatore, Pascalina, Leibniz e schede perforate: come nascono gli strumenti e le macchine che riducono la fatica del calcolo.
 
@@ -40,7 +40,9 @@ Quando i volumi di dati e la complessità dei calcoli crescono, scrivere e somma
 
 Con l'espansione dei commerci, della navigazione, dell'ingegneria e delle amministrazioni statali, i calcoli richiesti non si limitano più a poche somme: servono moltiplicazioni, divisioni, tabelle numeriche e censimenti su decine di milioni di persone.
 
+<AsideNote title="Il problema da risolvere">
 Eseguire a mano lunghe sequenze di operazioni richiede tempo e provoca errori frequenti. Il problema di questa fase è **alleggerire il carico cognitivo e operativo del calcolo**, rendendo le operazioni più rapide e meno soggette a sviste umane.
+</AsideNote>
 
 ## Come funziona e si rappresenta l'informazione
 
@@ -87,7 +89,7 @@ flowchart BT
 
 <WikiCard
   title="Herman Hollerith e le schede perforate"
-  imageSrc={punchedCard}
+  imageSrc={punchCard}
   imageAlt="Herman Hollerith e tabulatrice a schede perforate"
   imageCredit="Wikimedia Commons"
   biographyUrl="https://it.wikipedia.org/wiki/Herman_Hollerith"
@@ -96,11 +98,13 @@ flowchart BT
   Trasformò la codifica a fori in uno strumento centrale per l'elaborazione statistica dei dati: la sua tabulatrice ridusse drasticamente i tempi di spoglio del censimento del 1890 e pose le basi dell'industria della meccanografia.
 </WikiCard>
 
-## Il limite superato e il prossimo salto
+## Il limite superato e il prossimo passo
 
 Queste macchine superano la lentezza e la fatica del calcolo puramente manuale su singole operazioni o tabelle di dati. Tuttavia, la maggior parte di esse resta **specializzata o vincolata a sequenze rigide**: per cambiare tipo di elaborazione spesso occorre intervenire manualmente sul meccanismo o riorganizzare il flusso delle schede.
 
-Il prossimo salto consiste nel progettare una macchina capace non solo di eseguire calcoli, ma di **seguire programmi articolati** con memoria, istruzioni e controllo del flusso: è l'idea visionaria di Charles Babbage e Ada Lovelace.
+<AsideNote title="Il problema passo">
+Il prossimo passo consiste nel progettare una macchina capace non solo di eseguire calcoli, ma di **seguire programmi articolati** con memoria, istruzioni e controllo del flusso: è l'idea visionaria di Charles Babbage e Ada Lovelace.
+</AsideNote>
 
 ## Verifica rapida e spunto di laboratorio
 

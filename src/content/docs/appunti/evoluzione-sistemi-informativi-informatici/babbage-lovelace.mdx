@@ -16,6 +16,7 @@ import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
 import babbageImg from "@/assets/wiki/babbage.jpg";
 import lovelaceImg from "@/assets/wiki/lovelace.jpg";
+import analiticalEngine from "@/assets/wiki/analytical-engine.jpg"
 
 Difference Engine, Analytical Engine e Note di Ada Lovelace: come nasce il concetto di macchina programmabile di uso generale e di algoritmo.
 
@@ -41,7 +42,9 @@ Finora abbiamo visto strumenti per registrare dati e macchine per eseguire singo
 
 Nell'Ottocento, tavole matematiche, astronomiche e nautiche venivano usate in ambiti critici come la navigazione e l'ingegneria, ma la loro compilazione manuale era piena di errori tipografici e di calcolo.
 
+<AsideNote title="Il problema da risolvere">
 Charles Babbage cerca prima di automatizzare il calcolo di queste tavole con il metodo delle differenze, poi compie un salto concettuale ben più ampio: progettare una macchina capace di eseguire **qualunque sequenza di operazioni** descritta da istruzioni, inclusi salti condizionali e cicli.
+</AsideNote>
 
 ## Come funziona e si rappresenta l'informazione
 
@@ -71,6 +74,17 @@ flowchart TD
 * **Ada Lovelace e le *Note* (1843):** traducendo e commentando una memoria sull'*Analytical Engine*, Ada Lovelace elabora un procedimento dettagliato per calcolare i numeri di Bernoulli (spesso indicato come il primo algoritmo pensato per una macchina programmabile) e intuisce che una macchina simile può operare su **simboli** e non solo su quantità numeriche.
 
 <WikiCard
+  title="Analytical Engine"
+  imageSrc={analiticalEngine}
+  imageAlt="Progetto e modello della Macchina Analitica di Charles Babbage"
+  imageCredit="Wikimedia Commons"
+  biographyUrl="https://it.wikipedia.org/wiki/Macchina_analitica"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Progetto di calcolatore meccanico programmabile ideato da Charles Babbage a partire dal 1837: separava memoria (<em>Store</em>) e unità di calcolo (<em>Mill</em>) e utilizzava schede perforate per dati e istruzioni, anticipando l'architettura dei computer moderni.
+</WikiCard>
+
+<WikiCard
   title="Charles Babbage"
   imageSrc={babbageImg}
   imageAlt="Ritratto di Charles Babbage"
@@ -92,11 +106,14 @@ flowchart TD
   Matematica e scrittrice, nelle sue *Note* del 1843 descrisse un algoritmo articolato per l'*Analytical Engine* e mise in luce la potenzialità di manipolare simboli e relazioni, andando oltre la semplice aritmetica.
 </WikiCard>
 
-## Il limite superato e il prossimo salto
+## Il limite superato e il prossimo passo
 
 Con l'*Analytical Engine* viene superata l'idea di macchina "a funzione fissa": il comportamento non è più bloccato in un solo calcolo o in una singola tabella, ma può essere guidato da un **programma** e modulato da strutture di controllo.
 
-Il limite resta però **fisico e tecnologico**: costruire e far funzionare con tolleranze meccaniche strettissime migliaia di ingranaggi e aste nell'Ottocento era estremamente complesso, lento e costoso, e i finanziamenti si interruppero. Serviranno nuovi modelli teorici sul calcolo (Turing) e tecnologie elettriche/elettroniche per trasformare questa visione in macchine funzionanti su larga scala.
+<AsideNote title="Il prossimo passo">
+Il limite resta però **fisico e tecnologico**: costruire e far funzionare con tolleranze meccaniche strettissime migliaia di ingranaggi e aste nell'Ottocento era estremamente complesso, lento e costoso, e i finanziamenti si interruppero. 
+> Serviranno nuovi modelli teorici sul calcolo (Turing) e tecnologie elettriche/elettroniche per trasformare questa visione in macchine funzionanti su larga scala.
+</AsideNote>
 
 ## Verifica rapida e spunto di laboratorio
 
