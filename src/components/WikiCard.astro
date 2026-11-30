@@ -10,6 +10,7 @@ interface Props {
   imageCredit?: string;
   biographyUrl?: string;
   biographyLabel?: string;
+  imageWidth?: number; // opzionale, default 220
 }
 
 const {
@@ -19,22 +20,23 @@ const {
   imageCredit,
   biographyUrl,
   biographyLabel = "Approfondisci",
+  imageWidth = 220,
 } = Astro.props;
 ---
 
 <Card title={title} icon="information">
-  <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+  <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
     {imageSrc && (
-      <div style="flex: 0 0 150px; text-align: center;">
+      <div style={`flex: 0 0 ${imageWidth}px; max-width: 100%; text-align: center;`}>
         <Image
           src={imageSrc}
           alt={imageAlt}
-          width={150}
+          width={imageWidth}
           style="width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--sl-color-hairline);"
         />
         {imageCredit && (
           <small style="color: var(--sl-color-gray-3); display: block; margin-top: 5px;">
-            {imageCredit}
+            <Fragment set:html={imageCredit} />
           </small>
         )}
       </div>

@@ -1,0 +1,148 @@
+---
+title: "I primi calcolatori elettronici pre-Von Neumann"
+description: "Relè, valvole termoioniche, macchine cablate e primi calcolatori elettronici (Zuse, Mark I, Colossus, ENIAC): velocità, limiti e passaggio al programma memorizzato."
+sidebar:
+  order: 5
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import z3Img from "@/assets/wiki/z3.jpg"
+
+Dalle macchine a ingranaggi e schede perforate ai primi calcolatori a relè e valvole termoioniche: come nasce il calcolo rapido, qual è il collo di bottiglia della programmazione cablata e come il modello teorico di Turing incontra le prime macchine concrete prima di Von Neumann.
+
+<Card>
+Dopo aver visto le basi del calcolo meccanico, le schede perforate, l'idea di programmabilità di Babbage e Lovelace e il modello astratto della Macchina di Turing, arriviamo al Novecento: l'ingresso di relè e valvole moltiplica la velocità di calcolo, ma la programmazione resta spesso legata a nastri, schede o cablaggi fisici prima dell'architettura a programma memorizzato.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere tra tecnologie meccaniche, elettromeccaniche (relè) ed elettroniche (valvole termoioniche) nei primi calcolatori del Novecento.
+- Comprendere come funzionavano i primi calcolatori pre-Von Neumann (come Z3, Mark I, Colossus ed ENIAC) e quali compiti svolgevano.
+- Individuare i limiti pratici legati alla riprogrammazione cablata o esterna che hanno portato al modello di Von Neumann.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso i concetti di calcolo meccanico, codifica tramite schede perforate e programmabilità (Tappe 2 e 3).
+- Conoscenza del modello astratto della Macchina di Turing (Tappa 4).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Nella prima metà del Novecento — in particolare tra gli anni Trenta e Quaranta — scienziati, ingegneri e militari hanno bisogno di calcoli enormemente più rapidi per balistica, crittografia, fisica e ingegneria.
+
+<AsideNote title="Il problema da risolvere">
+Gli ingranaggi meccanici hanno limiti fisici di inerzia e velocità. Passare a relè elettromagnetici e poi a **valvole termoioniche** permette di commutare stati elettrici molto più in fretta, ma occorre anche capire come **controllare il flusso delle istruzioni** senza dover riconfigurare fisicamente la macchina a ogni nuovo problema.
+</AsideNote>
+
+## Come funziona e si rappresenta l'informazione
+
+Nei primi calcolatori pre-Von Neumann l'elettricità accelera l'elaborazione rispetto alla meccanica pura, ma l'architettura resta spesso distinta da quella a memoria unificata per istruzioni e dati:
+
+* **Supporti:** relè elettromagnetici (contatti meccanici mossi da elettromagneti), valvole termoioniche (tubi a vuoto che controllano il flusso di elettroni), nastri o schede perforate e pannelli di spinotti e cavi (*plugboard*).
+* **Codifica:** stati aperto/chiuso, presenza/assenza di impulsi elettrici o fori su nastro/scheda, spesso con uso crescente della **logica binaria** (in particolare con Zuse e Colossus).
+* **Memoria:** registri a relè o valvole, contatori, tamburi/unità di memoria limitate o supporti esterni come nastri perforati.
+* **Calcolo:** commutazione di circuiti logici/aritmetici a relè o valvole per somme, sottrazioni, moltiplicazioni, confronti e operazioni logiche.
+* **Controllo:** sequenze lette da nastro/scheda oppure **cablaggio fisico** tramite cavi e interruttori impostati sull'hardware.
+
+<Mermaid chart={`
+flowchart TD
+  P["Programma: nastro perforato, schede o cablaggio plugboard"] --> C["Unità di controllo / cablaggio"]
+  D["Dati: ingresso / registri / memoria"] --> U["Unità aritmetica e logica (relè o valvole)"]
+  C --> U
+  U --> O["Risultati: stampa, nastro o indicatori"]
+`} />
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Konrad Zuse (Z1, Z3):** sperimenta il calcolo binario e realizza con lo **Z3** (operativo nel 1941) uno dei primi calcolatori programmabili elettromeccanici a relè basato sul sistema binario, con programma letto su pellicola/nastro perforato.
+
+<WikiCard
+  title="Z3 di Konrad Zuse"
+  imageSrc={z3Img}
+  imageAlt="Ricostruzione dello Z3 presso il Deutsches Museum"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Z3_Deutsches_Museum_b.jpg">Venusianer</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Z3_(computer)"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+
+  Uno dei primi calcolatori programmabili elettromeccanici a relè basato sul sistema binario, realizzato da Konrad Zuse.
+</WikiCard>
+* **Harvard Mark I (ASCC):** calcolatore elettromeccanico su larga scala sviluppato in collaborazione con IBM, capace di eseguire lunghe sequenze di operazioni matematiche guidate da un nastro di controllo.
+* **Colossus:** calcolatore elettronico a valvole termoioniche realizzato durante la Seconda guerra mondiale a Bletchley Park per supportare l'analisi crittografica, mostrando l'efficacia dell'elettronica nella lettura e nel confronto rapido di dati su nastro.
+* **ENIAC (Electronic Numerical Integrator and Computer):** uno dei più celebri calcolatori elettronici generali (basato su circa 18.000 valvole termoioniche), straordinariamente veloce per il calcolo numerico rispetto alle macchine elettromeccaniche, ma inizialmente programmato tramite cavi e interruttori (*plugboard*).
+
+<AsideTip title="Perché la riprogrammazione era un collo di bottiglia">
+Su macchine come l'ENIAC nella sua configurazione iniziale, impostare un nuovo calcolo richiedeva di collegare cavi e regolare interruttori in base al problema. L'esecuzione elettronica era rapidissima, ma la **preparazione del programma** restava lunga e delicata: da qui nasce la spinta a trattare le istruzioni come dati memorizzati in memoria e modificabili via software.
+</AsideTip>
+
+## Il limite superato e il prossimo passo
+
+I calcolatori a relè e a valvole superano i limiti di velocità della meccanica tradizionale e dimostrano che l'elettronica può gestire calcoli complessi su larga scala.
+
+<AsideNote title="Il prossimo passo">
+Resta però il limite di un controllo spesso legato a nastri esterni o cablaggi fisici rigidi. Il passo successivo è l'**architettura di Von Neumann** (e il paradigma del *programma memorizzato*), in cui **istruzioni e dati** condividono la stessa memoria e vengono prelevati e decodificati in ciclo dalla CPU.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- L'uso di relè elettromagnetici e valvole termoioniche aumenta drasticamente la velocità di calcolo rispetto alle macchine puramente meccaniche.
+- Macchine come Z3, Mark I, Colossus ed ENIAC rappresentano tappe decisive tra elettromeccanica ed elettronica prima del modello di Von Neumann.
+- La programmazione su nastro/schede o tramite cablaggio fisico limita la flessibilità e allunga i tempi di riconfigurazione.
+- Il passaggio a istruzioni e dati nella stessa memoria apre la strada all'architettura moderna di Von Neumann.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-valvole-rele">
+Quale vantaggio principale introdussero relè e valvole termoioniche rispetto alle macchine puramente meccaniche?
+
+- [ ] L'eliminazione completa della necessità di alimentazione elettrica.
+- [x] Una velocità di commutazione e di calcolo molto più elevata rispetto ai soli ingranaggi meccanici.
+    > Esatto: i componenti elettromeccanici ed elettronici commutano molto più rapidamente delle parti meccaniche tradizionali.
+- [ ] La capacità di eseguire programmi scritti in linguaggi a oggetti moderni.
+</Quiz>
+
+<Quiz id="quiz-zuse-eniac">
+Quale affermazione descrive correttamente una differenza o caratteristica chiave tra queste prime macchine pre-Von Neumann?
+
+- [ ] Lo Z3 usava esclusivamente il sistema decimale ed era alimentato a energia solare.
+- [x] L'ENIAC utilizzava migliaia di valvole termoioniche per calcoli elettronici rapidi, ma inizialmente richiedeva riconfigurazioni tramite cavi e interruttori.
+    > Esatto: l'ENIAC era molto veloce nell'elaborazione elettronica, ma il cambio di programma tramite cablaggio era laborioso.
+- [ ] Il Colossus era un computer portatile con schermo tattile.
+</Quiz>
+
+<Quiz id="quiz-collo-bottiglia-cablaggio">
+Qual era il limite principale della programmazione tramite cablaggio fisico o nastri esterni nelle macchine pre-Von Neumann?
+
+- [x] La scarsa rapidità e flessibilità nel cambiare o modificare il programma rispetto a un programma memorizzato in memoria.
+    > Esatto: riconfigurare cavi, interruttori o nastri richiedeva tempo e operazioni manuali prima di poter eseguire un nuovo algoritmo.
+- [ ] L'impossibilità di effettuare addizioni o confronti logici.
+- [ ] Il fatto che le valvole termoioniche non potessero rappresentare stati elettrici.
+</Quiz>
+
+<Quiz id="quiz-completa-pre-vn">
+Nei calcolatori elettronici come l'ENIAC, l'elaborazione avveniva tramite migliaia di [[valvole termoioniche]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>
