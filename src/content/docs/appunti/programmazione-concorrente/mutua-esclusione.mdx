@@ -15,10 +15,11 @@ import AsideCaution from "@/components/AsideCaution.astro";
 import AsideNote from "@/components/AsideNote.astro";
 import AsideTip from "@/components/AsideTip.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
-import ExpectedResults from "@/components/ExpectedResults.astro"
-import KeyConcepts from "@/components/KeyConcepts.astro"
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import Prerequisites from "@/components/Prerequisites.astro"
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
 
 Introduzione ai concetti fondamentali della **programmazione concorrente**: **competizione** vs **collaborazione**, **sezione critica**, **mutua esclusione**, **stallo (deadlock)** e **starvation**.
 
@@ -128,14 +129,7 @@ Possiamo utilizzare questo simulatore per osservare direttamente il
 comportamento della pila **con o senza mutua esclusione**.
 </AsideTip>
 
-
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-    <iframe
-        src="/simulatore-pila.html?lang=it"
-        width="100%"
-        style="height: 600px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"
-    ></iframe>
-</div>
+<SimulatorFrame src="/simulatore-pila.html" lang="it" title="pila" />
 
 <AsideToDo title="Utilizzo del simulatore">
 Usa i controlli del simulatore per eseguire operazioni sulla pila da più processi.

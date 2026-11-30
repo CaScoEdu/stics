@@ -9,13 +9,13 @@ import { Steps } from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from '@/components/AsideNote.astro';
 import AsideTip from '@/components/AsideTip.astro';
-import ExpectedResults from "@/components/ExpectedResults.astro"
-import KeyConcepts from "@/components/KeyConcepts.astro"
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import Prerequisites from "@/components/Prerequisites.astro"
-import WikiCard from "@/components/WikiCard.astro"
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
 import dijkstraImg from "@/assets/wiki/dijkstra.jpg";
-
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
 
 Introduzione ai semafori di Dijkstra, alle primitive wait e signal basate su variabile intera S, e alla risoluzione della mutua esclusione.
 
@@ -98,9 +98,7 @@ Puoi testare direttamente il comportamento del semaforo e l'interazione dei proc
 * Se lo switch è **disattivo**, puoi simulare e osservare cosa accade quando le istruzioni di controllo (il ciclo di attesa) e di assegnazione (`SR <- OCCUPATO`) non vengono eseguite in modo atomico, dimostrando il fallimento della mutua esclusione.
 </AsideTip>
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-  <iframe src="/simulatore-mutex.html?lang=it" width="100%" style="height: 400px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"></iframe>
-</div>
+<SimulatorFrame src="/simulatore-mutex.html" lang="it" title="mutex" />
 
 ## Attesa Attiva vs Attesa Passiva
 Nelle prime implementazioni teoriche, la `wait` veniva eseguita tramite un ciclo continuo (es. `while (S < 1) { }`), sprecando cicli di CPU ([**attesa attiva**](https://it.wikipedia.org/wiki/Attesa_attiva)).

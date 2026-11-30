@@ -1,26 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Concurrent Operations</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <h1>Concurrent Operations with Web Workers</h1>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+        margin-bottom: 12px;
+      }
+
+      .lang-btn {
+        border: none;
+        background: transparent;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #334155;
+      }
+
+      .lang-btn.active {
+        background: #0f172a;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lang-switch" role="group" aria-label="Language selector">
+      <button
+        type="button"
+        id="btn-lang-it"
+        class="lang-btn"
+        onclick="setLanguage('it')"
+      >
+        IT
+      </button>
+      <button
+        type="button"
+        id="btn-lang-en"
+        class="lang-btn"
+        onclick="setLanguage('en')"
+      >
+        EN
+      </button>
+    </div>
+
+    <h1 id="page-heading">Concurrent Operations with Web Workers</h1>
     <button id="resetButton" type="button">Reset and recalculate</button>
     <div id="results">
-        <p>A = 25 = <span id="resultA">--</span></p>
-        <p>B = A + 3 = <span id="resultB">--</span></p>
-        <p>C = A + 5 = <span id="resultC">--</span></p>
-        <p>D = B + C = <span id="resultD">--</span></p>
-        <p>E = F + D + J = <span id="resultE">--</span></p>
-        <p>F = 12 + C = <span id="resultF">--</span></p>
-        <p>G = 15 + J = <span id="resultG">--</span></p>
-        <p>H = F + E + G = <span id="resultH">--</span></p>
-        <p>I = 8 + H = <span id="resultI">--</span></p>
-        <p>J = A + 17 = <span id="resultJ">--</span></p>
+      <p>A = 25 = <span id="resultA">--</span></p>
+      <p>B = A + 3 = <span id="resultB">--</span></p>
+      <p>C = A + 5 = <span id="resultC">--</span></p>
+      <p>D = B + C = <span id="resultD">--</span></p>
+      <p>E = F + D + J = <span id="resultE">--</span></p>
+      <p>F = 12 + C = <span id="resultF">--</span></p>
+      <p>G = 15 + J = <span id="resultG">--</span></p>
+      <p>H = F + E + G = <span id="resultH">--</span></p>
+      <p>I = 8 + H = <span id="resultI">--</span></p>
+      <p>J = A + 17 = <span id="resultJ">--</span></p>
     </div>
+    <script>
+      const I18N = {
+        en: {
+          docTitle: "Concurrent Operations",
+          heading: "Concurrent Operations with Web Workers",
+          resetBtn: "Reset and recalculate",
+        },
+        it: {
+          docTitle: "Operazioni Concorrenti",
+          heading: "Operazioni Concorrenti con Web Workers",
+          resetBtn: "Reset e ricalcola",
+        },
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
+      }
+
+      let currentLang = detectInitialLang();
+
+      function applyLanguage() {
+        const tr = I18N[currentLang] || I18N.en;
+        document.documentElement.lang = currentLang;
+        document.title = tr.docTitle;
+        document.getElementById("page-heading").textContent = tr.heading;
+        document.getElementById("resetButton").textContent = tr.resetBtn;
+        document
+          .getElementById("btn-lang-it")
+          .classList.toggle("active", currentLang === "it");
+        document
+          .getElementById("btn-lang-en")
+          .classList.toggle("active", currentLang === "en");
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        currentLang = lang;
+        applyLanguage();
+      }
+
+      applyLanguage();
+    </script>
     <script src="app.js"></script>
-</body>
+    <script>
+      (function () {
+        let lastHeight = 0;
+        let rafId = null;
+
+        function getContentHeight() {
+          const root = document.querySelector(".app") || document.body;
+          if (!root) return 0;
+          const rect = root.getBoundingClientRect();
+          const styles = window.getComputedStyle(root);
+          const marginY =
+            (parseFloat(styles.marginTop) || 0) +
+            (parseFloat(styles.marginBottom) || 0);
+          return Math.ceil(rect.height + marginY + 32);
+        }
+
+        function sendHeight() {
+          rafId = null;
+          const height = getContentHeight();
+          if (!height || Math.abs(height - lastHeight) < 4) return;
+          lastHeight = height;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "SIMULATOR_RESIZE", height },
+              "*",
+            );
+          }
+        }
+
+        function scheduleHeightReport() {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(sendHeight);
+        }
+
+        window.addEventListener("load", () => {
+          scheduleHeightReport();
+          setTimeout(scheduleHeightReport, 150);
+        });
+        window.addEventListener("resize", scheduleHeightReport);
+
+        if ("ResizeObserver" in window) {
+          const target = document.querySelector(".app") || document.body;
+          if (target) {
+            const ro = new ResizeObserver(scheduleHeightReport);
+            ro.observe(target);
+          }
+        }
+      })();
+    </script>
+  </body>
 </html>

@@ -9,12 +9,13 @@ import { Steps } from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from '@/components/AsideNote.astro';
 import AsideTip from '@/components/AsideTip.astro';
-import ExpectedResults from "@/components/ExpectedResults.astro"
-import KeyConcepts from "@/components/KeyConcepts.astro"
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import Prerequisites from "@/components/Prerequisites.astro"
-import WikiCard from "@/components/WikiCard.astro"
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
 import dijkstraImg from "@/assets/wiki/dijkstra.jpg";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
 
 
 Introduction to Dijkstra semaphores, the primitives `wait` and `signal` based on the integer variable `S`, and the resolution of mutual exclusion.
@@ -98,9 +99,7 @@ You can directly test semaphore behavior and the interaction of concurrent proce
 * If the switch is **off**, you can simulate and observe what happens when the control instructions (the wait loop) and the assignment (`SR <- BUSY`) are not executed atomically, demonstrating failure of mutual exclusion.
 </AsideTip>
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-  <iframe src="/simulatore-mutex.html?lang=en" width="100%" style="height: 400px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"></iframe>
-</div>
+<SimulatorFrame src="/simulatore-mutex.html" lang="en" title="mutex" />
 
 ## Busy Waiting vs. Blocking
 In early theoretical implementations, `wait` was executed through a continuous loop (for example, `while (S < 1) { }`), wasting CPU cycles ([**busy waiting**](https://en.wikipedia.org/wiki/Busy_waiting)).

@@ -12,9 +12,10 @@ import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from "@/components/AsideNote.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
 import AsideTip from "@/components/AsideTip.astro";
-import ExpectedResults from "@/components/ExpectedResults.astro"
-import KeyConcepts from "@/components/KeyConcepts.astro"
-import Prerequisites from "@/components/Prerequisites.astro"
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
 
 Introduzione allo stallo e alla starvation.
 
@@ -130,7 +131,6 @@ Il diagramma mostra due processi e due risorse in un ciclo di attesa: P1 possied
 </svg>
 </Card>
 
-
 ### Il problema dei 5 filosofi
 Vediamo in pratica un altro esempio di deadlock con il problema dei 5 filosofi.
 
@@ -140,13 +140,7 @@ Se tutti prendono una sola forchetta e aspettano quella del vicino, nessuno può
 
 Il simulatore seguente permette di osservare queste situazioni e di vedere come le decisioni di sincronizzazione influenzano l'accesso alle forchette.
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-    <iframe
-        src="/simulatore-5-filosofi.html?lang=it"
-        width="100%"
-        style="height: 2000px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"
-    ></iframe>
-</div>
+<SimulatorFrame src="/simulatore-5-filosofi.html" lang="it" title="5 filosofi" />
 
 ### Condizioni Necessarie per il Deadlock
 
@@ -189,14 +183,7 @@ priorità e continuano ad arrivare nuovi processi ad alta priorità
  (senza meccanismi di *aging* che aumentano nel tempo la priorità di chi aspetta), un processo a bassa priorità può restare in attesa indefinitamente: la CPU continua a lavorare e il sistema non è in deadlock, ma quel processo non riesce mai a essere eseguito.
 </AsideNote>
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-    <iframe
-        src="/interactive_simulation_starvation_in_priority_scheduling.html?lang=it"
-        width="100%"
-        style="height: 2000px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"
-    ></iframe>
-</div>
-
+<SimulatorFrame src="/interactive_simulation_starvation_in_priority_scheduling.html" lang="it" title="starvation" />
 
 ## Riepilogo
 

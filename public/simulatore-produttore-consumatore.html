@@ -8,12 +8,10 @@
       body {
         font-family: Arial, sans-serif;
         margin: 0;
-        padding: 20px;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
         align-items: center;
-        min-height: 100vh;
         box-sizing: border-box;
         background-color: #f5f5f5;
       }
@@ -23,7 +21,7 @@
         max-width: 1200px;
         display: flex;
         justify-content: flex-end;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
       }
 
       .lang-switch {
@@ -68,6 +66,7 @@
       }
 
       h2 {
+        margin-top: 0;
         margin-bottom: 10px;
       }
 
@@ -314,37 +313,55 @@
     </script>
     <script>
       (function () {
-        let lastSentHeight = 0;
+        let lastHeight = 0;
+        let rafId = null;
 
-        function reportHeight() {
-          const docHeight = document.documentElement
-            ? document.documentElement.scrollHeight
-            : 0;
-          const bodyHeight = document.body ? document.body.scrollHeight : 0;
-          const height = Math.max(docHeight, bodyHeight);
+        function getContentHeight() {
+          const children = Array.from(document.body.children).filter((el) => {
+            if (el.tagName === "SCRIPT") return false;
+            const pos = window.getComputedStyle(el).position;
+            return pos !== "fixed" && pos !== "sticky";
+          });
+          if (!children.length) return 0;
 
-          if (height > 0 && Math.abs(height - lastSentHeight) > 2) {
-            lastSentHeight = height;
-            if (window.parent && window.parent !== window) {
-              window.parent.postMessage(
-                { type: "SIMULATOR_RESIZE", height },
-                "*",
-              );
-            }
+          let minTop = Infinity;
+          let maxBottom = -Infinity;
+          for (const el of children) {
+            const rect = el.getBoundingClientRect();
+            if (rect.height === 0 && rect.width === 0) continue;
+            const styles = window.getComputedStyle(el);
+            minTop = Math.min(minTop, rect.top - (parseFloat(styles.marginTop) || 0));
+            maxBottom = Math.max(maxBottom, rect.bottom + (parseFloat(styles.marginBottom) || 0));
+          }
+          if (!isFinite(minTop) || !isFinite(maxBottom)) return 0;
+          return Math.ceil(maxBottom - minTop + 20);
+        }
+
+        function sendHeight() {
+          rafId = null;
+          const height = getContentHeight();
+          if (!height || Math.abs(height - lastHeight) < 4) return;
+          lastHeight = height;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "SIMULATOR_RESIZE", height }, "*");
           }
         }
 
-        window.addEventListener("load", reportHeight);
-        window.addEventListener("resize", reportHeight);
-
-        if ("ResizeObserver" in window) {
-          const observer = new ResizeObserver(reportHeight);
-          if (document.documentElement)
-            observer.observe(document.documentElement);
-          if (document.body) observer.observe(document.body);
+        function scheduleHeightReport() {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(sendHeight);
         }
 
-        setTimeout(reportHeight, 120);
+        window.addEventListener("load", () => {
+          scheduleHeightReport();
+          setTimeout(scheduleHeightReport, 150);
+        });
+        window.addEventListener("resize", scheduleHeightReport);
+
+        if ("ResizeObserver" in window) {
+          const ro = new ResizeObserver(scheduleHeightReport);
+          ro.observe(document.body);
+        }
       })();
     </script>
   </body>

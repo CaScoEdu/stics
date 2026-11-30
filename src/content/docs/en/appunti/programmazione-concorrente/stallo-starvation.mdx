@@ -12,9 +12,10 @@ import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from "@/components/AsideNote.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
 import AsideTip from "@/components/AsideTip.astro";
-import ExpectedResults from "@/components/ExpectedResults.astro"
-import KeyConcepts from "@/components/KeyConcepts.astro"
-import Prerequisites from "@/components/Prerequisites.astro"
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
 
 An introduction to deadlock and starvation.
 
@@ -140,13 +141,7 @@ If everyone picks up one fork and waits for their neighbor's fork, no one can st
 
 The simulator below lets you observe these situations and see how synchronization decisions affect access to the forks.
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-    <iframe
-        src="/simulatore-5-filosofi.html?lang=en"
-        width="100%"
-        style="height: 2000px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"
-    ></iframe>
-</div>
+<SimulatorFrame src="/simulatore-5-filosofi.html" lang="en" title="5 filosofi" />
 
 ### Necessary Conditions for Deadlock
 
@@ -188,14 +183,7 @@ Consider **priority scheduling**.
 If the scheduler always assigns the CPU to high-priority processes first and new high-priority processes keep arriving (without *aging* mechanisms that gradually increase the priority of processes that are waiting), a low-priority process may wait indefinitely. The CPU continues to work and the system is not deadlocked, but that process never gets to run.
 </AsideNote>
 
-<div class="iframe-container" style="margin: 2rem 0; text-align: center;">
-    <iframe
-        src="/interactive_simulation_starvation_in_priority_scheduling.html?lang=en"
-        width="100%"
-        style="height: 2000px !important; border: 1px solid #30363d; border-radius: 8px; background: #f4f4f4; overflow: hidden; display: block;"
-    ></iframe>
-</div>
-
+<SimulatorFrame src="/interactive_simulation_starvation_in_priority_scheduling.html" lang="en" title="starvation" />
 
 ## Summary
 
