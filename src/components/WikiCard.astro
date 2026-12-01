@@ -10,7 +10,8 @@ interface Props {
   imageCredit?: string;
   biographyUrl?: string;
   biographyLabel?: string;
-  imageWidth?: number; // opzionale, default 220
+  imageWidth?: number;
+  lang?: "it" | "en";
 }
 
 const {
@@ -21,7 +22,10 @@ const {
   biographyUrl,
   biographyLabel = "Approfondisci",
   imageWidth = 220,
+  lang = "it",
 } = Astro.props;
+
+const creditPrefix = lang === "en" ? "Credits: " : "Attribuzione: ";
 ---
 
 <Card title={title} icon="information">
@@ -36,7 +40,7 @@ const {
         />
         {imageCredit && (
           <small style="color: var(--sl-color-gray-3); display: block; margin-top: 5px;">
-            <Fragment set:html={imageCredit} />
+            {creditPrefix}<Fragment set:html={imageCredit} />
           </small>
         )}
       </div>

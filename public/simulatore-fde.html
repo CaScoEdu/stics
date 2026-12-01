@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulatore Fetch–Decode–Execute (Alto Livello)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .sim-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    select,
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    select:hover,
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06202e;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+
+    .lang-btn {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #06202e;
+    }
+
+    .status-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .step-pill {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-desc {
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1.15fr auto 0.9fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .arch-grid {
+        grid-template-columns: 1fr;
+      }
+      .bus-col {
+        min-height: 54px;
+      }
+    }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .box.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+
+    .box-title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--accent);
+    }
+
+    .sub-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .sub-block.active-cu {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .sub-block.active-alu {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .sub-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .kv-label {
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+    }
+
+    .kv-val {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .bus-col {
+      background: var(--panel-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      min-width: 82px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .bus-col.active {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .bus-label {
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+    }
+
+    .bus-traffic {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .mem-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .mem-table th,
+    .mem-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 4px 5px;
+      text-align: left;
+    }
+
+    .mem-table th {
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mem-table tr.hl-fetch {
+      background: var(--accent-soft);
+    }
+
+    .mem-table tr.hl-data {
+      background: var(--ok-soft);
+    }
+
+    .io-box-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .io-box-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .io-box-item input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 6px;
+    }
+
+    .step-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .step-chip.current {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-wrap">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label id="presetLabel" for="presetSelect">Scenario:</label>
+        <select id="presetSelect">
+          <option value="mem_sum"></option>
+          <option value="io_sum"></option>
+        </select>
+      </div>
+      <div class="toolbar-group">
+        <button id="stepBtn" type="button" class="primary"></button>
+        <button id="resetBtn" type="button"></button>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button type="button" id="btn-lang-it" class="lang-btn">IT</button>
+          <button type="button" id="btn-lang-en" class="lang-btn">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <div class="status-top">
+        <span id="phaseTitle"></span>
+        <span class="step-pill" id="stepCounter"></span>
+      </div>
+      <div class="status-desc" id="phaseDesc"></div>
+    </div>
+
+    <div class="steps-strip" id="stepsStrip"></div>
+
+    <div class="arch-grid">
+      <!-- CPU -->
+      <div class="box" id="cpuBox">
+        <div class="box-title">
+          <span>🧠 CPU</span>
+          <span style="font-size: 11px; color: var(--muted);">PC: <span id="pcView">00</span></span>
+        </div>
+
+        <div class="sub-block" id="cuBlock">
+          <div class="sub-title" id="cuTitle"></div>
+          <div class="kv-row">
+            <span class="kv-label" id="irLabel"></span>
+            <span class="kv-val" id="irView">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label" id="decLabel"></span>
+            <span class="kv-val" id="decView"></span>
+          </div>
+        </div>
+
+        <div class="sub-block" id="aluBlock">
+          <div class="sub-title" id="aluTitle"></div>
+          <div class="kv-row">
+            <span class="kv-label" id="op1Label"></span>
+            <span class="kv-val" id="op1View">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label" id="op2Label"></span>
+            <span class="kv-val" id="op2View">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label" id="resLabel"></span>
+            <span class="kv-val" id="resView">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUS SINISTRO (CPU <-> M.C.) -->
+      <div class="bus-col" id="busMem">
+        <div class="bus-label" id="busMemLabel"></div>
+        <div class="bus-traffic" id="busMemTraffic"></div>
+      </div>
+
+      <!-- MEMORIA CENTRALE -->
+      <div class="box" id="memBox">
+        <div class="box-title">
+          <span id="memTitle"></span>
+          <span id="memSubtitle" style="font-size: 11px; color: var(--muted);"></span>
+        </div>
+        <table class="mem-table">
+          <thead>
+            <tr>
+              <th id="thAddr"></th>
+              <th id="thVal"></th>
+              <th id="thRole"></th>
+            </tr>
+          </thead>
+          <tbody id="memBody"></tbody>
+        </table>
+      </div>
+
+      <!-- BUS DESTRO (CPU <-> I/O) -->
+      <div class="bus-col" id="busIo">
+        <div class="bus-label" id="busIoLabel"></div>
+        <div class="bus-traffic" id="busIoTraffic"></div>
+      </div>
+
+      <!-- I/O -->
+      <div class="box" id="ioBox">
+        <div class="box-title">
+          <span>🔌 I/O</span>
+          <span id="ioSubtitle" style="font-size: 11px; color: var(--muted);"></span>
+        </div>
+        <div class="io-box-item" id="ioInItem">
+          <label id="ioInLabel" for="ioInputVal"></label>
+          <input type="number" id="ioInputVal" value="15" />
+        </div>
+        <div class="io-box-item" id="ioOutItem">
+          <span class="kv-label" id="ioOutLabel"></span>
+          <span class="kv-val" id="ioOutVal" style="font-family: ui-monospace, monospace;">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const I18N = {
+        it: {
+          docTitle: "Simulatore Fetch–Decode–Execute (Alto Livello)",
+          presetLabel: "Scenario:",
+          presetMemSum: "1. Somma due numeri in M.C. e salva in M.C.",
+          presetIoSum: "2. Leggi valore da I/O, somma con M.C. e invia a I/O",
+          stepBtn: "▶ Prossimo passo",
+          resetBtn: "↺ Reset",
+          readyTitle: "Pronto per il Passaggio 1",
+          readyDesc: 'Premi "Prossimo passo" per osservare il ciclo ad alto livello tra CPU, Memoria Centrale (M.C.) e I/O sul Bus.',
+          stepPrefix: "Passaggio",
+          completed: "Completato",
+          cuTitle: "Unità di Controllo (CU)",
+          irLabel: "Istruzione:",
+          decLabel: "Decodifica:",
+          waiting: "In attesa",
+          decodedSum: "Somma di 2 operandi",
+          haltDecoded: "Arresto ciclo",
+          readyDecode: "Pronta per decodifica",
+          aluTitle: "ALU (Calcolo)",
+          op1Label: "Op. 1:",
+          op2Label: "Op. 2:",
+          resLabel: "Risultato:",
+          busMemLabel: "Bus<br/>CPU ↔ M.C.",
+          busIoLabel: "Bus<br/>CPU ↔ I/O",
+          busIdle: "Inattivo",
+          memTitle: "🗄️ Memoria Centrale (M.C.)",
+          memSubtitle: "Istruzioni + Dati",
+          thAddr: "Ind.",
+          thVal: "Contenuto",
+          thRole: "Ruolo",
+          ioSubtitle: "Esterno / Rete",
+          ioInLabel: "Ingresso (es. terminale/rete):",
+          ioOutLabel: "Uscita inviata:",
+          steps: [
+            "1. Fetch istruzione",
+            "2. Decode somma (2 op.)",
+            "3. Lettura operando 1",
+            "4. Lettura operando 2",
+            "5. Somma nella ALU",
+            "6. Scrittura risultato",
+            "7. Fetch istr. successiva"
+          ],
+          roles: {
+            instr1: "Istruzione 1",
+            instr2: "Istruzione 2",
+            free: "Libera",
+            dataA: "Dato A",
+            dataB: "Dato B",
+            result: "Risultato",
+            fixedData: "Dato fisso"
+          },
+          describeStep(s, ctx) {
+            if (s === 0) {
+              return {
+                title: "Passaggio 1 — Fetch istruzione",
+                desc: `La CPU legge dalla M.C. (indirizzo ${ctx.addr}) l'istruzione "${ctx.ir}" lungo il Bus e la carica nell'Unità di Controllo.`
+              };
+            }
+            if (s === 1) {
+              return {
+                title: "Passaggio 2 — Decode (somma con 2 operandi)",
+                desc: "L'Unità di Controllo decodifica l'istruzione: riconosce un'operazione di somma su due operandi e prepara la sequenza di lettura."
+              };
+            }
+            if (s === 2) {
+              if (ctx.op1Kind === "io") {
+                return {
+                  title: "Passaggio 3 — Lettura operando 1 da I/O",
+                  desc: `La CPU preleva il primo operando (${ctx.op1}) dal dispositivo I/O (es. terminale o canale esterno/rete) tramite il Bus I/O.`
+                };
+              }
+              return {
+                title: "Passaggio 3 — Lettura operando 1 da M.C.",
+                desc: `La CPU legge sul Bus il primo operando (${ctx.op1}) dalla cella di memoria ${ctx.addrStr}.`
+              };
+            }
+            if (s === 3) {
+              return {
+                title: "Passaggio 4 — Lettura operando 2 da M.C.",
+                desc: `La CPU legge sul Bus il secondo operando (${ctx.op2}) dalla cella di memoria ${ctx.addrStr}.`
+              };
+            }
+            if (s === 4) {
+              return {
+                title: "Passaggio 5 — Calcolo somma nella ALU",
+                desc: `La ALU esegue la somma ${ctx.op1} + ${ctx.op2} e ottiene il risultato ${ctx.result}.`
+              };
+            }
+            if (s === 5) {
+              if (ctx.destKind === "io") {
+                return {
+                  title: "Passaggio 6 — Invio risultato verso I/O",
+                  desc: `La CPU invia il risultato (${ctx.result}) sul Bus verso I/O (uscita locale o trasmissione esterna).`
+                };
+              }
+              return {
+                title: "Passaggio 6 — Memorizzazione risultato in M.C.",
+                desc: `La CPU scrive sul Bus il risultato (${ctx.result}) nella cella di memoria ${ctx.addrStr} della M.C.`
+              };
+            }
+            return {
+              title: "Passaggio 7 — Fetch istruzione successiva",
+              desc: `Il PC avanza all'indirizzo ${ctx.nextAddr} e la CPU preleva dalla M.C. l'istruzione successiva ("${ctx.nextIr}").`
+            };
+          }
+        },
+        en: {
+          docTitle: "Fetch–Decode–Execute Simulator (High Level)",
+          presetLabel: "Scenario:",
+          presetMemSum: "1. Add two numbers in M.M. and save in M.M.",
+          presetIoSum: "2. Read value from I/O, add M.M. value and send to I/O",
+          stepBtn: "▶ Next step",
+          resetBtn: "↺ Reset",
+          readyTitle: "Ready for Step 1",
+          readyDesc: 'Click "Next step" to observe the high-level cycle across the CPU, Main Memory (M.M.) and I/O over the Bus.',
+          stepPrefix: "Step",
+          completed: "Completed",
+          cuTitle: "Control Unit (CU)",
+          irLabel: "Instruction:",
+          decLabel: "Decode:",
+          waiting: "Waiting",
+          decodedSum: "2-operand addition",
+          haltDecoded: "Cycle halt",
+          readyDecode: "Ready to decode",
+          aluTitle: "ALU (Compute)",
+          op1Label: "Op. 1:",
+          op2Label: "Op. 2:",
+          resLabel: "Result:",
+          busMemLabel: "Bus<br/>CPU ↔ M.M.",
+          busIoLabel: "Bus<br/>CPU ↔ I/O",
+          busIdle: "Idle",
+          memTitle: "🗄️ Main Memory (M.M.)",
+          memSubtitle: "Instructions + Data",
+          thAddr: "Addr.",
+          thVal: "Content",
+          thRole: "Role",
+          ioSubtitle: "External / Network",
+          ioInLabel: "Input (e.g. terminal/network):",
+          ioOutLabel: "Sent output:",
+          steps: [
+            "1. Instruction fetch",
+            "2. Decode add (2 ops.)",
+            "3. Read operand 1",
+            "4. Read operand 2",
+            "5. Add in ALU",
+            "6. Store result",
+            "7. Fetch next instr."
+          ],
+          roles: {
+            instr1: "Instruction 1",
+            instr2: "Instruction 2",
+            free: "Free",
+            dataA: "Data A",
+            dataB: "Data B",
+            result: "Result",
+            fixedData: "Fixed data"
+          },
+          describeStep(s, ctx) {
+            if (s === 0) {
+              return {
+                title: "Step 1 — Instruction fetch",
+                desc: `The CPU reads instruction "${ctx.ir}" from M.M. (address ${ctx.addr}) over the Bus and loads it into the Control Unit.`
+              };
+            }
+            if (s === 1) {
+              return {
+                title: "Step 2 — Decode (2-operand addition)",
+                desc: "The Control Unit decodes the instruction: it identifies a two-operand addition and prepares the operand reads."
+              };
+            }
+            if (s === 2) {
+              if (ctx.op1Kind === "io") {
+                return {
+                  title: "Step 3 — Read operand 1 from I/O",
+                  desc: `The CPU fetches the first operand (${ctx.op1}) from the I/O device (e.g. terminal or external/network link) via the I/O Bus.`
+                };
+              }
+              return {
+                title: "Step 3 — Read operand 1 from M.M.",
+                desc: `The CPU reads the first operand (${ctx.op1}) from memory address ${ctx.addrStr} over the Bus.`
+              };
+            }
+            if (s === 3) {
+              return {
+                title: "Step 4 — Read operand 2 from M.M.",
+                desc: `The CPU reads the second operand (${ctx.op2}) from memory address ${ctx.addrStr} over the Bus.`
+              };
+            }
+            if (s === 4) {
+              return {
+                title: "Step 5 — Addition in ALU",
+                desc: `The ALU computes ${ctx.op1} + ${ctx.op2} and produces result ${ctx.result}.`
+              };
+            }
+            if (s === 5) {
+              if (ctx.destKind === "io") {
+                return {
+                  title: "Step 6 — Send result to I/O",
+                  desc: `The CPU sends result (${ctx.result}) over the Bus to I/O (local output or external transmission).`
+                };
+              }
+              return {
+                title: "Step 6 — Store result in M.M.",
+                desc: `The CPU writes result (${ctx.result}) into memory address ${ctx.addrStr} of M.M. over the Bus.`
+              };
+            }
+            return {
+              title: "Step 7 — Fetch next instruction",
+              desc: `PC advances to address ${ctx.nextAddr} and the CPU fetches the next instruction ("${ctx.nextIr}") from M.M.`
+            };
+          }
+        }
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language && navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
+      }
+
+      const PRESETS = {
+        mem_sum: {
+          pcStart: 0,
+          mem: [
+            { addr: "00", val: "SUM [04], [05] → [06]", roleKey: "instr1" },
+            { addr: "01", val: "HALT", roleKey: "instr2" },
+            { addr: "02", val: "---", roleKey: "free" },
+            { addr: "03", val: "---", roleKey: "free" },
+            { addr: "04", val: "12", roleKey: "dataA" },
+            { addr: "05", val: "8", roleKey: "dataB" },
+            { addr: "06", val: "0", roleKey: "result" }
+          ],
+          op1Source: { kind: "mem", addr: 4 },
+          op2Source: { kind: "mem", addr: 5 },
+          dest: { kind: "mem", addr: 6 },
+          nextPc: 1
+        },
+        io_sum: {
+          pcStart: 0,
+          mem: [
+            { addr: "00", val: "SUM I/O, [04] → I/O", roleKey: "instr1" },
+            { addr: "01", val: "HALT", roleKey: "instr2" },
+            { addr: "02", val: "---", roleKey: "free" },
+            { addr: "03", val: "---", roleKey: "free" },
+            { addr: "04", val: "10", roleKey: "fixedData" },
+            { addr: "05", val: "---", roleKey: "free" },
+            { addr: "06", val: "---", roleKey: "free" }
+          ],
+          op1Source: { kind: "io" },
+          op2Source: { kind: "mem", addr: 4 },
+          dest: { kind: "io" },
+          nextPc: 1
+        }
+      };
+
+      let currentLang = detectInitialLang();
+      let state = null;
+      let lastVisual = {
+        busMemMsg: null,
+        busIoMsg: null,
+        active: {},
+        stepContext: null
+      };
+
+      const el = {
+        presetLabel: document.getElementById("presetLabel"),
+        presetSelect: document.getElementById("presetSelect"),
+        stepBtn: document.getElementById("stepBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        btnLangIt: document.getElementById("btn-lang-it"),
+        btnLangEn: document.getElementById("btn-lang-en"),
+        phaseTitle: document.getElementById("phaseTitle"),
+        phaseDesc: document.getElementById("phaseDesc"),
+        stepCounter: document.getElementById("stepCounter"),
+        stepsStrip: document.getElementById("stepsStrip"),
+        pcView: document.getElementById("pcView"),
+        irView: document.getElementById("irView"),
+        decView: document.getElementById("decView"),
+        op1View: document.getElementById("op1View"),
+        op2View: document.getElementById("op2View"),
+        resView: document.getElementById("resView"),
+        busMemLabel: document.getElementById("busMemLabel"),
+        busIoLabel: document.getElementById("busIoLabel"),
+        busMem: document.getElementById("busMem"),
+        busMemTraffic: document.getElementById("busMemTraffic"),
+        busIo: document.getElementById("busIo"),
+        busIoTraffic: document.getElementById("busIoTraffic"),
+        memTitle: document.getElementById("memTitle"),
+        memSubtitle: document.getElementById("memSubtitle"),
+        thAddr: document.getElementById("thAddr"),
+        thVal: document.getElementById("thVal"),
+        thRole: document.getElementById("thRole"),
+        memBody: document.getElementById("memBody"),
+        ioSubtitle: document.getElementById("ioSubtitle"),
+        ioInLabel: document.getElementById("ioInLabel"),
+        ioOutLabel: document.getElementById("ioOutLabel"),
+        ioInputVal: document.getElementById("ioInputVal"),
+        ioOutVal: document.getElementById("ioOutVal"),
+        cpuBox: document.getElementById("cpuBox"),
+        memBox: document.getElementById("memBox"),
+        ioBox: document.getElementById("ioBox"),
+        cuBlock: document.getElementById("cuBlock"),
+        aluBlock: document.getElementById("aluBlock"),
+        ioInItem: document.getElementById("ioInItem"),
+        ioOutItem: document.getElementById("ioOutItem")
+      };
+
+      function applyStaticTranslations() {
+        const tr = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.title = tr.docTitle;
+
+        el.presetLabel.textContent = tr.presetLabel;
+        el.presetSelect.options[0].textContent = tr.presetMemSum;
+        el.presetSelect.options[1].textContent = tr.presetIoSum;
+        el.stepBtn.textContent = tr.stepBtn;
+        el.resetBtn.textContent = tr.resetBtn;
+
+        el.cuTitle.textContent = tr.cuTitle;
+        el.irLabel.textContent = tr.irLabel;
+        el.decLabel.textContent = tr.decLabel;
+        el.aluTitle.textContent = tr.aluTitle;
+        el.op1Label.textContent = tr.op1Label;
+        el.op2Label.textContent = tr.op2Label;
+        el.resLabel.textContent = tr.resLabel;
+
+        el.busMemLabel.innerHTML = tr.busMemLabel;
+        el.busIoLabel.innerHTML = tr.busIoLabel;
+
+        el.memTitle.textContent = tr.memTitle;
+        el.memSubtitle.textContent = tr.memSubtitle;
+        el.thAddr.textContent = tr.thAddr;
+        el.thVal.textContent = tr.thVal;
+        el.thRole.textContent = tr.thRole;
+
+        el.ioSubtitle.textContent = tr.ioSubtitle;
+        el.ioInLabel.textContent = tr.ioInLabel;
+        el.ioOutLabel.textContent = tr.ioOutLabel;
+
+        el.btnLangIt.classList.toggle("active", currentLang === "it");
+        el.btnLangEn.classList.toggle("active", currentLang === "en");
+      }
+
+      function initState() {
+        const tr = I18N[currentLang];
+        const preset = PRESETS[el.presetSelect.value];
+        state = {
+          presetKey: el.presetSelect.value,
+          pc: preset.pcStart,
+          stepIndex: 0,
+          ir: "-",
+          decodedKey: "waiting",
+          op1: null,
+          op2: null,
+          result: null,
+          ioOut: "-",
+          mem: preset.mem.map((row) => ({ ...row })),
+          highlightAddr: null,
+          highlightType: null
+        };
+        lastVisual = {
+          busMemMsg: tr.busIdle,
+          busIoMsg: tr.busIdle,
+          active: {},
+          stepContext: null
+        };
+        render();
+      }
+
+      function getOpValue(source) {
+        if (source.kind === "io") {
+          const parsed = Number(el.ioInputVal.value);
+          return Number.isFinite(parsed) ? parsed : 0;
+        }
+        const parsed = Number(state.mem[source.addr].val);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
+      function executeStep() {
+        const tr = I18N[currentLang];
+        const preset = PRESETS[state.presetKey];
+        state.highlightAddr = null;
+        state.highlightType = null;
+
+        let busMemMsg = tr.busIdle;
+        let busIoMsg = tr.busIdle;
+        let activeElements = {
+          cpu: false,
+          mem: false,
+          io: false,
+          cu: false,
+          alu: false,
+          busMem: false,
+          busIo: false,
+          ioIn: false,
+          ioOut: false
+        };
+
+        const s = state.stepIndex;
+        let ctx = { executedStep: s };
+
+        if (s === 0) {
+          const instrRow = state.mem[state.pc];
+          state.ir = instrRow.val;
+          state.highlightAddr = instrRow.addr;
+          state.highlightType = "fetch";
+          busMemMsg = `M.C.[${instrRow.addr}] → CPU`;
+          activeElements = { ...activeElements, cpu: true, mem: true, cu: true, busMem: true };
+          ctx = { executedStep: 0, addr: instrRow.addr, ir: state.ir };
+        } else if (s === 1) {
+          state.decodedKey = "decodedSum";
+          activeElements = { ...activeElements, cpu: true, cu: true };
+          ctx = { executedStep: 1 };
+        } else if (s === 2) {
+          state.op1 = getOpValue(preset.op1Source);
+          activeElements = { ...activeElements, cpu: true, alu: true };
+          if (preset.op1Source.kind === "io") {
+            busIoMsg = `I/O → CPU (${state.op1})`;
+            activeElements.io = true;
+            activeElements.busIo = true;
+            activeElements.ioIn = true;
+            ctx = { executedStep: 2, op1Kind: "io", op1: state.op1 };
+          } else {
+            const addrStr = String(preset.op1Source.addr).padStart(2, "0");
+            state.highlightAddr = addrStr;
+            state.highlightType = "data";
+            busMemMsg = `M.C.[${addrStr}] → CPU (${state.op1})`;
+            activeElements.mem = true;
+            activeElements.busMem = true;
+            ctx = { executedStep: 2, op1Kind: "mem", op1: state.op1, addrStr };
+          }
+        } else if (s === 3) {
+          state.op2 = getOpValue(preset.op2Source);
+          const addrStr = String(preset.op2Source.addr).padStart(2, "0");
+          state.highlightAddr = addrStr;
+          state.highlightType = "data";
+          busMemMsg = `M.C.[${addrStr}] → CPU (${state.op2})`;
+          activeElements = { ...activeElements, cpu: true, mem: true, alu: true, busMem: true };
+          ctx = { executedStep: 3, op2: state.op2, addrStr };
+        } else if (s === 4) {
+          state.result = state.op1 + state.op2;
+          activeElements = { ...activeElements, cpu: true, alu: true };
+          ctx = { executedStep: 4, op1: state.op1, op2: state.op2, result: state.result };
+        } else if (s === 5) {
+          activeElements = { ...activeElements, cpu: true, alu: true };
+          if (preset.dest.kind === "io") {
+            state.ioOut = String(state.result);
+            busIoMsg = `CPU → I/O (${state.result})`;
+            activeElements.io = true;
+            activeElements.busIo = true;
+            activeElements.ioOut = true;
+            ctx = { executedStep: 5, destKind: "io", result: state.result };
+          } else {
+            const addrStr = String(preset.dest.addr).padStart(2, "0");
+            state.mem[preset.dest.addr].val = String(state.result);
+            state.highlightAddr = addrStr;
+            state.highlightType = "data";
+            busMemMsg = `CPU → M.C.[${addrStr}] (${state.result})`;
+            activeElements.mem = true;
+            activeElements.busMem = true;
+            ctx = { executedStep: 5, destKind: "mem", result: state.result, addrStr };
+          }
+        } else if (s === 6) {
+          state.pc = preset.nextPc;
+          const nextRow = state.mem[state.pc];
+          state.ir = nextRow.val;
+          state.decodedKey = nextRow.val === "HALT" ? "haltDecoded" : "readyDecode";
+          state.highlightAddr = nextRow.addr;
+          state.highlightType = "fetch";
+          busMemMsg = `M.C.[${nextRow.addr}] → CPU`;
+          activeElements = { ...activeElements, cpu: true, mem: true, cu: true, busMem: true };
+          ctx = { executedStep: 6, nextAddr: nextRow.addr, nextIr: state.ir };
+        }
+
+        lastVisual = {
+          busMemMsg,
+          busIoMsg,
+          active: activeElements,
+          stepContext: ctx
+        };
+        state.stepIndex += 1;
+        render();
+      }
+
+      function render() {
+        const tr = I18N[currentLang];
+        const totalSteps = tr.steps.length;
+        const done = state.stepIndex >= totalSteps;
+        el.stepBtn.disabled = done;
+
+        el.stepCounter.textContent = done
+          ? `${tr.completed} (${totalSteps} / ${totalSteps})`
+          : `${tr.stepPrefix} ${state.stepIndex + 1} / ${totalSteps}`;
+
+        if (!lastVisual.stepContext) {
+          el.phaseTitle.textContent = tr.readyTitle;
+          el.phaseDesc.textContent = tr.readyDesc;
+        } else {
+          const info = tr.describeStep(lastVisual.stepContext.executedStep, lastVisual.stepContext);
+          el.phaseTitle.textContent = info.title;
+          el.phaseDesc.textContent = info.desc;
+        }
+
+        el.pcView.textContent = String(state.pc).padStart(2, "0");
+        el.irView.textContent = state.ir;
+        el.decView.textContent = tr[state.decodedKey] || tr.waiting;
+        el.op1View.textContent = state.op1 !== null ? String(state.op1) : "-";
+        el.op2View.textContent = state.op2 !== null ? String(state.op2) : "-";
+        el.resView.textContent = state.result !== null ? String(state.result) : "-";
+        el.ioOutVal.textContent = state.ioOut;
+
+        el.busMemTraffic.textContent = lastVisual.busMemMsg || tr.busIdle;
+        el.busIoTraffic.textContent = lastVisual.busIoMsg || tr.busIdle;
+
+        const active = lastVisual.active || {};
+        el.cpuBox.classList.toggle("active", Boolean(active.cpu));
+        el.memBox.classList.toggle("active", Boolean(active.mem));
+        el.ioBox.classList.toggle("active", Boolean(active.io));
+        el.cuBlock.classList.toggle("active-cu", Boolean(active.cu));
+        el.aluBlock.classList.toggle("active-alu", Boolean(active.alu));
+        el.busMem.classList.toggle("active", Boolean(active.busMem));
+        el.busIo.classList.toggle("active", Boolean(active.busIo));
+        el.ioInItem.classList.toggle("active", Boolean(active.ioIn));
+        el.ioOutItem.classList.toggle("active", Boolean(active.ioOut));
+
+        el.stepsStrip.innerHTML = tr.steps
+          .map((label, idx) => {
+            const isCurrent = !done && idx === state.stepIndex;
+            return `<div class="step-chip ${isCurrent ? "current" : ""}">${label}</div>`;
+          })
+          .join("");
+
+        el.memBody.innerHTML = state.mem
+          .map((row) => {
+            let cls = "";
+            if (state.highlightAddr === row.addr) {
+              cls = state.highlightType === "fetch" ? "hl-fetch" : "hl-data";
+            }
+            const roleText = tr.roles[row.roleKey] || row.roleKey;
+            return `
+              <tr class="${cls}">
+                <td>${row.addr}</td>
+                <td>${row.val}</td>
+                <td style="color: var(--muted); font-family: system-ui, sans-serif;">${roleText}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        currentLang = lang;
+        applyStaticTranslations();
+        render();
+      }
+
+      window.setLanguage = setLanguage;
+
+      el.btnLangIt.addEventListener("click", () => setLanguage("it"));
+      el.btnLangEn.addEventListener("click", () => setLanguage("en"));
+      el.presetSelect.addEventListener("change", initState);
+      el.resetBtn.addEventListener("click", initState);
+      el.stepBtn.addEventListener("click", executeStep);
+
+      applyStaticTranslations();
+      initState();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      let lastHeight = 0;
+      let rafId = null;
+
+      function getContentHeight() {
+        const root = document.querySelector(".sim-wrap") || document.body;
+        if (!root) return 0;
+        const rect = root.getBoundingClientRect();
+        const styles = window.getComputedStyle(root);
+        const marginY =
+          (parseFloat(styles.marginTop) || 0) +
+          (parseFloat(styles.marginBottom) || 0);
+        return Math.ceil(rect.height + marginY + 32);
+      }
+
+      function sendHeight() {
+        rafId = null;
+        const height = getContentHeight();
+        if (!height || Math.abs(height - lastHeight) < 4) return;
+        lastHeight = height;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: "SIMULATOR_RESIZE", height },
+            "*",
+          );
+        }
+      }
+
+      function scheduleHeightReport() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(sendHeight);
+      }
+
+      window.addEventListener("load", () => {
+        scheduleHeightReport();
+        setTimeout(scheduleHeightReport, 150);
+      });
+      window.addEventListener("resize", scheduleHeightReport);
+
+      if ("ResizeObserver" in window) {
+        const target = document.querySelector(".sim-wrap") || document.body;
+        if (target) {
+          const ro = new ResizeObserver(scheduleHeightReport);
+          ro.observe(target);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

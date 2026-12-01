@@ -1,0 +1,161 @@
+---
+title: "L'architettura di Von Neumann, il ciclo Fetch–Decode–Execute e i primi passi verso le reti"
+description: "Programma memorizzato, registri essenziali, ciclo fetch-decode-execute con simulatore semplificato e prime connessioni tra terminali e calcolatori."
+sidebar:
+  order: 6
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import vonNeumannArchImg from "@/assets/wiki/Von_Neumann_Architecture.svg";
+
+Programma memorizzato, registri essenziali, ciclo fetch-decode-execute con simulatore semplificato e prime connessioni tra calcolatori e terminali remoti.
+
+<Card>
+Con l'architettura di Von Neumann istruzioni e dati condividono la stessa memoria e il processore esegue un ciclo continuo di prelievo, decodifica ed esecuzione. E mentre i computer diventano più potenti e costosi, emerge una nuova domanda: come far dialogare macchine e utenti a distanza, dando avvio alla storia delle reti?
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere il principio del programma memorizzato e i blocchi fondamentali dell'architettura di Von Neumann.
+- Seguire passo passo il ciclo fetch–decode–execute su un piccolo programma in memoria.
+- Riconoscere i primi motivi e le prime forme di collegamento tra calcolatori e terminali (avvio del percorso sulle reti).
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il modello teorico della Macchina di Turing (Tappa 4).
+- Conoscere i limiti della programmazione cablata o su nastro/scheda dei primi calcolatori pre-Von Neumann (Tappa 5).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Nei primi calcolatori cablati o guidati da nastri esterni, cambiare programma era lento e rigido. Inoltre, le prime macchine elettroniche erano grandi, costose e spesso confinate in un'unica sala, mentre gli utenti avevano bisogno di inviare dati e ricevere risultati in modo più agevole.
+
+<AsideNote title="Il problema da risolvere">
+Serve un'architettura in cui il programma possa essere **caricato e modificato in memoria come un dato**, eseguito in sequenza da un'unità di controllo, e col tempo reso accessibile o connesso anche oltre il singolo perimetro fisico della macchina.
+</AsideNote>
+
+## Come funziona e si rappresenta l'informazione
+
+Nel modello classico di Von Neumann, l'informazione è codificata in forma binaria e gestita da blocchi che collaborano tramite bus/percorsi di comunicazione:
+
+* **Supporti:** memoria centrale elettronica (celle indirizzabili), registri interni della CPU, unità aritmetico-logica (ALU), unità di controllo (CU) e dispositivi di I/O.
+* **Codifica:** parole binarie (bit) che rappresentano sia **istruzioni** (codice operativo + eventuale indirizzo/operando) sia **dati** numerici o simbolici.
+* **Memoria:** un'unica memoria organizzata in celle/indirizzi dove risiedono sia le istruzioni del programma sia i dati su cui opera.
+* **Calcolo:** la **ALU** esegue operazioni aritmetiche e logiche (somma, confronto, spostamenti) sui valori nei registri/accumulatori.
+* **Controllo:** il ciclo **Fetch–Decode–Execute** scandisce l'esecuzione:
+  1. **Fetch:** preleva dalla memoria l'istruzione puntata dal *Program Counter* (`PC`) e la porta nell'*Instruction Register* (`IR`), incrementando `PC`.
+  2. **Decode:** interpreta l'istruzione per capire quale operazione eseguire e quali operandi coinvolge.
+  3. **Execute:** attiva i circuiti opportuni (ALU, memoria o I/O) per completare il passo.
+
+<Mermaid chart={`
+flowchart TD
+  M["Memoria centrale (istruzioni + dati)"] <--> CPU["CPU: CU + ALU + Registri (PC, IR, ACC)"]
+  CPU <--> IO["Input / Output"]
+  IO -. "Connessioni locali o a distanza (verso le reti)" .-> REM["Terminali / Altri sistemi"]
+`} />
+
+<WikiCard
+  title="Architettura di Von Neumann (1945)"
+  lang="it"
+  imageSrc={vonNeumannArchImg}
+  imageAlt="Schema dell'architettura di Von Neumann a programma memorizzato"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Von_Neumann_Architecture.svg">Kapooht</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Architettura_di_Von_Neumann"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Modello logico per calcolatori a <strong>programma memorizzato</strong> sistematizzato nel contesto del rapporto sull'EDVAC (1945): istruzioni e dati risiedono nella stessa memoria indirizzabile e vengono elaborati in sequenza tramite il ciclo <strong>Fetch–Decode–Execute</strong> tra CPU, memoria e dispositivi di I/O.
+</WikiCard>
+
+## Simulatore Ultra-Semplificato: Fetch–Decode–Execute
+
+<AsideTip title="Come usare il simulatore">
+- Osserva le celle di memoria (con **istruzioni** e **dati** sullo stesso nastro/array di indirizzi) e i registri essenziali (**PC**, **IR**, **ACC**).
+- Avanza **Passo per passo** (Fetch → Decode → Execute) per vedere come `PC` indica la prossima istruzione e come `ACC` accumula il risultato.
+- Prova a modificare un valore dato in memoria e riesegui il programma per verificare il vantaggio del programma memorizzato.
+</AsideTip>
+
+<SimulatorFrame src="/simulatore-fde.html" lang="it" title="Simulatore Fetch-Decode-Execute" />
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **John von Neumann e il rapporto sull'EDVAC (1945):** sistematizza e diffonde il modello a programma memorizzato, mettendo in luce la struttura logica con memoria, unità di controllo, unità aritmetico-logica e input/output.
+* **Primi calcolatori a programma memorizzato:** macchine come Manchester Baby (SSEM), EDSAC e IAS machine dimostrano concretamente che modificare un programma in memoria è molto più rapido che ricablare il sistema.
+* **Dal calcolo isolato ai primi collegamenti (filo sulle reti):** all'inizio i calcolatori lavorano in modo isolato (spesso in *batch* con schede o nastri). Presto, però, la necessità di condividere risorse costose e far dialogare postazioni lontane con il calcolatore centrale spinge verso **terminali remoti**, linee telefoniche/di comunicazione e sistemi in *time-sharing* — il primo seme delle reti di calcolatori.
+
+<AsideNote title="Filo conduttore: perché nascono le reti?">
+Quando un calcolatore è potente ma costoso e centralizzato, collegare più postazioni (anche distanti) permette di usarlo in modo più efficiente e di scambiare dati senza trasportare fisicamente supporti. Nelle prossime lezioni seguiremo proprio questa evoluzione: dai primi collegamenti punto-punto e terminali fino alle reti a pacchetti e a Internet.
+</AsideNote>
+
+## Il limite superato e il prossimo passo
+
+Il modello a programma memorizzato supera la rigidità del cablaggio manuale e rende il computer una macchina software veramente flessibile.
+
+<AsideNote title="Il prossimo passo">
+Restano però sfide nuove: il cosiddetto **collo di bottiglia di Von Neumann** (il traffico tra CPU e memoria condivisa), la crescita della complessità hardware/software e l'esigenza sempre più forte di **far comunicare tra loro macchine diverse** su distanze crescenti — tema che approfondiremo lungo lo sviluppo delle reti.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- L'architettura di Von Neumann riunisce istruzioni e dati nella stessa memoria indirizzabile.
+- Il ciclo Fetch–Decode–Execute descrive come la CPU preleva, interpreta ed esegue un'istruzione alla volta.
+- La programmabilità via memoria rende rapido cambiare algoritmo senza riconfigurare fisicamente i circuiti.
+- L'esigenza di collegare postazioni e sistemi a distanza segna l'inizio del percorso verso le reti di calcolatori.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-programma-memorizzato">
+Qual è l'idea centrale dell'architettura di **Von Neumann**?
+
+- [ ] Separare per sempre il software dall'elettricità.
+- [x] Memorizzare sia le istruzioni del programma sia i dati nella stessa memoria, permettendo alla CPU di prelevarle ed eseguirle.
+    > Esatto: avere programma e dati in memoria rende molto più rapido e flessibile caricare e modificare il software.
+- [ ] Eliminare la necessità di un'unità di controllo e di registri.
+</Quiz>
+
+<Quiz id="quiz-ciclo-fde">
+Qual è l'ordine corretto delle tre fasi fondamentali del ciclo di esecuzione della CPU?
+
+- [ ] Execute → Fetch → Decode.
+- [x] Fetch → Decode → Execute.
+    > Esatto: prima si preleva l'istruzione (Fetch), poi si decodifica (Decode) e infine si esegue (Execute).
+- [ ] Decode → Save → Print.
+</Quiz>
+
+<Quiz id="quiz-avvio-reti">
+Quale spinta pratica ha favorito i primi collegamenti a distanza e l'avvio del percorso verso le **reti di calcolatori**?
+
+- [x] L'esigenza di accedere a risorse di calcolo costose o scambiare dati anche da postazioni non fisicamente affiancate alla macchina.
+    > Esatto: collegare terminali e sistemi ha aperto la strada alla condivisione di risorse e alla comunicazione tra macchine.
+- [ ] Il fatto che i primi computer non avessero bisogno di cavi o segnali per comunicare.
+- [ ] L'impossibilità di memorizzare numeri in binario.
+</Quiz>
+
+<Quiz id="quiz-completa-fde">
+Nel ciclo della CPU, la fase in cui si preleva dalla memoria la prossima istruzione indicata dal Program Counter si chiama [[Fetch]].
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>
