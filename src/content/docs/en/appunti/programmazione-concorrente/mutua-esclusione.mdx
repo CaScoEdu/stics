@@ -116,6 +116,11 @@ This demonstrates why concurrent operations require a protected critical
 section.
 </AsideToDo>
 
+<AsideInfo title="Multiple Push and Pop Processes">
+The simulator does not allow multiple "push" or "pop" processes to run
+concurrently. Note that concurrent push or pop operations can also cause race
+conditions and data corruption!
+</AsideInfo>
 
 ## Summary
 
