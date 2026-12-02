@@ -16,6 +16,11 @@ import Prerequisites from "@/components/Prerequisites.astro";
 import SimulatorFrame from "@/components/SimulatorFrame.astro";
 import WikiCard from "@/components/WikiCard.astro";
 import vonNeumannArchImg from "@/assets/wiki/Von_Neumann_Architecture.svg";
+import vonNeumannImg from "@/assets/wiki/von-neumann.jpg";
+import edvacImg from "@/assets/wiki/edvac.jpg";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L6" lang="it" />
 
 Programma memorizzato, registri essenziali, ciclo fetch-decode-execute con simulatore semplificato e prime connessioni tra calcolatori e terminali remoti.
 
@@ -44,6 +49,27 @@ Nei primi calcolatori cablati o guidati da nastri esterni, cambiare programma er
 Serve un'architettura in cui il programma possa essere **caricato e modificato in memoria come un dato**, eseguito in sequenza da un'unità di controllo, e col tempo reso accessibile o connesso anche oltre il singolo perimetro fisico della macchina.
 </AsideNote>
 
+## L'idea del modello von Neumann
+
+Nei calcolatori **pre-von Neumann** il programma era legato fisicamente all'hardware (tramite cablaggio/pannelli di controllo) oppure letto in sequenza da supporti esterni come schede perforate o nastri, mentre il percorso dei dati e delle istruzioni era spesso rigido o separato. L'idea chiave del modello di **Von Neumann** (a **programma memorizzato**) è invece quella di ospitare **sia le istruzioni sia i dati** nella stessa memoria centrale indirizzabile, così che la CPU possa prelevarli, decodificarli ed eseguirli in sequenza e cambiare programma semplicemente caricando in memoria nuove istruzioni.
+
+| Aspetto | Calcolatori pre-von Neumann | Modello di von Neumann |
+| :--- | :--- | :--- |
+| **Programma** | Cablato o su supporto esterno (nastro/scheda) | Memorizzato in memoria centrale insieme ai dati |
+| **Modifica algoritmo** | Lenta o laboriosa (ricablaggio o cambio supporto) | Rapida (scrittura/caricamento in memoria) |
+| **Struttura di esecuzione** | Più rigida o legata a fasi/periferiche esterne | Ciclo continuo **Fetch–Decode–Execute** tra CPU, memoria e I/O |
+
+<figure>
+  <img
+    src="/images/von-neumann-vs-harvard.jpg"
+    alt="Schema a confronto tra architettura di Von Neumann con memoria unificata e architettura Harvard"
+    style="max-width: 100%; height: auto; border-radius: 8px;"
+  />
+  <figcaption style="font-size: 0.85rem; color: var(--sl-color-gray-3); margin-top: 0.4rem;">
+    Confronto visivo tra architettura di Von Neumann (memoria unificata per istruzioni e dati) e architettura Harvard. Immagine generata con Google AI.
+  </figcaption>
+</figure>
+
 ## Come funziona e si rappresenta l'informazione
 
 Nel modello classico di Von Neumann, l'informazione è codificata in forma binaria e gestita da blocchi che collaborano tramite bus/percorsi di comunicazione:
@@ -65,7 +91,7 @@ flowchart TD
 `} />
 
 <WikiCard
-  title="Architettura di Von Neumann (1945)"
+  title="Architettura di von Neumann (1945)"
   lang="it"
   imageSrc={vonNeumannArchImg}
   imageAlt="Schema dell'architettura di Von Neumann a programma memorizzato"
@@ -90,8 +116,47 @@ flowchart TD
 ## Svolte, protagonisti e macchine/modelli chiave
 
 * **John von Neumann e il rapporto sull'EDVAC (1945):** sistematizza e diffonde il modello a programma memorizzato, mettendo in luce la struttura logica con memoria, unità di controllo, unità aritmetico-logica e input/output.
+
+<WikiCard
+  title="John von Neumann"
+  lang="it"
+  imageSrc={vonNeumannImg}
+  imageAlt="Ritratto di John von Neumann"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:HD.3F.191_(11239892036).jpg">ENERGY.GOV</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/John_von_Neumann"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Matematico e scienziato ungherese naturalizzato statunitense, John von Neumann contribuì allo sviluppo dell'informatica e alla diffusione del modello a <strong>programma memorizzato</strong>, descritto nel rapporto sull'EDVAC del 1945.
+</WikiCard>
+
+<WikiCard
+  title="EDVAC"
+  lang="it"
+  imageSrc={edvacImg}
+  imageAlt="Immagine dell'EDVAC"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Edvac.jpg">See page for author</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/EDVAC"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  L'<strong>Electronic Discrete Variable Automatic Computer</strong> (EDVAC) fu uno dei primi calcolatori elettronici a programma memorizzato. Progettato dopo l'ENIAC, utilizzava la rappresentazione binaria e contribuì a rendere pratica l'idea di conservare istruzioni e dati nella stessa memoria.
+</WikiCard>
+
 * **Primi calcolatori a programma memorizzato:** macchine come Manchester Baby (SSEM), EDSAC e IAS machine dimostrano concretamente che modificare un programma in memoria è molto più rapido che ricablare il sistema.
 * **Dal calcolo isolato ai primi collegamenti (filo sulle reti):** all'inizio i calcolatori lavorano in modo isolato (spesso in *batch* con schede o nastri). Presto, però, la necessità di condividere risorse costose e far dialogare postazioni lontane con il calcolatore centrale spinge verso **terminali remoti**, linee telefoniche/di comunicazione e sistemi in *time-sharing* — il primo seme delle reti di calcolatori.
+
+## 💻 Programmazione e sistema operativo all'epoca dell'EDVAC
+
+Con il passaggio al modello a **programma memorizzato**, cambiare calcolo non richiedeva più di ricablare pannelli fisici, ma restava comunque un lavoro molto vicino all'hardware:
+
+* **Come si programmava (linguaggi):** all'epoca di EDVAC (seconda metà degli anni Quaranta) **non esistevano ancora i linguaggi ad alto livello** (come Fortran, nato solo negli anni Cinquanta). Si scriveva direttamente in **codice macchina binario** (sequenze di `0` e `1` corrispondenti ai codici operativi e agli indirizzi di memoria) oppure tramite prime forme rudimentali di **notazione simbolica / assembly** da tradurre poi manualmente in istruzioni numeriche prima di caricarle in memoria.
+* **C'era già un sistema operativo?** **No, non esisteva ancora un sistema operativo moderno.** Il programmatore (o l'operatore della macchina) gestiva direttamente l'intera macchina: caricava il programma in memoria da nastro o schede perforate, avviava l'esecuzione dalla console, controllava eventuali errori passo-passo e raccoglieva l'output al termine.
+* **Monoprogrammazione o multiprogrammazione?** Si operava in **rigida monoprogrammazione** (*un programma alla volta*, in modalità batch manuale). L'intera memoria centrale e l'unica CPU erano dedicate esclusivamente al singolo programma in esecuzione fino al suo completamento; la **multiprogrammazione** (più programmi caricati contemporaneamente in memoria per sfruttare i tempi di attesa dell'I/O) arriverà solo negli anni Cinquanta–Sessanta insieme ai primi veri sistemi operativi.
+
+<AsideNote title="Collegamento con i Sistemi Operativi">
+  Proprio il limite della monoprogrammazione su architettura di Von Neumann — in cui la CPU resta inattiva durante le lente operazioni di I/O — spingerà negli anni successivi alla nascita dei primi <strong>monitor residenti</strong>, dello <strong>spooling</strong> e infine dei sistemi operativi <strong>multiprogrammati</strong> e <strong>time-sharing</strong>.
+</AsideNote>
 
 <AsideNote title="Filo conduttore: perché nascono le reti?">
 Quando un calcolatore è potente ma costoso e centralizzato, collegare più postazioni (anche distanti) permette di usarlo in modo più efficiente e di scambiare dati senza trasportare fisicamente supporti. Nelle prossime lezioni seguiremo proprio questa evoluzione: dai primi collegamenti punto-punto e terminali fino alle reti a pacchetti e a Internet.

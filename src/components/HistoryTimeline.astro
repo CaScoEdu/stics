@@ -1,0 +1,292 @@
+---
+interface Props {
+  currentStep?: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9" | "L10";
+  lang?: "it" | "en";
+  open?: boolean;
+}
+
+const { currentStep = "L6", lang = "it", open = false } = Astro.props;
+
+interface Milestone {
+  id: string;
+  text: string;
+}
+
+interface LessonGroup {
+  id: string;
+  title: string;
+  milestones: Milestone[];
+}
+
+const ROADMAP: Record<"it" | "en", LessonGroup[]> = {
+  it: [
+    {
+      id: "L1",
+      title: "1. I sistemi informativi prima delle macchine",
+      milestones: [
+        { id: "M1A", text: "~3200 a.C. — Tavolette cuneiformi in Mesopotamia (contabilità e transazioni)" },
+        { id: "M1B", text: "XV–XVI Sec. (e tradizioni andine) — Quipu nell'Impero Inca (cordicelle annodate decimali)" },
+        { id: "M1C", text: "Antichità – Età Moderna — Censimenti, catasti e archivi (Egitto, Roma, Medioevo)" },
+        { id: "M1D", text: "1494 — La partita doppia e Luca Pacioli (metodo contabile procedurale)" },
+      ],
+    },
+    {
+      id: "L2",
+      title: "2. Supporti manuali e calcolo meccanico",
+      milestones: [
+        { id: "M2A", text: "Antichità – XVII Sec. — Abaco (calcolo posizionale) e regolo calcolatore (logaritmi)" },
+        { id: "M2B", text: "1642–1673 — Pascalina (riporto automatico) e calcolatrice di Leibniz (Stepped Reckoner)" },
+        { id: "M2C", text: "1801–1890 — Schede perforate: telaio Jacquard e tabulatrice di Hollerith (censimento 1890)" },
+      ],
+    },
+    {
+      id: "L3",
+      title: "3. Programmabilità (Babbage e Lovelace)",
+      milestones: [
+        { id: "M3A", text: "1820s – Anni '30 — Difference Engine (tavole polinomiali e differenze finite)" },
+        { id: "M3B", text: "1837 — Analytical Engine (Store e Mill, programmabile a schede perforate)" },
+        { id: "M3C", text: "1843 — Ada Lovelace e le Note (numeri di Bernoulli e calcolo sui simboli)" },
+      ],
+    },
+    {
+      id: "L4",
+      title: "4. Teoria della calcolabilità",
+      milestones: [
+        { id: "M4A", text: "1936 — Alan Turing: modello astratto (nastro, testina, stati finiti) e lambda-calcolo" },
+        { id: "M4B", text: "1936 — Tesi di Church-Turing: formalizzazione del calcolo algoritmico" },
+        { id: "M4C", text: "1936 — Limiti della calcolabilità e Problema della fermata (indecidibilità generale)" },
+      ],
+    },
+    {
+      id: "L5",
+      title: "5. Primi calcolatori elettronici / elettromeccanici",
+      milestones: [
+        { id: "M5A", text: "1941 — Z3 di Konrad Zuse (calcolatore elettromeccanico a relè, binario e pellicola perforata)" },
+        { id: "M5B", text: "1943–1944 — Colossus (valvole termoioniche per crittanalisi) e Harvard Mark I (elettromeccanico)" },
+        { id: "M5C", text: "1945 — ENIAC (~18.000 valvole termoioniche, programmato con cavi e plugboard)" },
+      ],
+    },
+    {
+      id: "L6",
+      title: "6. Modello di Von Neumann e primi passi verso le reti",
+      milestones: [
+        { id: "M6A", text: "1945–1949 — Modello di Von Neumann, EDVAC e ciclo Fetch–Decode–Execute" },
+        { id: "M6B", text: "1948–Anni '50 — Primi programmi memorizzati: Manchester Baby (SSEM), EDSAC e IAS machine" },
+        { id: "M6C", text: "Anni '50 — Evoluzione I/O e primi collegamenti verso le reti" },
+      ],
+    },
+    {
+      id: "L7",
+      title: "7. Mainframe, Sistemi Operativi e Time-Sharing",
+      milestones: [
+        { id: "M7A", text: "1956–1964 — Sistemi batch, multiprogrammazione e IBM System/360" },
+        { id: "M7B", text: "Anni '60 — Time-sharing e terminali remoti condivisi (CTSS, Multics)" },
+      ],
+    },
+    {
+      id: "L8",
+      title: "8. Unix, linguaggio C e portabilità",
+      milestones: [
+        { id: "M8A", text: "1969–1973 — Unix e linguaggio C ai Bell Labs: sistema operativo portabile e modulare" },
+        { id: "M8B", text: "1971 — Primi microprocessori (es. Intel 4004): CPU integrata su singolo chip" },
+      ],
+    },
+    {
+      id: "L9",
+      title: "9. Linguaggi, paradigmi e modellazione (3GL, Strutturata, OOP, UML)",
+      milestones: [
+        { id: "M9A", text: "Anni '50 – '70 — Linguaggi 3GL (Fortran, COBOL) e programmazione strutturata" },
+        { id: "M9B", text: "Anni '70 – '90 — Programmazione a oggetti (OOP) e modellazione con UML" },
+      ],
+    },
+    {
+      id: "L10",
+      title: "10. World Wide Web, Mobile, Cloud e IA",
+      milestones: [
+        { id: "M10A", text: "1989–1991 — World Wide Web: HTTP, HTML e URL (Tim Berners-Lee)" },
+        { id: "M10B", text: "2007–Oggi — Smartphone sempre connessi, Cloud Computing e IA generativa" },
+      ],
+    },
+  ],
+  en: [
+    {
+      id: "L1",
+      title: "1. Information Systems Before Machines",
+      milestones: [
+        { id: "M1A", text: "~3200 BC — Cuneiform tablets in Mesopotamia (accounting and transactions)" },
+        { id: "M1B", text: "15th–16th Cent. (Andean traditions) — Quipu in the Inca Empire (knotted decimal cords)" },
+        { id: "M1C", text: "Antiquity – Early Modern Era — Censuses, cadastres, and archives (Egypt, Rome, Middle Ages)" },
+        { id: "M1D", text: "1494 — Double-entry bookkeeping and Luca Pacioli (procedural accounting method)" },
+      ],
+    },
+    {
+      id: "L2",
+      title: "2. Manual Aids & Mechanical Calculation",
+      milestones: [
+        { id: "M2A", text: "Antiquity – 17th Cent. — Abacus (positional math) & slide rule (logarithms)" },
+        { id: "M2B", text: "1642–1673 — Pascaline (automatic carry) & Leibniz's calculator (Stepped Reckoner)" },
+        { id: "M2C", text: "1801–1890 — Punched cards: Jacquard loom & Hollerith tabulator (1890 census)" },
+      ],
+    },
+    {
+      id: "L3",
+      title: "3. Programmability (Babbage & Lovelace)",
+      milestones: [
+        { id: "M3A", text: "1820s – 1830s — Difference Engine (polynomial tables & finite differences)" },
+        { id: "M3B", text: "1837 — Analytical Engine (Store & Mill, punched-card programmable)" },
+        { id: "M3C", text: "1843 — Ada Lovelace & Notes (Bernoulli numbers & symbolic computing)" },
+      ],
+    },
+    {
+      id: "L4",
+      title: "4. Theory of Computability",
+      milestones: [
+        { id: "M4A", text: "1936 — Alan Turing: abstract model (tape, head, finite states) & lambda calculus" },
+        { id: "M4B", text: "1936 — Church-Turing Thesis: formalizing algorithmic computation" },
+        { id: "M4C", text: "1936 — Limits of computability & Halting Problem (general undecidability)" },
+      ],
+    },
+    {
+      id: "L5",
+      title: "5. Early Pre-Von Neumann Electronic Computers",
+      milestones: [
+        { id: "M5A", text: "1941 — Konrad Zuse's Z3 (electromechanical relay computer, binary & punched film)" },
+        { id: "M5B", text: "1943–1944 — Colossus (vacuum-tube cryptanalysis) & Harvard Mark I (electromechanical)" },
+        { id: "M5C", text: "1945 — ENIAC (~18,000 vacuum tubes, programmed via cables & plugboards)" },
+      ],
+    },
+    {
+      id: "L6",
+      title: "6. Von Neumann Model & Early Network Steps",
+      milestones: [
+        { id: "M6A", text: "1945–1949 — Von Neumann model, EDVAC & Fetch–Decode–Execute cycle" },
+        { id: "M6B", text: "1948–1950s — Early stored-program machines: Manchester Baby (SSEM), EDSAC & IAS machine" },
+        { id: "M6C", text: "1950s — I/O evolution & early steps toward computer networks" },
+      ],
+    },
+    {
+      id: "L7",
+      title: "7. Mainframes, Operating Systems & Time-Sharing",
+      milestones: [
+        { id: "M7A", text: "1956–1964 — Batch systems, multiprogramming, and IBM System/360" },
+        { id: "M7B", text: "1960s — Time-sharing and shared remote terminals (CTSS, Multics)" },
+      ],
+    },
+    {
+      id: "L8",
+      title: "8. Unix, C Language & Portability",
+      milestones: [
+        { id: "M8A", text: "1969–1973 — Unix & C at Bell Labs: portable, modular operating system" },
+        { id: "M8B", text: "1971 — Early microprocessors (e.g., Intel 4004): CPU on a single chip" },
+      ],
+    },
+    {
+      id: "L9",
+      title: "9. Languages, Paradigms & Modeling (3GL, Structured, OOP, UML)",
+      milestones: [
+        { id: "M9A", text: "1950s – 1970s — 3GL languages (Fortran, COBOL) & structured programming" },
+        { id: "M9B", text: "1970s – 1990s — Object-oriented programming (OOP) & UML modeling" },
+      ],
+    },
+    {
+      id: "L10",
+      title: "10. World Wide Web, Mobile, Cloud & AI",
+      milestones: [
+        { id: "M10A", text: "1989–1991 — World Wide Web: HTTP, HTML, and URLs (Tim Berners-Lee)" },
+        { id: "M10B", text: "2007–Today — Always-connected smartphones, Cloud Computing, and generative AI" },
+      ],
+    },
+  ],
+};
+
+const UI = {
+  it: {
+    summary: "⏳ Timeline storica: tappe e date dell'evoluzione dei sistemi informativi",
+    hereBadge: "📍 SIAMO QUI — ",
+  },
+  en: {
+    summary: "⏳ Historical Timeline: Milestones & Dates in Information Systems",
+    hereBadge: "📍 YOU ARE HERE — ",
+  },
+};
+
+const groups = ROADMAP[lang] ?? ROADMAP.it;
+const tr = UI[lang] ?? UI.it;
+const currentIndex = groups.findIndex((g) => g.id === currentStep);
+
+const lines: string[] = [
+  "flowchart TD",
+  "    classDef passata fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px,color:#334155,rx:6,ry:6",
+  "    classDef corrente fill:#fef08a,stroke:#ca8a04,stroke-width:2.5px,color:#713f12,rx:6,ry:6",
+  "    classDef futura fill:#ffffff,stroke:#cbd5e1,stroke-width:1px,stroke-dasharray:4 4,color:#64748b,rx:6,ry:6",
+];
+
+const allMilestoneIds: string[] = [];
+
+groups.forEach((group, gIdx) => {
+  const isCurrent = gIdx === currentIndex;
+  const isPast = currentIndex !== -1 && gIdx < currentIndex;
+  const nodeClass = isCurrent ? "corrente" : isPast ? "passata" : "futura";
+  const sgTitle = isCurrent ? `${tr.hereBadge}${group.title}` : group.title;
+
+  lines.push(`    subgraph ${group.id} ["${sgTitle}"]`);
+  lines.push("      direction TB");
+
+  group.milestones.forEach((m) => {
+    lines.push(`      ${m.id}["${m.text}"]:::${nodeClass}`);
+    allMilestoneIds.push(m.id);
+  });
+
+  lines.push("    end");
+
+  if (isCurrent) {
+    lines.push(`    style ${group.id} fill:#fefce8,stroke:#eab308,stroke-width:2px`);
+  } else if (isPast) {
+    lines.push(`    style ${group.id} fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px`);
+  } else {
+    lines.push(`    style ${group.id} fill:transparent,stroke:#e2e8f0,stroke-width:1px,stroke-dasharray:4 4`);
+  }
+});
+
+for (let i = 0; i < allMilestoneIds.length - 1; i++) {
+  lines.push(`    ${allMilestoneIds[i]} --> ${allMilestoneIds[i + 1]}`);
+}
+
+const mermaidChart = lines.join("\n");
+---
+
+<details class="history-timeline-box" open={open}>
+  <summary>{tr.summary}</summary>
+  <div class="history-timeline-body">
+    <pre class="mermaid">{mermaidChart}</pre>
+  </div>
+</details>
+
+<style>
+  .history-timeline-box {
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.65rem;
+    background: var(--sl-color-bg-nav);
+    padding: 0.65rem 0.9rem;
+  }
+
+  .history-timeline-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .history-timeline-body {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+  }
+
+  .history-timeline-body :global(.mermaid) {
+    display: flex;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    margin: 0;
+  }
+</style>

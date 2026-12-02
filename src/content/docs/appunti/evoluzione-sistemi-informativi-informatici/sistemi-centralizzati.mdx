@@ -1,0 +1,202 @@
+---
+title: "Mainframe, Sistemi Operativi e Time-Sharing"
+description: "Dai sistemi batch e mainframe alla multiprogrammazione, alla condivisione del tempo (time-sharing) e alle prime astrazioni del sistema operativo."
+sidebar:
+  order: 7
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import ibm60Image from "@/assets/wiki/ibm360.jpg";
+
+<HistoryTimeline currentStep="L7" lang="it" />
+
+Dai sistemi batch e mainframe alla multiprogrammazione, alla condivisione del tempo (time-sharing) e alle prime astrazioni del sistema operativo.
+
+<Card>
+Quando il calcolatore diventa costoso e potente, lasciare la CPU inattiva durante le lente operazioni di I/O o servire un solo utente alla volta è uno spreco enorme. Con mainframe, multiprogrammazione e time-sharing nasce il sistema operativo moderno e la CPU inizia a essere condivisa tra più programmi e più utenti.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere perché la monoprogrammazione e l'I/O lento limitavano l'uso dei primi calcolatori a programma memorizzato.
+- Distinguere sistemi batch, multiprogrammazione e time-sharing.
+- Individuare i compiti fondamentali del sistema operativo (scheduling, protezione della memoria, gestione I/O e interazione multiutente).
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il modello di Von Neumann, il ciclo Fetch–Decode–Execute e i limiti della rigida monoprogrammazione (Tappa 6).
+- Conoscere le basi del funzionamento di memoria, CPU e dispositivi di input/output.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Nell'epoca di Von Neumann ed EDVAC il programma risiedeva in memoria, ma l'elaborazione avveniva in **rigida monoprogrammazione**: un solo programma alla volta occupava la macchina, spesso con caricamento manuale da schede o nastri e attesa degli operatori.
+
+Inoltre, le periferiche di I/O (lettori di schede, nastri magnetici, stampanti, terminali) erano enormemente più lente della CPU: quando un programma attendeva un'operazione di I/O, il processore restava fermo, mentre il costo elevato dell'hardware spingeva a sfruttarlo al massimo e a consentire l'accesso anche a più utenti.
+
+<AsideNote title="Il problema da risolvere">
+Serve un modo per **non sprecare i cicli di CPU** durante le attese di I/O e tra un lavoro e l'altro, permettendo a più programmi di coesistere in memoria e a più utenti di condividere in modo ordinato e sicuro risorse centralizzate.
+</AsideNote>
+
+## Dai sistemi batch ai mainframe
+
+Tra la metà degli anni Cinquanta e i primi anni Sessanta, per ridurre i tempi morti legati all'intervento umano e alla lentezza delle periferiche si affermano i **sistemi batch** e i grandi **mainframe** centralizzati.
+
+| Aspetto | Esecuzione manuale / monoprogrammata | Sistemi batch e mainframe |
+| :--- | :--- | :--- |
+| **Avvio dei lavori** | Caricamento e avvio manuale per ogni singolo programma | Lotti (*job*) raggruppati e gestiti in sequenza da un monitor residente |
+| **Gestione I/O** | Attesa diretta e frequente delle periferiche lente | Bufferizzazione, canali di I/O e *spooling* per disaccoppiare i tempi |
+| **Uso della macchina** | Spesso isolato e poco automatizzato | Centralizzato su grandi macchine ad alta affidabilità (es. IBM System/360) |
+
+* **Batch processing e monitor residente:** i programmi (*job*) vengono raccolti in lotti e fatti scorrere in sequenza sotto il controllo di un piccolo programma residente in memoria che automatizza il passaggio da un lavoro al successivo.
+* **Spooling e canali di I/O:** l'ingresso e l'uscita vengono gestiti in modo più asincrono (ad esempio tramite lettura/scrittura su nastro/disco e controller dedicati), riducendo le pause in cui la CPU resta ferma ad aspettare periferiche lente.
+* **Mainframe e IBM System/360 (1964):** l'affermazione di architetture di famiglia compatibili consolida il ruolo del mainframe come centro di calcolo aziendale/istituzionale e spinge verso sistemi operativi più strutturati e portabili all'interno della stessa famiglia hardware.
+
+## Multiprogrammazione e Time-Sharing
+
+Il *batch* riduce le pause tra un *job* e l'altro, ma se un singolo programma si ferma in attesa di I/O la CPU può comunque restare inutilizzata. Negli anni Sessanta si compiono due passi decisivi: **multiprogrammazione** e **time-sharing**.
+
+* **Multiprogrammazione:** più programmi vengono caricati contemporaneamente in memoria centrale. Quando il programma attivo entra in attesa di un'operazione di I/O, il sistema operativo commuta la CPU verso un altro programma pronto (*ready*), aumentando l'utilizzo del processore.
+* **Time-sharing (condivisione del tempo):** la CPU viene suddivisa in brevi intervalli di tempo (*time slice* o *quanto*) assegnati a rotazione ai processi attivi. Anche con un singolo processore, decine di utenti collegati da terminali remoti possono interagire con il sistema in modo conversazionale, con l'impressione di avere una macchina dedicata.
+* **Dal batch interattivo al terminale:** con il *time-sharing* il programmatore non deve più attendere ore o giorni per il ritorno di un lotto stampato: può scrivere, lanciare e correggere comandi direttamente dal proprio terminale.
+
+<Mermaid chart={`
+flowchart LR
+  T1["Terminale utente 1"] --> OS["Mainframe & Sistema Operativo\n(Scheduling, Memoria, I/O)"]
+  T2["Terminale utente 2"] --> OS
+  T3["Terminale utente N"] --> OS
+  OS --> MEM["Memoria centrale\n(più job / processi)"]
+  OS --> IO["Canali I/O, Dischi & Stampanti"]
+`} />
+
+### Terminali "dumb" e architettura centralizzata
+
+In questo modello centralizzato, molte postazioni di lavoro sono costituite da **terminali *dumb*** ("stupidi", come telescriventi o terminali video privi di CPU e memoria locale rilevanti): non elaborano programmi in autonomia, ma si limitano a **inviare i caratteri digitati dall'utente** al mainframe tramite una linea di comunicazione e a **visualizzare le risposte** inviate dal sistema centrale. Tutta l'elaborazione, la memoria e i file risiedono sul mainframe, mentre il terminale funge da finestra interattiva remota.
+
+<AsideNote title="Perché contano per la storia delle reti">
+  Collegare terminali remoti a un calcolatore centrale richiede linee di trasmissione, interfacce di comunicazione e regole di scambio dei caratteri: è una spinta concreta verso la **comunicazione a distanza**, pur restando ancora legata a un'architettura **centro–periferia** (diversa dalle reti distribuite tra più calcolatori autonomi che vedremo in seguito).
+</AsideNote>
+
+## Come funziona e si rappresenta il controllo del sistema
+
+Con più programmi in memoria e più utenti connessi, il **Sistema Operativo** diventa il componente che media tra software applicativo e risorse fisiche:
+
+* **Processi e stati:** un programma in esecuzione viene modellato come *processo*, con stati come *ready* (pronto), *running* (in esecuzione) e *waiting/blocked* (in attesa di I/O o evento).
+* **Scheduling:** decide quale processo pronto ottiene la CPU e per quanto tempo (es. tramite *time slice* nel *time-sharing*).
+* **Protezione e memoria:** separa gli spazi di indirizzamento dei diversi programmi e del kernel, impedendo che un errore in un processo comprometta gli altri o il sistema.
+* **Gestione I/O e risorse condivise:** coordina l'accesso a dischi, terminali e dispositivi condivisi in modo ordinato.
+
+<AsideTip title="Collegamento con i concetti di Sistemi Operativi">
+- Quando più processi condividono la CPU e le risorse, il criterio di scheduling determina **reattività** (nel *time-sharing*) e **throughput** (nel *batch*).
+- Se uno scheduler privilegia sempre certi processi rispetto ad altri senza correttivi, può comparire il fenomeno della **starvation** (attesa indefinita), mentre la condivisione di risorse richiede attenzione a sincronizzazione e stalli (*deadlock*).
+</AsideTip>
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Sistemi batch e monitor residenti (anni '50–'60):** automatizzano la transizione tra lavori successivi e riducono i tempi morti dell'operatore.
+
+<WikiCard
+  title="IBM System/360 (1964)"
+  lang="it"
+  imageSrc={ibm60Image}
+  imageAlt="Mainframe IBM System/360"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:IBM_System_360_model_30_profile.agr.jpg">ArnoldReinhold</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/IBM_System/360"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Famiglia di mainframe introdotta nel 1964 che unificò calcolo scientifico e gestionale sotto un'architettura comune, segnando una tappa chiave per i sistemi operativi e la compatibilità software.
+</WikiCard>
+
+* **Verso Unix e i sistemi operativi portabili:** l'esperienza di sistemi multiutente complessi come *Multics* ispira alla fine degli anni Sessanta la nascita di **Unix** e del linguaggio **C**, che porteranno portabilità, modularità e diffusione accademica/industriale.
+
+## Simulatore interattivo: Batch vs. Time-Sharing (predisposizione)
+
+<AsideTip title="Come useremo il simulatore">
+- Confronteremo l'esecuzione sequenziale/batch con l'esecuzione multiprogrammata / in <strong>time-sharing</strong> su un insieme di <em>job</em> con fasi di calcolo CPU e pause di I/O.
+- Potrai variare il <strong>quanto di tempo (time slice)</strong> e osservare l'alternanza dei processi, i tempi di attesa e la risposta interattiva.
+</AsideTip>
+
+<SimulatorFrame src="/simulatore-batch-timesharing.html" lang="it" title="Simulatore Batch vs. Time-Sharing" />
+## Il limite superato e il prossimo passo
+
+Mainframe, multiprogrammazione e *time-sharing* superano l'uso isolato e rigido di un singolo programma alla volta, rendendo la CPU più produttiva e permettendo a più utenti di lavorare in modo interattivo.
+
+<AsideNote title="Il prossimo passo">
+Restano però nuove sfide: i sistemi operativi dei mainframe erano spesso legati a un hardware specifico e scritti in linguaggio assembly, mentre la crescita dei programmi richiede strumenti di sviluppo più portabili e modulari — il terreno da cui nasceranno <strong>Unix</strong>, il linguaggio <strong>C</strong> e l'evoluzione dei linguaggi e delle reti.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- I sistemi batch riducono i tempi morti automatizzando l'esecuzione sequenziale di lotti di programmi.
+- La multiprogrammazione tiene più programmi in memoria per usare la CPU mentre uno attende l'I/O.
+- Il time-sharing suddivide il tempo di CPU in quanti rapidi per consentire l'uso interattivo da più terminali.
+- Il sistema operativo coordina scheduling, memoria, I/O e protezione in ambienti condivisi.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-multiprogrammazione">
+Qual è il vantaggio principale della **multiprogrammazione** rispetto alla semplice monoprogrammazione?
+
+- [ ] Eliminare del tutto la memoria centrale.
+- [x] Tenere più programmi in memoria così che la CPU possa eseguire un altro programma pronto quando quello attivo attende un'operazione di I/O.
+    > Esatto: invece di restare ferma durante l'I/O, la CPU passa a un altro processo pronto.
+- [ ] Rendere inutile l'uso di qualsiasi dispositivo di input/output.
+</Quiz>
+
+<Quiz id="quiz-time-sharing">
+Che cosa caratterizza il **time-sharing**?
+
+- [ ] L'esecuzione di un solo programma al giorno senza interruzioni.
+- [x] La suddivisione del tempo di CPU in brevi intervalli (*time slice*) per permettere a più utenti di interagire in modo condiviso.
+    > Esatto: il cambio rapido tra i quanti di tempo rende possibile l'interattività multiutente da terminali.
+- [ ] La sostituzione della CPU con una stampante.
+</Quiz>
+
+<Quiz id="quiz-ruolo-os">
+Quale compito **non** rientra tra le responsabilità di un sistema operativo in un sistema multiutente/multiprogrammato?
+
+- [ ] Gestire lo scheduling della CPU tra processi pronti.
+- [ ] Proteggere le aree di memoria assegnate ai diversi programmi.
+- [x] Sostituire le leggi della fisica dei circuiti elettronici.
+    > Esatto: il sistema operativo coordina le risorse software e hardware, ma opera sempre nel rispetto dei vincoli fisici dell'hardware.
+</Quiz>
+
+<Quiz id="quiz-completa-timesharing">
+La condivisione del tempo di CPU in brevi intervalli per consentire l'interazione di più utenti si chiama [[time-sharing]].
+</Quiz>
+
+<Quiz id="quiz-terminali-dumb">
+In un sistema centralizzato con **terminali *dumb*** (come telescriventi o terminali video non autonomi), qual è il ruolo principale del terminale?
+
+- [ ] Eseguire in locale i programmi e gestire autonomamente la memoria centrale del mainframe.
+- [x] Inviare al sistema centrale i caratteri digitati dall'utente e mostrare le risposte ricevute, lasciando l'elaborazione al mainframe.
+    > Esatto: i terminali *dumb* agiscono come postazioni remote di input/output prive di autonomia elaborativa propria, mentre calcolo, memoria e gestione restano sul sistema centrale.
+- [ ] Sostituire completamente il sistema operativo nella gestione dello scheduling della CPU.
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

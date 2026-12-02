@@ -1,0 +1,185 @@
+---
+title: "Evoluzione dei linguaggi e dei paradigmi di programmazione"
+description: "Dai linguaggi di terza generazione (Fortran, COBOL) alla programmazione strutturata, fino alla programmazione a oggetti (OOP) e alla modellazione con UML."
+sidebar:
+  order: 9
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import fortranImage from "@/assets/wiki/fortran.jpg";
+import programmazioneStrutturataImage from "@/assets/wiki/programmazione-strutturata.gif";
+
+<HistoryTimeline currentStep="L9" lang="it" />
+
+Dai linguaggi di terza generazione (Fortran, COBOL) alla programmazione strutturata, fino alla programmazione a oggetti (OOP) e alla modellazione con UML.
+
+<Card>
+Scrivere programmi grandi direttamente in codice macchina o in assembly diventa presto lento, fragile e difficile da leggere. L'evoluzione dei linguaggi e dei paradigmi — dai primi linguaggi di terza generazione fino alla programmazione strutturata, agli oggetti e a UML — nasce proprio per alzare il livello di astrazione e governare la complessità del software.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere perché i linguaggi ad alto livello (3GL) hanno segnato una svolta rispetto a codice macchina e assembly.
+- Distinguere i principali paradigmi di programmazione: imperativo/strutturato e orientato agli oggetti (OOP).
+- Cogliere il ruolo della modellazione (come UML) nel progettare sistemi software complessi prima o insieme all'implementazione.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il principio del programma memorizzato e il funzionamento di CPU e memoria (Tappa 6).
+- Conoscere la differenza tra istruzioni macchina/assembly e linguaggi compilati/portabili come il C (Tappa 8).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+All'inizio del calcolo elettronico, i programmi venivano scritti in codice binario o assembly, con riferimenti diretti a indirizzi di memoria, registri e salti. Al crescere delle applicazioni — dal calcolo scientifico alla gestione aziendale fino ai sistemi software complessi — questo livello troppo basso rendeva il codice difficile da scrivere, verificare e mantenere.
+
+Inoltre, programmi lunghi pieni di salti incondizionati (`GOTO`) tendevano a diventare grovigli imprevedibili (il cosiddetto *spaghetti code*), mentre software più grandi richiedevano modi più chiari per legare dati e comportamenti e per rappresentare l'architettura del sistema.
+
+<AsideNote title="Il problema da risolvere">
+Servono **linguaggi più vicini al dominio del problema e al ragionamento umano**, **strutture di controllo chiare** che evitino salti incontrollati e **strumenti per organizzare e modellare** sistemi complessi in modo manutenibile.
+</AsideNote>
+
+## Dai linguaggi di terza generazione (3GL) alla programmazione strutturata
+
+Tra gli anni Cinquanta e Settanta i linguaggi di programmazione compiono due passaggi decisivi: avvicinarsi alle formule e al linguaggio del problema (3GL) e disciplinare il flusso di controllo (programmazione strutturata).
+
+| Aspetto | Linguaggi di 3ª generazione (es. Fortran, COBOL) | Programmazione strutturata |
+| :--- | :--- | :--- |
+| **Obiettivo principale** | Ridurre la distanza dalla macchina con sintassi più leggibile e compilatori | Disciplinare il flusso di controllo ed evitare codice caotico (`GOTO`) |
+| **Strutture tipiche** | Espressioni, cicli, array/record, subroutine/procedure | **Sequenza**, **selezione** (`if/else`) e **iterazione** (`while/for`) |
+| **Esempi storici** | **Fortran** (calcolo scientifico), **COBOL** (gestione dati/aziendale) | Teorema di **Böhm-Jacopini**, **Pascal**, **C** |
+
+* **Linguaggi di terza generazione (3GL — anni '50):** **Fortran** (sviluppato dal team guidato da John Backus) permette di scrivere formule matematiche e calcoli scientifici in modo molto più rapido ed efficiente rispetto all'assembly, affidando a un compilatore la traduzione verso la macchina. Accanto ad esso, **COBOL** punta sulla leggibilità per le applicazioni gestionali e amministrative, mentre **LISP** esplora il calcolo simbolico e l'intelligenza artificiale.
+* **Programmazione strutturata (fine anni '60 – '70):** il teorema di **Böhm-Jacopini** (1966) e il celebre contributo di **Edsger Dijkstra** (*Go To Statement Considered Harmful*, 1968) mostrano che qualsiasi programma può essere scritto combinando **sequenza**, **selezione** e **iterazione**, rendendo il flusso di esecuzione molto più leggibile e verificabile. Linguaggi come **Pascal** e **C** rafforzano questa impostazione modulare e strutturata.
+
+<Mermaid chart={`
+flowchart TD
+  M["Codice macchina / Assembly\n(basso livello, vicino all'hardware)"] --> GL3["Linguaggi 3GL (anni '50)\nFortran, COBOL, LISP"]
+  GL3 --> STR["Programmazione strutturata\nSequenza, Selezione, Iterazione"]
+  STR --> OOP["Programmazione a Oggetti (OOP)\nClassi, Oggetti, Incapsulamento, Ereditarietà"]
+  OOP --> UML["Modellazione (UML)\nDiagrammi per progettare e comunicare"]
+`} />
+
+## Programmazione a oggetti (OOP) e modellazione con UML
+
+Quando i sistemi software crescono ulteriormente, non basta organizzare solo il flusso delle istruzioni: diventa cruciale modellare **entità, stato e responsabilità** del dominio applicativo e comunicare in modo chiaro la struttura del sistema.
+
+* **Programmazione a oggetti (OOP):** a partire da idee nate con **Simula** e **Smalltalk** e poi diffuse su larga scala con linguaggi come **C++** e **Java**, l'OOP raggruppa **dati (attributi)** e **comportamenti (metodi)** all'interno di **oggetti** istanziati da **classi**, introducendo concetti chiave come **incapsulamento**, **ereditarietà** e **polimorfismo**.
+* **Modellazione con UML (anni '90):** **UML** (*Unified Modeling Language*) fornisce una notazione grafica standard per descrivere il sistema prima o durante la scrittura del codice — ad esempio attraverso **diagrammi dei casi d'uso**, **diagrammi delle classi** e **diagrammi di sequenza** — aiutando progettisti, sviluppatori e studenti a ragionare su requisiti, relazioni e responsabilità.
+
+<AsideTip title="Collegamento con il percorso pratico">
+- La **programmazione strutturata** è la base per scrivere algoritmi puliti, leggibili e facilmente tracciabili.
+- La **OOP** e **UML** ti permettono di passare dalla descrizione di un problema reale (utenti, entità, relazioni, casi d'uso) a una struttura software ordinata e riutilizzabile.
+</AsideTip>
+
+## Svolte, protagonisti e modelli chiave
+
+<WikiCard
+  title="Fortran (1957)"
+  imageSrc={fortranImage}
+  imageAlt="Fortran"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:FORTRAN_IV_using_WATFIV_source_listing_excerpt_for_CS_311_at_Cornell_University_1973.jpg">Jonathan Schilling</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Fortran"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Uno dei primi linguaggi di programmazione ad alto livello (3GL), nato per il calcolo scientifico e numerico: dimostrò che un compilatore poteva generare codice macchina efficiente liberando i programmatori dalla scrittura manuale a basso livello.
+</WikiCard>
+
+<WikiCard
+  title="Programmazione strutturata"
+  imageSrc={programmazioneStrutturataImage}
+  imageAlt="Programmazione strutturata"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Progr_strutt_iterazioni.gif">Moongateclimber
+
+Later version(s) were uploaded by Bruce965</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Programmazione_strutturata"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Paradigma che organizza il controllo del programma tramite blocchi chiari di <strong>sequenza</strong>, <strong>selezione</strong> e <strong>iterazione</strong> e scomposizione in sottoprogrammi, riducendo l'uso indiscriminato di salti (`GOTO`) e migliorando leggibilità e manutenibilità.
+</WikiCard>
+
+<WikiCard
+  title="Programmazione orientata agli oggetti e UML"
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Programmazione_orientata_agli_oggetti"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Approccio che struttura il software attorno a <strong>oggetti</strong> che uniscono dati e operazioni, affiancato nella progettazione da linguaggi di modellazione standard come <strong>UML</strong> per rappresentare classi, relazioni e comportamenti.
+</WikiCard>
+
+## Il limite superato e il prossimo passo
+
+L'evoluzione dai linguaggi 3GL alla programmazione strutturata, all'OOP e a UML supera l'opacità del codice a basso livello e offre strumenti più solidi per progettare e manutenere software complesso.
+
+<AsideNote title="Il prossimo passo">
+Mentre i programmi diventano più ricchi e strutturati, cresce anche un'altra esigenza fondamentale: **far comunicare tra loro calcolatori diversi** su reti locali e geografiche — il tema con cui entreremo nel mondo di **ARPANET, modelli di rete e TCP/IP**.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- I linguaggi di terza generazione (come Fortran e COBOL) hanno alzato il livello di astrazione rispetto a codice macchina e assembly.
+- La programmazione strutturata ha disciplinato il flusso di controllo tramite sequenza, selezione e iterazione.
+- La programmazione a oggetti (OOP) organizza il software attorno a classi e oggetti che uniscono stato e comportamento.
+- UML offre una notazione standard per progettare e comunicare la struttura e il comportamento di un sistema.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-3gl-fortran">
+Quale vantaggio principale introdussero i primi linguaggi di terza generazione come **Fortran**?
+
+- [ ] Eliminare la necessità di un compilatore o traduttore verso il linguaggio macchina.
+- [x] Permettere di scrivere formule e logiche in una forma più leggibile e vicina al problema, traducendole tramite compilatore.
+    > Esatto: i linguaggi 3GL hanno ridotto la distanza dalla macchina e reso lo sviluppo più rapido e meno soggetto a errori di basso livello.
+- [ ] Far funzionare i calcolatori senza memoria.
+</Quiz>
+
+<Quiz id="quiz-strutturata-blocchi">
+Quali sono i tre costrutti fondamentali della **programmazione strutturata**?
+
+- [ ] Sequenza, selezione e iterazione.
+- [x] Sequenza, selezione e iterazione.
+    > Esatto: combinando sequenza, selezione (decisioni) e iterazione (cicli) si può strutturare il controllo in modo chiaro ed evita salti caotici.
+- [ ] Compilazione, linkaggio e formattazione del disco.
+</Quiz>
+
+<Quiz id="quiz-oop-uml">
+A cosa serve principalmente la modellazione con **UML** in abbinamento alla programmazione a oggetti?
+
+- [ ] A sostituire la CPU con un dispositivo ottico.
+- [x] A rappresentare in modo chiaro e condiviso struttura, relazioni e comportamenti del sistema prima o durante l'implementazione.
+    > Esatto: i diagrammi UML aiutano a progettare e comunicare il sistema in modo comprensibile a chi sviluppa e analizza il software.
+- [ ] A impedire l'uso di classi e metodi.
+</Quiz>
+
+<Quiz id="quiz-completa-oop">
+Nella programmazione a oggetti, un modello o "stampo" da cui vengono creati gli oggetti si chiama [[classe]].
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>
