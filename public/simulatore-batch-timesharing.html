@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulatore Batch vs. Time-Sharing</title>
+  <title>Simulatore Batch vs. Time-Sharing / Batch vs. Time-Sharing Simulator</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -42,9 +42,38 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .sim-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .sim-title {
       font-weight: 700;
       font-size: 15px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .lang-switch button {
+      border: none;
+      border-radius: 0;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .lang-switch button.active {
+      background: var(--text);
+      color: #fff;
     }
 
     .controls {
@@ -179,12 +208,18 @@
 </head>
 <body>
   <div class="sim-header">
-    <div class="sim-title">⚙️ Confronto Modalità: Batch Sequenziale vs. Time-Sharing</div>
+    <div class="sim-title-group">
+      <div class="sim-title" id="simTitle">⚙️ Confronto Modalità: Batch Sequenziale vs. Time-Sharing</div>
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button id="langIt" class="active" type="button">IT</button>
+        <button id="langEn" type="button">EN</button>
+      </div>
+    </div>
     <div class="controls">
       <button id="modeBatch" type="button">Batch Sequenziale</button>
       <button id="modeTS" class="active" type="button">Time-Sharing (RR)</button>
       <label class="quantum-box" for="quantumSelect">
-        Quanto (time slice):
+        <span id="quantumLabel">Quanto (time slice):</span>
         <select id="quantumSelect">
           <option value="1">1 tick</option>
           <option value="2" selected>2 tick</option>
@@ -198,15 +233,15 @@
   </div>
 
   <div class="legend">
-    <span class="legend-item"><span class="swatch" style="background:#86efac;"></span> CPU (esecuzione)</span>
-    <span class="legend-item"><span class="swatch" style="background:#fef08a;"></span> I/O (attesa periferica)</span>
-    <span class="legend-item"><span class="swatch" style="background:#f1f5f9;"></span> In attesa / pronto</span>
-    <span class="legend-item"><span class="swatch" style="background:#e2e8f0;"></span> Completato</span>
+    <span class="legend-item"><span class="swatch" style="background:#86efac;"></span> <span id="legCpu">CPU (esecuzione)</span></span>
+    <span class="legend-item"><span class="swatch" style="background:#fef08a;"></span> <span id="legIo">I/O (attesa periferica)</span></span>
+    <span class="legend-item"><span class="swatch" style="background:#f1f5f9;"></span> <span id="legWait">In attesa / pronto</span></span>
+    <span class="legend-item"><span class="swatch" style="background:#e2e8f0;"></span> <span id="legDone">Completato</span></span>
   </div>
 
   <div class="status-bar">
     <div><strong>Tick:</strong> <span id="tickVal">0</span> / <span id="maxTicksVal">16</span></div>
-    <div><strong>Stato:</strong> <span id="eventDesc">Pronto. Premi "Passo (+1 tick)" o "Avvia / Pausa".</span></div>
+    <div><strong id="statusPrefix">Stato:</strong> <span id="eventDesc">Pronto. Premi "Passo (+1 tick)" o "Avvia / Pausa".</span></div>
   </div>
 
   <div class="gantt-wrap">
@@ -215,53 +250,192 @@
 
   <div class="metrics">
     <div class="metric-card">
-      <div class="metric-label">Utilizzo CPU (tick attivi)</div>
+      <div class="metric-label" id="cpuUtilLabel">Utilizzo CPU (tick attivi)</div>
       <div class="metric-val" id="cpuUtilVal">0 / 0</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">Prima risposta Terminale J1</div>
+      <div class="metric-label" id="firstRespLabel">Prima risposta Terminale J1</div>
       <div class="metric-val" id="firstRespVal">—</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">Completamento ultimo job</div>
+      <div class="metric-label" id="makespanLabel">Completamento ultimo job</div>
       <div class="metric-val" id="makespanVal">—</div>
     </div>
   </div>
 
   <script>
-    // Pattern predefinito (16 tick):
-    // J1: Terminale interattivo (CPU 2, I/O 2, CPU 2)
-    // J2: Calcolo scientifico (CPU 5, I/O 1, CPU 2)
-    // J3: Elaborazione report (CPU 2, I/O 2, CPU 2)
     const MAX_TICKS = 16;
 
+    const I18N = {
+      it: {
+        pageTitle: "Simulatore Batch vs. Time-Sharing",
+        simTitle: "⚙️ Confronto Modalità: Batch Sequenziale vs. Time-Sharing",
+        modeBatch: "Batch Sequenziale",
+        modeTS: "Time-Sharing (RR)",
+        quantumLabel: "Quanto (time slice):",
+        tickUnit: "tick",
+        stepBtn: "▶ Passo (+1 tick)",
+        playPause: "⏯ Avvia / Pausa",
+        pause: "⏸ Pausa",
+        resetBtn: "↺ Reset",
+        legCpu: "CPU (esecuzione)",
+        legIo: "I/O (attesa periferica)",
+        legWait: "In attesa / pronto",
+        legDone: "Completato",
+        statusPrefix: "Stato:",
+        cpuUtilLabel: "Utilizzo CPU (tick attivi)",
+        firstRespLabel: "Prima risposta Terminale J1",
+        makespanLabel: "Completamento ultimo job",
+        jobs: {
+          J1: "J1 · Terminale",
+          J2: "J2 · Calcolo",
+          J3: "J3 · Report",
+        },
+        initBatch: "Modalità Batch sequenziale: i job vengono eseguiti uno dopo l'altro.",
+        initTS: (q) => `Modalità Time-Sharing (quanto = ${q} tick): i job pronti si alternano sulla CPU.`,
+        simDone: "Simulazione completata.",
+        batchAllDone: "Tutti i job del batch sono terminati.",
+        batchTick: (t, id, st) => `Tick ${t}: ${id} in stato ${st} (batch sequenziale).`,
+        cpuIdle: "CPU inattiva",
+        tsIo: (id) => `${id} su periferica I/O`,
+        tsCpu: (id, rem) => `${id} sulla CPU (quanto residuo: ${rem})`,
+        tsTick: (t, msg) => `Tick ${t}: ${msg}.`,
+      },
+      en: {
+        pageTitle: "Batch vs. Time-Sharing Simulator",
+        simTitle: "⚙️ Mode Comparison: Sequential Batch vs. Time-Sharing",
+        modeBatch: "Sequential Batch",
+        modeTS: "Time-Sharing (RR)",
+        quantumLabel: "Quantum (time slice):",
+        tickUnit: "ticks",
+        stepBtn: "▶ Step (+1 tick)",
+        playPause: "⏯ Start / Pause",
+        pause: "⏸ Pause",
+        resetBtn: "↺ Reset",
+        legCpu: "CPU (running)",
+        legIo: "I/O (device wait)",
+        legWait: "Waiting / ready",
+        legDone: "Completed",
+        statusPrefix: "Status:",
+        cpuUtilLabel: "CPU Utilization (active ticks)",
+        firstRespLabel: "First response Terminal J1",
+        makespanLabel: "Last job completion",
+        jobs: {
+          J1: "J1 · Terminal",
+          J2: "J2 · Computation",
+          J3: "J3 · Report",
+        },
+        initBatch: "Sequential Batch mode: jobs run one after another to completion.",
+        initTS: (q) => `Time-Sharing mode (quantum = ${q} ticks): ready jobs take turns on the CPU.`,
+        simDone: "Simulation completed.",
+        batchAllDone: "All batch jobs have finished.",
+        batchTick: (t, id, st) => `Tick ${t}: ${id} in ${st} state (sequential batch).`,
+        cpuIdle: "CPU idle",
+        tsIo: (id) => `${id} on I/O device`,
+        tsCpu: (id, rem) => `${id} on CPU (remaining quantum: ${rem})`,
+        tsTick: (t, msg) => `Tick ${t}: ${msg}.`,
+      }
+    };
+
     const JOBS = [
-      { id: "J1", name: "J1 · Terminale", pattern: ["CPU","CPU","IO","IO","CPU","CPU"] },
-      { id: "J2", name: "J2 · Calcolo",   pattern: ["CPU","CPU","CPU","CPU","CPU","IO","CPU","CPU"] },
-      { id: "J3", name: "J3 · Report",    pattern: ["CPU","CPU","IO","IO","CPU","CPU"] },
+      { id: "J1", pattern: ["CPU","CPU","IO","IO","CPU","CPU"] },
+      { id: "J2", pattern: ["CPU","CPU","CPU","CPU","CPU","IO","CPU","CPU"] },
+      { id: "J3", pattern: ["CPU","CPU","IO","IO","CPU","CPU"] },
     ];
 
+    function detectInitialLang() {
+      const param = new URLSearchParams(window.location.search).get("lang");
+      if (param === "en" || param === "it") return param;
+      try {
+        if (window.parent && window.parent !== window && window.parent.location.pathname.startsWith("/en/")) {
+          return "en";
+        }
+      } catch (e) {}
+      return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "it";
+    }
+
+    let lang = detectInitialLang();
     let mode = "ts"; // "batch" | "ts"
     let quantum = 2;
     let currentTick = 0;
     let timer = null;
 
-    // timeline[jobIndex][tick] = "RUN" | "IO" | "WAIT" | "DONE" | "IDLE"
     let history = [];
     let batchOrder = [];
     let tsState = null;
-    let lastEvent = "";
+    let eventState = { type: "init" };
+
+    function t() {
+      return I18N[lang];
+    }
+
+    function formatEvent() {
+      const tr = t();
+      switch (eventState.type) {
+        case "init":
+          return mode === "batch" ? tr.initBatch : tr.initTS(quantum);
+        case "simDone":
+          return tr.simDone;
+        case "batchAllDone":
+          return tr.batchAllDone;
+        case "batchTick":
+          return tr.batchTick(eventState.tick, eventState.id, eventState.step);
+        case "tsTick": {
+          let detail = tr.cpuIdle;
+          if (eventState.kind === "io") detail = tr.tsIo(eventState.id);
+          if (eventState.kind === "cpu") detail = tr.tsCpu(eventState.id, eventState.rem);
+          return tr.tsTick(eventState.tick, detail);
+        }
+        default:
+          return "";
+      }
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = lang;
+      document.title = tr.pageTitle;
+      document.getElementById("simTitle").textContent = tr.simTitle;
+      document.getElementById("modeBatch").textContent = tr.modeBatch;
+      document.getElementById("modeTS").textContent = tr.modeTS;
+      document.getElementById("quantumLabel").textContent = tr.quantumLabel;
+      document.getElementById("stepBtn").textContent = tr.stepBtn;
+      document.getElementById("playBtn").textContent = timer ? tr.pause : tr.playPause;
+      document.getElementById("resetBtn").textContent = tr.resetBtn;
+      document.getElementById("legCpu").textContent = tr.legCpu;
+      document.getElementById("legIo").textContent = tr.legIo;
+      document.getElementById("legWait").textContent = tr.legWait;
+      document.getElementById("legDone").textContent = tr.legDone;
+      document.getElementById("statusPrefix").textContent = tr.statusPrefix;
+      document.getElementById("cpuUtilLabel").textContent = tr.cpuUtilLabel;
+      document.getElementById("firstRespLabel").textContent = tr.firstRespLabel;
+      document.getElementById("makespanLabel").textContent = tr.makespanLabel;
+
+      const qSelect = document.getElementById("quantumSelect");
+      Array.from(qSelect.options).forEach((opt) => {
+        const val = opt.value;
+        opt.textContent = lang === "en"
+          ? `${val} ${val === "1" ? "tick" : "ticks"}`
+          : `${val} tick`;
+      });
+
+      document.getElementById("langIt").classList.toggle("active", lang === "it");
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+    }
+
+    function setLang(newLang) {
+      lang = newLang === "en" ? "en" : "it";
+      applyStaticTranslations();
+      render();
+    }
 
     function initSim() {
       stopTimer();
       currentTick = 0;
-      lastEvent = mode === "batch"
-        ? "Modalità Batch sequenziale: i job vengono eseguiti uno dopo l'altro."
-        : `Modalità Time-Sharing (quanto = ${quantum} tick): i job pronti si alternano sulla CPU.`;
+      eventState = { type: "init" };
 
       history = JOBS.map(() => Array(MAX_TICKS).fill("IDLE"));
 
-      // Costruisce ordine sequenziale per batch
       batchOrder = [];
       JOBS.forEach((job, jIdx) => {
         job.pattern.forEach((step) => {
@@ -269,7 +443,6 @@
         });
       });
 
-      // Stato per Time-Sharing con gestione I/O
       tsState = {
         stepIdx: JOBS.map(() => 0),
         done: JOBS.map(() => false),
@@ -285,7 +458,7 @@
     function stepTick() {
       if (currentTick >= MAX_TICKS) {
         stopTimer();
-        lastEvent = "Simulazione completata.";
+        eventState = { type: "simDone" };
         render();
         return;
       }
@@ -294,7 +467,7 @@
         const entry = batchOrder[currentTick];
         if (!entry) {
           for (let j = 0; j < JOBS.length; j++) history[j][currentTick] = "DONE";
-          lastEvent = "Tutti i job del batch sono terminati.";
+          eventState = { type: "batchAllDone" };
         } else {
           for (let j = 0; j < JOBS.length; j++) {
             if (j === entry.jIdx) {
@@ -303,18 +476,20 @@
                 tsState.firstResponseTick = currentTick + 1;
               }
             } else {
-              // Controlla se j ha già finito tutti i suoi passi prima di questo tick
               const finishedBefore = history[j].slice(0, currentTick).filter((x) => x === "RUN" || x === "IO").length >= JOBS[j].pattern.length;
               history[j][currentTick] = finishedBefore ? "DONE" : "WAIT";
             }
           }
-          lastEvent = `Tick ${currentTick + 1}: ${JOBS[entry.jIdx].id} in stato ${entry.step === "IO" ? "I/O" : "CPU"} (batch sequenziale).`;
+          eventState = {
+            type: "batchTick",
+            tick: currentTick + 1,
+            id: JOBS[entry.jIdx].id,
+            step: entry.step === "IO" ? "I/O" : "CPU",
+          };
         }
       } else {
-        // Time-Sharing con I/O e quanto (Round-Robin)
         const s = tsState;
 
-        // 1. Avanza i job che erano in I/O al tick precedente
         for (let j = 0; j < JOBS.length; j++) {
           if (!s.done[j] && history[j][currentTick - 1] === "IO") {
             s.stepIdx[j]++;
@@ -326,27 +501,23 @@
           }
         }
 
-        // 2. Se il job attivo ha finito il quanto o ha completato il suo passo CPU
         if (s.activeJob !== null) {
           const aj = s.activeJob;
           if (s.done[aj]) {
             s.activeJob = null;
             s.quantumLeft = 0;
           } else if (s.quantumLeft <= 0) {
-            // Ancora pronto per CPU: torna in coda ready
             if (!s.readyQueue.includes(aj)) s.readyQueue.push(aj);
             s.activeJob = null;
           }
         }
 
-        // 3. Se nessun job è attivo, pesca il primo pronto
         if (s.activeJob === null && s.readyQueue.length > 0) {
           s.activeJob = s.readyQueue.shift();
           s.quantumLeft = quantum;
         }
 
-        // 4. Esegue il tick corrente
-        let runningMsg = "CPU inattiva";
+        let tickDetail = { kind: "idle" };
         for (let j = 0; j < JOBS.length; j++) {
           if (s.done[j]) {
             history[j][currentTick] = "DONE";
@@ -354,7 +525,7 @@
             const curStep = JOBS[j].pattern[s.stepIdx[j]];
             if (curStep === "IO") {
               history[j][currentTick] = "IO";
-              runningMsg = `${JOBS[j].id} su periferica I/O`;
+              tickDetail = { kind: "io", id: JOBS[j].id };
               s.activeJob = null;
               s.quantumLeft = 0;
             } else {
@@ -362,7 +533,7 @@
               if (j === 0 && s.firstResponseTick === null) {
                 s.firstResponseTick = currentTick + 1;
               }
-              runningMsg = `${JOBS[j].id} sulla CPU (quanto residuo: ${s.quantumLeft - 1})`;
+              tickDetail = { kind: "cpu", id: JOBS[j].id, rem: s.quantumLeft - 1 };
               s.stepIdx[j]++;
               s.quantumLeft--;
               if (s.stepIdx[j] >= JOBS[j].pattern.length) {
@@ -379,7 +550,11 @@
           }
         }
 
-        lastEvent = `Tick ${currentTick + 1}: ${runningMsg}.`;
+        eventState = {
+          type: "tsTick",
+          tick: currentTick + 1,
+          ...tickDetail,
+        };
       }
 
       currentTick++;
@@ -387,14 +562,15 @@
     }
 
     function render() {
+      const tr = t();
       document.getElementById("tickVal").textContent = currentTick;
       document.getElementById("maxTicksVal").textContent = MAX_TICKS;
-      document.getElementById("eventDesc").textContent = lastEvent;
+      document.getElementById("eventDesc").textContent = formatEvent();
 
       const table = document.getElementById("ganttTable");
       let html = "<thead><tr><th class='job-col'>Job</th>";
-      for (let t = 0; t < MAX_TICKS; t++) {
-        html += `<th>${t + 1}</th>`;
+      for (let tick = 0; tick < MAX_TICKS; tick++) {
+        html += `<th>${tick + 1}</th>`;
       }
       html += "</tr></thead><tbody>";
 
@@ -402,23 +578,23 @@
       let lastActiveTick = 0;
 
       JOBS.forEach((job, jIdx) => {
-        html += `<tr><td class='job-col'>${job.name}</td>`;
-        for (let t = 0; t < MAX_TICKS; t++) {
-          const st = history[jIdx][t];
+        html += `<tr><td class='job-col'>${tr.jobs[job.id]}</td>`;
+        for (let tick = 0; tick < MAX_TICKS; tick++) {
+          const st = history[jIdx][tick];
           let cls = "cell-idle";
           let label = "·";
-          if (t >= currentTick) {
+          if (tick >= currentTick) {
             cls = "cell-idle";
             label = "";
           } else if (st === "RUN") {
             cls = "cell-run";
             label = "CPU";
             cpuTicks++;
-            lastActiveTick = Math.max(lastActiveTick, t + 1);
+            lastActiveTick = Math.max(lastActiveTick, tick + 1);
           } else if (st === "IO") {
             cls = "cell-io";
             label = "I/O";
-            lastActiveTick = Math.max(lastActiveTick, t + 1);
+            lastActiveTick = Math.max(lastActiveTick, tick + 1);
           } else if (st === "WAIT") {
             cls = "cell-wait";
             label = "W";
@@ -438,7 +614,7 @@
       document.getElementById("firstRespVal").textContent =
         tsState && tsState.firstResponseTick ? `Tick ${tsState.firstResponseTick}` : "—";
       document.getElementById("makespanVal").textContent =
-        currentTick > 0 ? `${lastActiveTick} tick` : "—";
+        currentTick > 0 ? `${lastActiveTick} ${tr.tickUnit}` : "—";
     }
 
     function stopTimer() {
@@ -446,8 +622,11 @@
         clearInterval(timer);
         timer = null;
       }
-      document.getElementById("playBtn").textContent = "⏯ Avvia / Pausa";
+      document.getElementById("playBtn").textContent = t().playPause;
     }
+
+    document.getElementById("langIt").addEventListener("click", () => setLang("it"));
+    document.getElementById("langEn").addEventListener("click", () => setLang("en"));
 
     document.getElementById("modeBatch").addEventListener("click", () => {
       mode = "batch";
@@ -478,13 +657,14 @@
         stopTimer();
       } else {
         if (currentTick >= MAX_TICKS) initSim();
-        document.getElementById("playBtn").textContent = "⏸ Pausa";
+        document.getElementById("playBtn").textContent = t().pause;
         timer = setInterval(stepTick, 650);
       }
     });
 
     document.getElementById("resetBtn").addEventListener("click", initSim);
 
+    applyStaticTranslations();
     initSim();
   </script>
 </body>

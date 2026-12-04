@@ -61,7 +61,7 @@ The use case diagram describes the exercise workflow:
 - they can then send text messages in real time and receive messages sent by other connected clients or view connection and disconnection status notices.
 
 <Mermaid chart={`
-  flowchart LR
+  flowchart TD
     Utente(["🚶 Utente"])
 
     subgraph Sistema ["Real-Time Bulletin Board with WebSocket and Node.js"]
@@ -111,6 +111,8 @@ Server-->>UtenteB: Broadcast JSON message
 UtenteA->>Server: Close tab or lose connection (close)
 Server->>Server: Remove socket from wss.clients
 `} />
+
+<TocAsideHint variant="restore" />
 
 <AsideTip title="Diagram explanation">
 The **Sequence Diagram** describes the chat's bidirectional flow:

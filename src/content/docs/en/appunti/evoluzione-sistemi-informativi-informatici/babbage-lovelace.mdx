@@ -1,0 +1,186 @@
+---
+title: "Babbage, Ada Lovelace, and the idea of programmability"
+description: "The Difference Engine, Analytical Engine, and Ada Lovelace's Notes: the emergence of the general-purpose programmable machine and the algorithm."
+sidebar:
+  order: 3
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import babbageImg from "@/assets/wiki/babbage.jpg";
+import lovelaceImg from "@/assets/wiki/lovelace.jpg";
+import analiticalEngine from "@/assets/wiki/analytical-engine.jpg";
+
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L3" lang="en" />
+
+The Difference Engine, Analytical Engine, and Ada Lovelace's Notes: the emergence of the general-purpose programmable machine and the algorithm.
+
+<Card>
+So far, we have seen tools for recording data and machines for performing individual operations or producing fixed tables. With Charles Babbage and Ada Lovelace comes the decisive idea: separating memory, the processing unit, and the program that guides execution.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Distinguish between the *Difference Engine* (automatic calculation of tables) and the *Analytical Engine* (a general-purpose programmable machine).
+- Identify the conceptual components of the *Analytical Engine* (*Store*, *Mill*, cards for data and operations, and flow control).
+- Understand Ada Lovelace's contribution to the concept of the algorithm and to the symbolic dimension of computing beyond numbers alone.
+- Recognize the technological and financial constraints that prevented the machine from being physically completed in the nineteenth century.
+</ExpectedResults>
+
+<Prerequisites>
+- Knowledge of the limitations of mechanical calculators and punched-card tabulating machines (Stage 2).
+- Familiarity with the concepts of an ordered sequence of instructions and encoded data.
+</Prerequisites>
+
+## The context and the problem to solve
+
+In the nineteenth century, mathematical, astronomical, and nautical tables were used in critical fields such as navigation and engineering, but compiling them by hand led to many typographical and calculation errors.
+
+<AsideNote title="The problem to solve">
+Charles Babbage first sought to automate the calculation of these tables using the method of differences, then made a much greater conceptual leap: designing a machine capable of executing **any sequence of operations** described by instructions, including conditional branches and loops.
+</AsideNote>
+
+## How information is represented and processed
+
+In the *Analytical Engine*, information is not just a fixed state in a single mechanism; instead, it is **separated by role** among memory, the arithmetic unit, and control cards:
+
+* **Media:** gears, shafts, and mechanical wheels for internal states; separate punched cards for **data** (variables) and **instructions** (operations).
+* **Encoding:** angular positions of decimal wheels and sequences of holes on cards to represent numbers, memory addresses, and operations.
+* **Memory (*Store*):** a set of columns of wheels intended to hold input numbers, intermediate results, and final values.
+* **Processing (*Mill*):** the central unit where addition, subtraction, multiplication, and division are performed on values retrieved from the *Store*.
+* **Control:** sequential reading of operation cards, with the ability to repeat instructions or change the flow based on conditions (such as a change of sign).
+
+<Mermaid chart={`
+flowchart TD
+  S1[Punched cards: data and instructions] --> M[Mill: processing unit]
+  ST[Store: memory for variables and results] <--> M
+  M --> S2[Results and new cards / printout]
+`} />
+
+<AsideNote>
+**Why the Analytical Engine was a conceptual breakthrough:** although it remained unfinished, it anticipated the modern separation between **memory** (*Store*), **processing unit** (*Mill*), and **program** (instruction cards), introducing concepts akin to variables, assignments, loops, and branches.
+</AsideNote>
+
+## Key breakthroughs, figures, and machines/models
+
+* **Difference Engine:** designed to automatically calculate and print polynomial tables using the method of finite differences, reducing human error in table production.
+* **Analytical Engine:** a design for a programmable mechanical machine with a *Store* and a *Mill*, capable of executing complex sequences of operations from punched cards.
+* **Ada Lovelace and the *Notes* (1843):** while translating and commenting on a paper about the *Analytical Engine*, Ada Lovelace developed a detailed procedure for calculating Bernoulli numbers (often described as the first algorithm intended for a programmable machine) and recognized that such a machine could operate on **symbols**, not just numerical quantities.
+
+<WikiCard
+  title="Analytical Engine"
+  imageSrc={analiticalEngine}
+  imageAlt="Design and model of Charles Babbage's Analytical Engine"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Babbages_Analytical_Engine,_1834-1871._(9660574685).jpg">Charles Babbage</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Analytical_engine"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  A programmable mechanical computer designed by Charles Babbage beginning in 1837. It separated memory (<em>Store</em>) from the processing unit (<em>Mill</em>) and used punched cards for data and instructions, anticipating the architecture of modern computers.
+</WikiCard>
+
+<WikiCard
+  title="Charles Babbage"
+  imageSrc={babbageImg}
+  imageAlt="Portrait of Charles Babbage"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:CharlesBabbage.jpg">Thomas Dewell Scott</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Charles_Babbage"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  A nineteenth-century English mathematician and inventor: he conceived the *Difference Engine* and designed the *Analytical Engine*, laying the architectural foundations of programmable computing long before electronics.
+</WikiCard>
+
+<WikiCard
+  title="Ada Lovelace"
+  imageSrc={lovelaceImg}
+  imageAlt="Portrait of Ada Lovelace"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Ada_Lovelace_Chalon_portrait.jpg">Alfred Edward Chalon</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Ada_Lovelace"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  A mathematician and writer, in her 1843 *Notes* she described a detailed algorithm for the *Analytical Engine* and highlighted its potential to manipulate symbols and relationships beyond simple arithmetic.
+</WikiCard>
+
+## The limitation overcome and the next step
+
+The *Analytical Engine* moved beyond the idea of a "fixed-function" machine: its behavior was no longer limited to a single calculation or table, but could be guided by a **program** and shaped by control structures.
+
+<AsideNote title="The next step">
+The limitation, however, remained **physical and technological**: building and operating thousands of gears and rods to extremely tight tolerances in the nineteenth century was exceptionally complex, slow, and expensive, and funding was discontinued.
+> New theoretical models of computation (Turing) and electrical/electronic technologies would be needed to turn this vision into working machines at scale.
+</AsideNote>
+
+## Quick check and lab activity
+
+<AsideToDo>
+**Lab activity / reflection:** Imagine explaining the difference between the **Store** and the **Mill** of the *Analytical Engine* to a classmate using the analogy of a kitchen.
+1. What do the *Store*, the *Mill*, and the *punched cards* correspond to in the kitchen metaphor (pantry, work surface, recipe)?
+2. Why is a "recipe" that can repeat a step until a condition is met more powerful than a fixed list of 100 identical lines?
+</AsideToDo>
+
+## Summary
+
+<KeyConcepts>
+- The *Difference Engine* was created to calculate tables reliably; the *Analytical Engine* aimed for general programmability.
+- The *Analytical Engine* introduced a separation between memory (*Store*) and the processing unit (*Mill*), and the use of instructions on punched cards.
+- Ada Lovelace contributed a detailed algorithm and the vision of symbolic computation beyond numbers alone.
+- The limitations and costs of nineteenth-century precision engineering prevented full construction, paving the way for new models and technologies.
+</KeyConcepts>
+
+## Knowledge check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and remain saved between visits."
+/>
+
+<Quiz id="quiz-store-mill">
+In Babbage's design for the *Analytical Engine*, what roles did the **Store** and the **Mill** have?
+
+- [ ] The *Store* was the processing unit and the *Mill* was the external printer.
+- [x] The *Store* served as memory for numbers and results, while the *Mill* was the arithmetic processing unit.
+    > Correct: the *Store* held values and the *Mill* performed operations on them.
+- [ ] They were two names for an input punched card.
+</Quiz>
+
+<Quiz id="quiz-ada-lovelace">
+Which contribution is particularly associated with Ada Lovelace's work on the *Analytical Engine*?
+
+- [x] Developing a detailed algorithm and recognizing that the machine could manipulate symbols beyond numbers alone.
+    > Correct: in her 1843 *Notes*, she explored the machine's algorithmic operation and general potential.
+- [ ] Inventing the first silicon microprocessor.
+- [ ] Defining the TCP/IP protocol for computer networks.
+</Quiz>
+
+<Quiz id="quiz-limite-babbage">
+What was the main obstacle that prevented the *Analytical Engine* from being physically completed in the nineteenth century?
+
+- [ ] The complete absence of known mathematical algorithms.
+- [x] The construction complexity, costs, and limitations of the precision mechanical technology of the time.
+    > Correct: the precision required for mechanical components and funding difficulties prevented its full realization.
+- [ ] The inability to use punched cards to represent data.
+</Quiz>
+
+<Quiz id="quiz-completa-programmabilita">
+The idea of guiding a machine through a sequence of instructions and control rules is called [[programmability]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

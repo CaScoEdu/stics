@@ -23,7 +23,7 @@ import Tools from "@/components/Tools.astro";
 After trying WebSockets locally, let's see how to use a remote WebSocket server. By publishing `server.js` on a cloud service for persistent **Node.js** processes, such as [**Render**](https://render.com/), the server becomes reachable over the network and browsers can connect to its secure **`wss://`** endpoint—even from workstations that cannot communicate directly over the local network or from outside the classroom.
 
 <Mermaid chart={`
-flowchart LR
+flowchart TD
     PC1["Lab PC 1\n(Browser + index.html)"] -->|wss://...| Cloud["Render Web Service\n(server.js on process.env.PORT)"]
     PC2["Lab PC 2\n(Browser + index.html)"] -->|wss://...| Cloud
     PC3["Lab PC 3\n(Browser + index.html)"] -->|wss://...| Cloud

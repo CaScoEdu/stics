@@ -71,6 +71,14 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
+              label: 'Unified Modeling Language (UML)',
+              collapsed: true,
+              translations: {
+                en: 'Unified Modeling Language (UML)',
+              },
+              items: [{ autogenerate: { directory: 'appunti/uml' } }],
+            },
+            {
               label: 'Programmazione Concorrente',
               collapsed: true,
               translations: {

@@ -1,0 +1,336 @@
+---
+title: "Diagrammi dei casi d'uso"
+description: "Attori, casi d'uso, confini del sistema, passaggi progressivi (1 attore, include, extend, più attori) e applicazione sul portale di prenotazione risorse."
+sidebar:
+  order: 2
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<Card>
+I **diagrammi dei casi d'uso** ([*Use Case Diagram*](https://it.wikipedia.org/wiki/Caso_d%27uso)) mostrano **chi interagisce con il sistema** e **quali funzionalità principali offre** dal punto di vista degli utenti e dei sistemi esterni. Sono uno strumento chiave nell'[analisi dei requisiti](https://it.wikipedia.org/wiki/Analisi_dei_requisiti) per definire il **perimetro del sistema** prima di scendere nei dettagli tecnici.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Riconoscere i concetti fondamentali di **attore**, **caso d'uso**, **confine del sistema** e **associazione**.
+- Costruire diagrammi per gradi: da 1 attore e 1 caso d'uso fino a più casi d'uso, relazioni `<<include>>` / `<<extend>>` e più attori.
+- Leggere e realizzare un diagramma dei casi d'uso coerente con i **requisiti funzionali** del dominio.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso la differenza tra analisi dei requisiti e progettazione, e tra diagrammi strutturali e comportamentali (Lezione 1).
+- Aver individuato attori e requisiti funzionali del problema in esame.
+</Prerequisites>
+
+## Elementi fondamentali di un diagramma dei casi d'uso
+
+Un diagramma dei casi d'uso non descrive l'algoritmo interno né l'interfaccia grafica pagina per pagina: descrive **quali obiettivi utente o servizi esterni il sistema deve supportare**.
+
+| Elemento UML | Significato | Come si rappresenta nella convenzione del corso |
+| :--- | :--- | :--- |
+| **Attore** | Un **ruolo esterno** al sistema che interagisce con esso (persona, altro sistema o servizio esterno) | Nodo `(["..."])` con stile `actor` collocato fuori dal `subgraph` del sistema |
+| **Caso d'uso** | Una **funzionalità** o servizio rilevante che produce un risultato osservabile per un attore | Nodo `(["..."])` con stile `usecase` e nome al verbo all'infinito dentro il sistema |
+| **Confine del sistema** | Il **perimetro** tra ciò che fa parte del sistema da realizzare e ciò che è esterno ad esso | Blocco `subgraph Sistema ["..."]` con stile `system` |
+| **Associazione** | **Partecipazione** di un attore a un caso d'uso | Freccia o collegamento continuo (`-->` o `---`) tra attore e caso d'uso |
+
+<AsideNote title="Attori umani e attori secondari / sistemi esterni">
+Un **attore** non è necessariamente una persona fisica: anche un servizio esterno (ad esempio un *Servizio Email* o un sistema di autenticazione esterno) può essere un attore se scambia interazioni con il sistema modellato. Inoltre, due ruoli diversi possono corrispondere a due attori distinti se hanno **permessi** o compiti diversi.
+</AsideNote>
+
+## Costruire un diagramma per gradi
+
+Prima di leggere un diagramma articolato, conviene osservare come si compongono i singoli mattoni:
+
+### 1. Un attore e un caso d'uso
+
+È il caso più semplice: un attore interagisce con il sistema per svolgere una singola funzionalità ben definita.
+
+<Mermaid chart={`
+flowchart TD
+    Studente(["🎓 Studente"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U1(["Consultare Disponibilità"])
+    end
+
+    Studente --> U1
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Studente actor;
+    class U1 usecase;
+    class Sistema system;
+`} />
+
+### 2. Un attore e due casi d'uso
+
+Lo stesso attore può partecipare a più funzionalità indipendenti offerte dal sistema.
+
+<Mermaid chart={`
+flowchart TD
+    Docente(["👩‍🏫 Docente"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U1(["Consultare Disponibilità"])
+        U2(["Richiedere Prenotazione"])
+    end
+
+    Docente --> U1
+    Docente --> U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Docente actor;
+    class U1,U2 usecase;
+    class Sistema system;
+`} />
+
+### 3. Relazione `<<include>>` (inclusione obbligatoria)
+
+Quando un caso d'uso include sempre un sotto-comportamento necessario per completare l'operazione, si usa una freccia tratteggiata (`-.->`) dal caso d'uso base verso quello incluso con etichetta `<<include>>`.
+
+<Mermaid chart={`
+flowchart TD
+    Docente(["👩‍🏫 Docente"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U2(["Richiedere Prenotazione"])
+        U3(["Verificare Disponibilità e Vincoli"])
+    end
+
+    Docente --> U2
+    U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Docente actor;
+    class U2,U3 usecase;
+    class Sistema system;
+`} />
+
+### 4. Relazione `<<extend>>` (estensione condizionale)
+
+Quando un caso d'uso aggiunge un comportamento solo in determinate condizioni (ad esempio quando una risorsa richiede approvazione o quando va inviata una notifica), la freccia tratteggiata (`-.->`) punta **dal caso d'uso estendente verso quello esteso** con etichetta `<<extend>>`.
+
+<Mermaid chart={`
+flowchart TD
+    Responsabile(["🛠️ Responsabile Laboratorio"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U2(["Richiedere Prenotazione"])
+        U4(["Approvare o Rifiutare Richiesta"])
+    end
+
+    Responsabile --> U4
+    U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Responsabile actor;
+    class U2,U4 usecase;
+    class Sistema system;
+`} />
+
+### 5. Esempio semplice con più attori
+
+Più attori possono interagire con funzionalità condivise o con compiti distinti all'interno dello stesso sistema.
+
+<Mermaid chart={`
+flowchart TD
+    Docente(["👩‍🏫 Docente"])
+    Segreteria(["🏢 Segreteria"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U1(["Consultare Disponibilità"])
+        U2(["Richiedere Prenotazione"])
+        U4(["Approvare o Rifiutare Richiesta"])
+    end
+
+    Docente --> U1
+    Docente --> U2
+    Segreteria --> U1
+    Segreteria --> U4
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Docente,Segreteria actor;
+    class U1,U2,U4 usecase;
+    class Sistema system;
+`} />
+
+## Vista d'insieme sul caso studio
+
+Mettendo insieme i pezzi visti finora per il **Portale Prenotazione Risorse**, otteniamo una prima vista d'insieme che collega attori, funzionalità principali, controllo obbligatorio (`<<include>>`) e gestione estesa dell'approvazione (`<<extend>>`):
+
+<Mermaid chart={`
+flowchart TD
+    Utente(["🚶 Utente"])
+    Responsabile(["🛠️ Responsabile"])
+
+    subgraph Sistema ["Portale Prenotazione Risorse"]
+        U1(["Consultare Disponibilità"])
+        U2(["Richiedere Prenotazione"])
+        U3(["Verificare Disponibilità e Vincoli"])
+        U4(["Approvare o Rifiutare Richiesta"])
+    end
+
+    Utente --> U1
+    Utente --> U2
+    Responsabile --> U4
+    U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
+    U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Utente,Responsabile actor;
+    class U1,U2,U3,U4 usecase;
+    class Sistema system;
+`} />
+
+<AsideTip title="Errori tipici con <<include>> e <<extend>>">
+- **Invertire il verso della freccia in `<<extend>>`:** la freccia tratteggiata va **dall'estensione verso il caso d'uso esteso**, non dal caso base verso l'estensione.
+- **Usare `<<include>>` per passi banali o UI:** non serve creare un caso d'uso incluso per ogni singolo clic o campo di un form; ha senso quando un sotto-processo è significativo e condiviso da più casi d'uso.
+- **Trasformare i casi d'uso in un [diagramma di flusso](https://it.wikipedia.org/wiki/Diagramma_di_flusso):** i casi d'uso mostrano *cosa* il sistema fa e *chi* partecipa, non la sequenza dettagliata delle istruzioni o del codice.
+</AsideTip>
+
+## Dal diagramma agli scenari
+
+Un diagramma dei casi d'uso mostra **quali funzionalità esistono**, ma da solo non racconta **come si svolge passo dopo passo l'interazione** tra attore e sistema. Per questo, a ciascun caso d'uso principale si affianca una descrizione testuale chiamata **scenario** (o specifica del caso d'uso).
+
+Uno **scenario** descrive una sequenza concreta di passi tra attore e sistema e si articola tipicamente in:
+* **Flusso principale (*basic flow*):** il percorso standard in cui tutto procede senza intoppi fino al raggiungimento dell'obiettivo.
+* **Flussi alternativi o di eccezione:** le varianti previste dalle regole del dominio oppure gli errori/imprevisti che impediscono la conclusione normale.
+
+<AsideNote title="Esempio di scenario: Richiedere Prenotazione">
+**Attore principale:** Docente (`👩‍🏫`)
+
+**1. Flusso principale (prenotazione confermata)**
+1. Il docente seleziona una risorsa disponibile (es. *Aula 2B*) e una fascia oraria.
+2. Il sistema verifica l'assenza di sovrapposizioni e controlla se la risorsa richiede approvazione (`<<include>> Verificare Disponibilità e Vincoli`).
+3. La risorsa è libera e non richiede approvazione: il sistema registra la prenotazione come *Confermata* e mostra l'esito positivo.
+
+**2. Flusso alternativo (risorsa soggetta ad approvazione)**
+- Al passo 3, se la risorsa selezionata è un laboratorio specialistico, il sistema imposta lo stato su *In attesa di approvazione* e attiva il flusso esteso per il Responsabile (`<<extend>> Approvare o Rifiutare Richiesta`).
+
+**3. Flusso di eccezione (fascia oraria già occupata)**
+- Al passo 2, se un altro utente ha appena prenotato la stessa fascia oraria, il sistema blocca la richiesta, segnala il conflitto e invita a scegliere un altro orario o un'altra risorsa.
+</AsideNote>
+
+## Attività pratica: diagramma dei casi d'uso del portale
+
+Riprendendo il **portale di prenotazione di aule, laboratori e attrezzature** introdotto nella Lezione 1:
+
+1. **Identifica attori e confini:** verifica quali ruoli interagiscono con il sistema (ad esempio *Docente*, *Studente Rappresentante*, *Responsabile Laboratorio*, *Segreteria* ed eventualmente un *Servizio Email* esterno) e quali funzionalità stanno dentro il confine del portale.
+2. **Definisci i casi d'uso principali:** elenca i casi d'uso con nomi al verbo all'infinito (es. *Consultare disponibilità*, *Richiedere prenotazione*, *Approvare o rifiutare richiesta*, *Annullare prenotazione*).
+3. **Aggiungi le relazioni:** indica dove è utile un `<<include>>` (ad esempio il controllo di assenza sovrapposizioni) e dove un `<<extend>>` (ad esempio l'invio di notifica o il passaggio di approvazione per risorse soggette a verifica).
+4. **Descrivi uno scenario breve:** per il caso d'uso *Richiedere prenotazione*, scrivi in poche righe il **flusso principale** (quando va a buon fine) e almeno **due flussi alternativi/eccezione** (es. fascia già occupata o risorsa in attesa di approvazione).
+
+<AsideNote title="Collegamento con la prossima lezione">
+Nella **Lezione 3** passeremo dalla vista funzionale (casi d'uso) alla struttura statica del dominio con i **Diagrammi delle classi**, modellando entità, attributi, metodi e relazioni.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- Il diagramma dei casi d'uso modella **attori**, **casi d'uso** e **confini del sistema** per chiarire cosa deve fare il software.
+- La relazione `<<include>>` rappresenta una parte obbligatoria inclusa nel caso d'uso di origine; `<<extend>>` rappresenta un'**estensione condizionale** verso il caso d'uso esteso.
+- Costruire il diagramma per gradi — da pochi elementi fino a più attori e relazioni — aiuta a leggere e validare i requisiti senza confusione.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-uc-attore">
+Nel diagramma dei casi d'uso, che cos'è un **attore**?
+
+- [ ] Una classe interna del database usata per memorizzare i log.
+- [x] Un ruolo esterno al sistema (utente umano o sistema/servizio esterno) che interagisce con esso.
+    > Esatto: l'attore rappresenta chi o cosa interagisce con il sistema dall'esterno, non un componente interno nascosto.
+- [ ] Un pulsante dell'interfaccia grafica.
+</Quiz>
+
+<Quiz id="quiz-uc-include-extend">
+Qual è la differenza principale tra `<<include>>` e `<<extend>>`?
+
+- [ ] `<<include>>` è sempre facoltativo e `<<extend>>` è sempre obbligatorio.
+- [x] `<<include>>` indica un comportamento sempre incluso dal caso d'uso di origine; `<<extend>>` indica un'aggiunta condizionale verso il caso d'uso esteso.
+    > Esatto: `<<include>>` lega una parte integrante del flusso, mentre `<<extend>>` modella estensioni o varianti subordinate a condizioni.
+- [ ] Non c'è alcuna differenza: sono due sinonimi grafici.
+</Quiz>
+
+<Quiz id="quiz-uc-scope">
+Cosa NON dovrebbe fare un diagramma dei casi d'uso?
+
+- [ ] Mostrare quali funzionalità del sistema sono accessibili ai diversi attori.
+- [x] Scendere nel dettaglio implementativo di algoritmi, tabelle SQL o singole schermate.
+    > Esatto: il diagramma dei casi d'uso resta a livello di analisi funzionale e requisiti, rimandando struttura e dettagli tecnici ad altri diagrammi o al codice.
+- [ ] Aiutare a definire il confine tra ciò che è interno al sistema e ciò che è esterno.
+</Quiz>
+
+<Quiz id="quiz-completa-uc-caso">
+Nel diagramma dei casi d'uso, il nome di un caso d'uso si esprime tipicamente con un [[verbo]] all'infinito che descrive una funzionalità offerta dal sistema.
+</Quiz>
+
+<Quiz id="quiz-uc-extend-freccia">
+Nel diagramma dei casi d'uso, come si orienta la relazione `<<extend>>`?
+
+- [ ] Dal caso d'uso base verso quello estendente, come una chiamata obbligatoria.
+- [x] Dal caso d'uso estendente verso il caso d'uso esteso, perché l'estensione si attiva solo al verificarsi di determinate condizioni.
+    > Esatto: la freccia tratteggiata parte dal caso d'uso che aggiunge il comportamento condizionale e punta verso quello esteso.
+- [ ] Non ha direzione: si rappresenta sempre con una linea continua senza frecce.
+</Quiz>
+
+<Quiz id="quiz-uc-generalizzazione">
+A cosa serve la **generalizzazione** tra attori o tra casi d'uso?
+
+- [ ] A indicare che due attori non possono mai usare lo stesso sistema.
+- [x] A modellare specializzazioni che ereditano comportamenti o permessi da un elemento più generale e possono aggiungerne di propri.
+    > Esatto: evita di ripetere associazioni o casi d'uso comuni quando esistono ruoli o varianti specializzate.
+- [ ] A sostituire il confine del sistema nei diagrammi grandi.
+</Quiz>
+
+<Quiz id="quiz-uc-confine">
+Cosa delimita il **confine del sistema** in un diagramma dei casi d'uso?
+
+- [ ] La separazione tra codice frontend e codice backend.
+- [x] Il perimetro tra le funzionalità interne al sistema modellato e gli attori (utenti o sistemi esterni) che interagiscono con esso.
+    > Esatto: i casi d'uso stanno dentro il confine del sistema, mentre gli attori si collocano all'esterno.
+- [ ] L'ordine cronologico dei messaggi scambiati tra gli oggetti.
+</Quiz>
+
+<Quiz id="quiz-completa-uc-scenario">
+Oltre al diagramma, un caso d'uso viene spesso affiancato da uno [[scenario]] che descrive il flusso principale e i flussi alternativi o di eccezione.
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

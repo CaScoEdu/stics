@@ -1,0 +1,202 @@
+---
+title: "Mainframes, Operating Systems, and Time-Sharing"
+description: "From batch systems and mainframes to multiprogramming, time-sharing, and the first operating system abstractions."
+sidebar:
+  order: 7
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import ibm60Image from "@/assets/wiki/ibm360.jpg";
+
+<HistoryTimeline currentStep="L7" lang="en" />
+
+From batch systems and mainframes to multiprogramming, time-sharing, and the first operating system abstractions.
+
+<Card>
+As computers become powerful and expensive, leaving the CPU idle during slow I/O operations or serving only one user at a time is a huge waste. Mainframes, multiprogramming, and time-sharing give rise to the modern operating system, and the CPU begins to be shared among multiple programs and users.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Understand why single-program operation and slow I/O limited the use of early stored-program computers.
+- Distinguish batch systems, multiprogramming, and time-sharing.
+- Identify the operating system's fundamental tasks (scheduling, memory protection, I/O management, and multiuser interaction).
+</ExpectedResults>
+
+<Prerequisites>
+- Understand the Von Neumann model, the Fetch–Decode–Execute cycle, and the limitations of strict single-program operation (Stage 6).
+- Know the basics of how memory, the CPU, and input/output devices work.
+</Prerequisites>
+
+## Context and the problem to solve
+
+In the era of Von Neumann and EDVAC, programs resided in memory, but processing used **strict single-program operation**: only one program at a time occupied the machine, often requiring manual loading from cards or tapes and waiting for operators.
+
+In addition, I/O peripherals (card readers, magnetic tapes, printers, and terminals) were vastly slower than the CPU. When a program waited for an I/O operation, the processor stood idle. Meanwhile, the high cost of hardware made it important to use it as fully as possible and to allow multiple users to access it.
+
+<AsideNote title="The problem to solve">
+There needs to be a way to **avoid wasting CPU cycles** while waiting for I/O and between jobs, allowing multiple programs to coexist in memory and multiple users to share centralized resources in an orderly and secure way.
+</AsideNote>
+
+## From batch systems to mainframes
+
+From the mid-1950s to the early 1960s, **batch systems** and large centralized **mainframes** emerged to reduce idle time caused by human intervention and slow peripherals.
+
+| Aspect | Manual / single-program operation | Batch systems and mainframes |
+| :--- | :--- | :--- |
+| **Starting jobs** | Manual loading and startup for each program | Batches of *jobs* grouped and managed sequentially by a resident monitor |
+| **I/O management** | Frequent, direct waits for slow peripherals | Buffering, I/O channels, and *spooling* to decouple operations |
+| **Machine use** | Often isolated and minimally automated | Centralized on large, highly reliable machines (e.g., IBM System/360) |
+
+* **Batch processing and resident monitors:** Programs (*jobs*) are collected into batches and run sequentially under the control of a small program resident in memory, which automates the transition from one job to the next.
+* **Spooling and I/O channels:** Input and output are managed more asynchronously (for example, through tape/disk reads and writes and dedicated controllers), reducing the periods when the CPU waits idle for slow peripherals.
+* **Mainframes and IBM System/360 (1964):** The emergence of compatible hardware families strengthens the mainframe's role as a corporate and institutional computing center, and encourages more structured operating systems that are portable across a hardware family.
+
+## Multiprogramming and Time-Sharing
+
+*Batch* processing reduces pauses between *jobs*, but if a single program stops to wait for I/O, the CPU may still sit idle. In the 1960s, two decisive advances emerged: **multiprogramming** and **time-sharing**.
+
+* **Multiprogramming:** Multiple programs are loaded into main memory at the same time. When the active program waits for an I/O operation, the operating system switches the CPU to another ready program, increasing processor utilization.
+* **Time-sharing:** The CPU is divided into short time intervals (*time slices* or *quanta*) assigned in turn to active processes. Even with a single processor, dozens of users connected through remote terminals can interact conversationally with the system, creating the impression that each has a dedicated machine.
+* **From batch processing to interactive terminals:** With *time-sharing*, programmers no longer have to wait hours or days for a printed batch to return. They can enter, run, and correct commands directly from their terminals.
+
+<Mermaid chart={`
+flowchart LR
+  T1["User terminal 1"] --> OS["Mainframe & Operating System\n(Scheduling, Memory, I/O)"]
+  T2["User terminal 2"] --> OS
+  T3["User terminal N"] --> OS
+  OS --> MEM["Main memory\n(multiple jobs / processes)"]
+  OS --> IO["I/O channels, disks & printers"]
+`} />
+
+### "Dumb" terminals and centralized architecture
+
+In this centralized model, many workstations consist of **"dumb" terminals** (such as teleprinters or video terminals without significant local CPU or memory): they do not run programs independently, but simply **send the characters typed by the user** to the mainframe over a communication line and **display the responses** sent back by the central system. All processing, memory, and files reside on the mainframe, while the terminal acts as a remote interactive window.
+
+<AsideNote title="Why they matter to the history of networks">
+  Connecting remote terminals to a central computer requires transmission lines, communication interfaces, and rules for exchanging characters: this provides a practical impetus for **long-distance communication**, while remaining tied to a **hub-and-spoke** architecture (unlike the distributed networks of autonomous computers covered later).
+</AsideNote>
+
+## How system control works and is represented
+
+With multiple programs in memory and multiple users connected, the **operating system** becomes the component that mediates between application software and physical resources:
+
+* **Processes and states:** A running program is modeled as a *process*, with states such as *ready*, *running*, and *waiting/blocked* (waiting for I/O or an event).
+* **Scheduling:** Decides which ready process gets the CPU and for how long (for example, by using *time slices* in *time-sharing*).
+* **Protection and memory:** Separates the address spaces of different programs and the kernel, preventing an error in one process from compromising others or the system.
+* **I/O and shared resource management:** Coordinates access to disks, terminals, and shared devices in an orderly way.
+
+<AsideTip title="Connection to operating system concepts">
+- When multiple processes share the CPU and resources, the scheduling policy determines **responsiveness** (in *time-sharing*) and **throughput** (in *batch* processing).
+- If a scheduler continually favors certain processes over others without corrective measures, **starvation** (indefinite waiting) can occur. Sharing resources also requires attention to synchronization and deadlocks.
+</AsideTip>
+
+## Turning points, pioneers, and key machines/models
+
+* **Batch systems and resident monitors (1950s–1960s):** Automate the transition between successive jobs and reduce operator idle time.
+
+<WikiCard
+  title="IBM System/360 (1964)"
+  lang="en"
+  imageSrc={ibm60Image}
+  imageAlt="Mainframe IBM System/360"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:IBM_System_360_model_30_profile.agr.jpg">ArnoldReinhold</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons'
+    biographyUrl="https://en.wikipedia.org/wiki/IBM_System/360"
+    biographyLabel="Learn more on Wikipedia"
+>
+    A mainframe family introduced in 1964 that brought scientific and business computing together under a common architecture, marking a key milestone for operating systems and software compatibility.
+</WikiCard>
+
+  * **Toward Unix and portable operating systems:** Experience with complex multiuser systems such as *Multics* inspired the creation of **Unix** and the **C** language in the late 1960s, bringing portability, modularity, and adoption in academia and industry.
+
+  ## Interactive simulator: Batch vs. Time-Sharing (preview)
+
+  <AsideTip title="How we'll use the simulator">
+  - We'll compare sequential/batch execution with multiprogrammed and <strong>time-sharing</strong> execution using a set of <em>jobs</em> with CPU computation phases and I/O waits.
+  - You can vary the <strong>time quantum (time slice)</strong> and observe process switching, waiting times, and interactive responsiveness.
+</AsideTip>
+
+  <SimulatorFrame src="/simulatore-batch-timesharing.html" lang="en" title="Batch vs. Time-Sharing Simulator" />
+  ## The limitation overcome and the next step
+
+  Mainframes, multiprogramming, and *time-sharing* move beyond the isolated, rigid use of one program at a time, making the CPU more productive and allowing multiple users to work interactively.
+
+  <AsideNote title="The next step">
+  New challenges remain: mainframe operating systems were often tied to specific hardware and written in assembly language, while growing programs require more portable and modular development tools—the foundations from which <strong>Unix</strong>, the <strong>C</strong> language, and the evolution of programming languages and networks will emerge.
+</AsideNote>
+
+  ## Summary
+
+<KeyConcepts>
+  - Batch systems reduce idle time by automating the sequential execution of batches of programs.
+  - Multiprogramming keeps multiple programs in memory so the CPU can work while one waits for I/O.
+  - Time-sharing divides CPU time into short quanta to enable interactive use from multiple terminals.
+  - The operating system coordinates scheduling, memory, I/O, and protection in shared environments.
+</KeyConcepts>
+
+  ## Knowledge Check
+
+<QuizIntro
+  resetLabel="Reset all answers"
+  textLabel="Quiz answers on this page are saved in your browser's local storage and remain saved between visits."
+/>
+
+<Quiz id="quiz-multiprogrammazione">
+  What is the main advantage of **multiprogramming** over simple single-program operation?
+
+  - [ ] Eliminate main memory entirely.
+  - [x] Keep multiple programs in memory so the CPU can run another ready program while the active one waits for an I/O operation.
+    > Correct: instead of sitting idle during I/O, the CPU switches to another ready process.
+  - [ ] Make all input/output devices unnecessary.
+</Quiz>
+
+<Quiz id="quiz-time-sharing">
+  What characterizes **time-sharing**?
+
+  - [ ] Running a single program per day without interruption.
+  - [x] Dividing CPU time into short intervals (*time slices*) so multiple users can interact with the system.
+    > Correct: rapid switching between time slices makes multiuser interaction through terminals possible.
+  - [ ] Replacing the CPU with a printer.
+</Quiz>
+
+<Quiz id="quiz-ruolo-os">
+  Which task is **not** a responsibility of an operating system in a multiuser, multiprogrammed system?
+
+  - [ ] Schedule the CPU among ready processes.
+  - [ ] Protect the memory areas assigned to different programs.
+  - [x] Override the laws of physics governing electronic circuits.
+    > Correct: the operating system coordinates software and hardware resources, but must always work within the physical constraints of the hardware.
+</Quiz>
+
+<Quiz id="quiz-completa-timesharing">
+  Sharing CPU time in short intervals to allow multiple users to interact is called [[time-sharing]].
+</Quiz>
+
+<Quiz id="quiz-terminali-dumb">
+  In a centralized system with **"dumb" terminals** (such as teleprinters or non-autonomous video terminals), what is the terminal's primary role?
+
+  - [ ] Run programs locally and independently manage the mainframe's main memory.
+  - [x] Send the characters typed by the user to the central system and display the responses, leaving processing to the mainframe.
+    > Correct: *Dumb* terminals act as remote input/output stations with no independent processing capability, while computation, memory, and management remain on the central system.
+  - [ ] Completely replace the operating system in managing CPU scheduling.
+</Quiz>
+
+<QuizResults
+  titleLabel="Your score"
+  progressLabel="Quiz progress"
+  answeredLabel="questions answered"
+  correctLabel="correct answers"
+  resetLabel="Reset all answers"
+/>

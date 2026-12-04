@@ -1,0 +1,181 @@
+---
+title: "Personal Computer, World Wide Web, Mobile e Cloud"
+description: "Dalla rivoluzione del PC e delle GUI (1977–1984) al World Wide Web (1989–1991), fino a mobile, cloud computing e intelligenza artificiale."
+sidebar:
+  order: 11
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import ibmPcImage from "@/assets/wiki/ibm-pc.png";
+import wwwImage from "@/assets/wiki/www.png";
+import cloudImage from "@/assets/wiki/cloud-computing.svg";
+
+<HistoryTimeline currentStep="L11" lang="it" />
+
+Personal Computer, World Wide Web, Mobile e Cloud (Anni '70–Oggi).
+
+<Card>
+Portare l'informatica sulla scrivania — e poi in tasca — di ogni persona, rendendo l'accesso all'informazione immediato e globale, ha trasformato il computer da risorsa specialistica a strumento quotidiano di lavoro, studio e comunicazione.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere come la diffusione del Personal Computer e delle interfacce grafiche (GUI) abbia reso l'informatica accessibile a un pubblico ampio.
+- Cogliere il ruolo del World Wide Web (HTTP, HTML, URL) nel trasformare Internet in uno spazio ipertestuale navigabile via browser.
+- Riconoscere i tratti principali dell'era contemporanea tra mobile, cloud computing e intelligenza artificiale.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il funzionamento di hardware, sistemi operativi e programmazione (Tappe 6–9).
+- Conoscere le basi delle reti di calcolatori e del protocollo TCP/IP (Tappa 10).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Dopo aver costruito la rete con TCP/IP, restava aperta una sfida decisiva: **portare l'informatica sulla scrivania (e poi in tasca) di ogni persona e rendere l'accesso all'informazione immediato e globale**. Per decenni i calcolatori erano stati grandi, costosi o accessibili soprattutto tramite comandi testuali e ambienti specialistici.
+
+<AsideNote title="Il problema da risolvere">
+Serve **portare l'informatica sulla scrivania (e poi in tasca) di ogni persona** e **rendere l'accesso all'informazione immediato e globale**, superando le barriere di costo, complessità d'uso e distanza.
+</AsideNote>
+
+## PC e GUI, World Wide Web e nuova era digitale
+
+Dalla fine degli anni Settanta a oggi, tre grandi ondate hanno ridisegnato il rapporto tra persone, software e dati: l'arrivo dei personal computer con interfacce grafiche, la nascita del World Wide Web e la convergenza tra dispositivi mobili, cloud e intelligenza artificiale.
+
+| Periodo | Fase storica | Trasformazione principale |
+| :--- | :--- | :--- |
+| **1977–1984** | **Personal Computer e GUI** | Calcolo individuale su scrivania e interfacce grafiche (mouse, finestre, icone) al posto della sola riga di comando |
+| **1989–1991** | **World Wide Web** | Ipertesto globale su Internet tramite **HTTP**, **HTML** e **URL** navigabile via browser |
+| **2007–Oggi** | **Mobile, Cloud e IA** | Smartphone sempre connessi, calcolo su data center remoti (cloud) e modelli di intelligenza artificiale generativa |
+
+* **1977–1984 — La rivoluzione del Personal Computer e delle GUI:** con macchine come **Apple II** e **IBM PC** l'informatica entra in case, uffici e scuole, mentre il lavoro pionieristico sullo **Xerox Alto** e la diffusione dell'**Apple Macintosh** (1984) popolarizzano l'interazione tramite **mouse, finestre e icone (GUI)** al posto della sola riga di comando.
+* **1989–1991 — World Wide Web:** al **CERN**, **Tim Berners-Lee** inventa il **World Wide Web** definendo **HTTP**, **HTML** e **URL**, trasformando Internet in uno spazio ipertestuale collegato e navigabile tramite browser.
+* **2007–Oggi — Mobile, Cloud Computing e Intelligenza Artificiale:** la diffusione degli **smartphone** porta la rete in tasca in ogni momento, il **cloud computing** sposta risorse di calcolo e archiviazione su infrastrutture remote scalabili e l'**intelligenza artificiale** (inclusi i modelli generativi) introduce nuove modalità di elaborazione e interazione con il software.
+
+<Mermaid chart={`
+flowchart TD
+  W1["1977–1984 — PC e GUI\nApple II, IBM PC, Xerox Alto, Macintosh"] --> W2["1989–1991 — World Wide Web\nTim Berners-Lee (CERN): HTTP, HTML, URL"]
+  W2 --> W3["2007–Oggi — Mobile, Cloud e IA\nSmartphone, data center remoti, IA generativa"]
+`} />
+
+## Dalla scrivania al cloud e all'IA
+
+Oggi un'applicazione web o un servizio digitale nasce spesso dall'unione di tutto ciò che abbiamo attraversato: un browser o un'app mobile su un dispositivo personale, protocolli di rete su TCP/IP e HTTP, server e servizi nel cloud e, sempre più spesso, funzionalità basate sull'intelligenza artificiale.
+
+* **Accessibilità e responsabilità:** rendere potenti strumenti accessibili a tutti significa anche progettare software chiaro, sicuro, rispettoso dei dati e comprensibile nei suoi meccanismi fondamentali.
+* **Continuità con le basi:** anche dietro l'interfaccia più moderna o un modello di IA ci sono sempre algoritmi, strutture dati, CPU, memoria, sistemi operativi e reti.
+
+<AsideTip title="Collegamento con il percorso pratico">
+- Quando progetti o ispezioni una pagina web o un'applicazione moderna, stai lavorando sull'eredità diretta di **GUI, HTML/HTTP/URL** e **architetture in rete**.
+- Tornare ai concetti di base (algoritmi, dati, reti, sistemi operativi) ti aiuta a capire cosa accade davvero "sotto il cofano" anche quando usi strumenti cloud o di IA.
+</AsideTip>
+
+## Svolte, protagonisti e modelli chiave
+
+<WikiCard
+  title="Storia del personal computer e GUI"
+  imageSrc={ibmPcImage}
+  imageAlt="IBM PC"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:IBM_PC-IMG_7271_(transparent).png">Rama &amp; Musée Bolo</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en">CC BY-SA 2.0 FR</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Personal_computer"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Passaggio verso l'elaborazione personale (con tappe come Apple II e IBM PC) e diffusione delle interfacce grafiche a finestre, icone e puntatore (da Xerox Alto al Macintosh).
+</WikiCard>
+
+<WikiCard
+  title="World Wide Web"
+  imageSrc={wwwImage}
+  imageAlt="World Wide Web"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:WorldWideWeb.png">Ck_mpk (discussione · contributi)</a>, Public domain, da Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/World_Wide_Web"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Sistema ipertestuale su Internet ideato da Tim Berners-Lee al CERN attorno a URL, HTTP e HTML, reso accessibile tramite browser.
+</WikiCard>
+
+<WikiCard
+  title="Cloud computing"
+  imageSrc={cloudImage}
+  imageAlt="Cloud computing"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Cloud_computing.svg">Sam Johnston</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Cloud_computing"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Modello di erogazione on-demand di risorse di calcolo, archiviazione e servizi tramite rete su infrastrutture remote, centrale nell'evoluzione digitale contemporanea.
+</WikiCard>
+
+## Il limite superato e uno sguardo finale
+
+Dalla registrazione delle prime informazioni fino a personal computer, Web, mobile, cloud e IA, l'evoluzione dell'informatica ha ridotto le distanze tra macchine e persone e ha moltiplicato la capacità di elaborare e condividere conoscenza.
+
+<AsideNote title="Chiusura del percorso">
+Ogni nuova tecnologia costruisce su quelle precedenti: comprendere questa evoluzione ti dà una mappa solida per orientarti tra linguaggi, sistemi, reti e strumenti digitali presenti e futuri.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- Tra il 1977 e il 1984 i personal computer e le GUI (Apple II, IBM PC, Xerox Alto, Macintosh) hanno reso l'informatica accessibile e visuale.
+- Tra il 1989 e il 1991 Tim Berners-Lee al CERN ha introdotto il World Wide Web con HTTP, HTML e URL.
+- Dal 2007 a oggi mobile, cloud computing e intelligenza artificiale hanno ridefinito mobilità, infrastrutture remote e interazione con i sistemi.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-pc-gui">
+Quale cambiamento introdussero le interfacce grafiche (**GUI**) nella diffusione dei personal computer?
+
+- [ ] L'uso di mouse, finestre e icone per rendere l'interazione più intuitiva rispetto alla sola riga di comando.
+    > Esatto: le GUI hanno reso l'uso del computer più immediato e accessibile anche a chi non aveva familiarità con i comandi testuali.
+- [ ] La rimozione dello schermo in favore delle sole schede perforate.
+- [ ] L'eliminazione del sistema operativo da ogni macchina.
+</Quiz>
+
+<Quiz id="quiz-web-berners-lee">
+Quali tre pilastri ha introdotto **Tim Berners-Lee** al CERN per il **World Wide Web**?
+
+- [ ] HTML, HTTP e URL.
+    > Esatto: URL identifica le risorse, HTTP regola il trasporto delle richieste/risposte e HTML struttura i documenti ipertestuali.
+- [ ] BIOS, SATA e USB.
+- [ ] COBOL, FORTRAN e PASCAL.
+</Quiz>
+
+<Quiz id="quiz-mobile-cloud-ia">
+Quale combinazione caratterizza l'evoluzione digitale dalla fine degli anni Duemila (a partire dal 2007) a oggi?
+
+- [ ] L'uso esclusivo di mainframe a valvole termoioniche senza rete.
+- [x] La diffusione di smartphone/mobile, il cloud computing su infrastrutture remote e l'intelligenza artificiale.
+    > Esatto: dispositivi mobili sempre connessi, cloud e intelligenza artificiale sono tra i tratti distintivi della fase contemporanea.
+- [ ] La scomparsa delle reti di calcolatori a favore dei soli supporti cartacei.
+</Quiz>
+
+<Quiz id="quiz-completa-cloud">
+Il modello che mette a disposizione risorse di calcolo e archiviazione su infrastrutture remote tramite rete si chiama [[cloud computing]].
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

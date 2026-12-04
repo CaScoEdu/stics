@@ -1,0 +1,185 @@
+---
+title: "The Evolution of Programming Languages and Paradigms"
+description: "From third-generation languages (Fortran, COBOL) to structured programming, object-oriented programming (OOP), and modeling with UML."
+sidebar:
+  order: 9
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import fortranImage from "@/assets/wiki/fortran.jpg";
+import programmazioneStrutturataImage from "@/assets/wiki/programmazione-strutturata.gif";
+
+<HistoryTimeline currentStep="L9" lang="en" />
+
+From third-generation languages (Fortran, COBOL) to structured programming, object-oriented programming (OOP), and modeling with UML.
+
+<Card>
+Writing large programs directly in machine code or assembly quickly becomes slow, fragile, and difficult to read. The evolution of programming languages and paradigms—from the first third-generation languages to structured and object-oriented programming and UML—grew out of the need to raise the level of abstraction and manage software complexity.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Understand why high-level languages (3GLs) marked a turning point from machine code and assembly.
+- Distinguish the main programming paradigms: imperative/structured and object-oriented (OOP).
+- Understand the role of modeling (such as UML) in designing complex software systems before or alongside implementation.
+</ExpectedResults>
+
+<Prerequisites>
+- Understand the stored-program concept and how the CPU and memory work (Step 6).
+- Know the difference between machine/assembly instructions and compiled, portable languages such as C (Step 8).
+</Prerequisites>
+
+## Context and the problem to solve
+
+In the early days of electronic computing, programs were written in binary or assembly, with direct references to memory addresses, registers, and jumps. As applications grew—from scientific computing and business administration to complex software systems—this low-level approach made code difficult to write, verify, and maintain.
+
+Moreover, long programs full of unconditional jumps (`GOTO`) tended to become unpredictable tangles (so-called *spaghetti code*), while larger software systems needed clearer ways to connect data and behavior and represent system architecture.
+
+<AsideNote title="The problem to solve">
+We need **languages closer to the problem domain and human reasoning**, **clear control structures** that avoid uncontrolled jumps, and **tools for organizing and modeling** complex systems in a maintainable way.
+</AsideNote>
+
+## From third-generation languages (3GLs) to structured programming
+
+Between the 1950s and 1970s, programming languages took two decisive steps: moving closer to mathematical formulas and the language of the problem (3GLs), and bringing discipline to control flow (structured programming).
+
+| Aspetto | Linguaggi di 3ª generazione (es. Fortran, COBOL) | Programmazione strutturata |
+| :--- | :--- | :--- |
+| **Main goal** | Reduce the gap from the machine with more readable syntax and compilers | Discipline control flow and avoid chaotic code (`GOTO`) |
+| **Typical structures** | Expressions, loops, arrays/records, subroutines/procedures | **Sequence**, **selection** (`if/else`), and **iteration** (`while/for`) |
+| **Historical examples** | **Fortran** (scientific computing), **COBOL** (business/data processing) | **Böhm–Jacopini theorem**, **Pascal**, **C** |
+
+* **Third-generation languages (3GLs—1950s):** **Fortran** (developed by a team led by John Backus) made it possible to write mathematical formulas and scientific calculations much more quickly and efficiently than in assembly, leaving translation to machine code to a compiler. Alongside it, **COBOL** focused on readability for business and administrative applications, while **LISP** explored symbolic computation and artificial intelligence.
+* **Structured programming (late 1960s–1970s):** the **Böhm–Jacopini theorem** (1966) and **Edsger Dijkstra's** famous contribution, *Go To Statement Considered Harmful* (1968), showed that any program can be written by combining **sequence**, **selection**, and **iteration**, making its execution flow much easier to read and verify. Languages such as **Pascal** and **C** strengthened this modular, structured approach.
+
+<Mermaid chart={`
+flowchart TD
+  M["Machine code / Assembly\n(low-level, close to the hardware)"] --> GL3["3GLs (1950s)\nFortran, COBOL, LISP"]
+  GL3 --> STR["Structured programming\nSequence, Selection, Iteration"]
+  STR --> OOP["Object-oriented programming (OOP)\nClasses, Objects, Encapsulation, Inheritance"]
+  OOP --> UML["Modeling (UML)\nDiagrams for design and communication"]
+`} />
+
+## Object-oriented programming (OOP) and modeling with UML
+
+As software systems grow further, organizing only the flow of instructions is no longer enough: it becomes crucial to model **entities, state, and responsibilities** in the application domain and clearly communicate the system's structure.
+
+* **Object-oriented programming (OOP):** originating in ideas from **Simula** and **Smalltalk** and later widely adopted in languages such as **C++** and **Java**, OOP groups **data (attributes)** and **behavior (methods)** into **objects** instantiated from **classes**, introducing key concepts such as **encapsulation**, **inheritance**, and **polymorphism**.
+* **Modeling with UML (1990s):** **UML** (*Unified Modeling Language*) provides a standard graphical notation for describing a system before or during coding—for example, with **use case diagrams**, **class diagrams**, and **sequence diagrams**—helping designers, developers, and students reason about requirements, relationships, and responsibilities.
+
+<AsideTip title="Connection to the hands-on learning path">
+- **Structured programming** is the foundation for writing clean, readable, and easy-to-trace algorithms.
+- **OOP** and **UML** help you move from describing a real-world problem (users, entities, relationships, use cases) to an organized, reusable software structure.
+</AsideTip>
+
+## Turning points, key figures, and models
+
+<WikiCard
+  title="Fortran (1957)"
+  imageSrc={fortranImage}
+  imageAlt="Fortran"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:FORTRAN_IV_using_WATFIV_source_listing_excerpt_for_CS_311_at_Cornell_University_1973.jpg">Jonathan Schilling</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  lang="en"
+  biographyUrl="https://en.wikipedia.org/wiki/Fortran"
+  biographyLabel="Learn more on Wikipedia"
+>
+  One of the first high-level programming languages (3GLs), created for scientific and numerical computing. It showed that a compiler could generate efficient machine code, freeing programmers from manual low-level coding.
+</WikiCard>
+
+<WikiCard
+  title="Structured programming"
+  imageSrc={programmazioneStrutturataImage}
+  imageAlt="Structured programming"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Progr_strutt_iterazioni.gif">Moongateclimber
+
+Later version(s) were uploaded by Bruce965</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  lang="en"
+  biographyUrl="https://en.wikipedia.org/wiki/Structured_programming"
+  biographyLabel="Learn more on Wikipedia"
+>
+  A paradigm that organizes program control through clear blocks of <strong>sequence</strong>, <strong>selection</strong>, and <strong>iteration</strong>, as well as decomposition into subroutines. It reduces indiscriminate use of jumps (`GOTO`) and improves readability and maintainability.
+</WikiCard>
+
+<WikiCard
+  title="Object-oriented programming and UML"
+  lang="en"
+  biographyUrl="https://en.wikipedia.org/wiki/Object-oriented_programming"
+  biographyLabel="Learn more on Wikipedia"
+>
+  An approach that structures software around <strong>objects</strong> that combine data and operations, supported in design by standard modeling languages such as <strong>UML</strong> to represent classes, relationships, and behavior.
+</WikiCard>
+
+## The limitation overcome and the next step
+
+The evolution from 3GLs to structured programming, OOP, and UML overcomes the opacity of low-level code and provides more robust tools for designing and maintaining complex software.
+
+<AsideNote title="The next step">
+As programs become richer and more structured, another fundamental need also grows: **enabling different computers to communicate** over local and wide-area networks. This leads us to **ARPANET, network models, and TCP/IP**.
+</AsideNote>
+
+## Summary
+
+<KeyConcepts>
+- Third-generation languages (such as Fortran and COBOL) raised the level of abstraction above machine code and assembly.
+- Structured programming disciplined control flow through sequence, selection, and iteration.
+- Object-oriented programming (OOP) organizes software around classes and objects that combine state and behavior.
+- UML provides a standard notation for designing and communicating a system's structure and behavior.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and remain there between visits."
+/>
+
+<Quiz id="quiz-3gl-fortran">
+What was the main advantage introduced by early third-generation languages such as **Fortran**?
+
+- [ ] Eliminate the need for a compiler or translator to machine language.
+- [x] Allow formulas and logic to be written in a more readable form closer to the problem, then translated by a compiler.
+    > Correct: 3GLs reduced the gap from the machine, making development faster and less prone to low-level errors.
+- [ ] Make computers work without memory.
+</Quiz>
+
+<Quiz id="quiz-strutturata-blocchi">
+What are the three fundamental constructs of **structured programming**?
+
+- [ ] Sequence, selection, and iteration.
+- [x] Sequence, selection, and iteration.
+    > Correct: combining sequence, selection (decisions), and iteration (loops) structures control clearly and avoids chaotic jumps.
+- [ ] Compilation, linking, and disk formatting.
+</Quiz>
+
+<Quiz id="quiz-oop-uml">
+What is the primary purpose of modeling with **UML** alongside object-oriented programming?
+
+- [ ] To replace the CPU with an optical device.
+- [x] To clearly represent and communicate the system's structure, relationships, and behavior before or during implementation.
+    > Correct: UML diagrams help people who develop and analyze software design and communicate the system clearly.
+- [ ] To prevent the use of classes and methods.
+</Quiz>
+
+<Quiz id="quiz-completa-oop">
+In object-oriented programming, a model or "blueprint" from which objects are created is called a [[class]].
+</Quiz>
+
+<QuizResults
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+/>

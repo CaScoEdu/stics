@@ -1,6 +1,17 @@
 ---
 interface Props {
-  currentStep?: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9" | "L10";
+  currentStep?:
+    | "L1"
+    | "L2"
+    | "L3"
+    | "L4"
+    | "L5"
+    | "L6"
+    | "L7"
+    | "L8"
+    | "L9"
+    | "L10"
+    | "L11";
   lang?: "it" | "en";
   open?: boolean;
 }
@@ -101,10 +112,20 @@ const ROADMAP: Record<"it" | "en", LessonGroup[]> = {
     },
     {
       id: "L10",
-      title: "10. World Wide Web, Mobile, Cloud e IA",
+      title: "10. Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP",
       milestones: [
-        { id: "M10A", text: "1989–1991 — World Wide Web: HTTP, HTML e URL (Tim Berners-Lee)" },
-        { id: "M10B", text: "2007–Oggi — Smartphone sempre connessi, Cloud Computing e IA generativa" },
+        { id: "M10A", text: "1969 — ARPANET e commutazione di pacchetto (Kleinrock, Baran, Davies)" },
+        { id: "M10B", text: "1973–1983 — Ethernet (LAN) e stack TCP/IP (Cerf e Kahn)" },
+        { id: "M10C", text: "1984 — Modello ISO/OSI a 7 livelli per le comunicazioni di rete" },
+      ],
+    },
+    {
+      id: "L11",
+      title: "11. Personal Computer, World Wide Web, Mobile e Cloud",
+      milestones: [
+        { id: "M11A", text: "1977–1984 — PC e GUI: Apple II, IBM PC, Xerox Alto e Macintosh" },
+        { id: "M11B", text: "1989–1991 — World Wide Web: HTTP, HTML e URL (Tim Berners-Lee al CERN)" },
+        { id: "M11C", text: "2007–Oggi — Smartphone, Cloud Computing e Intelligenza Artificiale" },
       ],
     },
   ],
@@ -190,10 +211,20 @@ const ROADMAP: Record<"it" | "en", LessonGroup[]> = {
     },
     {
       id: "L10",
-      title: "10. World Wide Web, Mobile, Cloud & AI",
+      title: "10. From LANs to the Internet: ARPANET, ISO/OSI & TCP/IP",
       milestones: [
-        { id: "M10A", text: "1989–1991 — World Wide Web: HTTP, HTML, and URLs (Tim Berners-Lee)" },
-        { id: "M10B", text: "2007–Today — Always-connected smartphones, Cloud Computing, and generative AI" },
+        { id: "M10A", text: "1969 — ARPANET & packet switching (Kleinrock, Baran, Davies)" },
+        { id: "M10B", text: "1973–1983 — Ethernet (LAN) & TCP/IP stack (Cerf and Kahn)" },
+        { id: "M10C", text: "1984 — 7-layer ISO/OSI reference model for network communications" },
+      ],
+    },
+    {
+      id: "L11",
+      title: "11. Personal Computers, World Wide Web, Mobile & Cloud",
+      milestones: [
+        { id: "M11A", text: "1977–1984 — PCs & GUIs: Apple II, IBM PC, Xerox Alto & Macintosh" },
+        { id: "M11B", text: "1989–1991 — World Wide Web: HTTP, HTML & URLs (Tim Berners-Lee at CERN)" },
+        { id: "M11C", text: "2007–Today — Smartphones, Cloud Computing & Artificial Intelligence" },
       ],
     },
   ],
@@ -288,5 +319,6 @@ const mermaidChart = lines.join("\n");
     background: transparent;
     border: none;
     margin: 0;
+    transform: translateY(-4px);
   }
 </style>

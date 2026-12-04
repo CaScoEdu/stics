@@ -1,0 +1,183 @@
+---
+title: "The Turing Machine and Computability"
+description: "An abstract model of computation, its tape, head, and internal states: what 'computable' means and the theoretical limits of algorithms."
+sidebar:
+  order: 4
+---
+
+import { Image } from "astro:assets";
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import turingImg from "@/assets/wiki/turing.jpg";
+import turingMachineImg from "@/assets/wiki/turing-machine.png";
+
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L4" lang="en" />
+
+An abstract model of computation, its tape, head, and internal states: what "computable" means and the theoretical limits of algorithms.
+
+<Card>
+With Charles Babbage and Ada Lovelace, we saw the idea of a programmable machine. With Alan Turing, the focus shifts from hardware and gears to the mathematical model itself: what is a computation, and what can be computed mechanically?
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Understand the role of an abstract formal model for studying computation independently of any specific hardware.
+- Identify the fundamental elements of a Turing machine (tape, read/write head, internal state, and rule table).
+- Distinguish between what is algorithmically computable and the inherent limits of computation (such as the halting problem).
+</ExpectedResults>
+
+<Prerequisites>
+- Understand the concepts of a program, instructions, and control flow (Stage 3).
+- Have an intuitive understanding of an "algorithm" as a finite, precise sequence of steps.
+</Prerequisites>
+
+## The context and the problem to solve
+
+In the 1930s, mathematics was examining the foundations of formal reasoning itself and whether the truth or solvability of certain problems could be decided automatically (the so-called *Entscheidungsproblem*, or decision problem).
+
+<AsideNote title="The problem to solve">
+To answer rigorously, building a faster machine is not enough: we need a **precise mathematical definition** of an "effective procedure" or "mechanical computation," free from the ambiguities of everyday language and the physical limitations of any single device.
+</AsideNote>
+
+## How it works and represents information
+
+<WikiCard
+  title="Turing machine"
+  imageSrc={turingMachineImg}
+  imageAlt="Diagram of how a Turing machine works"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Maquina.png">Schadel (http://turing.izt.uam.mx)</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Macchina_di_Turing"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  An abstract mathematical model of computation introduced by Alan Turing in 1936. It operates on a tape divided into cells using a read/write head, a finite set of internal states, and a transition function that defines each elementary step.
+</WikiCard>
+
+A Turing machine is a minimal yet remarkably expressive theoretical model: it reduces computation to a few elementary operations on discrete symbols.
+
+* **Storage:** an ideal tape divided into cells (extendable as needed) that holds symbols from a finite alphabet.
+* **Encoding:** discrete symbols (for example, `0`, `1`, a blank symbol, or markers) written one cell at a time.
+* **Memory:** the tape's contents represent external memory/data, while the **internal state** (one of a finite number of states) summarizes the machine's current "situation."
+* **Computation:** at each step, based on the **current state** and the **symbol read** by the head, the machine follows a rule: it writes a symbol, moves the head left or right, and enters a new state.
+* **Control:** the transition table (or program) determines the step-by-step evolution, possibly ending in a halt state.
+
+
+<Mermaid chart={`
+flowchart TD
+  C[Current state + symbol read from cell] --> R[Transition rule: program]
+  R --> W[Write symbol to cell]
+  W --> M[Move head: Left / Right]
+  M --> S[Update internal state and take next step]
+`} />
+
+## Interactive Turing Machine Simulator
+
+<AsideTip title="Try it out">
+- Select a program from the drop-down menu (**Bit inversion**, **Binary increment +1**, or **Parity of 1s**).
+- Press **Step** several times to watch the highlighted row in the transition table: the machine reads the symbol under the head (`▼`), writes the new symbol, moves the head, and updates its internal state.
+- Try entering `1111` in the **Binary increment (+1)** program: observe how state `q1` handles the carry until it writes a new `1` on the left.
+</AsideTip>
+
+<SimulatorFrame src="/simulatore-turing.html" lang="en" title="Turing Machine Simulator" />
+
+
+<AsideNote>
+**Universal Turing machine:** a single Turing machine can simulate the behavior of any other Turing machine, provided its tape contains an encoded description of the machine to simulate and the relevant data. This is the theoretical foundation of the general-purpose programmable computer, which can run different software without changing its hardware.
+</AsideNote>
+
+## Key developments, contributors, and machines/models
+
+* **Alan Turing and the 1936 model:** formalized computation using an abstract device with a tape, a head, and a finite set of states, providing a shared mathematical foundation for computability theory (alongside other equivalent models, such as Church's lambda calculus).
+* **Church–Turing thesis:** the fundamental hypothesis that any function or procedure intuitively "computable by an algorithm" can be computed by a Turing machine.
+* **Limits of computability (the halting problem):** Turing showed that there are well-defined problems for which no single general algorithm can always give the correct answer in finite time—for example, determining in general whether an arbitrary program will halt or run forever on a given input.
+
+<WikiCard
+  title="Alan Turing"
+  imageSrc={turingImg}
+  imageAlt="Portrait of Alan Turing"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951)_(crop).jpg">Elliott &amp; Fry</a>, Public domain, da Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Alan_Turing"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  British mathematician and logician. In 1936, he introduced the **Turing machine** to formalize the concepts of algorithm and computability. During the Second World War, he also made a decisive contribution to codebreaking at Bletchley Park.
+</WikiCard>
+
+
+
+## What this made possible and what comes next
+
+Turing's model resolves the uncertainty around what it means to "compute mechanically" and shows that a single programmable architecture (the Universal Turing machine) can implement infinitely many different programs.
+
+<AsideNote title="The next step">
+However, **two major questions** remain:
+- on one hand, the **theoretical limits** (not everything that can be stated is computable in general);
+- on the other, the transition from an abstract model to **real electronic machines** that are fast, reliable, and equipped with practical memory and architectures (such as electronic computers and the Von Neumann model).
+</AsideNote>
+
+## Summary
+
+<KeyConcepts>
+- A Turing machine is an abstract formal model based on a tape, a head, internal states, and transition rules.
+- The Universal Turing machine shows that a single machine can interpret programs encoded as data.
+- There are inherent limits to algorithmic computability, such as the halting problem.
+- This theoretical model paved the way for practical electronic computers and modern hardware architectures.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to this page's quizzes are saved in your browser's local storage and will remain there between visits."
+/>
+
+<Quiz id="quiz-turing-elements">
+Which elements characterize a **Turing machine** in its theoretical model?
+
+- [ ] A dedicated graphics card, an SSD, and a Wi-Fi connection.
+- [x] A tape divided into cells, a read/write head, a finite set of states, and transition rules.
+  > Correct: these are the essential elements that define the model's state and computational step.
+- [ ] A JavaScript compiler and a web browser.
+</Quiz>
+
+<Quiz id="quiz-universal-machine">
+What does the idea of a **Universal Turing machine** represent?
+
+- [ ] A machine capable of solving every mathematical problem, including uncomputable ones.
+- [x] A machine that can simulate any other Turing machine by reading its description and input as data.
+  > Correct: this is the conceptual foundation of general-purpose software programmability on a single machine.
+- [ ] A computer powered exclusively by solar energy.
+</Quiz>
+
+<Quiz id="quiz-halting-problem">
+What does the **halting problem** demonstrate?
+
+- [x] That no general algorithm can determine in every case whether an arbitrary program will terminate on a given input.
+  > Correct: it demonstrates that theoretical barriers prevent certain problems from being solved algorithmically in general.
+- [ ] That programs containing loops are always incorrect.
+- [ ] That electronic computers cannot execute more than one instruction per second.
+</Quiz>
+
+<Quiz id="quiz-complete-turing">
+The formal model introduced by Alan Turing in 1936 to define mechanical computation is known as the [[Turing machine]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

@@ -1,0 +1,213 @@
+---
+title: "Information Systems Before Machines"
+description: "From cuneiform tablets and quipus to manual accounting: how structured information emerged before computers."
+sidebar:
+  order: 1
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import pacioliImg from "@/assets/wiki/pacioli.jpg";
+import quipuImg from "@/assets/wiki/quipu.jpg";
+import clayTablet from "@/assets/wiki/clay-tablet.jpg";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L1" lang="en" />
+
+From cuneiform tablets and quipus to manual accounting: how structured information emerged before computers.
+
+<Card>
+Long before electricity, transistors, and computers, human civilizations already needed to collect, store, and consult data to govern, trade, and manage resources.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Clearly distinguish between an **information system** and a **computerized information system**.
+- Understand the progression from **data** to **information**, **knowledge**, and **wisdom** (the DIKW model), as well as its interpretive limitations.
+- Recognize historical examples of manual records and encoding systems (cuneiform tablets, quipus, land registers, double-entry bookkeeping).
+- Identify the operational limitations of purely manual systems that drove the move toward automation.
+</ExpectedResults>
+
+<Prerequisites>
+- An interest in history and in how people organize information.
+- No prior knowledge of programming or computer architecture is required.
+</Prerequisites>
+
+## The context and the problem to solve
+
+With the emergence of the first cities, larger-scale trade, and state administrations, it became essential to keep track of things that could not easily be remembered: harvests, supplies, taxes, property, contracts, and censuses.
+
+<AsideNote title="The problem to solve">
+The fundamental need of this era was to **maintain reliable records over time and across distances**, allowing multiple people or generations to consult and verify the same data. Without a structured information system, managing resources and rules depended on individual memory or oral transmission, both prone to forgetting and ambiguity.
+</AsideNote>
+
+## How information works and is represented
+
+In a pre-mechanical information system, people simultaneously serve as **operators, "processors," and controllers**: they read symbols, apply rules, perform calculations, and update records.
+
+* **Storage media:** durable physical or writing materials (clay, cords, papyrus/parchment, paper, and bound ledgers).
+* **Encoding:** shared symbolic conventions (cuneiform signs, colors and types of knots, numerals, and accounting entries).
+* **Memory:** physical archives organized by place, date, or category (tablet repositories, bundles of cords, shelves, and registers).
+* **Calculation:** counting, addition, subtraction, and proportions performed mentally or with notes and manual procedures.
+* **Control:** cross-checks, comparisons between copies, witnesses, seals, and accounting rules (such as balancing).
+
+### From data to decisions: the DIKW pyramid
+
+To understand the purpose of an information system, both then and now, it is useful to see how recorded symbols can gradually support decision-making through four levels, often represented by the **DIKW** model (*Data, Information, Knowledge, Wisdom*):
+
+* **Data (*Data*):** a raw symbol, number, or measurement, not yet placed in context (e.g., `"12"` or `"grain"`).
+* **Information (*Information*):** data placed in context and given structure and meaning (e.g., *"The north warehouse records 12 sacks of grain as of today"*).
+* **Knowledge (*Knowledge*):** the relationships, rules, and experience that make it possible to interpret information and make predictions (e.g., *"With average consumption of 5 sacks a week and a 10-day restocking time, supplies may run out"*).
+* **Wisdom (*Wisdom*):** the capacity for considered judgment when choosing what to do in light of priorities, risks, consequences, and ethics (e.g., *"Deciding whether to order now, ration supplies, or diversify suppliers to protect the community"*).
+
+<Mermaid chart={`
+flowchart BT
+  D[Data: raw symbol or value] --> I[Information: data placed in context]
+  I --> C[Knowledge: relationships, rules, and experience]
+  C --> W[Wisdom: considered judgment and choice]
+`} />
+
+<AsideNote>
+**How to interpret this model without misunderstanding it:** the DIKW pyramid is an **educational metaphor**, not a rigid law or an automatic process. Accumulating more data does not automatically produce knowledge or wisdom: clear questions, rules for interpretation, and human responsibility are needed. In particular, while information technologies excel at collecting, storing, and processing **data** and **information**, **wisdom** remains a typically human responsibility.
+</AsideNote>
+
+## Key developments, figures, and machines/models
+
+* **Cuneiform tablets in Mesopotamia:** one of the earliest structured record-keeping systems, used to account for food supplies, livestock, rations, and transactions.
+* **Quipu in the Inca Empire:** a non-written system of knotted, colored cords that could represent decimal numerical values and administrative categories for censuses and tributes.
+* **Censuses, land registers, and administrative archives (Egypt, Rome, the Middle Ages, and the modern era):** systematic collection of data about people, land, and taxes to govern territories and collect revenue.
+* **Double-entry bookkeeping and Luca Pacioli (1494):** the formalization of a rigorous accounting method (debits and credits, linked entries, and balance sheets) that served as a kind of procedural "algorithm" carried out manually.
+
+
+<WikiCard
+  title="Cuneiform tablets"
+  imageSrc={clayTablet}
+  imageAlt="Clay tablet with cuneiform writing"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Letter_Luenna_Louvre_AO4238.jpg">Louvre Museum</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Scrittura_cuneiforme"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  Among the oldest and most durable writing media: wedge-shaped signs were pressed into wet clay with a stylus to record inventories, rations, contracts, and administrative transactions in ancient Mesopotamia.
+</WikiCard>
+
+<WikiCard
+  title="Quipu"
+  imageSrc={quipuImg}
+  imageAlt="Inca quipu with cords and knots, from an illustrated plate dated 1912"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Fragmentary_quipu_(khipu)_composed_of_two_main_cords_with_subsidiary_and_tertiary_cords,_Inca,_Peru,_Late_Horizon,_1476-1534_AD,_cotton,_plant_fiber,_indigo_dye_-_Dallas_Museum_of_Art_-_DSC04703.jpg">Daderot</a>, Public domain, da Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Quipu"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  A non-alphabetic recording and encoding system used in the Inca Empire: the position, type of knot, and color of the cords made it possible to preserve numerical and administrative data for censuses, tributes, and storehouses.
+</WikiCard>
+
+<WikiCard
+  title="Luca Pacioli and double-entry bookkeeping"
+  imageSrc={pacioliImg}
+  imageAlt="Portrait of Luca Pacioli (1445–1517) with a geometric polyhedron and a student"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Pacioli.jpg">Attributed to Jacopo de&#039; Barbari</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Luca_Pacioli"
+    biographyLabel="Learn more on Wikipedia"
+    lang = "en"
+>
+    In *Summa de arithmetica* (1494), he systematized **double-entry bookkeeping**, making a precise set of accounting rules for recording exchanges, credits, debts, and balance sheets repeatable and verifiable.
+</WikiCard>
+
+  ## The limitation overcome and the next step
+
+  Compared with having no written or encoded records, these systems overcome the limitations of unreliable memory and make it possible to manage complex administrations. However, they remain heavily dependent on the **speed and reliability of human work**: updating large archives, searching for information, or repeating lengthy calculations is slow, costly, and prone to transcription or arithmetic errors.
+
+  <AsideNote title="The next step">
+  This limitation sets the stage for the next step: introducing **manual tools and calculating machines** to ease repetitive operations and speed up data processing.
+</AsideNote>
+
+  ## Quick check and practical exercise
+
+<AsideToDo>
+  **Practical exercise / reflection:** Imagine that you have to keep the inventory ledger for a shop with 200 items and daily transactions, using only a lined notebook and a pen.
+  1. Give a concrete example of **data**, **information**, **knowledge**, and a **decision (wisdom)** for that inventory.
+  2. Which tasks become slower as the ledger grows, and how would you organize the pages to reduce errors?
+</AsideToDo>
+
+  ## Summary
+
+<KeyConcepts>
+  - An **information system** can exist without computers: it combines data, storage media, encoding, procedures, and people to produce information useful for decision-making.
+  - The **Data → Information → Knowledge → Wisdom** model helps distinguish raw symbols from their meaning and from human judgment, but it is not an automatic mechanism.
+  - In pre-mechanical systems, people directly manage encoding, memory, calculation, and control.
+  - The slowness and risk of human error in repetitive tasks drive the development of increasingly advanced calculation aids.
+</KeyConcepts>
+
+  ## Knowledge Check
+
+<QuizIntro 
+  resetLabel="Reset all answers"
+  textLabel="Answers to this page's quizzes are saved in your browser's local storage and remain saved between visits."
+/>
+
+<Quiz id="quiz-si-vs-informatica-1">
+  What is an **information system**, as distinct from a **computerized information system**?
+
+  - [ ] A synonym for a laptop or server.
+  - [x] An organized combination of data, storage media, procedures, and people for managing information, which can exist without computers.
+    > Correct: an information system can be manual or automated using computer systems.
+  - [ ] A program written exclusively in machine language.
+</Quiz>
+
+<Quiz id="quiz-dato-vs-informazione">
+  What is the main difference between **data** and **information**?
+
+  - [ ] There is no difference; the terms are completely interchangeable.
+  - [x] Data is a raw value or symbol, while information is data placed in context and given meaning.
+    > Correct: for example, "18" is raw data; "The temperature in classroom 3 at 10:00 is 18 °C" is information.
+  - [ ] Data exists only on digital media, while information exists only on paper.
+</Quiz>
+
+<Quiz id="quiz-dikw-cautela">
+  Which statement about the **Data → Information → Knowledge → Wisdom** model is correct?
+
+  - [x] It is a useful conceptual framework, but collecting more data does not automatically guarantee knowledge or wise decisions.
+    > Correct: the model is not a deterministic law; interpretation, rules, and human judgment are needed.
+  - [ ] It is a hardware algorithm that automatically turns any file into wisdom.
+  - [ ] It proves that human involvement is no longer necessary when large archives are available.
+</Quiz>
+
+<Quiz id="quiz-quipu-codifica">
+  Which of these is a historical example of a non-electronic recording and encoding system?
+
+  - [x] Inca quipus, made of knotted, colored cords.
+    > Correct: quipus encoded numerical values and administrative categories using knots and colors.
+  - [ ] A relational database on a cloud server.
+  - [ ] The TCP/IP network protocol.
+</Quiz>
+
+<Quiz id="quiz-limite-manuale">
+  Which limitation was typical of large-scale, purely manual information systems?
+
+  - [x] Slow updates and the risk of human error in repetitive calculations.
+    > Correct: copying, adding, and cross-referencing large volumes of data by hand takes time and is prone to mistakes.
+  - [ ] The inability to keep records for more than a few days.
+  - [ ] A complete lack of rules or procedures.
+</Quiz>
+
+<Quiz id="quiz-completa-info">
+  Raw [[data]], once organized and interpreted within a context and a process, becomes information useful for decision-making.
+</Quiz>
+
+<QuizResults 
+  titleLabel="Your score"
+  progressLabel="Quiz progress"
+  answeredLabel="questions answered"
+  correctLabel="correct answers"
+  resetLabel="Reset all answers"
+ />

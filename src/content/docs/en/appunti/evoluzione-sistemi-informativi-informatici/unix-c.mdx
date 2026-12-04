@@ -1,0 +1,204 @@
+---
+title: "L'era Unix, il linguaggio C e la nascita del software portabile"
+description: "Dai sistemi operativi legati a un singolo hardware alla portabilità con Unix e C, la filosofia modulare e l'arrivo dei primi microprocessori."
+sidebar:
+  order: 8
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import unixEvolutionImage from "@/assets/wiki/unix-evolution.png";
+import cLanguageImage from "@/assets/wiki/c-hello-world.png";
+import dennisRitchieImage from "@/assets/wiki/dennis-ritchie.jpg";
+import intel4004Image from "@/assets/wiki/intel-4004.jpg";
+
+<HistoryTimeline currentStep="L8" lang="it" />
+
+Dai sistemi operativi legati a un singolo hardware alla portabilità con Unix e C, la filosofia modulare e l'arrivo dei primi microprocessori.
+
+<Card>
+Per anni i sistemi operativi dei mainframe erano scritti in assembly e cuciti addosso a una specifica architettura hardware. Con la nascita di Unix e del linguaggio C cambia tutto: un sistema operativo diventa portabile, modulare e condivisibile, mentre i primi microprocessori aprono la strada a macchine più compatte.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere perché la dipendenza dall'hardware e l'uso esteso dell'assembly limitavano l'evoluzione dei sistemi operativi.
+- Cogliere il legame storico e tecnico tra il sistema operativo Unix e il linguaggio C.
+- Riconoscere i principi della filosofia Unix (modularità, pipe, file/testo) e l'impatto dei primi microprocessori.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso il funzionamento dei mainframe, della multiprogrammazione e del time-sharing (Tappa 7).
+- Conoscere le basi della memoria, del sistema operativo e della differenza tra istruzioni macchina/assembly e astrazioni superiori.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Nei sistemi multiutente e in *time-sharing* degli anni Sessanta, il sistema operativo era diventato un software complesso, ma restava fortemente legato al singolo modello di calcolatore e veniva scritto in larga parte in **assembly**.
+
+Questo comportava due problemi concreti:
+* **Scarsa portabilità:** riscrivere o adattare un sistema operativo su una nuova architettura hardware richiedeva un enorme sforzo di ingegneria, spesso quasi da zero.
+* **Complessità di manutenzione e condivisione:** il codice a bassissimo livello era difficile da leggere, modificare e far evolvere in team, e la distribuzione del software era spesso rigida o legata a singole macchine.
+
+<AsideNote title="Il problema da risolvere">
+Serve un modo per scrivere un sistema operativo **più leggibile, modulare e portabile** tra architetture diverse, organizzando gli strumenti software in componenti piccoli e componibili e riducendo la dipendenza da un unico mainframe.
+</AsideNote>
+
+## Unix e il linguaggio C: portabilità e modularità
+
+Alla fine degli anni Sessanta, ai **Bell Labs**, **Ken Thompson** e **Dennis Ritchie** (insieme ad altri ricercatori) avviano il progetto **Unix**, raccogliendo l'eredità di sistemi multiutente come *Multics* ma puntando su semplicità, chiarezza e composizione di piccoli strumenti.
+
+| Aspetto | Sistemi OS tradizionali dell'epoca | Unix e linguaggio C |
+| :--- | :--- | :--- |
+| **Linguaggio del kernel/utility** | Prevalentemente assembly specifico per la macchina | **Linguaggio C** (alto livello vicino all'hardware ma portabile) |
+| **Portabilità** | Molto bassa (legata alla singola architettura) | Elevata (ricompilabile su nuove architetture con un compilatore C) |
+| **Approccio agli strumenti** | Programmi monolitici o pesanti | Piccoli programmi specializzati collegabili (es. tramite *pipe*) |
+
+* **La riscrittura di Unix in C (primi anni '70):** mettere a punto un linguaggio come il **C** — capace di esprimere strutture dati, puntatori e controllo efficiente della memoria senza legarsi a un singolo set di istruzioni macchina — permette di riscrivere il kernel Unix in un linguaggio ad alto livello. Portare Unix su un'altra macchina significa soprattutto adattare il compilatore C e la parte strettamente dipendente dall'hardware.
+* **Filosofia modulare e "tutto è un file":** Unix promuove l'idea di costruire programmi semplici che svolgono bene un compito preciso e possono essere combinati (ad esempio reindirizzando input/output e usando *pipe*), trattando molte risorse e dispositivi attraverso astrazioni uniformi simili a file e flussi di testo.
+* **Circolazione del codice e famiglie derivate:** la diffusione del codice sorgente di Unix in ambito universitario e di ricerca favorisce la formazione di generazioni di informatici e dà origine a rami e progetti fondamentali come **BSD**, **GNU** e **Linux**.
+
+<Mermaid chart={`
+flowchart LR
+  C["Linguaggio C\n(astrazione + efficienza)"] --> UNIX["Kernel & Utility Unix\n(multiutente, portabile, modulare)"]
+  UNIX --> PIPE["Composizione di strumenti\n(pipe, file/testo, shell)"]
+  UNIX --> ECO["Ecosistema & derivazioni\n(BSD, GNU, Linux)"]
+`} />
+
+## Primi microprocessori e cambio di scala hardware
+
+Quasi in parallelo alla maturazione di Unix e del C, all'inizio degli anni Settanta l'elettronica compie un salto di scala decisivo con i **primi microprocessori** (come l'**Intel 4004** del 1971): l'unità di elaborazione centrale viene integrata su un **singolo chip** di silicio.
+
+* **Dalle sale macchine ai sistemi più compatti:** l'integrazione su singolo chip riduce costi, ingombri e consumi rispetto ai grandi sistemi discreti o ai mainframe, preparando il terreno prima ai minicomputer/microcomputer e poi ai personal computer.
+* **L'incontro tra software portabile e hardware in evoluzione:** avere un sistema operativo scritto in C e un hardware sempre più accessibile e diffuso crea le condizioni per far crescere il software su molte più piattaforme.
+
+<AsideTip title="Collegamento con la programmazione di sistema">
+- Il linguaggio **C** resta ancora oggi un riferimento fondamentale per capire come il software dialoga con la memoria, i puntatori, i file e il sistema operativo.
+- Molti concetti che incontri nei sistemi operativi moderni (processi, permessi, file system gerarchico, shell e comandi) affondano direttamente le radici in questa fase storica.
+</AsideTip>
+
+## Svolte, protagonisti e modelli chiave
+
+<WikiCard
+  title="Unix (1969–1973)"
+  imageSrc={unixEvolutionImage}
+  imageAlt="Evoluzione di Unix e dei suoi derivati"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Evoluci%C3%B3n_UNIX.png">Jvgotopo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Unix"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Sistema operativo multiutente e multitasking nato ai Bell Labs (con figure chiave come <strong>Ken Thompson</strong> e <strong>Dennis Ritchie</strong>), celebre per la riscrittura in linguaggio <strong>C</strong>, la modularità degli strumenti e l'enorme influenza sui sistemi operativi moderni.
+</WikiCard>
+
+<WikiCard
+  title="Linguaggio C"
+  imageSrc={cLanguageImage}
+  imageAlt="Esempio di programma 'Hello, World!' in linguaggio C"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Hello_world_solarized.png">Tucvbif</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, da Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/C_(linguaggio)"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Linguaggio di programmazione sviluppato ai Bell Labs all'inizio degli anni Settanta per realizzare Unix e software di sistema: unisce efficienza e controllo vicino alla macchina a una sintassi portabile tra architetture diverse.
+</WikiCard>
+
+<WikiCard
+  title="Dennis Ritchie"
+  imageSrc={dennisRitchieImage}
+  imageAlt="Dennis Ritchie" 
+  lang="it"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Dennis_Ritchie_2011.jpg">Denise Panyik-Dale</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Dennis_Ritchie"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Informatico statunitense dei Bell Labs, Dennis Ritchie creò il linguaggio C e contribuì in modo decisivo allo sviluppo di Unix insieme a Ken Thompson. Il suo lavoro ha influenzato profondamente i sistemi operativi e i linguaggi di programmazione moderni.
+</WikiCard>
+
+<WikiCard
+  title="Intel 4004 e primi microprocessori (1971)"
+  imageSrc={intel4004Image}
+  imageAlt="Intel 4004"
+  imageWidth={240}
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Intel_4004_open.jpg">the Science Museum</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, da Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Intel_4004"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Uno dei primi microprocessori commerciali su singolo chip: dimostra la possibilità di concentrare le funzioni di una CPU in un circuito integrato compatto, aprendo nuove prospettive sull'evoluzione dell'hardware.
+</WikiCard>
+
+## Il limite superato e il prossimo passo
+
+Unix e il linguaggio C superano la rigidità dei sistemi operativi legati a un solo hardware e scritti interamente in assembly, introducendo portabilità, modularità e un modello di lavoro destinato a durare decenni.
+
+<AsideNote title="Il prossimo passo">
+Con la crescita delle dimensioni e della complessità dei programmi emerge però un'altra sfida centrale: come progettare, organizzare e modellare il codice in modo chiaro e manutenibile al crescere dei sistemi — un percorso che passa dall'evoluzione dei linguaggi e dei paradigmi di programmazione (fino a programmazione strutturata, OOP e UML) e dall'espansione delle reti.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- Scrivere sistemi operativi solo in assembly per una singola macchina rendeva difficile la portabilità su nuovo hardware.
+- La riscrittura di Unix in linguaggio C ha reso il sistema operativo più portabile, manutenibile e diffuso.
+- La filosofia Unix valorizza programmi modulari, componibili e interfacce uniformi basate su file e flussi.
+- I primi microprocessori (come l'Intel 4004) hanno avviato l'integrazione della CPU su singolo chip.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-unix-c-portabilita">
+Quale vantaggio decisivo portò la riscrittura di **Unix** nel linguaggio **C**?
+
+- [ ] Eliminare la necessità di compilare i programmi prima di eseguirli.
+- [x] Rendere il sistema operativo molto più portabile su architetture hardware diverse e più facile da mantenere rispetto all'assembly.
+    > Esatto: scrivere il sistema in C ha ridotto la dipendenza da un singolo set di istruzioni hardware e ha migliorato leggibilità e manutenibilità.
+- [ ] Far funzionare i computer senza memoria centrale.
+</Quiz>
+
+<Quiz id="quiz-filosofia-unix">
+Quale caratteristica rappresenta meglio la **filosofia Unix**?
+
+- [ ] Concentrare tutto in un unico programma gigante non modificabile.
+- [x] Combinare piccoli strumenti specializzati e modulari che collaborano tramite flussi/file e comandi semplici.
+    > Esatto: la composizione di piccoli programmi ben definiti è uno dei tratti distintivi più influenti di Unix.
+- [ ] Vietare l'uso di terminali e comandi testuali.
+</Quiz>
+
+<Quiz id="quiz-microprocessore-4004">
+Che cosa ha rappresentato l'arrivo di microprocessori come l'**Intel 4004** (1971)?
+
+- [ ] L'invenzione delle schede perforate tessili di Jacquard.
+- [x] L'integrazione delle funzioni di una CPU su un singolo chip, avviando una nuova fase di compattezza e diffusione dell'hardware.
+    > Esatto: concentrare la CPU su un singolo circuito integrato ha aperto la strada a sistemi più compatti ed accessibili.
+- [ ] La fine dell'uso della codifica binaria.
+</Quiz>
+
+<Quiz id="quiz-completa-unix-c">
+Il sistema operativo Unix è stato riscritto nel linguaggio [[C]], favorendone portabilità e diffusione.
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

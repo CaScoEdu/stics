@@ -1,0 +1,246 @@
+---
+title: "Diagrammi di componente e di deployment: sintesi del caso studio"
+description: "Componenti software, interfacce fornite e richieste, nodi di esecuzione e artefatti di deployment, con sintesi integrata sul portale di prenotazione risorse."
+sidebar:
+  order: 5
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from "@/components/TocAsideHint.astro";
+
+<Card>
+I **diagrammi di componente** ([*Component Diagram*](https://it.wikipedia.org/wiki/Diagramma_dei_componenti)) e i **diagrammi di deployment** ([*Deployment Diagram*](https://it.wikipedia.org/wiki/Diagramma_di_distribuzione)) completano la vista strutturale di UML: i primi mostrano **come il software è suddiviso in moduli o componenti** con le relative dipendenze e interfacce, i secondi mostrano **dove e su quali nodi fisici o virtuali vengono eseguiti** tali componenti in produzione.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere tra **componente software** (struttura logica/modulare) e **nodo di deployment** (ambiente fisico, server, contenitore o client di esecuzione).
+- Leggere e realizzare un **diagramma di componente** e un **diagramma di deployment** per il **portale di prenotazione risorse**.
+- Mettere in relazione i diversi diagrammi UML (casi d'uso, classi, sequenza, componenti, deployment) in una **sintesi coerente del caso studio**.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver analizzato requisiti, attori e scenari del sistema (Lezioni 1 e 2).
+- Aver modellato classi e relazioni del dominio (Lezione 3) e interazioni dinamiche tra moduli/oggetti (Lezione 4).
+</Prerequisites>
+
+## Componenti software vs nodi di deployment
+
+Quando un sistema cresce, non basta sapere quali classi esistono e quali messaggi si scambiano: occorre capire **come si raggruppano i moduli software** e **su quale infrastruttura girano**.
+
+| Concetto UML | Cosa rappresenta | Esempio nel portale di prenotazione |
+| :--- | :--- | :--- |
+| **Componente** | Un **modulo software** autonomo e sostituibile con **interfacce** ben definite (fornite o richieste) e dipendenze esplicite | *Modulo Prenotazioni*, *Modulo Risorse*, *Client Web*, *Adattatore Notifiche* |
+| **Nodo** | Un **ambiente di esecuzione** fisico o virtuale (browser/dispositivo client, server applicativo, database server, servizio esterno) | *Browser Utente*, *Application Server*, *Database Server*, *Server SMTP/Email* |
+| **Artefatto** | Un **prodotto concreto** distribuito o eseguito su un nodo (pacchetto, bundle web, eseguibile, file di configurazione) | *Bundle Frontend*, *Server API/Applicazione*, *Schema e Dati DB* |
+
+<AsideNote title="Componente (logica modulare) vs Nodo (infrastruttura di esecuzione)">
+Due componenti possono far parte dello stesso **artefatto** o essere distribuiti su **nodi** diversi. Ad esempio, l'interfaccia web gira sul **browser dell'utente** (nodo client), la logica di prenotazione gira su un **server applicativo**, i dati risiedono su un **database server** e l'invio email si appoggia a un **servizio esterno**.
+</AsideNote>
+
+## Costruire i diagrammi per gradi
+
+### 1. Un componente con dipendenze essenziali
+
+Un componente espone ciò che offre ad altri moduli e dichiara da quali servizi dipende per svolgere il proprio compito.
+
+<Mermaid chart={`
+flowchart LR
+    subgraph Comp ["📦 ServizioPrenotazioni"]
+        Logic["Logica prenotazioni e vincoli"]
+    end
+
+    Repo["🗄️ RepositoryRisorse"]
+    Mail["✉️ AdattatoreEmail"]
+
+    Comp -->|"richiede accesso dati"| Repo
+    Comp -->|"richiede invio avvisi"| Mail
+
+    classDef comp fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef dep fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px;
+
+    class Comp comp;
+    class Repo,Mail dep;
+`} />
+
+### 2. Architettura a componenti del portale
+
+Nel **Portale Prenotazione Risorse** possiamo raggruppare le responsabilità in pochi componenti chiari, mantenendo separata l'interfaccia utente dalla logica di dominio, dall'accesso ai dati e dall'invio delle notifiche.
+
+<Mermaid chart={`
+flowchart TD
+    UI["🖥️ Interfaccia Web (UI)"]
+    Auth["🔐 Modulo Autenticazione e Ruoli"]
+    Book["📅 Servizio Prenotazioni"]
+    Res["🏫 Gestore Risorse e Fasce"]
+    Notif["✉️ Servizio Notifiche"]
+    DB["🗄️ Livello Persistenza"]
+
+    UI --> Auth
+    UI --> Book
+    UI --> Res
+    Book --> Auth
+    Book --> Res
+    Book --> Notif
+    Book --> DB
+    Res --> DB
+
+    classDef ui fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef core fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef ext fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-width:1.5px;
+
+    class UI ui;
+    class Auth,Book,Res,Notif core;
+    class DB ext;
+`} />
+
+### 3. Diagramma di deployment: nodi e collegamenti
+
+Il diagramma di **deployment** ([*Deployment Diagram*](https://it.wikipedia.org/wiki/Diagramma_di_distribuzione)) mostra i **nodi** coinvolti a runtime e i canali di comunicazione tra loro (ad esempio HTTPS tra client e server, connessione verso il database e protocollo verso il servizio di posta).
+
+<TocAsideHint />
+
+<Mermaid chart={`
+flowchart LR
+    subgraph ClientNode ["💻 Nodo Client: Browser (PC / Smartphone)"]
+        FE["Artefatto: Interfaccia Web"]
+    end
+
+    subgraph AppNode ["⚙️ Nodo Server Applicativo"]
+        BE["Artefatto: Servizio Prenotazioni, Risorse e Ruoli"]
+    end
+
+    subgraph DbNode ["🗄️ Nodo Database Server"]
+        DB["Artefatto: Database Relazionale"]
+    end
+
+    subgraph MailNode ["✉️ Sistema Esterno: Servizio Email"]
+        SMTP["Gateway / Server Posta"]
+    end
+
+    ClientNode <-->|"HTTPS (API / JSON)"| AppNode
+    AppNode <-->|"Connessione DB"| DbNode
+    AppNode -->|"Invio notifiche (SMTP / API)"| MailNode
+
+    classDef node fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a;
+    classDef art fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:1.5px;
+
+    class ClientNode,AppNode,DbNode,MailNode node;
+    class FE,BE,DB,SMTP art;
+`} />
+
+<TocAsideHint variant="restore" />
+
+<AsideTip title="Errori tipici nei diagrammi di componente e di deployment">
+- **Confondere classi del dominio con componenti o nodi:** una classe come `FasciaOraria` o `Prenotazione` è un elemento del modello a oggetti (Lezione 3), non un server fisico o un intero sottosistema distribuito.
+- **Mescolare dipendenze software e rete fisica:** il **diagramma di componente** chiarisce la modularità del software; il **diagramma di deployment** chiarisce dove girano gli artefatti e quali nodi comunicano in rete.
+- **Disegnare infrastrutture inutilmente complesse:** includere solo i nodi e i collegamenti rilevanti per capire come funziona il sistema in esercizio.
+</AsideTip>
+
+## Sintesi integrata del caso studio: come dialogano i diagrammi UML
+
+Lungo tutto il corso abbiamo osservato lo stesso **Portale Prenotazione Risorse** da prospettive complementari. Nessun singolo diagramma basta da solo a descrivere tutto il sistema: ciascuno risponde a una domanda specifica.
+
+| Lezione e Diagramma | Domanda chiave a cui risponde | Cosa abbiamo modellato sul portale |
+| :--- | :--- | :--- |
+| **Lezione 1 — Analisi dei requisiti** | *Qual è il contesto, chi partecipa e quali regole valgono?* | Docenti, rappresentanti, responsabili, segreteria, risorse, fasce, divieto di sovrapposizioni |
+| **Lezione 2 — Casi d'uso** | *Quali funzionalità offre il sistema agli attori e in quali scenari?* | Consultare disponibilità, richiedere prenotazione (`<<include>>` verifica, `<<extend>>` approvazione), annullare |
+| **Lezione 3 — Classi** | *Quali sono le entità statiche, i loro dati/metodi e le relazioni?* | `Utente`, `Docente`, `Rappresentante`, `Risorsa`, `Aula`, `Attrezzatura`, `Prenotazione`, `FasciaOraria` |
+| **Lezione 4 — Sequenza** | *In che ordine collaborano i partecipanti e come si gestiscono i rami?* | Controllo sovrapposizione, `alt` (in attesa vs confermata vs conflitto), invio notifica |
+| **Lezione 5 — Componenti e Deployment** | *Come si articola il software in moduli e dove viene eseguito?* | Interfaccia web, servizi applicativi, database e servizio email distribuiti su client, server e DB |
+
+<AsideNote title="Coerenza tra i modelli">
+Un buon modello UML è **coerente tra le viste**: un'operazione o regola vista nello **scenario** (Lezione 2) deve trovare riscontro nelle **classi e nei metodi** (Lezione 3), nella **sequenza di messaggi** (Lezione 4) e nei **componenti/nodi** che la supportano a runtime (Lezione 5).
+</AsideNote>
+
+## Attività pratica finale: verifica trasversale sul portale
+
+Completa la sintesi del **Portale Prenotazione Risorse** verificando la coerenza tra i diversi diagrammi:
+
+1. **Traccia un flusso end-to-end:** scegli lo scenario *Richiedere prenotazione* (con approvazione del responsabile o conferma automatica) e verifica come compare nel **diagramma dei casi d'uso**, nelle **classi coinvolte**, nel **diagramma di sequenza** e nella **distribuzione tra componenti/nodi**.
+2. **Controlla le dipendenze tra componenti:** individua quale componente è responsabile di impedire due prenotazioni sovrapposte sulla stessa risorsa nella stessa fascia oraria e da quale livello dati dipende.
+3. **Valuta una possibile evoluzione:** ipotizza di aggiungere un calendario esterno o una dashboard per la segreteria: indica quali diagrammi andrebbero aggiornati (casi d'uso, classi, sequenza, componenti/deployment) e perché.
+
+## Riepilogo
+
+<KeyConcepts>
+- I **diagrammi di componente** rappresentano l'organizzazione modulare del software e le dipendenze tra componenti.
+- I **diagrammi di deployment** rappresentano i **nodi** di esecuzione, gli **artefatti** distribuiti e i collegamenti tra ambienti client, server, database e servizi esterni.
+- I diversi diagrammi UML sono **viste complementari** dello stesso sistema: leggerli insieme permette di passare dall'analisi dei requisiti fino all'architettura eseguibile.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-comp-definizione">
+Che cosa rappresenta principalmente un **diagramma di componente** UML?
+
+- [ ] L'ordine cronologico dei messaggi scambiati tra due oggetti in un ciclo `loop`.
+- [x] La suddivisione del software in moduli/componenti, le loro interfacce e le dipendenze reciproche.
+    > Esatto: il diagramma di componente descrive l'architettura modulare del software e come i diversi blocchi funzionali dipendono gli uni dagli altri.
+- [ ] L'ubicazione fisica dei cavi di rete nell'edificio scolastico.
+</Quiz>
+
+<Quiz id="quiz-dep-nodo-vs-comp">
+Qual è la differenza tra un **componente** software e un **nodo** in un diagramma di deployment?
+
+- [ ] Non c'è differenza: in UML sono sinonimi.
+- [x] Il componente è un modulo software, mentre il nodo è un ambiente di esecuzione (fisico, virtuale o client/server/DB) su cui vengono distribuiti ed eseguiti gli artefatti.
+    > Esatto: il diagramma di deployment collega il software (artefatti/componenti) all'infrastruttura su cui gira.
+- [ ] Il nodo è sempre una classe con attributi privati e metodi pubblici.
+</Quiz>
+
+<Quiz id="quiz-sintesi-coerenza">
+Perché è importante mantenere **coerenti** i diversi diagrammi UML (casi d'uso, classi, sequenza, componenti, deployment) sullo stesso progetto?
+
+- [ ] Perché ogni diagramma deve duplicare identicamente le stesse informazioni senza aggiungere nulla.
+- [x] Perché rappresentano viste complementari dello stesso sistema: se cambia una regola o una responsabilità, allineare i modelli evita incongruenze tra analisi, progettazione e architettura.
+    > Esatto: ogni diagramma chiarisce un aspetto diverso (*cosa*, *chi/come collabora*, *struttura statica*, *moduli e distribuzione*) all'interno di un quadro unitario.
+- [ ] Perché in UML si può usare un solo tipo di diagramma per ogni progetto.
+</Quiz>
+
+<Quiz id="quiz-completa-dep-artefatto">
+Nel diagramma di deployment, i pacchetti, moduli o file eseguibili distribuiti su un nodo si chiamano [[artefatti]].
+</Quiz>
+
+<Quiz id="quiz-dep-collegamenti">
+Nel diagramma di deployment del portale di prenotazione, quale collegamento descrive tipicamente l'interazione tra il **browser dell'utente** e il **server applicativo**?
+
+- [ ] Una relazione di ereditarietà (`<|--`) tra classi.
+- [x] Un collegamento di comunicazione / rete (ad esempio richiesta/risposta su HTTPS) tra il nodo client e il nodo server.
+    > Esatto: il diagramma di deployment mostra come comunicano i nodi coinvolti nell'esecuzione del sistema.
+- [ ] Un frammento combinato `alt` con ramo `else`.
+</Quiz>
+
+<Quiz id="quiz-comp-separazione">
+Nel portale di prenotazione risorse, separare l'**Interfaccia Web**, il **Servizio Prenotazioni**, il **Gestore Risorse** e il **Livello Persistenza** in componenti distinti aiuta soprattutto a:
+
+- [ ] Evitare di definire le regole di business del sistema.
+- [x] Rendere più chiare le responsabilità, isolare le modifiche e gestire in modo ordinato le dipendenze tra moduli.
+    > Esatto: la separazione in componenti riduce l'accoppiamento e facilita la manutenzione e l'evoluzione del sistema.
+- [ ] Eliminare la necessità di testare i casi limite come le sovrapposizioni orarie.
+</Quiz>
+
+<Quiz id="quiz-completa-sintesi-dinamica">
+Mentre il diagramma delle classi mostra la struttura statica, il diagramma di [[sequenza]] mostra l'interazione dinamica tra partecipanti lungo il tempo.
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

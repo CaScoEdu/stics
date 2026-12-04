@@ -1,0 +1,182 @@
+---
+title: "Dai supporti manuali al calcolo meccanico"
+description: "Abaco, regolo calcolatore, Pascalina, Leibniz e schede perforate: come nascono gli strumenti e le macchine che riducono la fatica del calcolo."
+sidebar:
+  order: 2
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import pascaline from "@/assets/wiki/pascaline.jpg";
+import punchCard from "@/assets/wiki/punch-card.jpg";
+import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import TocAsideHint from "@/components/TocAsideHint.astro";
+
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L2" lang="it" />
+
+Abaco, regolo calcolatore, Pascalina, Leibniz e schede perforate: come nascono gli strumenti e le macchine che riducono la fatica del calcolo.
+
+<Card>
+Quando i volumi di dati e la complessità dei calcoli crescono, scrivere e sommare tutto a mano diventa un collo di bottiglia: compaiono così ausili fisici e calcolatrici meccaniche che automatizzano singole operazioni o sequenze ripetitive.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere tra strumenti di calcolo manuale/analogico e calcolatrici meccaniche a ingranaggi.
+- Comprendere come le schede perforate abbiano introdotto la codifica riproducibile di dati e istruzioni/motivi.
+- Individuare i limiti di flessibilità e programmabilità delle macchine di questa fase.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver letto la prima tappa sull'evoluzione dei sistemi informativi pre-meccanici.
+- Conoscenza di base delle operazioni aritmetiche e del concetto di dato e informazione.
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Con l'espansione dei commerci, della navigazione, dell'ingegneria e delle amministrazioni statali, i calcoli richiesti non si limitano più a poche somme: servono moltiplicazioni, divisioni, tabelle numeriche e censimenti su decine di milioni di persone.
+
+<AsideNote title="Il problema da risolvere">
+Eseguire a mano lunghe sequenze di operazioni richiede tempo e provoca errori frequenti. Il problema di questa fase è **alleggerire il carico cognitivo e operativo del calcolo**, rendendo le operazioni più rapide e meno soggette a sviste umane.
+</AsideNote>
+
+## Come funziona e si rappresenta l'informazione
+
+In questa epoca l'informazione passa da semplice registrazione statica a **stato fisico di un meccanismo o di un supporto forato** che partecipa attivamente all'elaborazione.
+
+* **Supporti:** aste e palline (abaco), scale logaritmiche (regolo), ruote dentate e cilindri (calcolatrici meccaniche), cartoncini forati (schede perforate).
+* **Codifica:** posizione delle palline o delle tacche, rotazione angolare delle ruote, presenza o assenza di un foro in una data posizione.
+* **Memoria:** lo stato momentaneo delle ruote o delle palline, oppure l'archivio fisico delle schede perforate.
+* **Calcolo:** scorrimento di scale, avanzamento di ingranaggi con riporto automatico, conteggio e smistamento tramite fori.
+* **Controllo:** azzeramento dei registri, verifica del riporto tra cifre e controllo visivo o meccanico delle schede.
+
+<Mermaid chart={`
+flowchart BT
+  U[Uscita: lettura del risultato o smistamento dati]
+  S[Stato interno e riporto automatico]
+  E[Meccanismo fisico: scorrimento, ingranaggi o lettura fori]
+  I[Ingresso: posizione palline, ruote o fori su scheda]
+
+  I --> E
+  E --> S
+  S --> U
+`} />
+
+<AsideNote>
+**Calcolo analogico vs calcolo digitale:** un regolo calcolatore rappresenta grandezze attraverso **lunghezze continue** (calcolo analogico), mentre una calcolatrice a ruote dentate o una scheda perforata lavora su **posizioni/stati discreti** (calcolo digitale).
+</AsideNote>
+
+## Svolte, protagonisti e macchine/modelli chiave
+
+* **Abaco e regolo calcolatore:** l'abaco organizza il calcolo posizionale con palline mobili; il regolo calcolatore (basato sui logaritmi) trasforma moltiplicazioni e divisioni in somme e sottrazioni di segmenti.
+* **Pascalina e calcolatrice di Leibniz:** Blaise Pascal realizza una addizionatrice meccanica con riporto automatico; Gottfried Wilhelm Leibniz progetta una macchina capace anche di moltiplicazioni e divisioni ripetute tramite il cilindro a gradini (*Stepped Reckoner*).
+* **Schede perforate (Jacquard e Hollerith):** Joseph Marie Jacquard usa cartoncini forati per guidare i motivi di tessitura di un telaio; Herman Hollerith applica le schede perforate all'elaborazione dei dati del censimento statunitense del 1890, unendo memoria esterna, codifica e tabulazione rapida.
+
+<WikiCard
+  title="Blaise Pascal e la Pascalina"
+  imageSrc={pascaline}
+  imageAlt="Blaise Pascal e calcolatrice meccanica Pascalina"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Arts_et_Metiers_Pascaline_dsc03869.jpg">David.Monniaux</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Blaise_Pascal"
+  biographyLabel="Approfondisci su Wikipedia"
+  lang = "it"
+>
+  Nel XVII secolo progettò e costruì una delle prime calcolatrici meccaniche funzionanti per addizioni e sottrazioni, dotata di un meccanismo ingegnoso per gestire il **riporto automatico** tra una cifra e la successiva.
+</WikiCard>
+
+
+<SimulatorFrame src="/simulatore-pascalina.html" lang="it" title="Simulatore Pascalina" />
+
+
+<WikiCard
+  title="Herman Hollerith e le schede perforate"
+  imageSrc={punchCard}
+  imageAlt="Herman Hollerith e tabulatrice a schede perforate"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:MIT_punched_card.agr.jpg">ArnoldReinhold</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  biographyUrl="https://it.wikipedia.org/wiki/Herman_Hollerith"
+  biographyLabel="Approfondisci su Wikipedia"
+  lang = "it"
+>
+  Trasformò la codifica a fori in uno strumento centrale per l'elaborazione statistica dei dati: la sua tabulatrice ridusse drasticamente i tempi di spoglio del censimento del 1890 e pose le basi dell'industria della meccanografia.
+</WikiCard>
+
+## Il limite superato e il prossimo passo
+
+Queste macchine superano la lentezza e la fatica del calcolo puramente manuale su singole operazioni o tabelle di dati. Tuttavia, la maggior parte di esse resta **specializzata o vincolata a sequenze rigide**: per cambiare tipo di elaborazione spesso occorre intervenire manualmente sul meccanismo o riorganizzare il flusso delle schede.
+
+<AsideNote title="Il problema passo">
+Il prossimo passo consiste nel progettare una macchina capace non solo di eseguire calcoli, ma di **seguire programmi articolati** con memoria, istruzioni e controllo del flusso: è l'idea visionaria di Charles Babbage e Ada Lovelace.
+</AsideNote>
+
+## Verifica rapida e spunto di laboratorio
+
+<AsideToDo>
+**Spunto di laboratorio / riflessione:** Progetta una semplice "scheda perforata" su un foglio a quadretti con 4 colonne (es. `Reparto`, `Articolo`, `Stato`, `Quantità`).
+1. Come codificheresti con un `X` (foro) o spazio vuoto (assenza di foro) tre voci diverse?
+2. Quali vantaggi e quali limiti ha questo formato rispetto a scrivere parole per esteso?
+</AsideToDo>
+
+## Riepilogo
+
+<KeyConcepts>
+- Gli strumenti di calcolo manuale e meccanico riducono tempi ed errori nelle operazioni ripetitive rispetto al solo lavoro mentale o cartaceo.
+- Le calcolatrici meccaniche introducono meccanismi fisici come il riporto automatico tra cifre.
+- Le schede perforate separano il dato dal supporto cartaceo leggibile a occhio, rendendo l'informazione codificata e riutilizzabile.
+- La rigidità d'uso di queste macchine prepara l'esigenza di una vera programmabilità generale.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-riporto-pascal">
+Quale innovazione caratterizzava la calcolatrice meccanica di Blaise Pascal?
+
+- [ ] L'uso di valvole termoioniche per eseguire somme binarie.
+- [x] Un meccanismo per gestire il riporto automatico tra le cifre.
+    > Esatto: il riporto automatico evitava all'operatore di dover intervenire manualmente quando una ruota superava il 9.
+- [ ] La connessione a una rete locale tramite schede di rete.
+</Quiz>
+
+<Quiz id="quiz-hollerith-censimento">
+A quale applicazione storica è legata in modo celebre la tabulatrice a schede perforate di Herman Hollerith?
+
+- [ ] Al lancio del primo satellite artificiale.
+- [x] All'elaborazione dei dati del censimento del 1890 negli Stati Uniti.
+    > Esatto: l'uso delle schede perforate consentì di tabulare i dati del censimento in tempi molto più rapidi rispetto ai metodi tradizionali.
+- [ ] Alla progettazione del protocollo HTTP per il World Wide Web.
+</Quiz>
+
+<Quiz id="quiz-schede-forate-limite">
+Quale limite restava evidente nella maggior parte delle macchine di calcolo meccanico e tabulatrici di questa fase?
+
+- [x] Una scarsa flessibilità o programmabilità generale per eseguire algoritmi complessi a scelta.
+    > Esatto: erano spesso orientate a operazioni specifiche o flussi rigidi, prima dell'idea di una macchina programmabile di uso generale.
+- [ ] L'impossibilità di rappresentare numeri o categorie.
+- [ ] L'assenza totale di parti fisiche in movimento.
+</Quiz>
+
+<Quiz id="quiz-completa-scheda">
+Nelle [[schede perforate]], la presenza o l'assenza di un foro in una determinata posizione rappresenta un'informazione codificata.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

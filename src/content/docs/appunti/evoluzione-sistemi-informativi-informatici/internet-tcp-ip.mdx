@@ -1,0 +1,182 @@
+---
+title: "Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP"
+description: "Dalla commutazione di pacchetto e ARPANET (1969) a Ethernet e stack TCP/IP (1973–1983), fino al modello ISO/OSI (1984)."
+sidebar:
+  order: 10
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import arpanetImage from "@/assets/wiki/arpanet.png";
+import tcpipImage from "@/assets/wiki/tcp-ip.svg";
+import osimodelImage from "@/assets/wiki/osi-model.svg";
+
+<HistoryTimeline currentStep="L10" lang="it" />
+
+Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP (Anni '60–'80).
+
+<Card>
+Collegare calcolatori diversi su scala geografica in modo affidabile e decentralizzato — superando i limiti dei collegamenti punto-punto dedicati — ha richiesto nuove idee sulla trasmissione dati, reti locali condivise, protocolli comuni e modelli a livelli per organizzare l'architettura di rete.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere il problema della comunicazione affidabile e decentralizzata tra calcolatori e il ruolo della commutazione di pacchetto e di ARPANET.
+- Distinguere il contributo di Ethernet (LAN) e della suite TCP/IP tra il 1973 e il 1983 per l'interconnessione di reti diverse.
+- Riconoscere il valore del modello ISO/OSI (1984) come schema di riferimento a 7 livelli per analizzare le comunicazioni di rete.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver compreso come CPU, memoria, I/O e sistemi operativi gestiscono processi e risorse locali (Tappe 6–8).
+- Conoscere i principali paradigmi di programmazione e modellazione del software (Tappa 9).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Far comunicare elaboratori diversi su scala geografica — in modo affidabile e decentralizzato — non era risolvibile semplicemente moltiplicando collegamenti punto-punto dedicati o affidandosi solo a circuiti tradizionali nati per la voce. Al crescere dei calcolatori e delle reti locali, servivano modi più efficienti per trasmettere dati a pacchetti, collegare macchine in ambito locale e far dialogare reti eterogenee tramite un linguaggio comune.
+
+<AsideNote title="Il problema da risolvere">
+Serve **far comunicare elaboratori diversi su scala geografica in modo affidabile e decentralizzato**, superando i collegamenti punto-punto dedicati attraverso pacchetti, reti locali e protocolli standardizzati.
+</AsideNote>
+
+## ARPANET, Ethernet, TCP/IP e modello ISO/OSI
+
+Tra la fine degli anni Sessanta e la metà degli anni Ottanta si pongono le fondamenta delle reti moderne: prima la commutazione di pacchetto e ARPANET, poi le reti locali Ethernet e la pila TCP/IP, infine la standardizzazione teorica a sette livelli di ISO/OSI.
+
+| Periodo / Riferimento | Tema chiave | Contributo principale |
+| :--- | :--- | :--- |
+| **1969** | **ARPANET e commutazione di pacchetto** | Rete distribuita tollerante ai guasti basata su pacchetti (Kleinrock, Baran, Davies) |
+| **1973–1983** | **Ethernet (LAN) e stack TCP/IP** | Reti locali (LAN) e adozione ufficiale di TCP/IP (Cerf e Kahn) come linguaggio comune |
+| **1984** | **Modello ISO/OSI** | Standardizzazione teorica a 7 livelli per scomporre e comprendere le comunicazioni di rete |
+
+* **1969 — ARPANET e commutazione di pacchetto:** a partire dagli studi e dai contributi fondamentali di **Leonard Kleinrock**, **Paul Baran** e **Donald Davies**, la commutazione di pacchetto divide i dati in blocchi instradati sulla rete; **ARPANET** sperimenta questo approccio dando vita a una rete distribuita e tollerante ai guasti.
+* **1973–1983 — Ethernet (LAN) e stack TCP/IP:** **Ethernet** afferma il modello delle reti locali (**LAN**), mentre **Vint Cerf** e **Bob Kahn** sviluppano i protocolli **TCP/IP**, adottati ufficialmente nel 1983 come linguaggio comune per interconnettere reti diverse su quella che diventerà Internet.
+* **1984 — Modello ISO/OSI:** viene pubblicato lo standard del modello **ISO/OSI** a **7 livelli**, uno schema concettuale fondamentale per scomporre, studiare e mettere a confronto le funzioni delle comunicazioni di rete.
+
+<Mermaid chart={`
+flowchart TD
+  P1["1969 — ARPANET\nCommutazione di pacchetto (Kleinrock, Baran, Davies)"] --> P2["1973–1983 — Ethernet (LAN) e TCP/IP\nReti locali e stack comune (Cerf e Kahn)"]
+  P2 --> P3["1984 — Modello ISO/OSI\nSchema di riferimento a 7 livelli"]
+  P3 --> NEXT["Dal collegamento di reti all'informatica personale, Web e Cloud (Tappa 11)"]
+`} />
+
+## Dal collegamento di reti alla diffusione globale
+
+Una volta stabiliti pacchetti, reti locali Ethernet, suite TCP/IP e modelli a livelli, le reti non restano confinate a centri di ricerca e università: diventano l'infrastruttura portante per collegare sistemi distribuiti e, nel tempo, portare servizi e informazioni fino alle postazioni individuali.
+
+* **Interconnessione e modularità:** separare i compiti tra strati fisici/di rete, trasporto e applicazioni consente di far evolvere le tecnologie senza bloccare l'intero sistema.
+* **Preparazione al passo successivo:** con una rete basata su TCP/IP pronta a crescere, il passaggio successivo riguarda il modo in cui le persone accedono a calcolo e informazione — dai personal computer al World Wide Web fino a mobile, cloud e IA.
+
+<AsideTip title="Collegamento con il percorso pratico">
+- Quando analizzi una richiesta di rete o una connessione tra client e server, scomporre il problema a **livelli** (rete, trasporto, applicazione) aiuta a capire dove si verifica un eventuale errore.
+- Il concetto di **pacchetto e protocollo condiviso** è alla base anche degli scambi di dati moderni su web e API.
+</AsideTip>
+
+## Svolte, protagonisti e modelli chiave
+
+<WikiCard
+  title="ARPANET"
+  imageSrc={arpanetImage}
+  imageAlt="ARPANET"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Arpanet_logical_map,_march_1977.png">ARPANET</a>, Public domain, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/ARPANET"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Rete pionieristica del 1969 che ha sperimentato la commutazione di pacchetto (con i contributi teorici e tecnici legati a Kleinrock, Baran e Davies), gettando le basi per reti distribuite e resilienti.
+</WikiCard>
+
+<WikiCard
+  title="Suite di protocolli Internet (TCP/IP)"
+  imageSrc={tcpipImage}
+  imageAlt="TCP/IP"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Basic_TCP-IP_node-en.svg">Michel Bakni</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Suite_di_protocolli_Internet"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Insieme di protocolli (sviluppato da Cerf e Kahn e adottato ufficialmente nel 1983) che consente l'interconnessione di reti eterogenee tramite indirizzamento/instradamento (IP) e controllo affidabile della comunicazione (TCP).
+</WikiCard>
+
+<WikiCard
+  title="Modello OSI"
+  imageSrc={osimodelImage}
+  imageAlt="Modello OSI"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:OSI_Model_v1.svg">Offnfopt</a>, Public domain, via Wikimedia Commons'
+  lang="it"
+  biographyUrl="https://it.wikipedia.org/wiki/Modello_OSI"
+  biographyLabel="Approfondisci su Wikipedia"
+>
+  Modello di riferimento del 1984 articolato su sette livelli per scomporre e comprendere l'architettura delle comunicazioni di rete.
+</WikiCard>
+
+## Il limite superato e il prossimo passo
+
+La commutazione di pacchetto, ARPANET, Ethernet, TCP/IP e il modello ISO/OSI superano l'isolamento dei sistemi e i collegamenti punto-punto rigidi, creando una rete scalabile e interoperabile.
+
+<AsideNote title="Il prossimo passo">
+Con la rete pronta a connettere macchine su larga scala, la tappa successiva (**L11**) esplora come l'informatica entra sulle scrivanie e in tasca alle persone: **Personal Computer, World Wide Web, Mobile, Cloud Computing e Intelligenza Artificiale**.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- La commutazione di pacchetto e ARPANET (1969) hanno introdotto una trasmissione dati distribuita e tollerante ai guasti (Kleinrock, Baran, Davies).
+- Tra il 1973 e il 1983 Ethernet (LAN) e la suite TCP/IP (Cerf e Kahn) hanno reso possibili reti locali e l'interconnessione su scala Internet.
+- Il modello ISO/OSI (1984) ha fornito uno schema teorico a 7 livelli per analizzare le comunicazioni di rete.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-arpanet-pacchetti">
+Quale caratteristica distingue la commutazione di pacchetto sperimentata con **ARPANET** (1969)?
+
+- [ ] L'uso esclusivo di un singolo cavo dedicato tra due sole macchine senza nodi intermedi.
+- [x] La suddivisione dei dati in pacchetti instradati su una rete distribuita e tollerante ai guasti.
+    > Esatto: i pacchetti permettono di condividere le risorse e instradare i dati in modo resiliente anche in presenza di guasti su singoli nodi o collegamenti.
+- [ ] L'impossibilità di collegare tra loro calcolatori in sedi diverse.
+</Quiz>
+
+<Quiz id="quiz-tcpip-cerf-kahn">
+Quale ruolo hanno avuto **TCP/IP** (e il lavoro di **Vint Cerf** e **Bob Kahn**) nel periodo 1973–1983?
+
+- [ ] Sostituire il monitor con una stampante termica.
+- [x] Fornire un insieme comune di protocolli per far dialogare reti diverse in modo interoperabile.
+    > Esatto: TCP/IP ha permesso di collegare reti eterogenee su un'architettura comune, diventando la base di Internet.
+- [ ] Limitare la comunicazione a un solo computer isolato.
+</Quiz>
+
+<Quiz id="quiz-iso-osi-livelli">
+A cosa serve il modello **ISO/OSI** (1984) a **7 livelli**?
+
+- [ ] A scomporre e comprendere l'architettura delle comunicazioni di rete tramite strati distinti.
+    > Esatto: la suddivisione in 7 livelli aiuta a separare le funzioni di rete e a studiare o diagnosticare la comunicazione.
+- [ ] A eliminare la necessità di protocolli e indirizzamento.
+- [ ] A far funzionare la CPU senza memoria centrale.
+</Quiz>
+
+<Quiz id="quiz-completa-ethernet-lan">
+La tecnologia che ha permesso di realizzare reti locali condivise, nota come [[LAN]], è associata allo standard **Ethernet**.
+</Quiz>
+
+<QuizResults
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+/>

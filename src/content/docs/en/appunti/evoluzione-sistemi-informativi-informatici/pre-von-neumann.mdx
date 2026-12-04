@@ -1,0 +1,186 @@
+---
+title: "The First Pre-Von Neumann Electronic Computers"
+description: "Relays, vacuum tubes, hardwired machines, and the first electronic computers (Zuse, Mark I, Colossus, ENIAC): speed, limitations, and the transition to the stored-program concept."
+sidebar:
+  order: 5
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import eniacImg from "@/assets/wiki/eniac.jpg"
+import mark1Img from "@/assets/wiki/mark1.jpg"
+import colossusImg from "@/assets/wiki/colossus.jpg"
+import z3Img from "@/assets/wiki/z3.jpg"
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+
+<HistoryTimeline currentStep="L5" lang="en" />
+
+From gear-driven machines and punched cards to the first relay- and vacuum-tube computers: how fast computation emerged, why hardwired programming became a bottleneck, and how Turing’s theoretical model met the first practical machines before Von Neumann.
+
+<Card>
+After exploring the basics of mechanical calculation, punched cards, Babbage and Lovelace’s idea of programmability, and the abstract Turing machine, we arrive at the twentieth century: relays and vacuum tubes greatly increase computing speed, but programming often remains tied to tapes, cards, or physical wiring until the stored-program architecture emerges.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Distinguish between mechanical, electromechanical (relays), and electronic (vacuum-tube) technologies in early twentieth-century computers.
+- Understand how the first pre-Von Neumann computers (such as the Z3, Mark I, Colossus, and ENIAC) worked and what tasks they performed.
+- Identify the practical limitations of hardwired or externally controlled reprogramming that led to the Von Neumann model.
+</ExpectedResults>
+
+<Prerequisites>
+- Understanding of mechanical computation, punched-card encoding, and programmability (Steps 2 and 3).
+- Knowledge of the abstract Turing machine model (Step 4).
+</Prerequisites>
+
+## Context and problem to solve
+
+In the first half of the twentieth century—particularly during the 1930s and 1940s—scientists, engineers, and the military needed much faster calculations for ballistics, cryptography, physics, and engineering.
+
+<AsideNote title="The problem to solve">
+Mechanical gears are physically limited by inertia and speed. Switching to electromagnetic relays and then to **vacuum tubes** makes it possible to switch electrical states much faster, but a way is also needed to **control the flow of instructions** without physically reconfiguring the machine for every new problem.
+</AsideNote>
+
+## How information is represented and processed
+
+In the first pre-Von Neumann computers, electricity speeds up processing compared with purely mechanical machines, but their architecture often differs from one with unified memory for instructions and data:
+
+* **Components and media:** electromagnetic relays (mechanical contacts moved by electromagnets), vacuum tubes (tubes that control the flow of electrons), punched tape or cards, and plugboards with sockets and wires.
+* **Encoding:** open/closed states, the presence or absence of electrical pulses, or holes in tape/cards, with increasing use of **binary logic** (particularly in the Zuse machines and Colossus).
+* **Memory:** relay- or tube-based registers, counters, limited drum or other memory units, and external media such as punched tape.
+* **Computation:** switching relay- or tube-based logic and arithmetic circuits to perform addition, subtraction, multiplication, comparisons, and logical operations.
+* **Control:** sequences read from tape/cards, or **physical wiring** through cables and switches set on the hardware.
+
+<Mermaid chart={`
+flowchart TD
+  P["Program: punched tape, cards, or plugboard wiring"] --> C["Control unit / wiring"]
+  D["Data: input / registers / memory"] --> U["Arithmetic and logic unit (relays or vacuum tubes)"]
+  C --> U
+  U --> O["Results: printout, tape, or indicators"]
+`} />
+
+## Key developments, people, and machines/models
+
+<WikiCard
+  title="Konrad Zuse’s Z3"
+  imageSrc={z3Img}
+  imageAlt="Reconstruction of the Z3 at the Deutsches Museum"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Z3_Deutsches_Museum_b.jpg">Venusianer</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Z3_(computer)"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  Konrad Zuse experimented with binary computation and built the Z3, operational in 1941: one of the first programmable electromechanical relay computers based on the binary system, with its program read from punched film.
+</WikiCard>
+
+<WikiCard
+  title="Harvard Mark I (ASCC)"
+  imageSrc={mark1Img}
+  imageAlt="Reconstruction of the Harvard Mark I at the Deutsches Museum"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Harvard_Mark_I_Computer_-_Input-Output_Details.jpg">The original uploader was Daderot at English Wikipedia.</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Harvard_Mark_I"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  A large-scale electromechanical computer developed in collaboration with IBM, capable of executing long sequences of mathematical operations directed by a control tape.
+</WikiCard>
+
+<WikiCard
+  title="Colossus"
+  imageSrc={colossusImg}
+  imageAlt="A Colossus Mark 2 computer operated by Dorothy Du Boisson (left) and Elsie Booker (right), 1943"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Colossus.jpg">See page for author</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/Colossus_computer"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  Colossus was an electronic vacuum-tube computer built at Bletchley Park during the Second World War to support cryptanalysis. It was designed to read data from punched tape rapidly, compare sequences, and test dozens of hypotheses, demonstrating the efficiency of electronics compared with electromechanical machines.
+</WikiCard>
+
+
+<WikiCard
+  title="ENIAC (Electronic Numerical Integrator and Computer)"
+  imageSrc={eniacImg}
+  imageAlt="ENIAC, the first general-purpose electronic computer"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg">U.S. Army Photo</a>, Public domain, via Wikimedia Commons'
+  biographyUrl="https://en.wikipedia.org/wiki/ENIAC"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
+>
+  One of the best-known general-purpose electronic computers, built with about 18,000 vacuum tubes. It was remarkably fast at numerical calculations compared with electromechanical machines, but was initially programmed using cables and switches (a *plugboard*).
+</WikiCard>
+
+<AsideTip title="Why reprogramming was a bottleneck">
+On machines such as the ENIAC in its initial configuration, setting up a new calculation meant connecting cables and adjusting switches for the problem at hand. Electronic execution was extremely fast, but **preparing the program** remained slow and delicate. This motivated the idea of treating instructions as data stored in memory and changeable through software.
+</AsideTip>
+
+## Limitations overcome and the next step
+
+Relay- and vacuum-tube computers overcome the speed limitations of traditional mechanical systems and demonstrate that electronics can handle complex calculations on a large scale.
+
+<AsideNote title="The next step">
+However, control often remains tied to external tapes or fixed physical wiring. The next step is the **Von Neumann architecture** (and the *stored-program* paradigm), in which **instructions and data** share the same memory and are fetched and decoded in a cycle by the CPU.
+</AsideNote>
+
+## Summary
+
+<KeyConcepts>
+- Electromagnetic relays and vacuum tubes dramatically increase computing speed compared with purely mechanical machines.
+- Machines such as the Z3, Mark I, Colossus, and ENIAC mark decisive steps from electromechanical to electronic computing before the Von Neumann model.
+- Programming with tape/cards or physical wiring limits flexibility and makes reconfiguration take longer.
+- Storing instructions and data in the same memory paves the way for the modern Von Neumann architecture.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and remain saved between visits."
+/>
+
+<Quiz id="quiz-valvole-rele">
+What was the main advantage of relays and vacuum tubes over purely mechanical machines?
+
+- [ ] They completely eliminated the need for electrical power.
+- [x] They enabled much faster switching and computation than mechanical gears alone.
+    > Correct: electromechanical and electronic components switch much faster than traditional mechanical parts.
+- [ ] They could run programs written in modern object-oriented languages.
+</Quiz>
+
+<Quiz id="quiz-zuse-eniac">
+Which statement correctly describes a key feature or difference among these early pre-Von Neumann machines?
+
+- [ ] The Z3 used only the decimal system and was powered by solar energy.
+- [x] ENIAC used thousands of vacuum tubes for fast electronic computation, but initially required reconfiguration with cables and switches.
+    > Correct: ENIAC processed calculations very quickly, but changing its program through wiring was laborious.
+- [ ] Colossus was a portable computer with a touchscreen.
+</Quiz>
+
+<Quiz id="quiz-collo-bottiglia-cablaggio">
+What was the main limitation of programming with physical wiring or external tapes in pre-Von Neumann machines?
+
+- [x] It was slow and inflexible to change or modify a program compared with a program stored in memory.
+    > Correct: reconfiguring cables, switches, or tapes required time and manual work before a new algorithm could run.
+- [ ] They could not perform additions or logical comparisons.
+- [ ] Vacuum tubes could not represent electrical states.
+</Quiz>
+
+<Quiz id="quiz-completa-pre-vn">
+In electronic computers such as ENIAC, processing was performed using thousands of [[vacuum tubes]].
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+/>

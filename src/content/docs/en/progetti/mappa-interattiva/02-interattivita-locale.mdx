@@ -41,6 +41,8 @@ In this lesson, we create a new development branch, add a dropdown menu for sele
 
 ## Use Case Diagram
 
+<TocAsideHint  />
+
 <Mermaid chart={`
 flowchart LR
 User(["🚶 User"])
@@ -65,6 +67,8 @@ class U1,U2,U3 usecase;
 class System system;
 `} />
 
+<TocAsideHint variant="restore" />
+
 <AsideTip title="Use Case Diagram">
 The **Use Case Diagram** illustrates the user's interactions with the interactive map: the user can choose a building using the dropdown menu or by clicking directly on the SVG graphic. Both methods obligatorily (`<<include>>`) include the visual highlighting functionality for the selected element.
 </AsideTip>
@@ -80,7 +84,9 @@ At the end of this lesson, the project folder will contain three main files in t
     - `script.js` JavaScript file containing the logic for selecting buildings and updating the DOM
 </FileTree>
 
-## Diagramma di Sequenza
+## Sequence Diagram
+
+<TocAsideHint  />
 
 <Mermaid chart={`
 sequenceDiagram
@@ -105,6 +111,7 @@ JS->>CSS: Add the .active class
 CSS-->>User: Highlight the building (yellow border and glow)
 `} />
 
+<TocAsideHint variant="restore" />
 
 <AsideTip title="Diagram explanation">
 The Sequence Diagram describes the timing of the interactivity introduced in Lesson 2. It shows how the two entry points—the dropdown menu change or a direct SVG click—converge on the execution of the functions in `script.js`. Those functions query the DOM with `document.getElementById()` and apply the `.active` CSS class to update the graphic style.

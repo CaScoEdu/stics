@@ -1,0 +1,182 @@
+---
+title: "From Local Networks to the Internet: ARPANET, ISO/OSI, and TCP/IP"
+description: "From packet switching and ARPANET (1969) to Ethernet and the TCP/IP stack (1973–1983), culminating in the ISO/OSI model (1984)."
+sidebar:
+  order: 10
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import WikiCard from "@/components/WikiCard.astro";
+import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import arpanetImage from "@/assets/wiki/arpanet.png";
+import tcpipImage from "@/assets/wiki/tcp-ip.svg";
+import osimodelImage from "@/assets/wiki/osi-model.svg";
+
+<HistoryTimeline currentStep="L10" lang="en" />
+
+From Local Networks to the Internet: ARPANET, ISO/OSI, and TCP/IP (1960s–1980s).
+
+<Card>
+Connecting different computers across geographical distances in a reliable, decentralized way—overcoming the limits of dedicated point-to-point links—required new ideas for data transmission, shared local networks, common protocols, and layered models for organizing network architecture.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Understand the challenge of reliable, decentralized communication between computers and the role of packet switching and ARPANET.
+- Distinguish the contributions of Ethernet (LAN) and the TCP/IP suite between 1973 and 1983 to interconnecting different networks.
+- Recognize the value of the ISO/OSI model (1984) as a seven-layer reference framework for analyzing network communications.
+</ExpectedResults>
+
+<Prerequisites>
+- Understand how CPUs, memory, I/O, and operating systems manage processes and local resources (Steps 6–8).
+- Know the main paradigms of programming and software modeling (Step 9).
+</Prerequisites>
+
+## Context and the Problem to Solve
+
+Enabling different computers to communicate over geographical distances—reliably and in a decentralized way—could not be achieved simply by multiplying dedicated point-to-point links or relying solely on traditional circuits designed for voice. As computers and local networks became more widespread, more efficient ways were needed to transmit data in packets, connect machines locally, and let heterogeneous networks communicate through a common language.
+
+<AsideNote title="The problem to solve">
+The goal is to **enable different computers to communicate over geographical distances reliably and in a decentralized way**, moving beyond dedicated point-to-point links through packets, local networks, and standardized protocols.
+</AsideNote>
+
+## ARPANET, Ethernet, TCP/IP, and the ISO/OSI Model
+
+Between the late 1960s and the mid-1980s, the foundations of modern networks were laid: first packet switching and ARPANET, then Ethernet local networks and the TCP/IP stack, and finally the seven-layer theoretical standardization of ISO/OSI.
+
+| Period / Reference | Key topic | Main contribution |
+| :--- | :--- | :--- |
+| **1969** | **ARPANET and packet switching** | Distributed, fault-tolerant network based on packets (Kleinrock, Baran, Davies) |
+| **1973–1983** | **Ethernet (LAN) and the TCP/IP stack** | Local area networks (LANs) and official adoption of TCP/IP (Cerf and Kahn) as a common language |
+| **1984** | **ISO/OSI model** | Seven-layer theoretical standardization for breaking down and understanding network communications |
+
+* **1969 — ARPANET and packet switching:** Building on the fundamental research and contributions of **Leonard Kleinrock**, **Paul Baran**, and **Donald Davies**, packet switching divides data into blocks routed across a network; **ARPANET** tested this approach, creating a distributed, fault-tolerant network.
+* **1973–1983 — Ethernet (LAN) and the TCP/IP stack:** **Ethernet** established the local area network (**LAN**) model, while **Vint Cerf** and **Bob Kahn** developed the **TCP/IP** protocols, officially adopted in 1983 as a common language for interconnecting different networks on what would become the Internet.
+* **1984 — ISO/OSI model:** The **seven-layer** **ISO/OSI** model standard was published, providing a conceptual framework for breaking down, studying, and comparing the functions of network communications.
+
+<Mermaid chart={`
+flowchart TD
+  P1["1969 — ARPANET\nPacket switching (Kleinrock, Baran, Davies)"] --> P2["1973–1983 — Ethernet (LAN) and TCP/IP\nLocal networks and a common stack (Cerf and Kahn)"]
+  P2 --> P3["1984 — ISO/OSI model\nSeven-layer reference framework"]
+  P3 --> NEXT["From interconnected networks to personal computing, the Web, and Cloud (Step 11)"]
+`} />
+
+## From Interconnected Networks to Global Adoption
+
+Once packet switching, Ethernet local networks, the TCP/IP suite, and layered models were established, networks no longer remained confined to research centers and universities: they became the backbone for connecting distributed systems and, over time, bringing services and information to individual users.
+
+* **Interconnection and modularity:** Separating responsibilities across physical/network, transport, and application layers allows technologies to evolve without disrupting the entire system.
+* **Preparing for the next step:** With a TCP/IP-based network ready to grow, the next development concerns how people access computing and information—from personal computers and the World Wide Web to mobile, cloud, and AI.
+
+<AsideTip title="Connection to practical work">
+- When analyzing a network request or a client-server connection, breaking the problem down into **layers** (network, transport, application) helps identify where an error may occur.
+- The concept of a **packet and a shared protocol** also underpins modern data exchanges on the web and through APIs.
+</AsideTip>
+
+## Key Milestones, Contributors, and Models
+
+<WikiCard
+  title="ARPANET"
+  imageSrc={arpanetImage}
+  imageAlt="ARPANET"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Arpanet_logical_map,_march_1977.png">ARPANET</a>, Public domain, via Wikimedia Commons'
+  lang="en"
+  biographyUrl="https://it.wikipedia.org/wiki/ARPANET"
+  biographyLabel="Learn more on Wikipedia"
+>
+  A pioneering 1969 network that tested packet switching, drawing on the theoretical and technical contributions of Kleinrock, Baran, and Davies, and laying the foundations for distributed, resilient networks.
+</WikiCard>
+
+<WikiCard
+  title="Internet Protocol Suite (TCP/IP)"
+  imageSrc={tcpipImage}
+  imageAlt="TCP/IP"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Basic_TCP-IP_node-en.svg">Michel Bakni</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
+  lang="en"
+  biographyUrl="https://en.wikipedia.org/wiki/Internet_protocol_suite"
+  biographyLabel="Learn more on Wikipedia"
+>
+  A suite of protocols developed by Cerf and Kahn and officially adopted in 1983, enabling heterogeneous networks to interconnect through addressing and routing (IP) and reliable communication control (TCP).
+</WikiCard>
+
+<WikiCard
+  title="OSI Model"
+  imageSrc={osimodelImage}
+  imageAlt="OSI model"
+  imageCredit='<a href="https://commons.wikimedia.org/wiki/File:OSI_Model_v1.svg">Offnfopt</a>, Public domain, via Wikimedia Commons'
+  lang="en"
+  biographyUrl="https://en.wikipedia.org/wiki/OSI_model"
+  biographyLabel="Learn more on Wikipedia"
+>
+  A 1984 reference model organized into seven layers for breaking down and understanding the architecture of network communications.
+</WikiCard>
+
+## The Limitation Overcome and the Next Step
+
+Packet switching, ARPANET, Ethernet, TCP/IP, and the ISO/OSI model overcame system isolation and rigid point-to-point links, creating a scalable, interoperable network.
+
+<AsideNote title="The next step">
+With the network ready to connect machines on a large scale, the next step (**L11**) explores how computing reaches people's desks and pockets: **personal computers, the World Wide Web, mobile, cloud computing, and artificial intelligence**.
+</AsideNote>
+
+## Summary
+
+<KeyConcepts>
+- Packet switching and ARPANET (1969) introduced distributed, fault-tolerant data transmission (Kleinrock, Baran, Davies).
+- Between 1973 and 1983, Ethernet (LAN) and the TCP/IP suite (Cerf and Kahn) enabled local networks and Internet-scale interconnection.
+- The ISO/OSI model (1984) provided a seven-layer theoretical framework for analyzing network communications.
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro
+resetLabel="Reset all answers"
+textLabel="Your answers to this page's quizzes are saved in your browser's local storage and remain there between visits."
+/>
+
+<Quiz id="quiz-arpanet-pacchetti">
+What was a defining feature of packet switching tested with **ARPANET** (1969)?
+
+- [ ] Exclusive use of a single dedicated cable between just two machines, with no intermediate nodes.
+- [x] Dividing data into packets routed across a distributed, fault-tolerant network.
+  > Correct: packets make it possible to share resources and route data resiliently, even when individual nodes or links fail.
+- [ ] The inability to connect computers at different locations.
+</Quiz>
+
+<Quiz id="quiz-tcpip-cerf-kahn">
+What role did **TCP/IP** (and the work of **Vint Cerf** and **Bob Kahn**) play between 1973 and 1983?
+
+- [ ] Replace the monitor with a thermal printer.
+- [x] Provide a common set of protocols for different networks to communicate interoperably.
+  > Correct: TCP/IP made it possible to connect heterogeneous networks using a common architecture, becoming the foundation of the Internet.
+- [ ] Restrict communication to a single isolated computer.
+</Quiz>
+
+<Quiz id="quiz-iso-osi-livelli">
+What is the purpose of the **seven-layer** **ISO/OSI** model (1984)?
+
+- [x] To break down and understand network communication architecture through distinct layers.
+  > Correct: dividing communication into seven layers helps separate network functions and study or diagnose communication.
+- [ ] Eliminate the need for protocols and addressing.
+- [ ] Make the CPU work without main memory.
+</Quiz>
+
+<Quiz id="quiz-completa-ethernet-lan">
+The technology associated with the **Ethernet** standard made it possible to create shared local networks, known as [[LAN]]s.
+</Quiz>
+
+<QuizResults
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+/>
