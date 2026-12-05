@@ -1,0 +1,336 @@
+---
+title: "Use Case Diagrams"
+description: "Actors, use cases, system boundaries, progressive examples (one actor, include, extend, multiple actors), and an application to a resource booking portal."
+sidebar:
+  order: 2
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<Card>
+**Use case diagrams** ([*Use Case Diagram*](https://en.wikipedia.org/wiki/Use_case_diagram)) show **who interacts with a system** and **which main features it offers** from the perspective of users and external systems. They are a key tool in [requirements analysis](https://en.wikipedia.org/wiki/Requirements_analysis) for defining the **system scope** before moving on to technical details.
+</Card>
+
+## Introduction
+
+<ExpectedResults>
+- Recognize the fundamental concepts of **actor**, **use case**, **system boundary**, and **association**.
+- Build diagrams progressively: from one actor and one use case to multiple use cases, `<<include>>` / `<<extend>>` relationships, and multiple actors.
+- Read and create a use case diagram consistent with the domain's **functional requirements**.
+</ExpectedResults>
+
+<Prerequisites>
+- Understand the difference between requirements analysis and design, and between structural and behavioral diagrams (Lesson 1).
+- Identify the actors and functional requirements of the problem being considered.
+</Prerequisites>
+
+## Fundamental elements of a use case diagram
+
+ A use case diagram does not describe internal algorithms or the graphical interface page by page: it describes **which user goals or external services the system must support**.
+
+| UML element | Meaning | Representation used in this course |
+| :--- | :--- | :--- |
+| **Actor** | An **external role** that interacts with the system (a person, another system, or an external service) | A `(["..."])` node with the `actor` style, placed outside the system `subgraph` |
+| **Use case** | A relevant **feature** or service that produces an observable result for an actor | A `(["..."])` node with the `usecase` style and an infinitive verb name, inside the system |
+| **System boundary** | The **scope** separating what is part of the system being built from what is external to it | A `subgraph System ["..."]` block with the `system` style |
+| **Association** | An actor's **participation** in a use case | An arrow or solid connection (`-->` or `---`) between an actor and a use case |
+
+<AsideNote title="Human actors and secondary actors / external systems">
+An **actor** is not necessarily a person: an external service (for example, an *Email Service* or an external authentication system) can also be an actor if it exchanges interactions with the system being modeled. Also, two different roles may correspond to two distinct actors if they have different **permissions** or responsibilities.
+</AsideNote>
+
+## Building a diagram progressively
+
+Before reading a complex diagram, it helps to see how its individual building blocks fit together:
+
+### 1. One actor and one use case
+
+This is the simplest case: an actor interacts with the system to perform one clearly defined feature.
+
+<Mermaid chart={`
+flowchart TD
+    Student(["🎓 Student"])
+
+    subgraph System ["Resource Booking Portal"]
+        U1(["View Availability"])
+    end
+
+    Student --> U1
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Student actor;
+    class U1 usecase;
+    class System system;
+`} />
+
+### 2. One actor and two use cases
+
+The same actor can participate in multiple independent features offered by the system.
+
+<Mermaid chart={`
+flowchart TD
+    Teacher(["👩‍🏫 Teacher"])
+
+    subgraph System ["Resource Booking Portal"]
+        U1(["View Availability"])
+        U2(["Request a Booking"])
+    end
+
+    Teacher --> U1
+    Teacher --> U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Teacher actor;
+    class U1,U2 usecase;
+    class System system;
+`} />
+
+### 3. `<<include>>` relationship (mandatory inclusion)
+
+When a use case always includes a sub-behavior required to complete the operation, use a dashed arrow (`-.->`) from the base use case to the included one, labeled `<<include>>`.
+
+<Mermaid chart={`
+flowchart TD
+    Teacher(["👩‍🏫 Teacher"])
+
+    subgraph System ["Resource Booking Portal"]
+        U2(["Request a Booking"])
+        U3(["Check Availability and Constraints"])
+    end
+
+    Teacher --> U2
+    U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Teacher actor;
+    class U2,U3 usecase;
+    class System system;
+`} />
+
+### 4. `<<extend>>` relationship (conditional extension)
+
+When a use case adds behavior only under certain conditions (for example, when a resource requires approval or a notification must be sent), the dashed arrow (`-.->`) points **from the extending use case to the extended one**, labeled `<<extend>>`.
+
+<Mermaid chart={`
+flowchart TD
+    LabManager(["🛠️ Lab Manager"])
+
+    subgraph System ["Resource Booking Portal"]
+        U2(["Request a Booking"])
+        U4(["Approve or Reject Request"])
+    end
+
+    LabManager --> U4
+    U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class LabManager actor;
+    class U2,U4 usecase;
+    class System system;
+`} />
+
+### 5. A simple example with multiple actors
+
+Multiple actors can interact with shared features or have distinct responsibilities within the same system.
+
+<Mermaid chart={`
+flowchart TD
+    Teacher(["👩‍🏫 Teacher"])
+    OfficeStaff(["🏢 Office Staff"])
+
+    subgraph System ["Resource Booking Portal"]
+        U1(["View Availability"])
+        U2(["Request a Booking"])
+        U4(["Approve or Reject Request"])
+    end
+
+    Teacher --> U1
+    Teacher --> U2
+    OfficeStaff --> U1
+    OfficeStaff --> U4
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Teacher,OfficeStaff actor;
+    class U1,U2,U4 usecase;
+    class System system;
+`} />
+
+## Overview of the case study
+
+Combining the pieces covered so far for the **Resource Booking Portal**, we get an initial overview connecting actors, main features, a mandatory check (`<<include>>`), and extended approval handling (`<<extend>>`):
+
+<Mermaid chart={`
+flowchart TD
+    User(["🚶 User"])
+    Manager(["🛠️ Manager"])
+
+    subgraph System ["Resource Booking Portal"]
+        U1(["View Availability"])
+        U2(["Request a Booking"])
+        U3(["Check Availability and Constraints"])
+        U4(["Approve or Reject Request"])
+    end
+
+    User --> U1
+    User --> U2
+    Manager --> U4
+    U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
+    U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class User,Manager actor;
+    class U1,U2,U3,U4 usecase;
+    class System system;
+`} />
+
+<AsideTip title="Common mistakes with <<include>> and <<extend>>">
+- **Reverse the `<<extend>>` arrow:** the dashed arrow points **from the extension to the extended use case**, not from the base use case to the extension.
+- **Use `<<include>>` for trivial steps or UI details:** do not create an included use case for every click or form field; it is useful when a subprocess is significant and shared by multiple use cases.
+- **Turn use cases into a [flowchart](https://en.wikipedia.org/wiki/Flowchart):** use cases show *what* the system does and *who* participates, not the detailed sequence of instructions or code.
+</AsideTip>
+
+## From diagrams to scenarios
+
+ A use case diagram shows **which features exist**, but on its own it does not explain **how the interaction between actor and system unfolds step by step**. For this reason, each main use case is accompanied by a textual description called a **scenario** (or use case specification).
+
+A **scenario** describes a concrete sequence of steps between actor and system and typically consists of:
+* **Basic flow:** the standard path in which everything proceeds smoothly until the goal is achieved.
+* **Alternative or exception flows:** variations defined by domain rules, or errors/unexpected events that prevent normal completion.
+
+<AsideNote title="Scenario example: Request a Booking">
+**Primary actor:** Teacher (`👩‍🏫`)
+
+**1. Basic flow (booking confirmed)**
+1. The teacher selects an available resource (e.g., *Room 2B*) and a time slot.
+2. The system checks for conflicts and whether the resource requires approval (`<<include>> Check Availability and Constraints`).
+3. The resource is available and does not require approval: the system records the booking as *Confirmed* and displays a success message.
+
+**2. Alternative flow (resource requires approval)**
+- At step 3, if the selected resource is a specialist laboratory, the system sets the status to *Pending approval* and triggers the extended flow for the Manager (`<<extend>> Approve or Reject Request`).
+
+**3. Exception flow (time slot already booked)**
+- At step 2, if another user has just booked the same time slot, the system blocks the request, reports the conflict, and prompts the user to choose another time or resource.
+</AsideNote>
+
+## Hands-on activity: portal use case diagram
+
+Using the **portal for booking classrooms, laboratories, and equipment** introduced in Lesson 1:
+
+1. **Identify actors and boundaries:** determine which roles interact with the system (for example, *Teacher*, *Student Representative*, *Lab Manager*, *Office Staff*, and possibly an external *Email Service*) and which features belong inside the portal boundary.
+2. **Define the main use cases:** list use cases with infinitive-verb names (e.g., *View availability*, *Request a booking*, *Approve or reject a request*, *Cancel a booking*).
+3. **Add relationships:** indicate where `<<include>>` is useful (for example, checking for conflicts) and where `<<extend>>` applies (for example, sending a notification or requiring approval for resources subject to review).
+4. **Describe a short scenario:** for the *Request a booking* use case, write a few lines describing the **basic flow** (successful completion) and at least **two alternative/exception flows** (e.g., an occupied time slot or a resource pending approval).
+
+<AsideNote title="Connection to the next lesson">
+In **Lesson 3**, we will move from the functional view (use cases) to the static structure of the domain with **Class Diagrams**, modeling entities, attributes, methods, and relationships.
+</AsideNote>
+
+## Summary
+
+<KeyConcepts>
+- A use case diagram models **actors**, **use cases**, and **system boundaries** to clarify what the software must do.
+- The `<<include>>` relationship represents a mandatory part included in the originating use case; `<<extend>>` represents a **conditional extension** of the extended use case.
+- Building the diagram progressively—from a few elements to multiple actors and relationships—helps make requirements easier to read and validate.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and remain saved between visits."
+/>
+
+<Quiz id="quiz-uc-attore">
+In a use case diagram, what is an **actor**?
+
+- [ ] An internal database class used to store logs.
+- [x] An external role (human user or external system/service) that interacts with the system.
+    > Correct: an actor represents who or what interacts with the system from outside, not a hidden internal component.
+- [ ] A graphical user interface button.
+</Quiz>
+
+<Quiz id="quiz-uc-include-extend">
+What is the main difference between `<<include>>` and `<<extend>>`?
+
+- [ ] `<<include>>` is always optional and `<<extend>>` is always mandatory.
+- [x] `<<include>>` indicates behavior always included by the originating use case; `<<extend>>` indicates a conditional addition to the extended use case.
+    > Correct: `<<include>>` connects an integral part of the flow, while `<<extend>>` models extensions or variations that depend on conditions.
+- [ ] There is no difference; they are graphical synonyms.
+</Quiz>
+
+<Quiz id="quiz-uc-scope">
+What should a use case diagram NOT do?
+
+- [ ] Show which system features are available to different actors.
+- [x] Go into implementation details of algorithms, SQL tables, or individual screens.
+    > Correct: a use case diagram remains at the level of functional analysis and requirements, leaving structure and technical details to other diagrams or code.
+- [ ] Help define the boundary between what is inside and outside the system.
+</Quiz>
+
+<Quiz id="quiz-completa-uc-caso">
+In a use case diagram, a use case is typically named with an infinitive [[verb]] describing a feature offered by the system.
+</Quiz>
+
+<Quiz id="quiz-uc-extend-freccia">
+In a use case diagram, which way does the `<<extend>>` relationship point?
+
+- [ ] From the base use case to the extending one, like a mandatory call.
+- [x] From the extending use case to the extended use case, because the extension is activated only when certain conditions are met.
+    > Correct: the dashed arrow starts at the use case that adds conditional behavior and points to the extended one.
+- [ ] It has no direction: it is always shown as a solid line without arrows.
+</Quiz>
+
+<Quiz id="quiz-uc-generalizzazione">
+What is **generalization** between actors or use cases used for?
+
+- [ ] To indicate that two actors can never use the same system.
+- [x] To model specializations that inherit behavior or permissions from a more general element and can add their own.
+    > Correct: this avoids repeating common associations or use cases when specialized roles or variants exist.
+- [ ] To replace the system boundary in large diagrams.
+</Quiz>
+
+<Quiz id="quiz-uc-confine">
+What does the **system boundary** delimit in a use case diagram?
+
+- [ ] The separation between frontend and backend code.
+- [x] The boundary between features inside the modeled system and the actors (users or external systems) that interact with it.
+    > Correct: use cases are inside the system boundary, while actors are placed outside it.
+- [ ] The chronological order of messages exchanged between objects.
+</Quiz>
+
+<Quiz id="quiz-completa-uc-scenario">
+In addition to a diagram, a use case is often accompanied by a [[scenario]] describing the basic flow and alternative or exception flows.
+</Quiz>
+
+<QuizResults
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+/>
