@@ -1,6 +1,6 @@
 ---
 title: STICS - Scienze e Tecnologie Informatiche
-description: Appunti, Esercitazioni, Progetti.
+description: Appunti, Esercitazioni, Progetti, Quiz.
 template: splash
 sidebar:
   hidden: true # 👈 Questo nasconde la pagina dal menu laterale
@@ -8,22 +8,29 @@ hero:
   title: Benvenuti su STICS
   tagline: Piattaforma didattica interattiva dedicata alle Scienze e Tecnologie Informatiche.
   actions:
-  - text: Iniziamo
-    link: /iniziamo/
-    icon: right-arrow
-    variant: primary
+    - text: Iniziamo
+      link: /iniziamo/
+      icon: right-arrow
+      variant: primary
+    - text: Repository su GitHub
+      link: https://github.com/CaScoEdu/stics
+      icon: external
+      variant: minimal
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
 <CardGrid stagger>
+  <Card title="Appunti" icon="pencil">
+    Lezioni sintetiche e approfondimenti
+  </Card>
   <Card title="Esercitazioni" icon="laptop">
-    Brevi esercitazioni di laboratorio{" "}
+    Attività pratiche in laboratorio
   </Card>
   <Card title="Progetti" icon="puzzle">
-    Progetti da realizzare in più passaggi
+    Percorsi da realizzare in più passaggi
   </Card>
-  <Card title="Appunti" icon="pencil">
-    Microlezioni e curiosità
+  <Card title="Quiz" icon="approve-check">
+    Verifiche interattive per fissare i concetti
   </Card>
 </CardGrid>

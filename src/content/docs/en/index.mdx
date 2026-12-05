@@ -1,29 +1,36 @@
 ---
 title: STICS - Computer Science and Information Technology
-description: Notes, Exercises, Projects.
+description: Notes, Exercises, Projects, Quizzes.
 template: splash
 sidebar:
-  hidden: true # 👈 This hides the page from the sidebar
+  hidden: true # 👈 Hides this page from the sidebar
 hero:
   title: Welcome to STICS
   tagline: An interactive learning platform dedicated to Computer Science and Information Technology.
   actions:
-  - text: Get started
-    link: /en/iniziamo/
-    icon: right-arrow
-    variant: primary
+    - text: Get started
+      link: /get-started/
+      icon: right-arrow
+      variant: primary
+    - text: Repository on GitHub
+      link: https://github.com/CaScoEdu/stics
+      icon: external
+      variant: minimal
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
 <CardGrid stagger>
-  <Card title="Exercises" icon="laptop">
-    Short lab exercises{" "}
-  </Card>
-  <Card title="Hands-on projects" icon="puzzle">
-    Projects to complete in multiple steps
-  </Card>
   <Card title="Notes" icon="pencil">
-    Short lessons and interesting facts
+    Concise lessons and deeper insights
+  </Card>
+  <Card title="Exercises" icon="laptop">
+    Hands-on lab activities
+  </Card>
+  <Card title="Projects" icon="puzzle">
+    Multi-step builds to complete over time
+  </Card>
+  <Card title="Quizzes" icon="approve-check">
+    Interactive checks to reinforce key concepts
   </Card>
 </CardGrid>
