@@ -1,6 +1,6 @@
 ---
-title: "Diagrammi delle classi e dominio"
-description: "Classi, attributi, metodi, visibilità, associazioni e molteplicità, aggregazione e composizione, ereditarietà e interfacce, con esempi graduali e caso studio."
+title: "Class Diagrams and Domain Modeling"
+description: "Classes, attributes, methods, visibility, associations and multiplicity, aggregation and composition, inheritance and interfaces, with progressive examples and a case study."
 sidebar:
   order: 3
 ---
@@ -15,277 +15,277 @@ import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 
 <Card>
-I **diagrammi delle classi** ([*Class Diagram*](https://it.wikipedia.org/wiki/Diagramma_delle_classi)) rappresentano la **struttura statica** di un sistema: mostrano quali **classi** esistono, quali dati (**attributi**) e comportamenti (**metodi**) possiedono e come sono collegate tra loro. Sono il ponte naturale tra l'**analisi del dominio** e la **progettazione orientata agli oggetti**.
+**Class diagrams** ([*Class diagrams*](https://en.wikipedia.org/wiki/Class_diagram)) represent the **static structure** of a system: they show which **classes** exist, what data (**attributes**) and behaviors (**methods**) they have, and how they are connected. They are a natural bridge between **domain analysis** and **object-oriented design**.
 </Card>
 
-## Introduzione
+## Introduction
 
 <ExpectedResults>
-- Leggere e scrivere una **classe UML** con **nome**, **attributi**, **metodi**, **tipi** e modificatori di **visibilità** (`+`, `-`, `#`).
-- Distinguere tra **associazione** e **molteplicità**, **aggregazione** e **composizione**, **ereditarietà** e realizzazione di **interfacce**.
-- Costruire un **diagramma delle classi** coerente con i requisiti e le regole del dominio.
+- Read and write a **UML class** with a **name**, **attributes**, **methods**, **types**, and **visibility** modifiers (`+`, `-`, `#`).
+- Distinguish between **association** and **multiplicity**, **aggregation** and **composition**, **inheritance**, and **interface realization**.
+- Build a **class diagram** consistent with the requirements and domain rules.
 </ExpectedResults>
 
 <Prerequisites>
-- Conoscere i concetti fondamentali della **programmazione orientata agli oggetti** (classi, oggetti, ereditarietà, interfacce, [incapsulamento](https://it.wikipedia.org/wiki/Incapsulamento_(informatica))).
-- Aver individuato **entità del dominio**, **ruoli** e **regole** del sistema (Lezioni 1 e 2).
+- Know the fundamentals of **object-oriented programming** (classes, objects, inheritance, interfaces, and [encapsulation](https://en.wikipedia.org/wiki/Encapsulation_(computer_programming))).
+- Have identified the system's **domain entities**, **roles**, and **rules** (Lessons 1 and 2).
 </Prerequisites>
 
-## Anatomia di una classe e visibilità
+## Class anatomy and visibility
 
-In UML una **classe** si rappresenta tipicamente come un rettangolo suddiviso in tre compartimenti: **nome della classe**, **attributi** e **metodi**.
+In UML, a **class** is typically represented as a rectangle divided into three compartments: **class name**, **attributes**, and **methods**.
 
-| Simbolo | Visibilità | Significato nella progettazione OOP |
+| Symbol | Visibility | Meaning in OOP design |
 | :--- | :--- | :--- |
-| `+` | `public` | Accessibile dall'esterno della classe |
-| `-` | `private` | Visibile solo all'interno della classe stessa (**incapsulamento**) |
-| `#` | `protected` | Visibile all'interno della classe e delle sue **sottoclassi** |
+| `+` | `public` | Accessible from outside the class |
+| `-` | `private` | Visible only inside the class itself (**encapsulation**) |
+| `#` | `protected` | Visible inside the class and its **subclasses** |
 
-La sintassi usuale per attributi e metodi è:
-* **Attributo:** `visibilita nome : Tipo` (es. `-stato : String`)
-* **Metodo:** `visibilita nome(param1 : Tipo1, ...) : TipoRitorno` (es. `+conferma() : boolean`)
+The usual syntax for attributes and methods is:
+* **Attribute:** `visibility name : Type` (e.g. `-status : String`)
+* **Method:** `visibility name(param1 : Type1, ...) : ReturnType` (e.g. `+confirm() : boolean`)
 
-<AsideNote title="Modello del dominio vs classi di implementazione">
-Durante l'**analisi del dominio** ci si concentra sui concetti del problema e sulle loro relazioni principali; quando si passa alla **progettazione** e al codice, si precisano **tipi**, **firme dei metodi**, **costruttori**, **interfacce** e classi di supporto.
+<AsideNote title="Domain model vs. implementation classes">
+During **domain analysis**, the focus is on the problem's concepts and their main relationships; when moving on to **design** and code, **types**, **method signatures**, **constructors**, **interfaces**, and supporting classes are specified.
 </AsideNote>
 
-## Costruire le relazioni per gradi
+## Building relationships step by step
 
-Per non sovraccaricare il diagramma, conviene osservare separatamente i principali tipi di relazione tra classi partendo da esempi elementari.
+To avoid overloading the diagram, it helps to examine the main types of relationships between classes separately, starting with simple examples.
 
-### 1. Associazioni e molteplicità
+### 1. Associations and multiplicity
 
-Un'**associazione** indica un legame strutturale tra due classi; la **molteplicità** specifica quanti oggetti di una classe possono essere collegati a un oggetto dell'altra (ad esempio `1`, `0..1`, `0..*`, `1..*`).
+An **association** indicates a structural link between two classes; **multiplicity** specifies how many objects of one class can be linked to an object of the other (for example, `1`, `0..1`, `0..*`, `1..*`).
 
 <Mermaid chart={`
 classDiagram
-    class Studente {
-        -matricola : String
-        -nome : String
+    class Student {
+        -studentId : String
+        -name : String
     }
-    class Tessera {
-        -codice : String
-        -attiva : boolean
+    class Card {
+        -code : String
+        -active : boolean
     }
-    class Corso {
-        -codice : String
-        -titolo : String
+    class Course {
+        -code : String
+        -title : String
     }
 
-    Studente "1" -- "0..1" Tessera : possiede ▼
-    Studente "0..*" -- "0..*" Corso : frequenta ▼
+    Student "1" -- "0..1" Card : owns ▼
+    Student "0..*" -- "0..*" Course : attends ▼
 `} />
 
-### 2. Aggregazione e composizione
+### 2. Aggregation and composition
 
-Entrambe rappresentano una relazione *parte-di* (tutto-parte), ma differiscono per la forza del legame e per il **ciclo di vita** delle parti:
+Both represent a *part-of* (whole-part) relationship, but differ in the strength of the link and in the **life cycle** of the parts:
 
-* **Aggregazione (`o--`):** la parte può esistere indipendentemente dal tutto (se l'insieme viene eliminato, gli elementi possono sopravvivere).
-* **Composizione (`*--`):** il tutto controlla strettamente l'esistenza della parte; se l'oggetto contenitore viene distrutto, le sue parti non hanno senso autonomo.
+* **Aggregation (`o--`):** the part can exist independently of the whole (if the whole is deleted, its elements can survive).
+* **Composition (`*--`):** the whole strictly controls the part's existence; if the container object is destroyed, its parts have no independent meaning.
 
 <Mermaid chart={`
 classDiagram
-    class Carrello {
+    class ShoppingCart {
         -id : String
     }
     class Laptop {
-        -numeroSerie : String
+        -serialNumber : String
     }
-    class Prenotazione {
+    class Booking {
         -id : String
-        -data : String
+        -date : String
     }
-    class VocePrenotazione {
-        -note : String
+    class BookingItem {
+        -notes : String
     }
 
-    Carrello "1" o-- "0..*" Laptop : ospita
-    Prenotazione "1" *-- "1..*" VocePrenotazione : include
+    ShoppingCart "1" o-- "0..*" Laptop : contains
+    Booking "1" *-- "1..*" BookingItem : includes
 `} />
 
-### 3. Ereditarietà e interfacce
+### 3. Inheritance and interfaces
 
-* [**Ereditarietà**](https://it.wikipedia.org/wiki/Ereditarietà_(informatica)) (`<|--`): una **sottoclasse** eredita attributi e metodi da una **superclasse** e può specializzarli (relazione *è-un* / *is-a*).
-* **Realizzazione di** [**interfaccia**](https://it.wikipedia.org/wiki/Interfaccia_(informatica)) (`<|..`): una classe implementa un **contratto** di operazioni definito da un'interfaccia (o classe astratta).
+* [**Inheritance**](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) (`<|--`): a **subclass** inherits attributes and methods from a **superclass** and can specialize them (*is-a* relationship).
+* **[Interface](https://en.wikipedia.org/wiki/Interface_(object-oriented_programming)) realization** (`<|..`): a class implements a **contract** of operations defined by an interface (or abstract class).
 
 <Mermaid chart={`
 classDiagram
-    class Risorsa {
+    class Resource {
         #id : String
-        #nome : String
-        +isDisponibile() : boolean
+        #name : String
+        +isAvailable() : boolean
     }
-    class Aula {
-        -capienza : int
+    class Classroom {
+        -capacity : int
     }
-    class Laboratorio {
-        -postazioni : int
+    class Lab {
+        -workstations : int
     }
-    class Notificabile {
+    class Notifiable {
         <<interface>>
-        +inviaNotifica(destinatario : String, messaggio : String) : void
+        +sendNotification(recipient : String, message : String) : void
     }
-    class ServizioEmail {
-        +inviaNotifica(destinatario : String, messaggio : String) : void
+    class EmailService {
+        +sendNotification(recipient : String, message : String) : void
     }
 
-    Risorsa <|-- Aula
-    Risorsa <|-- Laboratorio
-    Notificabile <|.. ServizioEmail
+    Resource <|-- Classroom
+    Resource <|-- Lab
+    Notifiable <|.. EmailService
 `} />
 
-## Vista d'insieme sul dominio del portale
+## Overview of the portal domain
 
-Mettendo insieme **entità**, **attributi**, **metodi** e **relazioni** del **Portale Prenotazione Risorse**, otteniamo un diagramma delle classi di dominio coerente con i requisiti visti nelle lezioni precedenti:
+Combining the **entities**, **attributes**, **methods**, and **relationships** of the **Resource Booking Portal** gives us a domain class diagram consistent with the requirements covered in previous lessons:
 
 <Mermaid chart={`
 classDiagram
-    class Utente {
+    class User {
         -id : String
-        -nome : String
+        -name : String
         -email : String
-        +puoPrenotare(risorsa : Risorsa) : boolean
+        +canBook(resource : Resource) : boolean
     }
-    class Docente {
-        -dipartimento : String
+    class Teacher {
+        -department : String
     }
-    class Rappresentante {
-        -classe : String
+    class Representative {
+        -className : String
     }
-    class Risorsa {
+    class Resource {
         #id : String
-        #codice : String
-        #richiedeApprovazione : boolean
-        +isDisponibile(fascia : FasciaOraria) : boolean
+        -code : String
+        -requiresApproval : boolean
+        +isAvailable(slot : TimeSlot) : boolean
     }
-    class Aula {
-        -posti : int
+    class Classroom {
+        -seats : int
     }
-    class Attrezzatura {
-        -inventario : String
+    class Equipment {
+        -inventoryId : String
     }
-    class Prenotazione {
+    class Booking {
         -id : String
-        -stato : String
-        +conferma() : void
-        +annulla() : void
+        -status : String
+        +confirm() : void
+        +cancel() : void
     }
-    class FasciaOraria {
-        -giorno : String
-        -oraInizio : String
-        -oraFine : String
+    class TimeSlot {
+        -day : String
+        -startTime : String
+        -endTime : String
     }
 
-    Utente <|-- Docente
-    Utente <|-- Rappresentante
-    Risorsa <|-- Aula
-    Risorsa <|-- Attrezzatura
-    Utente "1" -- "0..*" Prenotazione : effettua ▼
-    Prenotazione "0..*" -- "1" Risorsa : riguarda ▼
-    Prenotazione "1" -- "1" FasciaOraria : occupa ▼
+    User <|-- Teacher
+    User <|-- Representative
+    Resource <|-- Classroom
+    Resource <|-- Equipment
+    User "1" -- "0..*" Booking : makes ▼
+    Booking "0..*" -- "1" Resource : concerns ▼
+    Booking "1" -- "1" TimeSlot : occupies ▼
 `} />
 
-<AsideTip title="Errori tipici nei diagrammi delle classi">
-- **Usare la composizione ovunque:** se una risorsa o un utente esiste prima e dopo una singola prenotazione, non è "parte distrutta insieme alla prenotazione", ma un'**associazione**.
-- **Scendere troppo presto in dettagli tecnici:** evitare di riempire il diagramma iniziale di *getter*/*setter* banali o classi infrastrutturali che oscurano la logica del dominio.
-- **Dimenticare le molteplicità:** senza `1`, `0..1` o `0..*` resta ambiguo quante istanze possono partecipare a una relazione.
+<AsideTip title="Common class diagram mistakes">
+- **Using composition everywhere:** if a resource or user exists before and after a single booking, it is not a "part destroyed along with the booking" but an **association**.
+- **Adding technical details too soon:** avoid filling the initial diagram with trivial *getters*/*setters* or infrastructure classes that obscure the domain logic.
+- **Forgetting multiplicities:** without `1`, `0..1`, or `0..*`, the number of instances that can participate in a relationship remains ambiguous.
 </AsideTip>
 
 
-## Attività pratica: diagramma delle classi del portale
+## Hands-on activity: portal class diagram
 
-A partire dal modello di dominio del **portale di prenotazione risorse**:
+A starting from the domain model of the **resource booking portal**:
 
-1. **Completa classi e attributi:** aggiungi o rifinisci gli attributi essenziali di `Prenotazione`, `Risorsa` (includendo anche `Laboratorio` o `Approvatore` se necessario per le regole di validazione) e gestisci in modo chiaro lo stato della prenotazione.
-2. **Definisci le operazioni chiave:** indica i metodi principali con **visibilità** e **tipo di ritorno** (es. controllo disponibilità, richiesta/conferma/rifiuto/annullamento).
-3. **Verifica relazioni e molteplicità:** controlla dove serve **ereditarietà** (`<|--`), **associazione** (`-->`), **aggregazione** (`o--`) o **composizione** (`*--`) e specifica la **molteplicità** su entrambi i lati di ciascuna relazione.
-4. **Controlla la coerenza con i casi d'uso:** verifica che il diagramma delle classi supporti tutti i casi d'uso individuati nella Lezione 2 (consultazione disponibilità, richiesta prenotazione, controllo vincoli, approvazione/rifiuto, annullamento).
+1. **Complete classes and attributes:** add or refine the essential attributes of `Booking` and `Resource` (including `Lab` or `Approver` if required by the validation rules), and represent the booking status clearly.
+2. **Define key operations:** specify the main methods with **visibility** and **return type** (e.g. checking availability, requesting/confirming/rejecting/cancelling).
+3. **Check relationships and multiplicities:** determine where **inheritance** (`<|--`), **association** (`-->`), **aggregation** (`o--`), or **composition** (`*--`) is appropriate, and specify the **multiplicity** at both ends of each relationship.
+4. **Check consistency with the use cases:** verify that the class diagram supports all use cases identified in Lesson 2 (checking availability, requesting a booking, checking constraints, approval/rejection, cancellation).
 
-<AsideNote title="Collegamento con la prossima lezione">
-Nella **Lezione 4** osserveremo come questi oggetti e classi collaborano nel tempo tramite i **Diagrammi di sequenza**, tracciando **messaggi sincroni**, risposte e condizioni.
+<AsideNote title="Looking ahead to the next lesson">
+In **Lesson 4**, we will see how these objects and classes collaborate over time using **sequence diagrams**, tracing **synchronous messages**, responses, and conditions.
 </AsideNote>
 
-## Riepilogo
+## Summary
 
 <KeyConcepts>
-- Il **diagramma delle classi** descrive la **struttura statica** del sistema attraverso classi, attributi, metodi, visibilità e relazioni.
-- Le **molteplicità** (`1`, `0..1`, `0..*`, `1..*`) precisano il numero di oggetti coinvolti in un'associazione; **aggregazione** e **composizione** distinguono legami tutto-parte più o meno stretti.
-- L'**ereditarietà** modella specializzazioni (*is-a*) e le **interfacce** definiscono contratti implementati dalle classi.
+- A **class diagram** describes a system's **static structure** through classes, attributes, methods, visibility, and relationships.
+- **Multiplicity** (`1`, `0..1`, `0..*`, `1..*`) specifies the number of objects involved in an association; **aggregation** and **composition** distinguish weaker and stronger whole-part relationships.
+- **Inheritance** models specializations (*is-a*), while **interfaces** define contracts implemented by classes.
 </KeyConcepts>
 
-## Verifica dell'Apprendimento
+## Knowledge Check
 
 <QuizIntro
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and persist between visits"
 />
 
 <Quiz id="quiz-classi-visibilita">
-Nel diagramma delle classi UML, quale simbolo indica la visibilità **privata** (`private`)?
+In a UML class diagram, which symbol indicates **private** visibility (`private`)?
 
 - [ ] `+`
 - [x] `-`
-    > Esatto: il segno meno (`-`) indica un attributo o metodo privato, visibile solo all'interno della classe.
+    > Correct: the minus sign (`-`) indicates a private attribute or method, visible only inside the class.
 - [ ] `#`
 </Quiz>
 
 <Quiz id="quiz-classi-comp-agg">
-Qual è la differenza principale tra **composizione** e **aggregazione**?
+What is the main difference between **composition** and **aggregation**?
 
-- [ ] La composizione non ha molteplicità, mentre l'aggregazione è sempre `1` a `1`.
-- [x] Nella composizione il ciclo di vita della parte è strettamente legato al tutto; nell'aggregazione gli elementi possono esistere anche indipendentemente.
-    > Esatto: la composizione esprime un legame tutto-parte più forte sul piano dell'esistenza rispetto all'aggregazione.
-- [ ] L'aggregazione si usa solo per le interfacce.
+- [ ] Composition has no multiplicity, while aggregation is always `1` to `1`.
+- [x] In composition, the part's life cycle is closely tied to the whole; in aggregation, elements can also exist independently.
+    > Correct: composition expresses a stronger whole-part relationship than aggregation in terms of existence.
+- [ ] Aggregation is used only for interfaces.
 </Quiz>
 
 <Quiz id="quiz-classi-interfaccia">
-Quale relazione UML indica che una classe concreta implementa le operazioni definite da un'interfaccia?
+Which UML relationship indicates that a concrete class implements the operations defined by an interface?
 
-- [ ] Associazione bidirezionale.
-- [x] Realizzazione di interfaccia (`<|..` / implementazione del contratto).
-    > Esatto: la classe realizza l'interfaccia impegnandosi a fornire un'implementazione concreta per le operazioni dichiarate.
-- [ ] Molteplicità `0..*`.
+- [ ] Bidirectional association.
+- [x] Interface realization (`<|..` / contract implementation).
+    > Correct: the class realizes the interface by providing a concrete implementation of its declared operations.
+- [ ] Multiplicity `0..*`.
 </Quiz>
 
 <Quiz id="quiz-completa-classi-molteplicita">
-La notazione che indica quanti oggetti di una classe possono essere collegati a un oggetto dell'altra in un'associazione si chiama [[molteplicità]].
+The notation that indicates how many objects of one class can be linked to an object of the other class in an association is called [[multiplicity]].
 </Quiz>
 
 <Quiz id="quiz-classi-protected">
-A cosa serve il modificatore di visibilità **protetta** (`#`) in una classe UML?
+What is the purpose of the **protected** visibility modifier (`#`) in a UML class?
 
-- [ ] Rende il membro accessibile da qualsiasi classe del programma senza restrizioni.
-- [x] Rende il membro visibile all'interno della classe stessa e delle sue sottoclassi, nascondendolo al resto del sistema.
-    > Esatto: la visibilità `#` (`protected`) supporta l'estensione tramite ereditarietà mantenendo l'incapsulamento verso l'esterno.
-- [ ] Indica che il metodo è statico e non richiede un'istanza.
+- [ ] Makes the member accessible from any class in the program without restrictions.
+- [x] Makes the member visible inside the class itself and its subclasses, hiding it from the rest of the system.
+    > Correct: `#` (`protected`) visibility supports extension through inheritance while preserving encapsulation from the outside.
+- [ ] Indicates that the method is static and does not require an instance.
 </Quiz>
 
 <Quiz id="quiz-classi-ereditarieta">
-Quale relazione UML conviene usare quando `Docente` e `Rappresentante` condividono dati e comportamenti comuni di base ma rappresentano ruoli specializzati di `Utente`?
+Which UML relationship should be used when `Teacher` and `Representative` share common data and behaviors but represent specialized roles of `User`?
 
-- [ ] Composizione (`*--`).
-- [x] Ereditarietà (`<|--` / generalizzazione di classe).
-    > Esatto: la sottoclasse eredita gli attributi e i metodi di `Utente` e può aggiungere attributi o metodi propri del ruolo.
-- [ ] Molteplicità `1..*` senza relazione.
+- [ ] Composition (`*--`).
+- [x] Inheritance (`<|--` / class generalization).
+    > Correct: the subclass inherits `User`'s attributes and methods and can add attributes or methods specific to its role.
+- [ ] Multiplicity `1..*` without a relationship.
 </Quiz>
 
 <Quiz id="quiz-classi-molteplicita-lettura">
-Nel diagramma del portale, se un `Utente` ha molteplicità `0..*` verso `Prenotazione` (`Utente "1" --> "0..*" Prenotazione`), cosa significa?
+In the portal diagram, if a `User` has multiplicity `0..*` toward `Booking` (`User "1" --> "0..*" Booking`), what does this mean?
 
-- [ ] Che ogni utente deve effettuare almeno una prenotazione per esistere nel sistema.
-- [x] Che un utente può avere zero oppure molte prenotazioni associate (anche nessuna al momento).
-    > Esatto: `0..*` indica un intervallo da zero a un numero illimitato di istanze collegate.
-- [ ] Che ogni prenotazione può appartenere a più utenti contemporaneamente.
+- [ ] Every user must make at least one booking to exist in the system.
+- [x] A user can have zero or many associated bookings (including none at the moment).
+    > Correct: `0..*` indicates a range from zero to an unlimited number of linked instances.
+- [ ] Each booking can belong to multiple users at the same time.
 </Quiz>
 
 <Quiz id="quiz-completa-classi-metodo">
-In una classe UML, la firma di un metodo indica tipicamente visibilità, nome, parametri con relativi tipi e [[tipo di ritorno]].
+In a UML class, a method signature typically indicates visibility, name, parameters with their types, and [[return type]].
 </Quiz>
 
 <QuizResults
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
 />

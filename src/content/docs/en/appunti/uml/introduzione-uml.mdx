@@ -1,6 +1,6 @@
 ---
-title: "Introduzione a UML e analisi dei requisiti"
-description: "Perché modellare prima di scrivere codice, origini storiche di UML, diagrammi strutturali e comportamentali e analisi dei requisiti su un caso applicativo."
+title: "Introduction to UML and Requirements Analysis"
+description: "Why model before writing code, the historical origins of UML, structural and behavioral diagrams, and requirements analysis through an application case."
 sidebar:
   order: 1
 ---
@@ -15,194 +15,194 @@ import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 
 <Card>
-Quando un sistema software supera poche centinaia di righe, partire subito dalla tastiera rischia di generare **incoerenze**, **requisiti dimenticati** e rifacimenti costosi. [**UML**](https://it.wikipedia.org/wiki/Unified_Modeling_Language) (*Unified Modeling Language*) fornisce un **linguaggio visivo standard** per analizzare *cosa* deve fare il sistema e *come* è organizzato prima o insieme all'implementazione.
+When a software system grows beyond a few hundred lines of code, jumping straight to the keyboard can lead to **inconsistencies**, **forgotten requirements**, and costly rework. [**UML**](https://en.wikipedia.org/wiki/Unified_Modeling_Language) (*Unified Modeling Language*) provides a **standard visual language** for analyzing *what* the system must do and *how* it is organized, either before or alongside implementation.
 </Card>
 
-## Introduzione
+## Introduction
 
 <ExpectedResults>
-- Comprendere perché la modellazione affianca la scrittura del codice nei progetti software di media e grande complessità.
-- Collocare la nascita di UML nell'evoluzione dei sistemi orientati agli oggetti degli anni Novanta.
-- Distinguere tra diagrammi strutturali (statici) e diagrammi comportamentali (dinamici) in UML.
-- Estrarre da una specifica testuale **attori**, **requisiti funzionali**, **entità del dominio** e **vincoli**.
+- Understand why modeling complements code writing in software projects of medium and large complexity.
+- Place the origins of UML within the evolution of object-oriented systems in the 1990s.
+- Distinguish between structural (static) and behavioral (dynamic) UML diagrams.
+- Extract **actors**, **functional requirements**, **domain entities**, and **constraints** from a textual specification.
 </ExpectedResults>
 
 <Prerequisites>
-- Conoscere i fondamenti della programmazione strutturata e della [programmazione orientata agli oggetti](https://it.wikipedia.org/wiki/Programmazione_orientata_agli_oggetti) (classi, oggetti, attributi, metodi, interfacce).
-- Saper leggere e scomporre la specifica testuale di un problema applicativo.
+- Know the fundamentals of structured programming and [object-oriented programming](https://en.wikipedia.org/wiki/Object-oriented_programming) (classes, objects, attributes, methods, and interfaces).
+- Be able to read and decompose the textual specification of an application problem.
 </Prerequisites>
 
-## Il contesto e il problema da risolvere
+## Context and the Problem to Solve
 
-Nei progetti software reali capita spesso che un'idea sembri chiara finché non si inizia a scrivere codice: poi emergono **casi limite**, ruoli non chiariti, dati duplicati o interazioni tra componenti che nessuno aveva previsto.
+In real software projects, an idea often seems clear until coding begins: **edge cases**, unclear roles, duplicated data, or interactions between components that no one anticipated can then emerge.
 
-Inoltre, un sistema software coinvolge prospettive diverse: chi definisce gli obiettivi, chi svolge l'[analisi dei requisiti](https://it.wikipedia.org/wiki/Analisi_dei_requisiti), chi progetta l'architettura e chi sviluppa o verifica il codice. Senza una rappresentazione condivisa, le stesse parole possono essere interpretate in modi opposti.
+A software system also involves different perspectives: those who define the goals, those who perform [requirements analysis](https://en.wikipedia.org/wiki/Requirements_analysis), those who design the architecture, and those who develop or verify the code. Without a shared representation, the same words can be interpreted in completely different ways.
 
-<AsideNote title="Il ruolo di UML">
-**UML non è un linguaggio di programmazione e non impone un processo rigido**: è una **notazione grafica standard** per rappresentare visivamente prospettive diverse di un sistema, riducendo l'ambiguità durante **analisi**, **progettazione** e **manutenzione**.
+<AsideNote title="The Role of UML">
+**UML is not a programming language and does not impose a rigid process**: it is a **standard graphical notation** for visually representing different perspectives of a system and reducing ambiguity during **analysis**, **design**, and **maintenance**.
 </AsideNote>
 
-## Quando e perché nasce UML: la "guerra dei metodi" degli anni Novanta
+## When and Why UML Was Created: The 1990s "Method Wars"
 
-Per capire l'utilità di UML conviene collocarlo nell'evoluzione dei sistemi software tra la fine degli anni Ottanta e la metà degli anni Novanta. Con la diffusione della [**programmazione orientata agli oggetti (OOP)**](https://it.wikipedia.org/wiki/Programmazione_orientata_agli_oggetti) — attraverso linguaggi come C++, Smalltalk e, poco dopo, Java — i sistemi aziendali, bancari e delle telecomunicazioni diventano rapidamente più grandi e distribuiti.
+To understand UML's usefulness, it helps to place it in the evolution of software systems from the late 1980s to the mid-1990s. As [**object-oriented programming (OOP)**](https://en.wikipedia.org/wiki/Object-oriented_programming) spread through languages such as C++, Smalltalk, and soon afterward Java, enterprise, banking, and telecommunications systems became larger and more distributed.
 
-All'inizio degli anni Novanta esistevano però **decine di notazioni e metodologie concorrenti** per modellare i sistemi a oggetti (la cosiddetta **guerra dei metodi**): ciascun autore usava simboli, frecce e regole diverse per rappresentare le stesse idee. Di conseguenza, un diagramma disegnato da un team risultava spesso difficile da leggere per un altro gruppo o incompatibile con gli strumenti software disponibili.
+However, by the early 1990s, **dozens of competing notations and methodologies** existed for modeling object-oriented systems—the so-called **method wars**. Each author used different symbols, arrows, and rules to represent the same ideas. As a result, a diagram created by one team was often difficult for another team to read or incompatible with available software tools.
 
-* **1994–1995 — La convergenza dei "Tre Amigos":** presso Rational Software, **Grady Booch** (autore del metodo Booch), **James Rumbaugh** (autore di OMT, *Object Modeling Technique*) e **Ivar Jacobson** (autore di OOSE e ideatore dei *Use Case*) decidono di unificare i punti di forza dei rispettivi approcci in un unico linguaggio condiviso.
-* **1997 — Lo standard OMG:** l'[**Object Management Group (OMG)**](https://it.wikipedia.org/wiki/Object_Management_Group) adotta **UML 1.1** come **standard industriale aperto**, ponendo fine alla frammentazione delle notazioni e rendendo i diagrammi comprensibili tra team, aziende e strumenti diversi.
+* **1994–1995 — Convergence of the "Three Amigos":** At Rational Software, **Grady Booch** (author of the Booch method), **James Rumbaugh** (author of OMT, *Object Modeling Technique*), and **Ivar Jacobson** (author of OOSE and creator of *Use Cases*) decided to combine the strengths of their respective approaches into one shared language.
+* **1997 — The OMG Standard:** The [**Object Management Group (OMG)**](https://en.wikipedia.org/wiki/Object_Management_Group) adopted **UML 1.1** as an **open industry standard**, ending notation fragmentation and making diagrams understandable across teams, organizations, and tools.
 
-<AsideNote title="Collegamento con l'evoluzione dell'informatica">
-Così come negli anni Settanta–Ottanta la rete aveva bisogno di protocolli comuni (**TCP/IP**) per far dialogare macchine diverse, negli anni Novanta l'ingegneria del software aveva bisogno di un **linguaggio visivo comune (UML)** per far dialogare analisti, progettisti e sviluppatori su sistemi a oggetti sempre più complessi.
+<AsideNote title="Connection to the Evolution of Computing">
+Just as networks in the 1970s and 1980s needed common protocols (**TCP/IP**) to enable different machines to communicate, software engineering in the 1990s needed a **common visual language (UML)** to help analysts, designers, and developers communicate about increasingly complex object-oriented systems.
 </AsideNote>
 
-## Diagrammi strutturali e diagrammi comportamentali
+## Structural and Behavioral Diagrams
 
-Per non mescolare "com'è fatto il sistema" con "cosa accade nel tempo", UML organizza i propri diagrammi in due grandi famiglie:
+To avoid mixing "what the system looks like" with "what happens over time," UML organizes its diagrams into two major families:
 
-| Categoria | Cosa rappresenta | Diagrammi principali nel percorso |
+| Category | What it represents | Main diagrams in this course |
 | :--- | :--- | :--- |
-| **Diagrammi strutturali** | L'**architettura statica** del sistema: elementi, relazioni, dati e distribuzione | **Classi**, **Componenti**, **Deployment** |
-| **Diagrammi comportamentali** | La **dinamica** del sistema: interazioni, flussi, stati ed esecuzione nel tempo | **Casi d'uso**, **Sequenza** |
+| **Structural diagrams** | The system's **static architecture**: elements, relationships, data, and distribution | **Class**, **Component**, **Deployment** |
+| **Behavioral diagrams** | The system's **dynamics**: interactions, flows, states, and execution over time | **Use Case**, **Sequence** |
 
 <Mermaid chart={`
 flowchart TD
-  REQ["Specifica e analisi dei requisiti"] --> UML["Modelli UML (notazione standard)"]
-  UML --> STR["Diagrammi strutturali\n(Classi, Componenti, Deployment)"]
-  UML --> BEH["Diagrammi comportamentali\n(Casi d'uso, Sequenza)"]
-  STR --> CODE["Codice, API, DB e architettura"]
+  REQ["Specifications and requirements analysis"] --> UML["UML models (standard notation)"]
+  UML --> STR["Structural diagrams\n(Class, Component, Deployment)"]
+  UML --> BEH["Behavioral diagrams\n(Use Case, Sequence)"]
+  STR --> CODE["Code, APIs, databases, and architecture"]
   BEH --> CODE
 `} />
 
-* **Analisi dei requisiti vs progettazione:** nella fase di **analisi** ci si concentra sul *cosa* deve fare il sistema e su quali concetti appartengono al **dominio del problema**; nella **progettazione** si scende verso classi, interfacce, scambi di messaggi e componenti software.
-* **Il caso studio del percorso:** lungo tutte le lezioni analizzeremo lo stesso sistema — un **portale web per la prenotazione di aule, laboratori e attrezzature** — per osservare come dallo stesso dominio nascano diagrammi diversi ma coerenti.
+* **Requirements analysis vs. design:** During **analysis**, the focus is on *what* the system must do and which concepts belong to the **problem domain**; during **design**, the focus moves toward classes, interfaces, message exchanges, and software components.
+* **The course case study:** Throughout the lessons, we will analyze the same system—a **web portal for booking classrooms, laboratories, and equipment**—to see how different but consistent diagrams can emerge from the same domain.
 
-<AsideNote title="Cosa significa «dominio» in ingegneria del software?">
-In analisi dei requisiti, il **dominio** (o *dominio del problema*) è l'insieme di concetti, regole, ruoli e processi propri del contesto reale in cui opera il software — non il settore tecnologico o il linguaggio di programmazione.
+<AsideNote title="What does «domain» mean in software engineering?">
+In requirements analysis, the **domain** (or *problem domain*) is the set of concepts, rules, roles, and processes belonging to the real-world context in which the software operates—not the technological sector or the programming language.
 
-Nel caso del **portale di prenotazione risorse**, fanno parte del dominio concetti come *aule*, *laboratori*, *attrezzature*, *fasce orarie*, *prenotazioni*, *approvazioni* e *vincoli di non sovrapposizione*. Descrivere bene il dominio significa parlare la lingua del problema prima di tradurlo in tabelle, API o classi di codice.
+For the **resource-booking portal**, the domain includes concepts such as *classrooms*, *laboratories*, *equipment*, *time slots*, *bookings*, *approvals*, and *non-overlap constraints*. Describing the domain well means speaking the language of the problem before translating it into tables, APIs, or code classes.
 </AsideNote>
 
-<AsideTip title="Errori tipici da evitare all'inizio">
-- **Disegnare tutto prima di aver chiarito i requisiti:** un modello serve a sciogliere dubbi e prendere decisioni progettuali, non a riempire pagine di simboli inutili.
-- **Confondere modello e implementazione:** in analisi non si modellano ancora tabelle SQL, framework o dettagli di libreria, ma concetti e responsabilità del problema.
-- **Lasciare i diagrammi scollegati dal codice:** se durante lo sviluppo cambia una regola o una responsabilità, i diagrammi principali vanno aggiornati.
+<AsideTip title="Common Mistakes to Avoid at the Start">
+- **Drawing everything before clarifying the requirements:** a model helps resolve doubts and make design decisions; it should not fill pages with unnecessary symbols.
+- **Confusing the model with the implementation:** during analysis, SQL tables, frameworks, and library details should not yet be modeled—only concepts and problem responsibilities.
+- **Leaving diagrams disconnected from the code:** if a rule or responsibility changes during development, the main diagrams should be updated.
 </AsideTip>
 
-## Attività pratica: analisi dei requisiti del caso studio
+## Practical Activity: Requirements Analysis for the Case Study
 
-Prima di disegnare qualsiasi diagramma UML, il primo passo consiste nell'esaminare la descrizione del problema e individuare **chi interagisce con il sistema**, **quali operazioni svolge**, **quali entità gestisce** e **quali regole o vincoli** vanno rispettati.
+Before drawing any UML diagram, the first step is to examine the problem description and identify **who interacts with the system**, **what operations are performed**, **which entities are managed**, and **which rules or constraints must be respected**.
 
-### Descrizione del sistema: Portale di prenotazione risorse
+### System Description: Resource-Booking Portal
 
-> Un istituto vuole realizzare un portale web per gestire la prenotazione di **aule speciali**, **laboratori** e **attrezzature mobili** (es. kit di robotica, oscilloscopi, carrelli notebook).
+> An institution wants to create a web portal for managing bookings of **special classrooms**, **laboratories**, and **mobile equipment** (for example, robotics kits, oscilloscopes, and laptop carts).
 >
-> I **docenti** possono consultare il calendario delle disponibilità, inviare una richiesta di prenotazione per una fascia oraria e cancellare una propria prenotazione futura. Alcune risorse (come i laboratori specialistici o i kit più costosi) richiedono l'approvazione di un **responsabile di laboratorio**, mentre le aule standard vengono confermate automaticamente se libere.
+> **Teachers** can view the availability calendar, submit a booking request for a time slot, and cancel one of their future bookings. Some resources, such as specialist laboratories or expensive kits, require approval from a **laboratory manager**, while standard classrooms are automatically confirmed if available.
 >
-> Gli **studenti rappresentanti** possono consultare solo le disponibilità delle aule studio pomeridiane ed effettuare richieste soggette ad approvazione della **segreteria**. Il sistema deve impedire sovrapposizioni sulla stessa risorsa nella medesima fascia oraria e inviare una notifica via email quando una prenotazione viene confermata, rifiutata o annullata.
+> **Student representatives** can view only the availability of afternoon study rooms and submit requests subject to approval by the **administrative office**. The system must prevent overlaps for the same resource in the same time slot and send an email notification when a booking is confirmed, rejected, or cancelled.
 
-### Attività proposta
+### Proposed Activity
 
-A partire dalla descrizione precedente, prova a strutturare l'analisi in quattro punti:
+Based on the previous description, try to structure the analysis in four parts:
 
-1. **Attori (utenti e sistemi esterni):** elenca tutti i soggetti che interagiscono con il portale, includendo eventuali servizi esterni coinvolti.
-2. **Requisiti funzionali (cosa deve fare il sistema):** raggruppa le operazioni principali per ciascun attore (es. *Consulta disponibilità*, *Richiedi prenotazione*, *Approva/Rifiuta richiesta*).
-3. **Entità principali del dominio (sostantivi chiave):** individua gli oggetti concettuali del problema (es. *Utente*, *Risorsa*, *Prenotazione*, *FasciaOraria*, *Notifica*) con 2–3 attributi essenziali per ciascuno.
-4. **Regole di business e vincoli:** annota almeno 3 condizioni o casi limite da gestire (es. conflitti di orario, flusso di approvazione, modifiche o cancellazioni).
+1. **Actors (users and external systems):** list every party that interacts with the portal, including any external services involved.
+2. **Functional requirements (what the system must do):** group the main operations for each actor (for example, *View availability*, *Request booking*, *Approve/Reject request*).
+3. **Main domain entities (key nouns):** identify the problem's conceptual objects (for example, *User*, *Resource*, *Booking*, *TimeSlot*, and *Notification*) with 2–3 essential attributes for each.
+4. **Business rules and constraints:** record at least three conditions or edge cases to handle (for example, time conflicts, approval workflows, changes, or cancellations).
 
-<AsideNote title="Collegamento con la prossima lezione">
-Nella **Lezione 2** riprenderemo questa analisi per costruire il primo **Diagramma dei Casi d'Uso** del portale di prenotazione.
+<AsideNote title="Connection to the Next Lesson">
+In **Lesson 2**, we will use this analysis to create the first **Use Case Diagram** for the booking portal.
 </AsideNote>
 
-## Riepilogo
+## Summary
 
 <KeyConcepts>
-- UML è una notazione grafica standard (adottata dall'OMG nel 1997) nata per unificare diversi approcci alla modellazione orientata agli oggetti.
-- I diagrammi strutturali descrivono l'organizzazione statica del sistema; i diagrammi comportamentali descrivono interazioni e flussi nel tempo.
-- Una buona modellazione parte sempre da un'analisi ordinata di attori, funzionalità, entità del dominio e vincoli del problema.
+- UML is a standard graphical notation (adopted by the OMG in 1997) created to unify different approaches to object-oriented modeling.
+- Structural diagrams describe the system's static organization; behavioral diagrams describe interactions and flows over time.
+- Good modeling always begins with a structured analysis of actors, functionality, domain entities, and problem constraints.
 </KeyConcepts>
 
-## Verifica dell'Apprendimento
+## Knowledge Check
 
 <QuizIntro
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+resetLabel="Reset all answers"
+textLabel="The quiz answers on this page are saved in your browser's local storage and remain available between visits"
 />
 
 <Quiz id="quiz-uml-natura">
-Cos'è **UML** nell'ingegneria del software?
+What is **UML** in software engineering?
 
-- [ ] Un linguaggio di programmazione compilato alternativo a C++ e Java.
-- [x] Una notazione grafica standard per modellare e documentare sistemi software sotto diversi punti di vista.
-    > Esatto: UML definisce simboli e regole per rappresentare struttura e comportamento di un sistema in modo condiviso.
-- [ ] Un sistema di gestione di database relazionali.
+- [ ] A compiled programming language that is an alternative to C++ and Java.
+- [x] A standard graphical notation for modeling and documenting software systems from different perspectives.
+    > Correct: UML defines symbols and rules for representing a system's structure and behavior in a shared way.
+- [ ] A relational database management system.
 </Quiz>
 
 <Quiz id="quiz-uml-origine">
-Quale problema spinse alla nascita di **UML** negli anni Novanta?
+What problem drove the creation of **UML** in the 1990s?
 
-- [ ] L'assenza totale di linguaggi di programmazione orientati agli oggetti.
-- [x] La frammentazione tra decine di notazioni e metodi incompatibili nella modellazione di sistemi a oggetti sempre più complessi.
-    > Esatto: l'unificazione avviata dai "Tre Amigos" (Booch, Rumbaugh, Jacobson) e standardizzata dall'OMG nel 1997 risolse la "guerra dei metodi".
-- [ ] La necessità di sostituire i protocolli di rete TCP/IP.
+- [ ] The complete absence of object-oriented programming languages.
+- [x] Fragmentation among dozens of incompatible notations and methods for modeling increasingly complex object-oriented systems.
+    > Correct: The unification initiated by the "Three Amigos" (Booch, Rumbaugh, and Jacobson) and standardized by the OMG in 1997 resolved the "method wars."
+- [ ] The need to replace the TCP/IP network protocols.
 </Quiz>
 
 <Quiz id="quiz-uml-categorie">
-Quale coppia associa correttamente un diagramma alla sua categoria UML?
+Which pair correctly associates a diagram with its UML category?
 
-- [ ] Diagramma delle classi → Comportamentale; Diagramma di sequenza → Strutturale.
-- [x] Diagramma delle classi → Strutturale; Diagramma di sequenza → Comportamentale.
-    > Esatto: il diagramma delle classi descrive la struttura statica, mentre quello di sequenza mostra l'interazione dinamica nel tempo.
-- [ ] Diagramma dei casi d'uso → Strutturale; Diagramma di deployment → Comportamentale.
+- [ ] Class diagram → Behavioral; Sequence diagram → Structural.
+- [x] Class diagram → Structural; Sequence diagram → Behavioral.
+    > Correct: A class diagram describes static structure, while a sequence diagram shows dynamic interaction over time.
+- [ ] Use case diagram → Structural; Deployment diagram → Behavioral.
 </Quiz>
 
 <Quiz id="quiz-uml-analisi-dominio">
-Nella fase iniziale di analisi dei requisiti del portale di prenotazione, quale elemento appartiene alle **entità del dominio** anziché ai dettagli tecnologici?
+During the initial requirements analysis for the booking portal, which element belongs to the **domain entities** rather than to technological details?
 
-- [ ] La configurazione del pool di connessioni del server database.
-- [x] La prenotazione associata a una risorsa, a un richiedente e a una fascia oraria.
-    > Esatto: durante l'analisi ci si concentra sui concetti e sulle regole del problema reale, prima di scendere nei dettagli tecnici di implementazione.
-- [ ] Il file di configurazione del web server in produzione.
+- [ ] Configuring the database server connection pool.
+- [x] A booking associated with a resource, a requester, and a time slot.
+    > Correct: During analysis, the focus is on concepts and rules from the real problem, before moving to technical implementation details.
+- [ ] The web server configuration file in production.
 </Quiz>
 
 <Quiz id="quiz-completa-uml-struttura">
-I diagrammi UML che rappresentano l'organizzazione statica di elementi e relazioni del sistema si dicono [[strutturali]].
+The UML diagrams that represent the static organization of system elements and relationships are called [[structural]].
 </Quiz>
 
 <Quiz id="quiz-uml-analisi-vs-progettazione">
-Qual è la differenza principale tra la fase di **analisi dei requisiti** e quella di **progettazione**?
+What is the main difference between **requirements analysis** and **design**?
 
-- [ ] L'analisi riguarda solo l'interfaccia grafica, mentre la progettazione riguarda solo il database.
-- [x] L'analisi chiarisce *cosa* deve fare il sistema e i concetti del dominio; la progettazione definisce *come* realizzarli tramite classi, interfacce, interazioni e componenti.
-    > Esatto: separare il *cosa* dal *come* evita di vincolarsi troppo presto ai dettagli tecnici prima di aver capito il problema.
-- [ ] Non c'è differenza: in UML analisi e progettazione coincidono sempre.
+- [ ] Analysis concerns only the graphical interface, while design concerns only the database.
+- [x] Analysis clarifies *what* the system must do and the domain concepts; design defines *how* to implement them through classes, interfaces, interactions, and components.
+    > Correct: Separating *what* from *how* prevents premature commitment to technical details before the problem is understood.
+- [ ] There is no difference: in UML, analysis and design always coincide.
 </Quiz>
 
 <Quiz id="quiz-uml-attori-esterni">
-Nell'analisi di un sistema (come il portale di prenotazione risorse), chi o cosa può essere considerato un **attore**?
+During system analysis (as with the resource-booking portal), what can be considered an **actor**?
 
-- [ ] Soltanto gli utenti umani che usano il browser.
-- [x] Sia gli utenti umani con un determinato ruolo sia sistemi o servizi esterni (come un servizio di invio email) che interagiscono con il sistema.
-    > Esatto: un attore rappresenta qualsiasi ruolo o sistema esterno che scambia interazioni con il perimetro del sistema.
-- [ ] Solo le variabili e le classi interne del programma.
+- [ ] Only human users who operate a browser.
+- [x] Both human users in a specific role and external systems or services (such as an email service) that interact with the system.
+    > Correct: An actor represents any role or external system that exchanges interactions with the system boundary.
+- [ ] Only variables and internal program classes.
 </Quiz>
 
 <Quiz id="quiz-uml-vincolo-sovrapposizione">
-Nel caso del portale di prenotazione risorse, il divieto di avere due prenotazioni sovrapposte sulla stessa risorsa nella medesima fascia oraria è un esempio di:
+In the resource-booking portal case, the rule forbidding overlapping bookings for the same resource in the same time slot is an example of:
 
-- [ ] Dettaglio di stile CSS.
-- [x] Regola di business / vincolo del dominio da rispettare e verificare.
-    > Esatto: è una condizione operativa intrinseca al problema che il sistema deve far rispettare per evitare conflitti.
-- [ ] Strumento per compilare il codice sorgente.
+- [ ] A CSS styling detail.
+- [x] A business rule or domain constraint that must be respected and checked.
+    > Correct: It is an operational condition intrinsic to the problem that the system must enforce to prevent conflicts.
+- [ ] A tool for compiling source code.
 </Quiz>
 
 <Quiz id="quiz-completa-uml-omg">
-Nel 1997 l'[[OMG]] (Object Management Group) ha adottato UML come standard industriale per unificare diverse notazioni di modellazione a oggetti.
+In 1997, the [[OMG]] (Object Management Group) adopted UML as an industry standard to unify different object-modeling notations.
 </Quiz>
 
 <QuizResults
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
 />

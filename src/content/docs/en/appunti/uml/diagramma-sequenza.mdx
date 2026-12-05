@@ -1,6 +1,6 @@
 ---
-title: "Diagrammi di sequenza e interazione"
-description: "Oggetti e attori, lifeline, attivazione, messaggi sincroni e asincroni, messaggi di ritorno e frammenti combinati (alt, opt, loop) con esempi graduali e caso studio."
+title: "Sequence and Interaction Diagrams"
+description: "Objects and actors, lifelines, activation, synchronous and asynchronous messages, return messages, and combined fragments (alt, opt, loop), with step-by-step examples and a case study."
 sidebar:
   order: 4
 ---
@@ -16,256 +16,256 @@ import TocAsideHint from "@/components/TocAsideHint.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 
 <Card>
-I **diagrammi di sequenza** ([*Sequence Diagram*](https://it.wikipedia.org/wiki/Diagramma_di_sequenza)) appartengono ai **diagrammi di interazione** e mostrano **come gli attori e gli oggetti collaborano nel tempo** scambiandosi **messaggi** lungo un asse temporale che procede dall'alto verso il basso. Sono lo strumento ideale per tradurre uno **scenario** di un caso d'uso in una sequenza concreta di responsabilità tra componenti e classi.
+**Sequence diagrams** ([*Sequence diagram*](https://en.wikipedia.org/wiki/Sequence_diagram)) are **interaction diagrams** that show **how actors and objects collaborate over time**, exchanging **messages** along a timeline that runs from top to bottom. They are an ideal way to translate a use-case **scenario** into a concrete sequence of responsibilities between components and classes.
 </Card>
 
-## Introduzione
+## Introduction
 
 <ExpectedResults>
-- Leggere e disegnare un **diagramma di sequenza** con **partecipanti** (attori e oggetti), **lifeline** e ordine cronologico dall'alto verso il basso.
-- Distinguere tra **messaggio sincrono**, **messaggio asincrono** e **messaggio di ritorno**.
-- Utilizzare i principali **frammenti combinati** (`alt`, `opt`, `loop`) per rappresentare alternative, condizioni opzionali e ripetizioni.
-- Tracciare l'interazione completa per uno **scenario** del **portale di prenotazione risorse**.
+- Read and draw a **sequence diagram** with **participants** (actors and objects), **lifelines**, and chronological order from top to bottom.
+- Distinguish between **synchronous messages**, **asynchronous messages**, and **return messages**.
+- Use the main **combined fragments** (`alt`, `opt`, `loop`) to represent alternatives, optional conditions, and repetitions.
+- Trace the complete interaction for a **resource booking portal** scenario.
 </ExpectedResults>
 
 <Prerequisites>
-- Aver definito **casi d'uso** e **scenari** (Lezione 2).
-- Conoscere **classi**, **attributi**, **metodi** e **relazioni** del dominio (Lezione 3).
+- Have defined **use cases** and **scenarios** (Lesson 2).
+- Be familiar with the domain's **classes**, **attributes**, **methods**, and **relationships** (Lesson 3).
 </Prerequisites>
 
-## Elementi fondamentali di un diagramma di sequenza
+## Core elements of a sequence diagram
 
-In un diagramma di sequenza i partecipanti sono disposti orizzontalmente in alto, mentre il **tempo scorre verso il basso**: un messaggio collocato più in basso avviene dopo un messaggio collocato più in alto.
+In a sequence diagram, participants are arranged horizontally across the top, while **time flows downward**: a message lower in the diagram occurs after one higher up.
 
-| Elemento UML | Significato | Come si legge nel diagramma |
+| UML element | Meaning | How to read it in the diagram |
 | :--- | :--- | :--- |
-| **Partecipante / Lifeline** | Un **attore** o un **oggetto** (istanza di una classe) con la propria linea di vita verticale tratteggiata | Colonna verticale che rappresenta l'esistenza del partecipante durante l'interazione |
-| **Messaggio sincrono** | Chiamata o richiesta in cui il mittente **attende il completamento** o la risposta prima di proseguire | Freccia piena (`->>` in Mermaid) verso il destinatario |
-| **Messaggio di ritorno** | Risposta o valore restituito in seguito a una chiamata precedente | Freccia tratteggiata (`-->>` in Mermaid) verso il chiamante |
-| **Messaggio asincrono** | Invio di un evento o messaggio senza bloccare il mittente in attesa di una risposta immediata | Freccia aperta / non bloccante (in Mermaid `-)>>` o modellata come notifica/evento distinto) |
+| **Participant / Lifeline** | An **actor** or an **object** (an instance of a class) with its own vertical dashed lifeline | A vertical column representing the participant's existence during the interaction |
+| **Synchronous message** | A call or request where the sender **waits for completion** or a response before continuing | A solid arrow (`->>` in Mermaid) to the recipient |
+| **Return message** | A response or value returned following a previous call | A dashed arrow (`-->>` in Mermaid) to the caller |
+| **Asynchronous message** | An event or message sent without blocking the sender while it waits for an immediate response | An open/non-blocking arrow (in Mermaid, `-)>>`) or a distinct notification/event |
 
-<AsideNote title="Oggetto (istanza) vs classe">
-Nel diagramma delle classi (Lezione 3) hai modellato i tipi statici (es. `Prenotazione`, `Risorsa`). Nel diagramma di sequenza osservi **istanze o moduli concreti** che dialogano durante uno specifico scenario (es. `PortaleWeb`, `ServizioPrenotazioni`, `ArchivioRisorse`, `ServizioEmail`).
+<AsideNote title="Object (instance) vs. class">
+In the class diagram (Lesson 3), you modeled static types (e.g., `Booking`, `Resource`). In a sequence diagram, you observe **concrete instances or modules** communicating during a specific scenario (e.g., `WebPortal`, `BookingService`, `ResourceRepository`, `EmailService`).
 </AsideNote>
 
-## Costruire l'interazione per gradi
+## Building the interaction step by step
 
-Come nei diagrammi precedenti, partiamo da mattoni semplici per poi aggiungere risposte, condizioni e cicli.
+As with the previous diagrams, we start with simple building blocks and then add responses, conditions, and loops.
 
-### 1. Scambio base: richiesta e risposta
+### 1. Basic exchange: request and response
 
-Un attore invia una richiesta a un componente del sistema e riceve un esito.
+An actor sends a request to a system component and receives a result.
 
 <Mermaid chart={`
 sequenceDiagram
-    actor Docente as 👩‍🏫 Docente
-    participant UI as InterfacciaPortare
-    participant API as ServizioPrenotazioni
+    actor Teacher as 👩‍🏫 Teacher
+    participant UI as BookingInterface
+    participant API as BookingService
 
-    Docente->>UI: selezionaRisorsaEFascia()
-    UI->>API: verificaDisponibilita(risorsaId, fascia)
-    API-->>UI: disponibile = true
-    UI-->>Docente: mostraEsito("Risorsa libera")
+    Teacher->>UI: selectResourceAndTimeSlot()
+    UI->>API: checkAvailability(resourceId, timeSlot)
+    API-->>UI: available = true
+    UI-->>Teacher: showResult("Resource available")
 `} />
 
-### 2. Condizioni e alternative (`alt` e `opt`)
+### 2. Conditions and alternatives (`alt` and `opt`)
 
-Quando lo svolgimento dipende da una condizione, si usano i **frammenti combinati**:
+When the flow depends on a condition, use **combined fragments**:
 
-In UML un **frammento combinato** si rappresenta graficamente come un **rettangolo** con un'etichetta d'angolo in alto a sinistra che specifica l'operatore (`alt`, `opt`, `loop`, ecc.) e una **condizione di guardia** (spesso indicata tra parentesi quadre `[...]` o come etichetta del blocco) che stabilisce quando quel blocco viene eseguito:
+In UML, a **combined fragment** is represented graphically as a **rectangle** with a label in the upper-left corner specifying the operator (`alt`, `opt`, `loop`, etc.) and a **guard condition** (often shown in square brackets `[...]` or as a block label) that determines when the block is executed:
 
-* **`alt` (alternativa):** rettangolo suddiviso internamente da una linea tratteggiata orizzontale (`else`) in due o più rami mutuamente esclusivi, ciascuno con la propria condizione.
-* **`opt` (opzionale):** rettangolo con una singola condizione: i messaggi interni vengono eseguiti solo se la condizione è vera, altrimenti si prosegue oltre senza rami alternativi.
-* **`loop` (ripetizione):** rettangolo con condizione di iterazione o intervallo: i messaggi interni vengono ripetuti finché vale la condizione o per gli elementi indicati.
+* **`alt` (alternative):** a rectangle divided by a horizontal dashed line (`else`) into two or more mutually exclusive branches, each with its own condition.
+* **`opt` (optional):** a rectangle with a single condition: its messages execute only if the condition is true; otherwise, the flow continues without an alternative branch.
+* **`loop` (repetition):** a rectangle with an iteration condition or range: its messages repeat while the condition holds or for the specified elements.
 
 <Mermaid chart={`
 sequenceDiagram
-    actor Docente as 👩‍🏫 Docente
-    participant Ctrl as GestorePrenotazioni
-    participant Mail as ServizioEmail
+    actor Teacher as 👩‍🏫 Teacher
+    participant Ctrl as BookingManager
+    participant Mail as EmailService
 
-    Docente->>Ctrl: inviaRichiesta(dati)
-    alt fascia libera
-        Ctrl-->>Docente: confermaPrenotazione()
-        opt invio notifica attivo
-            Ctrl-)Mail: inviaConferma(emailDocente)
+    Teacher->>Ctrl: submitRequest(details)
+    alt time slot available
+        Ctrl-->>Teacher: confirmBooking()
+        opt notifications enabled
+            Ctrl-)Mail: sendConfirmation(teacherEmail)
         end
-    else fascia già occupata
-        Ctrl-->>Docente: erroreConflittoOrario()
+    else time slot already occupied
+        Ctrl-->>Teacher: timeSlotConflictError()
     end
 `} />
 
-### 3. Ripetizione (`loop`)
+### 3. Repetition (`loop`)
 
-Il frammento `loop` indica che una sequenza di messaggi viene ripetuta finché vale una certa condizione (ad esempio controllare più fasce orarie o più risorse).
+The `loop` fragment indicates that a sequence of messages is repeated while a condition holds (for example, checking multiple time slots or resources).
 
 <Mermaid chart={`
 sequenceDiagram
-    actor Utente as 🚶 Utente
-    participant Cal as CalendarioRisorse
+    actor User as 🚶 User
+    participant Cal as ResourceCalendar
 
-    loop per ogni fascia selezionata
-        Utente->>Cal: controllaFascia(giorno, ora)
-        Cal-->>Utente: statoFascia
+    loop for each selected time slot
+        User->>Cal: checkTimeSlot(day, time)
+        Cal-->>User: timeSlotStatus
     end
 `} />
 
-### 4. Messaggio asincrono (invio non bloccante)
+### 4. Asynchronous message (non-blocking send)
 
-Un **messaggio asincrono** si usa quando un mittente invia un evento, una richiesta o una notifica **senza restare in attesa di una risposta immediata** prima di continuare il proprio lavoro (ad esempio l'invio di un'email o di un evento a una coda di notifica). In Mermaid, la freccia aperta/non bloccante (`-)>>`) rende visibile questo invio senza risposta sincrona di ritorno.
+An **asynchronous message** is used when a sender sends an event, request, or notification **without waiting for an immediate response** before continuing its work (for example, sending an email or an event to a notification queue). In Mermaid, the open/non-blocking arrow (`-)>>`) shows this send without a synchronous return response.
 
 <Mermaid chart={`
 sequenceDiagram
-    actor Docente as 👩‍🏫 Docente
-    participant Serv as ServizioPrenotazioni
-    participant Mail as ServizioEmail
+    actor Teacher as 👩‍🏫 Teacher
+    participant Serv as BookingService
+    participant Mail as EmailService
 
-    Docente->>Serv: confermaRichiesta(idPrenotazione)
-    Serv-)Mail: inviaNotificaConferma(emailDocente, idPrenotazione)
-    Serv-->>Docente: esito("Prenotazione registrata")
+    Teacher->>Serv: confirmRequest(bookingId)
+    Serv-)Mail: sendConfirmationNotification(teacherEmail, bookingId)
+    Serv-->>Teacher: result("Booking recorded")
 `} />
 
-## Vista d'insieme sul caso studio
+## Case study overview
 
-Ecco un diagramma di sequenza che rappresenta lo scenario **Richiedere Prenotazione** sul **Portale Prenotazione Risorse**, includendo il controllo di disponibilità, la gestione alternativa tra conferma immediata o messa in approvazione e l'invio di notifica:
+Here is a sequence diagram for the **Request a Booking** scenario in the **Resource Booking Portal**, including an availability check, the alternative between immediate confirmation and approval, and notification delivery:
 
 <TocAsideHint />
 
 <Mermaid chart={`
 sequenceDiagram
-    actor Docente as 👩‍🏫 Docente
-    participant Portale as PortaleWeb
-    participant Serv as ServizioPrenotazioni
-    participant DB as RepositoryRisorse
-    actor Mail as ServizioEmail
+    actor Teacher as 👩‍🏫 Teacher
+    participant Portal as WebPortal
+    participant Serv as BookingService
+    participant DB as ResourceRepository
+    actor Mail as EmailService
 
-    Docente->>Portale: richiedePrenotazione(risorsaId, fascia)
-    Portale->>Serv: elaboraRichiesta(utenteId, risorsaId, fascia)
-    Serv->>DB: verificaSovrapposizione(risorsaId, fascia)
-    DB-->>Serv: esitoVerifica
+    Teacher->>Portal: requestBooking(resourceId, timeSlot)
+    Portal->>Serv: processRequest(userId, resourceId, timeSlot)
+    Serv->>DB: checkOverlap(resourceId, timeSlot)
+    DB-->>Serv: checkResult
 
-    alt nessuna sovrapposizione
-        alt richiede approvazione
-            Serv->>DB: salvaPrenotazione(stato = "IN_ATTESA")
+    alt no overlap
+        alt approval required
+            Serv->>DB: saveBooking(status = "PENDING")
             DB-->>Serv: ok
-            Serv-)Mail: notificaRichiestaInAttesa(responsabile)
-            Serv-->>Portale: inAttesaApprovazione
-            Portale-->>Docente: mostraMessaggio("Richiesta inviata per approvazione")
-        else conferma automatica
-            Serv->>DB: salvaPrenotazione(stato = "CONFERMATA")
+            Serv-)Mail: notifyPendingRequest(manager)
+            Serv-->>Portal: pendingApproval
+            Portal-->>Teacher: showMessage("Request sent for approval")
+        else automatic confirmation
+            Serv->>DB: saveBooking(status = "CONFIRMED")
             DB-->>Serv: ok
-            Serv-)Mail: notificaConferma(docente)
-            Serv-->>Portale: prenotazioneConfermata
-            Portale-->>Docente: mostraMessaggio("Prenotazione confermata")
+            Serv-)Mail: notifyConfirmation(teacher)
+            Serv-->>Portal: bookingConfirmed
+            Portal-->>Teacher: showMessage("Booking confirmed")
         end
-    else sovrapposizione presente
-        Serv-->>Portale: erroreSovrapposizione
-        Portale-->>Docente: mostraAvviso("Fascia non disponibile")
+    else overlap found
+        Serv-->>Portal: overlapError
+        Portal-->>Teacher: showWarning("Time slot unavailable")
     end
 `} />
 
 <TocAsideHint variant="restore" />
 
-<AsideTip title="Errori tipici nei diagrammi di sequenza">
-- **Invertire l'ordine del tempo:** ricordare che il tempo scorre **dall'alto verso il basso**; un messaggio non può partire prima che sia avvenuta l'azione che lo triggera.
-- **Inserire troppi dettagli di codice o SQL:** il diagramma di sequenza chiarisce **chi fa cosa e in che ordine**, non il dettaglio sintattico di ogni riga di codice o query.
-- **Dimenticare i messaggi di ritorno o gli esiti negativi:** nei sistemi reali i casi di errore o rifiuto (`else`) sono fondamentali tanto quanto il percorso felice.
+<AsideTip title="Common mistakes in sequence diagrams">
+- **Reversing the flow of time:** remember that time flows **from top to bottom**; a message cannot occur before the action that triggers it.
+- **Including too much code or SQL detail:** a sequence diagram clarifies **who does what and in what order**, not the syntax of every line of code or query.
+- **Forgetting return messages or negative outcomes:** in real systems, errors and rejections (`else`) are just as important as the happy path.
 </AsideTip>
 
-## Attività pratica: diagrammi di sequenza del portale
+## Practical activity: portal sequence diagrams
 
-A partire dal **portale di prenotazione risorse** e dal modello delle lezioni precedenti:
+A starting point is the **resource booking portal** and the model from previous lessons:
 
-1. **Modella l'approvazione o il rifiuto (`Approvare o Rifiutare Richiesta`):** disegna la sequenza in cui il **Responsabile Laboratorio** (o la **Segreteria**) esamina una richiesta in stato *In attesa*, la approva o la rifiuta, aggiorna lo stato della prenotazione e fa partire la notifica verso l'utente.
-2. **Modella l'annullamento (`Annullare prenotazione`):** traccia i messaggi scambiati quando un docente cancella una prenotazione futura, verificando che venga liberata la fascia/risorsa e inviata una notifica.
-3. **Verifica la coerenza con le classi:** controlla che le operazioni invocate nei messaggi abbiano senso rispetto ai metodi e alle entità individuate nella Lezione 3.
-4. **Controlla i frammenti (`alt`, `opt`, `loop`):** verifica che condizioni ed eccezioni siano racchiuse in blocchi chiari con etichette leggibili.
+1. **Model approval or rejection (`Approve or Reject Request`):** draw the sequence in which the **Lab Manager** (or the **Office Administrator**) reviews a request with *Pending* status, approves or rejects it, updates the booking status, and triggers a notification to the user.
+2. **Model cancellation (`Cancel Booking`):** trace the messages exchanged when a teacher cancels a future booking, ensuring the time slot/resource is freed and a notification is sent.
+3. **Check consistency with the classes:** make sure the operations invoked in the messages make sense in relation to the methods and entities identified in Lesson 3.
+4. **Check the fragments (`alt`, `opt`, `loop`):** ensure conditions and exceptions are enclosed in clear blocks with readable labels.
 
-<AsideNote title="Collegamento con la prossima lezione">
-Nella **Lezione 5** completeremo il percorso con i **Diagrammi di componente e di deployment** e con la **sintesi integrata del caso studio**, mettendo in relazione tutti i diagrammi realizzati.
+<AsideNote title="Connection to the next lesson">
+In **Lesson 5**, we will complete the course with **component and deployment diagrams** and an **integrated case study summary**, bringing all the diagrams together.
 </AsideNote>
 
-## Riepilogo
+## Summary
 
 <KeyConcepts>
-- Il **diagramma di sequenza** rappresenta l'interazione dinamica tra partecipanti e **lifeline** lungo un asse temporale dall'alto verso il basso.
-- I **messaggi sincroni** attendono una risposta o il completamento, i **messaggi di ritorno** riportano l'esito e i **messaggi asincroni** rappresentano comunicazioni non bloccanti.
-- I frammenti combinati (`alt`, `opt`, `loop`) permettono di esprimere alternative, passi condizionali opzionali e cicli senza duplicare l'intero diagramma.
+- A **sequence diagram** represents the dynamic interaction between participants and **lifelines** along a timeline that runs from top to bottom.
+- **Synchronous messages** wait for a response or completion, **return messages** report the result, and **asynchronous messages** represent non-blocking communication.
+- Combined fragments (`alt`, `opt`, `loop`) express alternatives, optional conditional steps, and loops without duplicating the entire diagram.
 </KeyConcepts>
 
-## Verifica dell'Apprendimento
+## Knowledge Check
 
 <QuizIntro
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+resetLabel="Reset all answers"
+textLabel="Your answers to this page's quizzes are saved in your browser's local storage and remain there between visits."
 />
 
 <Quiz id="quiz-seq-tempo">
-In un diagramma di sequenza UML, in quale direzione scorre il **tempo**?
+In a UML sequence diagram, in which direction does **time** flow?
 
-- [ ] Da sinistra verso destra, come in un diagramma delle classi.
-- [x] Dall'alto verso il basso, lungo le linee di vita (*lifeline*) dei partecipanti.
-    > Esatto: i messaggi collocati più in basso avvengono cronologicamente dopo quelli collocati più in alto.
-- [ ] Dal basso verso l'alto, partendo dal database.
+- [ ] From left to right, as in a class diagram.
+- [x] From top to bottom, along the participants' lifelines.
+    > Correct: messages lower down occur chronologically after those higher up.
+- [ ] From bottom to top, starting at the database.
 </Quiz>
 
 <Quiz id="quiz-seq-sincrono-ritorno">
-Qual è la caratteristica principale di un **messaggio sincrono** rispetto a una **notifica asincrona**?
+What is the main characteristic of a **synchronous message** compared with an **asynchronous notification**?
 
-- [ ] Il messaggio sincrono non può mai avere una risposta.
-- [x] Nel messaggio sincrono il mittente attende il completamento o la risposta prima di proseguire, mentre l'invio asincrono non blocca il mittente in attesa di una risposta immediata.
-    > Esatto: distinguere tra flusso sincrono e interazione asincrona aiuta a chiarire dove il chiamante aspetta un esito e dove invia un evento/notifica.
-- [ ] Il messaggio asincrono viene usato solo per gli errori di sintassi.
+- [ ] A synchronous message can never have a response.
+- [x] With a synchronous message, the sender waits for completion or a response before continuing, while an asynchronous send does not block the sender waiting for an immediate response.
+    > Correct: distinguishing synchronous flow from asynchronous interaction clarifies where the caller waits for a result and where it sends an event or notification.
+- [ ] Asynchronous messages are used only for syntax errors.
 </Quiz>
 
 <Quiz id="quiz-seq-alt">
-Nel portale di prenotazione risorse, quale frammento combinato è più adatto per rappresentare i due rami mutuamente esclusivi **fascia libera** vs **fascia già occupata**?
+In the resource booking portal, which combined fragment is best suited to represent the mutually exclusive branches **time slot available** and **time slot already occupied**?
 
 - [ ] `loop`
-- [x] `alt` (con ramo alternativo `else`)
-    > Esatto: `alt` modella scelte o condizioni mutuamente esclusive tra percorsi diversi.
+- [x] `alt` (with an `else` branch)
+    > Correct: `alt` models mutually exclusive choices or conditions between different paths.
 - [ ] `note`
 </Quiz>
 
 <Quiz id="quiz-completa-seq-lifeline">
-La linea verticale tratteggiata che rappresenta l'esistenza di un partecipante nel tempo durante un'interazione si chiama [[lifeline]].
+The dashed vertical line representing a participant's existence over time during an interaction is called a [[lifeline]].
 </Quiz>
 
 <Quiz id="quiz-seq-opt">
-A cosa serve il frammento combinato `opt` in un diagramma di sequenza?
+What is the `opt` combined fragment used for in a sequence diagram?
 
-- [ ] A ripetere un blocco di messaggi un numero indefinito di volte.
-- [x] A rappresentare un comportamento opzionale eseguito solo se una condizione è soddisfatta, senza un ramo `else` obbligatorio.
-    > Esatto: `opt` è utile per azioni che avvengono solo in certi casi (come un invio di notifica facoltativo o condizionato).
-- [ ] A definire il confine esterno del sistema come nei casi d'uso.
+- [ ] To repeat a block of messages an indefinite number of times.
+- [x] To represent optional behavior that executes only if a condition is met, without requiring an `else` branch.
+    > Correct: `opt` is useful for actions that occur only in certain cases (such as an optional or conditional notification).
+- [ ] To define the system's external boundary, as in use cases.
 </Quiz>
 
 <Quiz id="quiz-seq-loop">
-Quando conviene usare il frammento `loop` in un diagramma di sequenza?
+When should you use the `loop` fragment in a sequence diagram?
 
-- [ ] Quando un messaggio viene inviato una sola volta all'inizio dello scenario.
-- [x] Quando una sequenza di messaggi deve essere ripetuta finché vale una determinata condizione o su un insieme di elementi.
-    > Esatto: `loop` evita di ridisegnare più volte lo stesso scambio di messaggi quando viene iterato.
-- [ ] Per indicare l'ereditarietà tra due classi.
+- [ ] When a message is sent only once at the beginning of the scenario.
+- [x] When a sequence of messages must be repeated while a condition holds or over a set of elements.
+    > Correct: `loop` avoids drawing the same message exchange repeatedly when it is iterated.
+- [ ] To indicate inheritance between two classes.
 </Quiz>
 
 <Quiz id="quiz-seq-ritorno">
-Che cosa rappresenta un **messaggio di ritorno** (tratteggiato) in un diagramma di sequenza?
+What does a dashed **return message** represent in a sequence diagram?
 
-- [ ] Una nuova richiesta autonoma verso un sistema esterno.
-- [x] La risposta o l'esito restituito al chiamante a seguito di una chiamata precedente.
-    > Esatto: rende esplicito cosa torna indietro al componente o all'attore che aveva avviato la richiesta.
-- [ ] La cancellazione definitiva di un oggetto dalla memoria.
+- [ ] A new, independent request to an external system.
+- [x] The response or result returned to the caller following a previous call.
+    > Correct: it makes explicit what is returned to the component or actor that initiated the request.
+- [ ] The permanent deletion of an object from memory.
 </Quiz>
 
 <Quiz id="quiz-completa-seq-frammento">
-I blocchi come `alt`, `opt` e `loop` che racchiudono gruppi di messaggi in un diagramma di sequenza si dicono [[frammenti combinati]].
+Blocks such as `alt`, `opt`, and `loop` that enclose groups of messages in a sequence diagram are called [[combined fragments]].
 </Quiz>
 
 <QuizResults
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
 />
