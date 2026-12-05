@@ -1,6 +1,6 @@
 ---
-title: "Dai supporti manuali al calcolo meccanico"
-description: "Abaco, regolo calcolatore, Pascalina, Leibniz e schede perforate: come nascono gli strumenti e le macchine che riducono la fatica del calcolo."
+title: "From manual aids to mechanical calculation"
+description: "The abacus, slide rule, Pascaline, Leibniz's machine, and punched cards: how tools and machines arose to reduce the effort of calculation."
 sidebar:
   order: 2
 ---
@@ -21,51 +21,51 @@ import TocAsideHint from "@/components/TocAsideHint.astro";
 
 import HistoryTimeline from "@/components/HistoryTimeline.astro";
 
-<HistoryTimeline currentStep="L2" lang="it" />
+<HistoryTimeline currentStep="L2" lang="en" />
 
-Abaco, regolo calcolatore, Pascalina, Leibniz e schede perforate: come nascono gli strumenti e le macchine che riducono la fatica del calcolo.
+The abacus, slide rule, Pascaline, Leibniz's machine, and punched cards: how tools and machines arose to reduce the effort of calculation.
 
 <Card>
-Quando i volumi di dati e la complessità dei calcoli crescono, scrivere e sommare tutto a mano diventa un collo di bottiglia: compaiono così ausili fisici e calcolatrici meccaniche che automatizzano singole operazioni o sequenze ripetitive.
+As volumes of data and the complexity of calculations grew, writing and adding everything by hand became a bottleneck. Physical aids and mechanical calculators appeared that automated individual operations or repetitive sequences.
 </Card>
 
-## Introduzione
+## Introduction
 
 <ExpectedResults>
-- Distinguere tra strumenti di calcolo manuale/analogico e calcolatrici meccaniche a ingranaggi.
-- Comprendere come le schede perforate abbiano introdotto la codifica riproducibile di dati e istruzioni/motivi.
-- Individuare i limiti di flessibilità e programmabilità delle macchine di questa fase.
+- Distinguish between manual/analog calculation tools and gear-based mechanical calculators.
+- Understand how punched cards introduced reproducible encoding of data and instructions/patterns.
+- Identify the limits of the flexibility and programmability of machines in this phase.
 </ExpectedResults>
 
 <Prerequisites>
-- Aver letto la prima tappa sull'evoluzione dei sistemi informativi pre-meccanici.
-- Conoscenza di base delle operazioni aritmetiche e del concetto di dato e informazione.
+- Have read the first stage about the evolution of pre-mechanical information systems.
+- Basic knowledge of arithmetic operations and the concepts of data and information.
 </Prerequisites>
 
-## Il contesto e il problema da risolvere
+## Context and problem to solve
 
-Con l'espansione dei commerci, della navigazione, dell'ingegneria e delle amministrazioni statali, i calcoli richiesti non si limitano più a poche somme: servono moltiplicazioni, divisioni, tabelle numeriche e censimenti su decine di milioni di persone.
+With the expansion of trade, navigation, engineering, and state administrations, the required calculations were no longer limited to a few sums: multiplication, division, numerical tables, and censuses of tens of millions of people were needed.
 
-<AsideNote title="Il problema da risolvere">
-Eseguire a mano lunghe sequenze di operazioni richiede tempo e provoca errori frequenti. Il problema di questa fase è **alleggerire il carico cognitivo e operativo del calcolo**, rendendo le operazioni più rapide e meno soggette a sviste umane.
+<AsideNote title="Problem to solve">
+Performing long sequences of operations by hand takes time and frequently causes errors. The challenge in this phase is to **lighten the cognitive and operational burden of calculation**, making operations faster and less susceptible to human oversight.
 </AsideNote>
 
-## Come funziona e si rappresenta l'informazione
+## How information works and is represented
 
-In questa epoca l'informazione passa da semplice registrazione statica a **stato fisico di un meccanismo o di un supporto forato** che partecipa attivamente all'elaborazione.
+During this period, information evolved from simple static recording into **the physical state of a mechanism or punched medium** that actively participated in processing.
 
-* **Supporti:** aste e palline (abaco), scale logaritmiche (regolo), ruote dentate e cilindri (calcolatrici meccaniche), cartoncini forati (schede perforate).
-* **Codifica:** posizione delle palline o delle tacche, rotazione angolare delle ruote, presenza o assenza di un foro in una data posizione.
-* **Memoria:** lo stato momentaneo delle ruote o delle palline, oppure l'archivio fisico delle schede perforate.
-* **Calcolo:** scorrimento di scale, avanzamento di ingranaggi con riporto automatico, conteggio e smistamento tramite fori.
-* **Controllo:** azzeramento dei registri, verifica del riporto tra cifre e controllo visivo o meccanico delle schede.
+* **Media:** rods and beads (abacus), logarithmic scales (slide rule), toothed wheels and cylinders (mechanical calculators), and punched card stock (punched cards).
+* **Encoding:** bead or marking positions, angular wheel rotations, and the presence or absence of a hole in a given position.
+* **Memory:** the momentary state of wheels or beads, or the physical archive of punched cards.
+* **Calculation:** movement of scales, advancement of gears with automatic carries, and counting and sorting through holes.
+* **Control:** resetting registers, checking carries between digits, and visually or mechanically inspecting cards.
 
 <Mermaid chart={`
 flowchart BT
-  U[Uscita: lettura del risultato o smistamento dati]
-  S[Stato interno e riporto automatico]
-  E[Meccanismo fisico: scorrimento, ingranaggi o lettura fori]
-  I[Ingresso: posizione palline, ruote o fori su scheda]
+  U[Output: result reading or data sorting]
+  S[Internal state and automatic carry]
+  E[Physical mechanism: movement, gears, or hole reading]
+  I[Input: bead, wheel, or card-hole position]
 
   I --> E
   E --> S
@@ -73,110 +73,128 @@ flowchart BT
 `} />
 
 <AsideNote>
-**Calcolo analogico vs calcolo digitale:** un regolo calcolatore rappresenta grandezze attraverso **lunghezze continue** (calcolo analogico), mentre una calcolatrice a ruote dentate o una scheda perforata lavora su **posizioni/stati discreti** (calcolo digitale).
+**Analog vs. digital calculation:** a slide rule represents quantities through **continuous lengths** (analog calculation), while a toothed-wheel calculator or punched card works with **discrete positions/states** (digital calculation).
 </AsideNote>
 
-## Svolte, protagonisti e macchine/modelli chiave
+## Turning points, pioneers, and key machines/models
 
-* **Abaco e regolo calcolatore:** l'abaco organizza il calcolo posizionale con palline mobili; il regolo calcolatore (basato sui logaritmi) trasforma moltiplicazioni e divisioni in somme e sottrazioni di segmenti.
-* **Pascalina e calcolatrice di Leibniz:** Blaise Pascal realizza una addizionatrice meccanica con riporto automatico; Gottfried Wilhelm Leibniz progetta una macchina capace anche di moltiplicazioni e divisioni ripetute tramite il cilindro a gradini (*Stepped Reckoner*).
-* **Schede perforate (Jacquard e Hollerith):** Joseph Marie Jacquard usa cartoncini forati per guidare i motivi di tessitura di un telaio; Herman Hollerith applica le schede perforate all'elaborazione dei dati del censimento statunitense del 1890, unendo memoria esterna, codifica e tabulazione rapida.
+* **Abacus and slide rule:** the abacus organizes positional calculation with movable beads; the slide rule, based on logarithms, converts multiplication and division into the addition and subtraction of segments.
+* **Pascaline and Leibniz's calculator:** Blaise Pascal built a mechanical adding machine with automatic carry; Gottfried Wilhelm Leibniz designed a machine capable of repeated multiplication and division using the stepped cylinder (*Stepped Reckoner*).
+* **Punched cards (Jacquard and Hollerith):** Joseph Marie Jacquard used punched card stock to control weaving patterns in a loom; Herman Hollerith applied punched cards to processing data from the 1890 United States census, combining external memory, encoding, and rapid tabulation.
 
 <WikiCard
-  title="Blaise Pascal e la Pascalina"
+  title="Blaise Pascal and the Pascaline"
   imageSrc={pascaline}
-  imageAlt="Blaise Pascal e calcolatrice meccanica Pascalina"
+  imageAlt="Blaise Pascal and his mechanical Pascaline calculator"
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Arts_et_Metiers_Pascaline_dsc03869.jpg">David.Monniaux</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons'
-  biographyUrl="https://it.wikipedia.org/wiki/Blaise_Pascal"
-  biographyLabel="Approfondisci su Wikipedia"
-  lang = "it"
+  biographyUrl="https://en.wikipedia.org/wiki/Blaise_Pascal"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
 >
-  Nel XVII secolo progettò e costruì una delle prime calcolatrici meccaniche funzionanti per addizioni e sottrazioni, dotata di un meccanismo ingegnoso per gestire il **riporto automatico** tra una cifra e la successiva.
+  In the 17th century, he designed and built one of the first working mechanical calculators for addition and subtraction, with an ingenious mechanism for handling the **automatic carry** from one digit to the next.
 </WikiCard>
 
 
-<SimulatorFrame src="/simulatore-pascalina.html" lang="it" title="Simulatore Pascalina" />
+<SimulatorFrame src="/simulatore-pascalina.html" lang="en" title="Pascaline Simulator" />
 
 
 <WikiCard
-  title="Herman Hollerith e le schede perforate"
+  title="Herman Hollerith and punched cards"
   imageSrc={punchCard}
-  imageAlt="Herman Hollerith e tabulatrice a schede perforate"
+  imageAlt="Herman Hollerith and a punched-card tabulator"
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:MIT_punched_card.agr.jpg">ArnoldReinhold</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
-  biographyUrl="https://it.wikipedia.org/wiki/Herman_Hollerith"
-  biographyLabel="Approfondisci su Wikipedia"
-  lang = "it"
+  biographyUrl="https://en.wikipedia.org/wiki/Herman_Hollerith"
+  biographyLabel="Learn more on Wikipedia"
+  lang = "en"
 >
-  Trasformò la codifica a fori in uno strumento centrale per l'elaborazione statistica dei dati: la sua tabulatrice ridusse drasticamente i tempi di spoglio del censimento del 1890 e pose le basi dell'industria della meccanografia.
+  He transformed hole-based encoding into a central tool for the statistical processing of data. His tabulator drastically reduced the time required to compile the 1890 census and laid the foundations of the electromechanical data-processing industry.
 </WikiCard>
 
-## Il limite superato e il prossimo passo
+## The limitation overcome and the next step
 
-Queste macchine superano la lentezza e la fatica del calcolo puramente manuale su singole operazioni o tabelle di dati. Tuttavia, la maggior parte di esse resta **specializzata o vincolata a sequenze rigide**: per cambiare tipo di elaborazione spesso occorre intervenire manualmente sul meccanismo o riorganizzare il flusso delle schede.
+These machines overcame the slowness and effort of purely manual calculation for individual operations or tables of data. However, most remained **specialized or constrained to rigid sequences**: changing the type of processing often required manual intervention in the mechanism or reorganization of the card flow.
 
-<AsideNote title="Il problema passo">
-Il prossimo passo consiste nel progettare una macchina capace non solo di eseguire calcoli, ma di **seguire programmi articolati** con memoria, istruzioni e controllo del flusso: è l'idea visionaria di Charles Babbage e Ada Lovelace.
+<AsideNote title="The next problem">
+The next step was to design a machine that could not only perform calculations, but also **follow complex programs** using memory, instructions, and flow control: this was the visionary idea of Charles Babbage and Ada Lovelace.
 </AsideNote>
 
-## Verifica rapida e spunto di laboratorio
+## Quick check and laboratory activity
 
 <AsideToDo>
-**Spunto di laboratorio / riflessione:** Progetta una semplice "scheda perforata" su un foglio a quadretti con 4 colonne (es. `Reparto`, `Articolo`, `Stato`, `Quantità`).
-1. Come codificheresti con un `X` (foro) o spazio vuoto (assenza di foro) tre voci diverse?
-2. Quali vantaggi e quali limiti ha questo formato rispetto a scrivere parole per esteso?
+**Laboratory or reflection activity:** Design a simple "punched card" on graph paper with four columns (for example, `Department`, `Item`, `Status`, `Quantity`).
+1. How would you encode three different entries using an `X` (hole) or a blank space (no hole)?
+2. What advantages and limitations does this format have compared with writing out words in full?
 </AsideToDo>
 
-## Riepilogo
+## Summary
 
 <KeyConcepts>
-- Gli strumenti di calcolo manuale e meccanico riducono tempi ed errori nelle operazioni ripetitive rispetto al solo lavoro mentale o cartaceo.
-- Le calcolatrici meccaniche introducono meccanismi fisici come il riporto automatico tra cifre.
-- Le schede perforate separano il dato dal supporto cartaceo leggibile a occhio, rendendo l'informazione codificata e riutilizzabile.
-- La rigidità d'uso di queste macchine prepara l'esigenza di una vera programmabilità generale.
+- Manual and mechanical calculation tools reduce the time and errors involved in repetitive operations compared with mental or paper-based work alone.
+- Mechanical calculators introduced physical mechanisms such as automatic carry between digits.
+- Punched cards separate data from a visually readable paper medium, making information encoded and reusable.
+- The rigid operation of these machines anticipated the need for true general programmability.
 </KeyConcepts>
 
-## Verifica dell'Apprendimento
+## Learning Check
 
 <QuizIntro 
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+resetLabel="Reset all answers"
+textLabel="Answers to the quizzes on this page are saved in local storage in your browser and remain stored between visits"
 />
 
 <Quiz id="quiz-riporto-pascal">
-Quale innovazione caratterizzava la calcolatrice meccanica di Blaise Pascal?
+What innovation characterized Blaise Pascal's mechanical calculator?
 
-- [ ] L'uso di valvole termoioniche per eseguire somme binarie.
-- [x] Un meccanismo per gestire il riporto automatico tra le cifre.
-    > Esatto: il riporto automatico evitava all'operatore di dover intervenire manualmente quando una ruota superava il 9.
-- [ ] La connessione a una rete locale tramite schede di rete.
+- [ ] The use of thermionic valves to perform binary additions.
+- [x] A mechanism for handling automatic carry between digits.
+    > Correct: automatic carry saved the operator from having to intervene manually when a wheel passed 9.
+- [ ] Connection to a local network through network cards.
 </Quiz>
 
 <Quiz id="quiz-hollerith-censimento">
-A quale applicazione storica è legata in modo celebre la tabulatrice a schede perforate di Herman Hollerith?
+With which historical application is Herman Hollerith's punched-card tabulator famously associated?
 
-- [ ] Al lancio del primo satellite artificiale.
-- [x] All'elaborazione dei dati del censimento del 1890 negli Stati Uniti.
-    > Esatto: l'uso delle schede perforate consentì di tabulare i dati del censimento in tempi molto più rapidi rispetto ai metodi tradizionali.
-- [ ] Alla progettazione del protocollo HTTP per il World Wide Web.
+- [ ] The launch of the first artificial satellite.
+- [x] Processing data for the 1890 United States census.
+    > Correct: the use of punched cards made it possible to tabulate census data much faster than with traditional methods.
+- [ ] Designing the HTTP protocol for the World Wide Web.
+</Quiz>
+
+<Quiz id="quiz-analogico-digitale">
+Which statement correctly distinguishes a slide rule from a geared calculator?
+
+- [ ] Both represent values exclusively with holes on cards.
+- [x] The slide rule uses continuous lengths, while the wheels represent values through discrete positions.
+  > Correct: the slide rule performs analog calculations using logarithmic scales; the toothed wheels operate with discrete states.
+- [ ] The slide rule automatically carries digits, whereas the wheels do not.
+</Quiz>
+
+<Quiz id="quiz-leibniz">
+What feature distinguished Leibniz's calculator design from Pascal's calculator?
+
+- [ ] It used punched cards to store general-purpose programs.
+- [x] The stepped cylinder made it possible to perform repeated multiplication and division.
+  > Correct: the stepped-cylinder mechanism extended operations beyond addition and subtraction.
+- [ ] It was powered by thermionic valves.
 </Quiz>
 
 <Quiz id="quiz-schede-forate-limite">
-Quale limite restava evidente nella maggior parte delle macchine di calcolo meccanico e tabulatrici di questa fase?
+Which limitation remained evident in most of the mechanical calculating machines and tabulators of this period?
 
-- [x] Una scarsa flessibilità o programmabilità generale per eseguire algoritmi complessi a scelta.
-    > Esatto: erano spesso orientate a operazioni specifiche o flussi rigidi, prima dell'idea di una macchina programmabile di uso generale.
-- [ ] L'impossibilità di rappresentare numeri o categorie.
-- [ ] L'assenza totale di parti fisiche in movimento.
+- [x] Limited flexibility or general programmability for executing chosen, complex algorithms.
+    > Correct: they were usually designed for specific operations or rigid workflows, before the concept of a general-purpose programmable machine.
+- [ ] The inability to represent numbers or categories.
+- [ ] The complete absence of moving physical parts.
 </Quiz>
 
 <Quiz id="quiz-completa-scheda">
-Nelle [[schede perforate]], la presenza o l'assenza di un foro in una determinata posizione rappresenta un'informazione codificata.
+In [[punched cards]], the presence or absence of a hole in a given position represents encoded information.
 </Quiz>
 
 <QuizResults 
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="answers to questions"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
  />

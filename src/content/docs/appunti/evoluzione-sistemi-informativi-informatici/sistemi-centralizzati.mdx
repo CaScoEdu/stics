@@ -193,6 +193,24 @@ In un sistema centralizzato con **terminali *dumb*** (come telescriventi o termi
 - [ ] Sostituire completamente il sistema operativo nella gestione dello scheduling della CPU.
 </Quiz>
 
+<Quiz id="quiz-batch-spooling">
+Qual è la funzione principale dello **spooling** nei sistemi batch?
+
+- [ ] Interrompere definitivamente i lavori che attendono dispositivi di I/O.
+- [x] Disaccoppiare temporaneamente CPU e periferiche lente, tramite aree di memorizzazione intermedie come dischi o nastri.
+    > Esatto: lo spooling permette di trasferire dati in modo asincrono e ridurre i tempi in cui la CPU resta in attesa delle periferiche.
+- [ ] Eliminare la necessità del sistema operativo nei mainframe.
+</Quiz>
+
+<Quiz id="quiz-stati-processo">
+Quale stato descrive un processo che è pronto ma non sta attualmente usando la CPU?
+
+- [x] *Ready* (pronto).
+    > Esatto: un processo ready attende che lo scheduler gli assegni la CPU.
+- [ ] *Running* (in esecuzione).
+- [ ] *Waiting/blocked* (in attesa).
+</Quiz>
+
 <QuizResults
 titleLabel="Il tuo punteggio"
 progressLabel="Avanzamento Quiz"

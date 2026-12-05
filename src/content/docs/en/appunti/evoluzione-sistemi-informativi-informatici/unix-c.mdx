@@ -1,6 +1,6 @@
 ---
-title: "L'era Unix, il linguaggio C e la nascita del software portabile"
-description: "Dai sistemi operativi legati a un singolo hardware alla portabilità con Unix e C, la filosofia modulare e l'arrivo dei primi microprocessori."
+title: "The Unix Era, the C Language, and the Birth of Portable Software"
+description: "From operating systems tied to a single hardware platform to portability with Unix and C, modular philosophy, and the arrival of the first microprocessors."
 sidebar:
   order: 8
 ---
@@ -20,52 +20,52 @@ import cLanguageImage from "@/assets/wiki/c-hello-world.png";
 import dennisRitchieImage from "@/assets/wiki/dennis-ritchie.jpg";
 import intel4004Image from "@/assets/wiki/intel-4004.jpg";
 
-<HistoryTimeline currentStep="L8" lang="it" />
+<HistoryTimeline currentStep="L8" lang="en" />
 
-Dai sistemi operativi legati a un singolo hardware alla portabilità con Unix e C, la filosofia modulare e l'arrivo dei primi microprocessori.
+From operating systems tied to a single hardware platform to portability with Unix and C, modular philosophy, and the arrival of the first microprocessors.
 
 <Card>
-Per anni i sistemi operativi dei mainframe erano scritti in assembly e cuciti addosso a una specifica architettura hardware. Con la nascita di Unix e del linguaggio C cambia tutto: un sistema operativo diventa portabile, modulare e condivisibile, mentre i primi microprocessori aprono la strada a macchine più compatte.
+For years, mainframe operating systems were written in assembly and tailored to a specific hardware architecture. With the birth of Unix and the C language, everything changed: an operating system became portable, modular, and shareable, while the first microprocessors paved the way for more compact machines.
 </Card>
 
-## Introduzione
+## Introduction
 
 <ExpectedResults>
-- Comprendere perché la dipendenza dall'hardware e l'uso esteso dell'assembly limitavano l'evoluzione dei sistemi operativi.
-- Cogliere il legame storico e tecnico tra il sistema operativo Unix e il linguaggio C.
-- Riconoscere i principi della filosofia Unix (modularità, pipe, file/testo) e l'impatto dei primi microprocessori.
+- Understand why hardware dependence and extensive use of assembly limited the evolution of operating systems.
+- Understand the historical and technical connection between the Unix operating system and the C language.
+- Recognize the principles of Unix philosophy (modularity, pipes, files/text) and the impact of the first microprocessors.
 </ExpectedResults>
 
 <Prerequisites>
-- Aver compreso il funzionamento dei mainframe, della multiprogrammazione e del time-sharing (Tappa 7).
-- Conoscere le basi della memoria, del sistema operativo e della differenza tra istruzioni macchina/assembly e astrazioni superiori.
+- Understand how mainframes, multiprogramming, and time-sharing work (Stage 7).
+- Know the basics of memory and operating systems, as well as the difference between machine/assembly instructions and higher-level abstractions.
 </Prerequisites>
 
-## Il contesto e il problema da risolvere
+## The Context and the Problem to Solve
 
-Nei sistemi multiutente e in *time-sharing* degli anni Sessanta, il sistema operativo era diventato un software complesso, ma restava fortemente legato al singolo modello di calcolatore e veniva scritto in larga parte in **assembly**.
+In the multiuser, *time-sharing* systems of the 1960s, the operating system had become complex software, but it remained strongly tied to a single computer model and was written largely in **assembly**.
 
-Questo comportava due problemi concreti:
-* **Scarsa portabilità:** riscrivere o adattare un sistema operativo su una nuova architettura hardware richiedeva un enorme sforzo di ingegneria, spesso quasi da zero.
-* **Complessità di manutenzione e condivisione:** il codice a bassissimo livello era difficile da leggere, modificare e far evolvere in team, e la distribuzione del software era spesso rigida o legata a singole macchine.
+This created two concrete problems:
+* **Poor portability:** rewriting or adapting an operating system for a new hardware architecture required an enormous engineering effort, often almost from scratch.
+* **Maintenance and sharing complexity:** very low-level code was difficult to read, modify, and evolve as a team, while software distribution was often rigid or tied to individual machines.
 
-<AsideNote title="Il problema da risolvere">
-Serve un modo per scrivere un sistema operativo **più leggibile, modulare e portabile** tra architetture diverse, organizzando gli strumenti software in componenti piccoli e componibili e riducendo la dipendenza da un unico mainframe.
+<AsideNote title="The Problem to Solve">
+There was a need for a way to write an operating system that was **more readable, modular, and portable** across different architectures, organizing software tools into small, composable components and reducing dependence on a single mainframe.
 </AsideNote>
 
-## Unix e il linguaggio C: portabilità e modularità
+## Unix and the C Language: Portability and Modularity
 
-Alla fine degli anni Sessanta, ai **Bell Labs**, **Ken Thompson** e **Dennis Ritchie** (insieme ad altri ricercatori) avviano il progetto **Unix**, raccogliendo l'eredità di sistemi multiutente come *Multics* ma puntando su semplicità, chiarezza e composizione di piccoli strumenti.
+At the end of the 1960s, at **Bell Labs**, **Ken Thompson** and **Dennis Ritchie** (along with other researchers) launched the **Unix** project, building on the legacy of multiuser systems such as *Multics* while focusing on simplicity, clarity, and the composition of small tools.
 
-| Aspetto | Sistemi OS tradizionali dell'epoca | Unix e linguaggio C |
+| Aspect | Traditional operating systems of the time | Unix and the C language |
 | :--- | :--- | :--- |
-| **Linguaggio del kernel/utility** | Prevalentemente assembly specifico per la macchina | **Linguaggio C** (alto livello vicino all'hardware ma portabile) |
-| **Portabilità** | Molto bassa (legata alla singola architettura) | Elevata (ricompilabile su nuove architetture con un compilatore C) |
-| **Approccio agli strumenti** | Programmi monolitici o pesanti | Piccoli programmi specializzati collegabili (es. tramite *pipe*) |
+| **Kernel/utility language** | Primarily machine-specific assembly | **C language** (high-level, close to the hardware but portable) |
+| **Portability** | Very low (tied to a single architecture) | High (recompilable on new architectures with a C compiler) |
+| **Tools approach** | Monolithic or heavy programs | Small, specialized programs that can be connected (e.g. through *pipes*) |
 
-* **La riscrittura di Unix in C (primi anni '70):** mettere a punto un linguaggio come il **C** — capace di esprimere strutture dati, puntatori e controllo efficiente della memoria senza legarsi a un singolo set di istruzioni macchina — permette di riscrivere il kernel Unix in un linguaggio ad alto livello. Portare Unix su un'altra macchina significa soprattutto adattare il compilatore C e la parte strettamente dipendente dall'hardware.
-* **Filosofia modulare e "tutto è un file":** Unix promuove l'idea di costruire programmi semplici che svolgono bene un compito preciso e possono essere combinati (ad esempio reindirizzando input/output e usando *pipe*), trattando molte risorse e dispositivi attraverso astrazioni uniformi simili a file e flussi di testo.
-* **Circolazione del codice e famiglie derivate:** la diffusione del codice sorgente di Unix in ambito universitario e di ricerca favorisce la formazione di generazioni di informatici e dà origine a rami e progetti fondamentali come **BSD**, **GNU** e **Linux**.
+* **Rewriting Unix in C (early 1970s):** developing a language such as **C**—capable of expressing data structures, pointers, and efficient memory control without being tied to a single set of machine instructions—made it possible to rewrite the Unix kernel in a high-level language. Porting Unix to another machine mainly meant adapting the C compiler and the parts strictly dependent on the hardware.
+* **Modular philosophy and “everything is a file”:** Unix promotes building simple programs that perform one specific task well and can be combined (for example, by redirecting input/output and using *pipes*), treating many resources and devices through uniform abstractions resembling files and text streams.
+* **Code circulation and derived families:** the spread of Unix source code in universities and research institutions helped educate generations of computer scientists and gave rise to important branches and projects such as **BSD**, **GNU**, and **Linux**.
 
 <Mermaid chart={`
 flowchart LR
@@ -74,131 +74,177 @@ flowchart LR
   UNIX --> ECO["Ecosistema & derivazioni\n(BSD, GNU, Linux)"]
 `} />
 
-## Primi microprocessori e cambio di scala hardware
+## First Microprocessors and a Change in Hardware Scale
 
-Quasi in parallelo alla maturazione di Unix e del C, all'inizio degli anni Settanta l'elettronica compie un salto di scala decisivo con i **primi microprocessori** (come l'**Intel 4004** del 1971): l'unità di elaborazione centrale viene integrata su un **singolo chip** di silicio.
+Almost in parallel with the maturation of Unix and C, electronics underwent a decisive change of scale in the early 1970s with the **first microprocessors** (such as the **Intel 4004** in 1971): the central processing unit was integrated onto a **single silicon chip**.
 
-* **Dalle sale macchine ai sistemi più compatti:** l'integrazione su singolo chip riduce costi, ingombri e consumi rispetto ai grandi sistemi discreti o ai mainframe, preparando il terreno prima ai minicomputer/microcomputer e poi ai personal computer.
-* **L'incontro tra software portabile e hardware in evoluzione:** avere un sistema operativo scritto in C e un hardware sempre più accessibile e diffuso crea le condizioni per far crescere il software su molte più piattaforme.
+* **From computer rooms to more compact systems:** single-chip integration reduced costs, size, and power consumption compared with large discrete systems or mainframes, first preparing the way for minicomputers/microcomputers and later for personal computers.
+* **The meeting of portable software and evolving hardware:** having an operating system written in C and increasingly accessible, widespread hardware created the conditions for software to grow across many more platforms.
 
-<AsideTip title="Collegamento con la programmazione di sistema">
-- Il linguaggio **C** resta ancora oggi un riferimento fondamentale per capire come il software dialoga con la memoria, i puntatori, i file e il sistema operativo.
-- Molti concetti che incontri nei sistemi operativi moderni (processi, permessi, file system gerarchico, shell e comandi) affondano direttamente le radici in questa fase storica.
+<AsideTip title="Connection to Systems Programming">
+- The **C** language remains an essential reference for understanding how software interacts with memory, pointers, files, and the operating system.
+- Many concepts found in modern operating systems (processes, permissions, hierarchical file systems, shells, and commands) have their direct roots in this historical period.
 </AsideTip>
 
-## Svolte, protagonisti e modelli chiave
+## Turning Points, Key Figures, and Key Models
 
 <WikiCard
   title="Unix (1969–1973)"
   imageSrc={unixEvolutionImage}
-  imageAlt="Evoluzione di Unix e dei suoi derivati"
+  imageAlt="Evolution of Unix and its derivatives"
   imageWidth={240}
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Evoluci%C3%B3n_UNIX.png">Jvgotopo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons'
-  lang="it"
+  lang="en"
   biographyUrl="https://it.wikipedia.org/wiki/Unix"
-  biographyLabel="Approfondisci su Wikipedia"
+  biographyLabel="Learn more on Wikipedia"
 >
-  Sistema operativo multiutente e multitasking nato ai Bell Labs (con figure chiave come <strong>Ken Thompson</strong> e <strong>Dennis Ritchie</strong>), celebre per la riscrittura in linguaggio <strong>C</strong>, la modularità degli strumenti e l'enorme influenza sui sistemi operativi moderni.
+  A multiuser and multitasking operating system born at Bell Labs (with key figures such as <strong>Ken Thompson</strong> and <strong>Dennis Ritchie</strong>), known for its rewrite in the <strong>C</strong> language, modular tools, and enormous influence on modern operating systems.
 </WikiCard>
 
 <WikiCard
-  title="Linguaggio C"
+  title="C Language"
   imageSrc={cLanguageImage}
-  imageAlt="Esempio di programma 'Hello, World!' in linguaggio C"
+  imageAlt="Example of a 'Hello, World!' program in the C language"
   imageWidth={240}
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Hello_world_solarized.png">Tucvbif</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, da Wikimedia Commons'
-  lang="it"
+  lang="en"
   biographyUrl="https://it.wikipedia.org/wiki/C_(linguaggio)"
-  biographyLabel="Approfondisci su Wikipedia"
+  biographyLabel="Learn more on Wikipedia"
 >
-  Linguaggio di programmazione sviluppato ai Bell Labs all'inizio degli anni Settanta per realizzare Unix e software di sistema: unisce efficienza e controllo vicino alla macchina a una sintassi portabile tra architetture diverse.
+  A programming language developed at Bell Labs in the early 1970s to build Unix and system software: it combines efficiency and machine-level control with syntax portable across different architectures.
 </WikiCard>
 
 <WikiCard
   title="Dennis Ritchie"
   imageSrc={dennisRitchieImage}
   imageAlt="Dennis Ritchie" 
-  lang="it"
+  lang="en"
   imageWidth={240}
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Dennis_Ritchie_2011.jpg">Denise Panyik-Dale</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via Wikimedia Commons'
   biographyUrl="https://it.wikipedia.org/wiki/Dennis_Ritchie"
-  biographyLabel="Approfondisci su Wikipedia"
+  biographyLabel="Learn more on Wikipedia"
 >
-  Informatico statunitense dei Bell Labs, Dennis Ritchie creò il linguaggio C e contribuì in modo decisivo allo sviluppo di Unix insieme a Ken Thompson. Il suo lavoro ha influenzato profondamente i sistemi operativi e i linguaggi di programmazione moderni.
+  An American computer scientist at Bell Labs, Dennis Ritchie created the C language and made decisive contributions to the development of Unix alongside Ken Thompson. His work profoundly influenced modern operating systems and programming languages.
 </WikiCard>
 
 <WikiCard
-  title="Intel 4004 e primi microprocessori (1971)"
+  title="Intel 4004 and the First Microprocessors (1971)"
   imageSrc={intel4004Image}
   imageAlt="Intel 4004"
   imageWidth={240}
   imageCredit='<a href="https://commons.wikimedia.org/wiki/File:Intel_4004_open.jpg">the Science Museum</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, da Wikimedia Commons'
-  lang="it"
+  lang="en"
   biographyUrl="https://it.wikipedia.org/wiki/Intel_4004"
-  biographyLabel="Approfondisci su Wikipedia"
+  biographyLabel="Learn more on Wikipedia"
 >
-  Uno dei primi microprocessori commerciali su singolo chip: dimostra la possibilità di concentrare le funzioni di una CPU in un circuito integrato compatto, aprendo nuove prospettive sull'evoluzione dell'hardware.
+  One of the first commercial single-chip microprocessors: it demonstrated the possibility of concentrating CPU functions in a compact integrated circuit, opening new perspectives for hardware evolution.
 </WikiCard>
 
-## Il limite superato e il prossimo passo
+## The Limit Overcome and the Next Step
 
-Unix e il linguaggio C superano la rigidità dei sistemi operativi legati a un solo hardware e scritti interamente in assembly, introducendo portabilità, modularità e un modello di lavoro destinato a durare decenni.
+Unix and the C language overcame the rigidity of operating systems tied to a single hardware platform and written entirely in assembly, introducing portability, modularity, and a working model that would last for decades.
 
-<AsideNote title="Il prossimo passo">
-Con la crescita delle dimensioni e della complessità dei programmi emerge però un'altra sfida centrale: come progettare, organizzare e modellare il codice in modo chiaro e manutenibile al crescere dei sistemi — un percorso che passa dall'evoluzione dei linguaggi e dei paradigmi di programmazione (fino a programmazione strutturata, OOP e UML) e dall'espansione delle reti.
+<AsideNote title="The Next Step">
+As programs grew in size and complexity, another central challenge emerged: how to design, organize, and model code clearly and maintainably as systems grew—a path involving the evolution of programming languages and paradigms (through structured programming, OOP, and UML) and the expansion of networks.
 </AsideNote>
 
-## Riepilogo
+## Summary
 
 <KeyConcepts>
-- Scrivere sistemi operativi solo in assembly per una singola macchina rendeva difficile la portabilità su nuovo hardware.
-- La riscrittura di Unix in linguaggio C ha reso il sistema operativo più portabile, manutenibile e diffuso.
-- La filosofia Unix valorizza programmi modulari, componibili e interfacce uniformi basate su file e flussi.
-- I primi microprocessori (come l'Intel 4004) hanno avviato l'integrazione della CPU su singolo chip.
+- Writing operating systems solely in assembly for a single machine made portability to new hardware difficult.
+- Rewriting Unix in the C language made the operating system more portable, maintainable, and widespread.
+- Unix philosophy values modular, composable programs and uniform interfaces based on files and streams.
+- The first microprocessors (such as the Intel 4004) began the integration of the CPU onto a single chip.
 </KeyConcepts>
 
-## Verifica dell'Apprendimento
+## Knowledge Check
 
 <QuizIntro
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+resetLabel="Reset all answers"
+textLabel="Answers to this page's quizzes are saved in your browser's local storage and remain stored between visits"
 />
 
 <Quiz id="quiz-unix-c-portabilita">
-Quale vantaggio decisivo portò la riscrittura di **Unix** nel linguaggio **C**?
+What decisive advantage did rewriting **Unix** in the **C** language provide?
 
-- [ ] Eliminare la necessità di compilare i programmi prima di eseguirli.
-- [x] Rendere il sistema operativo molto più portabile su architetture hardware diverse e più facile da mantenere rispetto all'assembly.
-    > Esatto: scrivere il sistema in C ha ridotto la dipendenza da un singolo set di istruzioni hardware e ha migliorato leggibilità e manutenibilità.
-- [ ] Far funzionare i computer senza memoria centrale.
+- [ ] Eliminate the need to compile programs before running them.
+- [x] Make the operating system much more portable across different hardware architectures and easier to maintain than assembly.
+  > Correct: writing the system in C reduced dependence on a single set of hardware instructions and improved readability and maintainability.
+- [ ] Make computers work without main memory.
 </Quiz>
 
 <Quiz id="quiz-filosofia-unix">
-Quale caratteristica rappresenta meglio la **filosofia Unix**?
+Which characteristic best represents **Unix philosophy**?
 
-- [ ] Concentrare tutto in un unico programma gigante non modificabile.
-- [x] Combinare piccoli strumenti specializzati e modulari che collaborano tramite flussi/file e comandi semplici.
-    > Esatto: la composizione di piccoli programmi ben definiti è uno dei tratti distintivi più influenti di Unix.
-- [ ] Vietare l'uso di terminali e comandi testuali.
+- [ ] Put everything into one giant, unmodifiable program.
+- [x] Combine small, specialized, modular tools that work together through streams/files and simple commands.
+  > Correct: composing small, well-defined programs is one of Unix's most influential distinguishing features.
+- [ ] Prohibit the use of terminals and text commands.
 </Quiz>
 
 <Quiz id="quiz-microprocessore-4004">
-Che cosa ha rappresentato l'arrivo di microprocessori come l'**Intel 4004** (1971)?
+What did the arrival of microprocessors such as the **Intel 4004** (1971) represent?
 
-- [ ] L'invenzione delle schede perforate tessili di Jacquard.
-- [x] L'integrazione delle funzioni di una CPU su un singolo chip, avviando una nuova fase di compattezza e diffusione dell'hardware.
-    > Esatto: concentrare la CPU su un singolo circuito integrato ha aperto la strada a sistemi più compatti ed accessibili.
-- [ ] La fine dell'uso della codifica binaria.
+- [ ] The invention of Jacquard's textile punch cards.
+- [x] The integration of CPU functions onto a single chip, beginning a new era of compact and widely available hardware.
+  > Correct: concentrating the CPU on a single integrated circuit paved the way for more compact and accessible systems.
+- [ ] The end of the use of binary encoding.
 </Quiz>
 
 <Quiz id="quiz-completa-unix-c">
-Il sistema operativo Unix è stato riscritto nel linguaggio [[C]], favorendone portabilità e diffusione.
+The Unix operating system was rewritten in the [[C]] language, promoting its portability and spread.
+</Quiz>
+
+<Quiz id="quiz-limiti-assembly">
+Why did writing an operating system almost entirely in **assembly** make portability difficult?
+
+- [ ] Because assembly prevented support for multiple users.
+- [x] Because the instructions depended closely on a specific hardware architecture and had to be adapted or rewritten for each machine.
+  > Correct: using assembly closely tied the code and instructions to a single hardware model.
+- [ ] Because assembly allowed only decimal values.
+</Quiz>
+
+<Quiz id="quiz-portare-unix">
+To port Unix to a new hardware architecture, it was mainly necessary to:
+
+- [ ] Completely rewrite all Unix programs in machine language.
+- [ ] Remove the kernel entirely and replace it with a library.
+- [x] Adapt the C compiler and the parts strictly dependent on the hardware.
+  > Correct: C made most of the system reusable, while the hardware-specific layer still had to be handled.
+</Quiz>
+
+<Quiz id="quiz-derivazioni-unix">
+Which of the following are examples of branches or projects that emerged from the influence of Unix's spread?
+
+- [x] BSD.
+- [x] GNU.
+- [x] Linux.
+- [ ] Intel 4004.
+> Correct: BSD, GNU, and Linux are among the main examples of Unix's legacy and derivatives. The Intel 4004 is a microprocessor.
+</Quiz>
+
+<Quiz id="quiz-composizione-unix">
+Which pair of characteristics correctly describes the Unix model?
+
+- [ ] Monolithic programs and diverse hardware interfaces.
+- [ ] Independent programs with no possibility of exchanging data.
+- [x] Small, specialized tools that can be composed through pipes, files, and text streams.
+  > Correct: Unix emphasizes modularity and the composition of simple tools through uniform interfaces.
+</Quiz>
+
+<Quiz id="quiz-origini-unix">
+Where was Unix created, and who were two of the key figures in its development?
+
+- [ ] At MIT, by Steve Jobs and Steve Wozniak.
+- [x] At Bell Labs, by Ken Thompson and Dennis Ritchie.
+  > Correct: Unix was created at Bell Labs, where Thompson and Ritchie were among the project's key figures.
+- [ ] At Intel's laboratories, by Gordon Moore and Robert Noyce.
 </Quiz>
 
 <QuizResults
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
 />
