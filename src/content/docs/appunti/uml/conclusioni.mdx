@@ -1,0 +1,72 @@
+---
+title: "UML: conclusioni"
+description: "Come dialogano i diagrammi UML sul portale di prenotazione risorse, attività pratica finale e verifica conclusiva con effetto confetti."
+sidebar:
+  order: 6
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="tip" />
+---
+
+<Card>
+Lungo il percorso abbiamo osservato lo stesso **Portale Prenotazione Risorse** da prospettive complementari: mettere insieme requisiti, casi d'uso, classi, sequenza, componenti e deployment permette di passare dall'analisi del problema all'architettura eseguibile.
+</Card>
+
+## Come dialogano i diagrammi UML
+
+Nessun singolo diagramma basta da solo a descrivere tutto il sistema: ciascuno risponde a una domanda specifica sul portale di prenotazione.
+
+| Lezione e Diagramma | Domanda chiave a cui risponde | Cosa abbiamo modellato sul portale |
+| :--- | :--- | :--- |
+| **Lezione 1 — Analisi dei requisiti** | *Qual è il contesto, chi partecipa e quali regole valgono?* | Docenti, rappresentanti, responsabili, segreteria, risorse, fasce, divieto di sovrapposizioni |
+| **Lezione 2 — Casi d'uso** | *Quali funzionalità offre il sistema agli attori e in quali scenari?* | Consultare disponibilità, richiedere prenotazione (`<<include>>` verifica, `<<extend>>` approvazione), annullare |
+| **Lezione 3 — Classi** | *Quali sono le entità statiche, i loro dati/metodi e le relazioni?* | `Utente`, `Docente`, `Rappresentante`, `Risorsa`, `Aula`, `Attrezzatura`, `Prenotazione`, `FasciaOraria` |
+| **Lezione 4 — Sequenza** | *In che ordine collaborano i partecipanti e come si gestiscono i rami?* | Controllo sovrapposizione, `alt` (in attesa vs confermata vs conflitto), invio notifica |
+| **Lezione 5 — Componenti e Deployment** | *Come si articola il software in moduli e dove viene eseguito?* | Interfaccia web, servizi applicativi, database e servizio email distribuiti su client, server e DB |
+
+<AsideNote title="Coerenza tra i modelli">
+Un buon modello UML è **coerente tra le viste**: un'operazione o regola vista nello **scenario** (Lezione 2) deve trovare riscontro nelle **classi e nei metodi** (Lezione 3), nella **sequenza di messaggi** (Lezione 4) e nei **componenti/nodi** che la supportano a runtime (Lezione 5).
+</AsideNote>
+
+## Attività pratica finale: verifica trasversale sul portale
+
+Completa la sintesi del **Portale Prenotazione Risorse** verificando la coerenza tra i diversi diagrammi:
+
+1. **Traccia un flusso end-to-end:** scegli lo scenario *Richiedere prenotazione* (con approvazione del responsabile o conferma automatica) e verifica come compare nel **diagramma dei casi d'uso**, nelle **classi coinvolte**, nel **diagramma di sequenza** e nella **distribuzione tra componenti/nodi**.
+2. **Controlla le dipendenze tra componenti:** individua quale componente è responsabile di impedire due prenotazioni sovrapposte sulla stessa risorsa nella stessa fascia oraria e da quale livello dati dipende.
+3. **Valuta una possibile evoluzione:** ipotizza di aggiungere un calendario esterno o una dashboard per la segreteria: indica quali diagrammi andrebbero aggiornati (casi d'uso, classi, sequenza, componenti/deployment) e perché.
+
+<AsideTip title="Sguardo d'insieme sul progetto">
+Confrontare più viste sullo stesso caso di studio aiuta a individuare subito regole mancanti, responsabilità mal collocate o colli di bottiglia prima di scrivere il codice.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- I diversi diagrammi UML sono **viste complementari** dello stesso sistema: requisiti e casi d'uso definiscono il *cosa* e il *chi*, classi e sequenza definiscono struttura e dinamica, componenti e deployment definiscono moduli e infrastruttura.
+- Mantenere la **coerenza tra le viste** evita incongruenze quando evolvono regole di business, flussi o architettura.
+</KeyConcepts>
+
+## Conferma di Completamento UML
+
+<Quiz id="quiz-sintesi-portale-completato">
+Hai completato lo studio e le attività di questi appunti su UML? 
+- [x] Sì, ho completato lo studio e le attività di questi appunti su UML!
+    > Ottimo lavoro! Hai collegato tutte le viste UML dal dominio e dai requisiti fino ai componenti e al deployment. In questo modo hai appreso le basi di UML.
+</Quiz>
+
+<QuizResults
+titleLabel="Stato di completamento"
+progressLabel="Completamento Percorso"
+answeredLabel="conferma registrata"
+correctLabel="obiettivo raggiunto"
+resetLabel="Reimposta risposta"
+confetti={true}
+/>

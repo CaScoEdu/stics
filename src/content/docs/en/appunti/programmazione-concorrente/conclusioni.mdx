@@ -1,0 +1,58 @@
+---
+title: "Concurrent Programming: Conclusions"
+description: "Summary of core concepts in concurrent programming, from mutual exclusion and synchronization to classic problems, with a final check and confetti effect."
+sidebar:
+  order: 99
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Concurrency" size="large" variant="tip" />
+
+---
+
+<Card>
+Congratulations on completing the **Concurrent Programming** track! You have explored how multiple execution flows interact over shared resources, moving from dependency analysis to coordination and synchronization mechanisms.
+</Card>
+
+## What You Covered in the Track
+
+<KeyConcepts>
+- **Introduction to concurrent programming**: concurrent execution, non-determinism, interleaving, and the distinction between concurrency and parallelism.
+- **Precedence graph**: representing dependencies among tasks/instructions and identifying what can proceed in parallel or in a constrained order.
+- **Competition and mutual exclusion**: protecting critical sections on shared resources to prevent race conditions and data inconsistencies.
+- **Deadlock and Starvation**: conditions for deadlock (circular wait) and starvation (indefinite wait), along with prevention and handling strategies.
+- **Mutual exclusion with semaphores**: using atomic operations on semaphores to regulate access to shared resources.
+- **Producer–Consumer collaboration**: synchronization via a shared buffer, handling full/empty buffers, and coordinating processes or threads.
+</KeyConcepts>
+
+<AsideNote title="Method for designing concurrent systems">
+Before writing concurrent code, always clarify **which resources are shared**, **which operations must remain atomic** (critical section), **which wait conditions** are needed to coordinate flows, and **how to prevent deadlocks or indefinite waits**.
+</AsideNote>
+
+<AsideTip title="From theoretical model to implementation">
+The same principles still apply when moving to concrete languages and environments (such as `Thread`, `synchronized`, `wait`, and `notify`, or operating system synchronization primitives): understanding the coordination problem prevents intermittent bugs that are hard to reproduce.
+</AsideTip>
+
+## Completion Confirmation
+
+<Quiz id="quiz-concorrenza-completato">
+Have you completed studying and working through the activities in this Concurrent Programming track?
+
+- [x] Yes, I have completed studying and working through the activities on Concurrent Programming!
+    > Great job! You connected the core concepts of concurrency, mutual exclusion, semaphores, synchronization, and deadlock handling.
+</Quiz>
+
+<QuizResults
+titleLabel="Completion status"
+progressLabel="Track Completion"
+answeredLabel="confirmation recorded"
+correctLabel="goal achieved"
+resetLabel="Reset answer"
+confetti={true}
+/>

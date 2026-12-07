@@ -1,0 +1,274 @@
+---
+title: "UML Lab 2 — Use Case Diagrams with Mermaid"
+description: "Second UML Lab exercise: introduction to Mermaid compared to visual tools like Visual Paradigm Online, structure of a use case diagram, guided completion, and updating project-documentation.md."
+sidebar:
+    order: 20
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In this second **UML Lab** exercise, we will translate the requirements of the **School Library Management** case study into a **Use Case Diagram** drawn in **Mermaid** inside the `project-documentation.md` file.
+
+### What Is Mermaid and How Does It Compare to Visual Paradigm Online?
+
+**Mermaid** is a text-based language that lets you generate diagrams (flowcharts, use cases, classes, sequences, components, deployments) from instructions written as plain text. Because the diagram is code, it lives right alongside your Markdown documentation, can be version-controlled with **Git**, and is updated simply by editing lines of text.
+
+Tools like **Visual Paradigm Online**, on the other hand, are visual graphical editors based on drag-and-drop, UML shape palettes, and dedicated modules:
+
+| Aspect | Mermaid (text + Git/VS Code) | Visual Paradigm Online (visual editor) |
+| :--- | :--- | :--- |
+| **Creation method** | Writing text/code (`flowchart`, `classDiagram`, etc.) | Dragging and dropping shapes and connectors onto a graphical canvas |
+| **Version control (`Git`)** | Line-by-line text diffs, crystal clear on **GitHub** | Project/diagram files are often heavier or harder to read in text diffs |
+| **Markdown integration** | Native inside `.md` files (previewed in **VS Code** and on **GitHub**) | Requires exporting an image/link or external embedding |
+| **Speed of editing and reuse** | Fast copy, paste, and modification of nodes and relationships | Very convenient for fine-grained layouts and full UML modeling with a property inspector |
+
+<AsideTip title="Why use Mermaid in this lab?">
+In a workflow based on **VS Code**, **Markdown**, and **GitHub**, writing your diagram in **Mermaid** allows you to keep everything inside a single `project-documentation.md` file, see exactly what changes in every `commit`, and update the diagram without having to re-export images each time.
+</AsideTip>
+
+### Structure of a Use Case Diagram
+
+A **Use Case Diagram** describes **what** the system must do from the perspective of those who interact with it, without diving into internal implementation details yet:
+
+- **Actors (`Student`, `Teacher`, `Librarian`)**: external roles outside the system (people, other systems, or devices) that initiate or receive interactions. They are placed **outside** the system boundary.
+- **System boundary (`subgraph`)**: defines the perimeter of the application to be built (`School Library Management System`) and contains the use cases inside it.
+- **Use cases (`(["..."])`)**: meaningful functionalities or goals offered by the system to an actor (e.g., *Browse catalog and search resources*, *Record loan*).
+- **Associations (`-->`)**: connect actors to the use cases they participate in.
+- **Relationships between use cases (`<<include>>` and `<<extend>>`)**:
+  - **`<<include>>`**: indicates a **mandatory** sub-functionality that is always executed whenever the main use case runs (e.g., requesting/recording a loan **includes** checking copy availability).
+  - **`<<extend>>`**: indicates an **optional or conditional** behavior that can extend a base use case only under certain circumstances (e.g., reporting an overdue item / sending a reminder **extends** recording a return).
+
+**Lesson 2 Objective**
+- Understand the differences between **Mermaid** and visual tools like **Visual Paradigm Online**, as well as the structure of a use case diagram.
+- Complete the use case diagram in **Mermaid**, insert it into **Section 3** of `project-documentation.md`, and push the update to **GitHub**.
+
+## Introduction
+
+<ExpectedResults>
+- understand the features of Mermaid compared to visual tools like Visual Paradigm Online and the structure of a use case diagram;
+- complete the use case diagram in Mermaid with actors, system boundary, `<<include>>`, and `<<extend>>`;
+- update Section 3 of `project-documentation.md` and check off Lesson 2 in `README.md`;
+- commit the changes and sync them to GitHub using VS Code Source Control.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- having completed **Lesson 1** and having the `uml-lab-library` repository open in **Visual Studio Code** with `project-documentation.md` and `README.md`
+- knowing the theoretical concepts of **Use Case Diagrams** (actors, use cases, system boundary, include, and extend)
+- knowing how to use the Markdown/Mermaid preview and the **Source Control** panel in **Visual Studio Code**.
+</Prerequisites>
+
+## Complete Reference Use Case Diagram
+
+Here is the **complete diagram** we aim to build for the **School Library Management** case study: observe how the actors, system boundary, use cases, and `<<include>>` and `<<extend>>` arrows are arranged.
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  flowchart LR
+    Student(["🎓 Student"])
+    Teacher(["👩‍🏫 Teacher"])
+    Librarian(["📚 Librarian"])
+
+    subgraph LibrarySystem ["School Library Management System"]
+        UC1(["Browse catalog and search resources"])
+        UC2(["Request loan"])
+        UC3(["Record loan"])
+        UC4(["Record return"])
+        UC5(["Check copy availability"])
+        UC6(["Report overdue / send reminder"])
+    end
+
+    Student --> UC1
+    Student --> UC2
+    Teacher --> UC1
+    Teacher --> UC2
+    Librarian --> UC1
+    Librarian --> UC3
+    Librarian --> UC4
+
+    UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+    UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+    UC6 -.->|"&lt;&lt;extend&gt;&gt;"| UC4
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Student,Teacher,Librarian actor;
+    class UC1,UC2,UC3,UC4,UC5,UC6 usecase;
+    class LibrarySystem system;
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="How to read the complete diagram">
+- **Student** and **Teacher** can browse the catalog (`UC1`) and request a loan (`UC2`); the **Librarian** can browse the catalog (`UC1`) and record loans (`UC3`) and returns (`UC4`).
+- Both `UC2` and `UC3` include (`<<include>>`) checking copy availability (`UC5`).
+- `UC6` (`Report overdue / send reminder`) extends (`<<extend>>`) `UC4` (`Record return`).
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Project File Structure
+
+In this exercise, we update the two Markdown files already present in the repository:
+
+<FileTree>
+- uml-lab-library/
+  - **project-documentation.md** Updated with the use case diagram in Section 3
+  - **README.md** Updated by checking off Lesson 2 in the checklist
+</FileTree>
+
+## Coding
+
+**Step-by-step instructions**
+
+<Steps>
+1. ### Sync your local repository before starting:
+    - Open the `uml-lab-library` folder in **Visual Studio Code** and open the side-by-side preview (`Ctrl+Shift+V` or `Ctrl+K V`).
+    - In the **Source Control** view, open the **`...`** menu and click **Pull** to sync with the latest version on **GitHub**.
+
+2. ### Prepare the `mermaid` block in Section 3 of `project-documentation.md` and complete the `flowchart`:
+    - **Part 1 — Edit Section 3 in `project-documentation.md`**: replace the initial placeholder with the opening and closing `mermaid` code fence:
+
+    ```diff title="project-documentation.md"
+     ## 3. Use Case Diagram
+    -*(To be completed in Lesson 2 with Mermaid)*
+    +```mermaid
+    +```
+    ```
+
+    - **Part 2 — Insert and complete the Mermaid `flowchart`**: paste the partial code below inside the `mermaid` block and **complete it** by following the `{{TO DO: ...}}` placeholders and comparing it with the complete diagram shown at the beginning:
+      - add the missing actor (`Librarian`) and the missing use cases (`UC4`, `UC5`, `UC6`);
+      - complete the actor associations and the `<<include>>` and `<<extend>>` relationships;
+      - assign the style classes (`class`) to the new nodes as well.
+
+    ```mermaid
+    flowchart LR
+        Student(["🎓 Student"])
+        Teacher(["👩‍🏫 Teacher"])
+        {{TO DO: add the Librarian actor}}
+
+        subgraph LibrarySystem ["School Library Management System"]
+            UC1(["Browse catalog and search resources"])
+            UC2(["Request loan"])
+            UC3(["Record loan"])
+            {{TO DO: add UC4, UC5, and UC6}}
+        end
+
+        Student --> UC1
+        Student --> UC2
+        Teacher --> UC1
+        Teacher --> UC2
+        {{TO DO: connect Librarian to UC1, UC3, and UC4}}
+
+        UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+        {{TO DO: add <<include>> from UC3 to UC5 and <<extend>> from UC6 to UC4}}
+
+        classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+        classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+        classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+        class Student,Teacher actor;
+        class UC1,UC2,UC3 usecase;
+        class LibrarySystem system;
+    ```
+
+    <AsideTip title="Explanation of the Mermaid code to complete">
+    - **`flowchart LR`**: sets a left-to-right flow (`Left-to-Right`), making it convenient to place actors on the left and the system boundary with use cases on the right.
+    - **Actor and use case nodes**: `(["..."])` creates pill/oval-shaped nodes, while `subgraph LibrarySystem [...]` groups use cases inside the system boundary.
+    - **Connectors and relationships**: `-->` draws a solid line for actor–use case associations; `-.->|"&lt;&lt;include&gt;&gt;"|` and `-.->|"&lt;&lt;extend&gt;&gt;"|` draw labeled dashed arrows between use cases.
+    - **Styles (`classDef` and `class`)**: define fill, stroke, and text colors to visually distinguish actors, use cases, and the system container; remember to add the new identifiers (`Librarian`, `UC4`, `UC5`, `UC6`) to their respective `class` lines.
+    </AsideTip>
+
+3. ### Update the progress status in `project-documentation.md` and `README.md`:
+    - In `project-documentation.md`, update the status line at the top to:
+      `**Progress status:** Lesson 2 — Use case diagram`
+    - In `README.md`, check off the Lesson 2 item by changing `- [ ]` to `- [x]`:
+      `- [x] **Lesson 2:** Use case diagram`
+
+4. ### Save, Commit, and Push from Source Control:
+    - Save both files (`Ctrl+S`).
+    - Open **Source Control** (`Ctrl+Shift+G`), stage the modified files with **`+`**, enter the commit message `Lesson 2: completed use case diagram in Mermaid`, and click **Commit**.
+    - Click **Sync Changes** (or **Push**) to send your changes to **GitHub**.
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Check in the **Visual Studio Code** preview that no `{{TO DO: ...}}` placeholders remain and that the diagram renders without errors.
+- Open `project-documentation.md` on **GitHub** in your browser to verify that the diagram is visible and that Lesson 2 is checked off in `README.md`.
+</AsideTip>
+
+<AsideCaution title="Watch out for quotes in Mermaid stereotypes">
+Reference: [Mermaid Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html).
+Always keep the double quotes around `"&lt;&lt;include&gt;&gt;"` and `"&lt;&lt;extend&gt;&gt;"` inside the vertical bars `|...|` to prevent syntax errors in the Mermaid parser.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **Mermaid vs. Visual Paradigm Online**: Mermaid defines diagrams via text that can be versioned with Git and embedded in Markdown, whereas Visual Paradigm Online provides a visual graphical environment with palettes and a property inspector.
+- **Structure of a use case diagram**: external actors, system boundary (`subgraph`), use cases (`(["..."])`), associations (`-->`), and relationships between use cases.
+- **`<<include>>` relationship**: mandatory inclusion of a sub-functionality within the main use case.
+- **`<<extend>>` relationship**: optional or conditional extension of a base use case.
+- **Incremental completion and syncing**: starting from a partial template, completing it in `project-documentation.md`, and publishing it to GitHub via **Source Control**.
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-uml2-mermaid-vs-visual">
+What is one of the main advantages of representing a diagram with Mermaid compared to a visual graphical editor like Visual Paradigm Online?
+
+- [ ] It never requires writing text or using a code editor.
+- [x] The diagram is expressed as plain text, making it easy to track with Git and integrate directly into Markdown files.
+    > Exactly: because it is text-based, a Mermaid diagram integrates into `.md` files and produces clear diffs in version control.
+- [ ] It only lets you draw network diagrams without actors or use cases.
+</Quiz>
+
+<Quiz id="quiz-uml2-attori-sistema">
+In a use case diagram, where are actors (such as Student or Librarian) placed?
+
+- [ ] Inside the system boundary, as internal database functions.
+- [x] Outside the system boundary, because they represent external roles interacting with the system.
+    > Exactly: actors are external to the system and connect to use cases via association lines.
+- [ ] Only inside the non-functional requirements section.
+</Quiz>
+
+<Quiz id="quiz-uml2-include-extend">
+What is the main difference between an `<<include>>` relationship and an `<<extend>>` relationship between use cases?
+
+- [ ] There is no difference: they always indicate a random call.
+- [x] `<<include>>` indicates a mandatory part included in the flow, while `<<extend>>` indicates an optional or conditional addition.
+    > Exactly: `<<include>>` is always executed when the base use case runs, whereas `<<extend>>` triggers only under specific conditions.
+- [ ] `<<extend>>` is only used to draw servers and networks.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz Progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

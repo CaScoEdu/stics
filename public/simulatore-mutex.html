@@ -5,11 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mutex Semaphore Simulation</title>
     <style>
+      :root {
+        --bg-page: #f4f4f4;
+        --bg-panel: #ffffff;
+        --text-main: #222222;
+        --border-main: #333333;
+        --border-dashed: #cccccc;
+        --accent-proc: #1d4ed8;
+        --color-free: #15803d;
+        --color-busy: #b91c1c;
+        --btn-hover: #e5e7eb;
+        --btn-disabled-bg: #d1d5db;
+        --btn-disabled-border: #9ca3af;
+        --btn-disabled-text: #6b7280;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: Arial, sans-serif;
+        font-family: system-ui, -apple-system, Arial, sans-serif;
+        color: var(--text-main);
         text-align: center;
-        background-color: #f4f4f4;
+        background-color: var(--bg-page);
         margin: 10px;
+      }
+
+      .app {
+        max-width: 820px;
+        margin: 0 auto;
       }
 
       #top-bar {
@@ -22,17 +47,17 @@
       }
 
       h1 {
-        color: #333;
+        color: var(--text-main);
         font-size: 22px;
         margin: 0;
       }
 
       .lang-switch {
         display: inline-flex;
-        border: 1px solid #888;
+        border: 1px solid #888888;
         border-radius: 6px;
         overflow: hidden;
-        background: #fff;
+        background-color: var(--bg-panel);
       }
 
       .lang-btn {
@@ -42,35 +67,55 @@
         padding: 5px 10px;
         border: none;
         background: transparent;
-        color: #333;
+        color: var(--text-main);
         cursor: pointer;
       }
 
       .lang-btn.active {
-        background-color: #222;
-        color: #fff;
+        background-color: var(--text-main);
+        color: #ffffff;
       }
 
       #controls {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
         margin-bottom: 10px;
       }
 
       .proc-btn {
         font-size: 16px;
+        font-weight: 600;
         margin: 0 10px;
         padding: 10px 20px;
+        border: 2px solid var(--border-main);
+        border-radius: 8px;
+        background-color: var(--bg-panel);
+        color: var(--text-main);
         cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+      }
+
+      .proc-btn:hover:not(:disabled) {
+        background-color: var(--btn-hover);
+      }
+
+      .proc-btn:active:not(:disabled) {
+        transform: translateY(1px);
       }
 
       .proc-btn:disabled {
-        background-color: #cccccc;
-        color: #666666;
+        background-color: var(--btn-disabled-bg);
+        border-color: var(--btn-disabled-border);
+        color: var(--btn-disabled-text);
         cursor: not-allowed;
       }
 
       #simulation {
         display: flex;
         justify-content: center;
+        align-items: stretch;
         flex-wrap: wrap;
         margin-top: 15px;
       }
@@ -79,9 +124,12 @@
         width: 210px;
         padding: 8px;
         margin: 6px 10px;
-        border: 2px solid #333;
+        border: 2px solid var(--border-main);
         border-radius: 10px;
-        background-color: #fff;
+        background-color: var(--bg-panel);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
 
       .panel h2 {
@@ -93,16 +141,17 @@
         font-weight: bold;
         padding: 8px;
         margin: 8px 0;
-        color: white;
+        border-radius: 6px;
+        color: #ffffff;
         text-align: center;
       }
 
-      .libero {
-        background-color: green;
+      .semaforo.libero {
+        background-color: var(--color-free);
       }
 
-      .occupato {
-        background-color: red;
+      .semaforo.occupato {
+        background-color: var(--color-busy);
       }
 
       ul {
@@ -114,109 +163,127 @@
       li {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
         margin: 8px 0;
         font-weight: bold;
         font-size: 14px;
       }
 
       .process-name {
-        font-weight: normal;
-        margin-right: 5px;
-        color: blue;
+        font-weight: 700;
+        color: var(--accent-proc);
       }
 
       .atomic-container {
         margin-top: 10px;
         padding-top: 8px;
-        border-top: 1px dashed #ccc;
+        border-top: 1px dashed var(--border-dashed);
         font-size: 13px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
       }
+
+      .atomic-container input,
+      .atomic-container label {
+        cursor: pointer;
+      }
     </style>
   </head>
 
   <body>
-    <div id="top-bar">
-      <h1 id="page-title">Mutex Semaphore Simulation</h1>
-      <div class="lang-switch" role="group" aria-label="Language selector">
-        <button
-          type="button"
-          id="btn-lang-it"
-          class="lang-btn"
-          onclick="setLanguage('it')"
-        >
-          IT
-        </button>
-        <button
-          type="button"
-          id="btn-lang-en"
-          class="lang-btn"
-          onclick="setLanguage('en')"
-        >
-          EN
-        </button>
-      </div>
-    </div>
-
-    <div id="controls">
-      <button id="btn-P1" class="proc-btn" onclick="runProcess('P1')">
-        RUN P1
-      </button>
-      <button id="btn-P2" class="proc-btn" onclick="runProcess('P2')">
-        RUN P2
-      </button>
-      <button id="btn-P3" class="proc-btn" onclick="runProcess('P3')">
-        RUN P3
-      </button>
-    </div>
-
-    <div id="simulation">
-      <div class="panel">
-        <h2 id="panel-acq-title">ACQUISITION</h2>
-        <ul id="acquisizione-instructions">
-          <li id="wait-loop">
-            <span class="process-name" id="wait-loop-process"></span>
-            <span id="wait-loop-text">loop while SR = BUSY</span>
-          </li>
-          <div id="semaforo" class="semaforo libero">FREE</div>
-          <li id="occupato-assignment">
-            <span class="process-name" id="occupato-assignment-process"></span>
-            <span id="occupato-assignment-text">SR &lt;- BUSY</span>
-          </li>
-        </ul>
-        <div class="atomic-container">
-          <input type="checkbox" id="atomic-switch" checked />
-          <label for="atomic-switch"
-            ><strong id="atomic-label">Atomic</strong></label
+    <div class="app">
+      <div id="top-bar">
+        <h1 id="page-title">Mutex Semaphore Simulation</h1>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button
+            type="button"
+            id="btn-lang-it"
+            class="lang-btn"
+            aria-pressed="false"
           >
+            IT
+          </button>
+          <button
+            type="button"
+            id="btn-lang-en"
+            class="lang-btn"
+            aria-pressed="false"
+          >
+            EN
+          </button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2 id="panel-use-title">USE</h2>
-        <ul id="uso-instructions">
-          <li>
-            <span class="process-name" id="uso-process"></span>
-            <span id="uso-text">USE OF R</span>
-          </li>
-        </ul>
+      <div id="controls">
+        <button type="button" id="btn-P1" class="proc-btn">RUN P1</button>
+        <button type="button" id="btn-P2" class="proc-btn">RUN P2</button>
+        <button type="button" id="btn-P3" class="proc-btn">RUN P3</button>
       </div>
 
-      <div class="panel">
-        <h2 id="panel-rel-title">RELEASE</h2>
-        <ul id="rilascio-instructions">
-          <li>
-            <span class="process-name" id="libero-assignment-process"></span>
-            <span id="libero-assignment-text">SR &lt;- FREE</span>
-          </li>
-        </ul>
+      <div id="simulation">
+        <div class="panel">
+          <div>
+            <h2 id="panel-acq-title">ACQUISITION</h2>
+            <ul id="acquisizione-instructions">
+              <li id="wait-loop">
+                <span class="process-name" id="wait-loop-process"></span>
+                <span id="wait-loop-text">loop while SR = BUSY</span>
+              </li>
+            </ul>
+            <div id="semaforo" class="semaforo libero">FREE</div>
+            <ul>
+              <li id="occupato-assignment">
+                <span
+                  class="process-name"
+                  id="occupato-assignment-process"
+                ></span>
+                <span id="occupato-assignment-text">SR &lt;- BUSY</span>
+              </li>
+            </ul>
+          </div>
+          <div class="atomic-container">
+            <input type="checkbox" id="atomic-switch" checked />
+            <label for="atomic-switch">
+              <strong id="atomic-label">Atomic</strong>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div>
+            <h2 id="panel-use-title">USE</h2>
+            <ul id="uso-instructions">
+              <li>
+                <span class="process-name" id="uso-process"></span>
+                <span id="uso-text">USE OF R</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div>
+            <h2 id="panel-rel-title">RELEASE</h2>
+            <ul id="rilascio-instructions">
+              <li>
+                <span
+                  class="process-name"
+                  id="libero-assignment-process"
+                ></span>
+                <span id="libero-assignment-text">SR &lt;- FREE</span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
 
     <script>
+      const PROCESS_IDS = ["P1", "P2", "P3"];
+
       const I18N = {
         en: {
           docTitle: "Mutex Semaphore Simulation",
@@ -259,126 +326,148 @@
           : "en";
       }
 
-      let currentLang = detectInitialLang();
-      let semaforo = "LIBERO";
-      let processes = {
-        P1: "WAIT_LOOP",
-        P2: "WAIT_LOOP",
-        P3: "WAIT_LOOP",
+      const state = {
+        lang: detectInitialLang(),
+        semaforo: "LIBERO",
+        processes: {
+          P1: "WAIT_LOOP",
+          P2: "WAIT_LOOP",
+          P3: "WAIT_LOOP",
+        },
+      };
+
+      const els = {
+        pageTitle: document.getElementById("page-title"),
+        btnIt: document.getElementById("btn-lang-it"),
+        btnEn: document.getElementById("btn-lang-en"),
+        panelAcqTitle: document.getElementById("panel-acq-title"),
+        waitLoopText: document.getElementById("wait-loop-text"),
+        waitLoopProc: document.getElementById("wait-loop-process"),
+        semaforo: document.getElementById("semaforo"),
+        occAssignText: document.getElementById("occupato-assignment-text"),
+        occAssignProc: document.getElementById("occupato-assignment-process"),
+        atomicSwitch: document.getElementById("atomic-switch"),
+        atomicLabel: document.getElementById("atomic-label"),
+        panelUseTitle: document.getElementById("panel-use-title"),
+        usoText: document.getElementById("uso-text"),
+        usoProc: document.getElementById("uso-process"),
+        panelRelTitle: document.getElementById("panel-rel-title"),
+        liberoAssignText: document.getElementById("libero-assignment-text"),
+        liberoAssignProc: document.getElementById("libero-assignment-process"),
+        procBtns: Object.fromEntries(
+          PROCESS_IDS.map((id) => [id, document.getElementById(`btn-${id}`)]),
+        ),
       };
 
       function applyLanguage() {
-        const tr = I18N[currentLang];
-        document.documentElement.lang = currentLang;
+        const tr = I18N[state.lang];
+        document.documentElement.lang = state.lang;
         document.title = tr.docTitle;
-        document.getElementById("page-title").textContent = tr.heading;
-        document.getElementById("panel-acq-title").textContent = tr.acqTitle;
-        document.getElementById("wait-loop-text").textContent = tr.waitLoop;
-        document.getElementById("occupato-assignment-text").textContent =
-          tr.setBusy;
-        document.getElementById("atomic-label").textContent = tr.atomic;
-        document.getElementById("panel-use-title").textContent = tr.useTitle;
-        document.getElementById("uso-text").textContent = tr.useR;
-        document.getElementById("panel-rel-title").textContent = tr.relTitle;
-        document.getElementById("libero-assignment-text").textContent =
-          tr.setFree;
+        els.pageTitle.textContent = tr.heading;
+        els.panelAcqTitle.textContent = tr.acqTitle;
+        els.waitLoopText.textContent = tr.waitLoop;
+        els.occAssignText.textContent = tr.setBusy;
+        els.atomicLabel.textContent = tr.atomic;
+        els.panelUseTitle.textContent = tr.useTitle;
+        els.usoText.textContent = tr.useR;
+        els.panelRelTitle.textContent = tr.relTitle;
+        els.liberoAssignText.textContent = tr.setFree;
 
-        for (const process of ["P1", "P2", "P3"]) {
-          document.getElementById(`btn-${process}`).textContent =
-            `${tr.runPrefix} ${process}`;
+        for (const id of PROCESS_IDS) {
+          els.procBtns[id].textContent = `${tr.runPrefix} ${id}`;
         }
 
-        document
-          .getElementById("btn-lang-it")
-          .classList.toggle("active", currentLang === "it");
-        document
-          .getElementById("btn-lang-en")
-          .classList.toggle("active", currentLang === "en");
+        const isIt = state.lang === "it";
+        els.btnIt.classList.toggle("active", isIt);
+        els.btnIt.setAttribute("aria-pressed", String(isIt));
+        els.btnEn.classList.toggle("active", !isIt);
+        els.btnEn.setAttribute("aria-pressed", String(!isIt));
       }
 
       function setLanguage(lang) {
         if (lang !== "it" && lang !== "en") return;
-        currentLang = lang;
+        state.lang = lang;
         applyLanguage();
         updateUI();
       }
 
       function updateUI() {
-        const tr = I18N[currentLang];
-        const semaforoDiv = document.getElementById("semaforo");
-        semaforoDiv.textContent = semaforo === "LIBERO" ? tr.free : tr.busy;
-        semaforoDiv.className = `semaforo ${semaforo.toLowerCase()}`;
+        const tr = I18N[state.lang];
+        const isFree = state.semaforo === "LIBERO";
 
-        document.getElementById("wait-loop-process").textContent = "";
-        document.getElementById("occupato-assignment-process").textContent = "";
-        document.getElementById("uso-process").textContent = "";
-        document.getElementById("libero-assignment-process").textContent = "";
+        els.semaforo.textContent = isFree ? tr.free : tr.busy;
+        els.semaforo.className = `semaforo ${state.semaforo.toLowerCase()}`;
 
-        for (const [process, state] of Object.entries(processes)) {
-          if (state === "WAIT_LOOP") {
-            document.getElementById("wait-loop-process").textContent +=
-              `${process} `;
-          } else if (state === "OCCUPATO_ASSIGNMENT") {
-            document.getElementById(
-              "occupato-assignment-process",
-            ).textContent += `${process} `;
-          } else if (state === "USO") {
-            document.getElementById("uso-process").textContent += `${process} `;
-          } else if (state === "LIBERO_ASSIGNMENT") {
-            document.getElementById("libero-assignment-process").textContent +=
-              `${process} `;
+        els.waitLoopProc.textContent = "";
+        els.occAssignProc.textContent = "";
+        els.usoProc.textContent = "";
+        els.liberoAssignProc.textContent = "";
+
+        for (const [process, procState] of Object.entries(state.processes)) {
+          if (procState === "WAIT_LOOP") {
+            els.waitLoopProc.textContent += `${process} `;
+          } else if (procState === "OCCUPATO_ASSIGNMENT") {
+            els.occAssignProc.textContent += `${process} `;
+          } else if (procState === "USO") {
+            els.usoProc.textContent += `${process} `;
+          } else if (procState === "LIBERO_ASSIGNMENT") {
+            els.liberoAssignProc.textContent += `${process} `;
           }
         }
 
-        const isAtomic = document.getElementById("atomic-switch").checked;
+        const isAtomic = els.atomicSwitch.checked;
         let processInTransition = null;
 
         if (isAtomic) {
-          for (const [process, state] of Object.entries(processes)) {
-            if (state === "OCCUPATO_ASSIGNMENT") {
+          for (const [process, procState] of Object.entries(state.processes)) {
+            if (procState === "OCCUPATO_ASSIGNMENT") {
               processInTransition = process;
               break;
             }
           }
         }
 
-        for (const process of ["P1", "P2", "P3"]) {
-          const btn = document.getElementById(`btn-${process}`);
-          btn.disabled = Boolean(
+        for (const process of PROCESS_IDS) {
+          els.procBtns[process].disabled = Boolean(
             processInTransition && process !== processInTransition,
           );
         }
       }
 
       function runProcess(process) {
-        switch (processes[process]) {
+        switch (state.processes[process]) {
           case "WAIT_LOOP":
-            if (semaforo === "LIBERO") {
-              processes[process] = "OCCUPATO_ASSIGNMENT";
+            if (state.semaforo === "LIBERO") {
+              state.processes[process] = "OCCUPATO_ASSIGNMENT";
             }
             break;
           case "OCCUPATO_ASSIGNMENT":
-            semaforo = "OCCUPATO";
-            processes[process] = "USO";
+            state.semaforo = "OCCUPATO";
+            state.processes[process] = "USO";
             break;
           case "USO":
-            processes[process] = "LIBERO_ASSIGNMENT";
+            state.processes[process] = "LIBERO_ASSIGNMENT";
             break;
           case "LIBERO_ASSIGNMENT":
-            semaforo = "LIBERO";
-            processes[process] = "WAIT_LOOP";
+            state.semaforo = "LIBERO";
+            state.processes[process] = "WAIT_LOOP";
             break;
         }
         updateUI();
       }
 
-      document
-        .getElementById("atomic-switch")
-        .addEventListener("change", updateUI);
+      els.btnIt.addEventListener("click", () => setLanguage("it"));
+      els.btnEn.addEventListener("click", () => setLanguage("en"));
+      els.atomicSwitch.addEventListener("change", updateUI);
+
+      for (const proc of PROCESS_IDS) {
+        els.procBtns[proc].addEventListener("click", () => runProcess(proc));
+      }
 
       applyLanguage();
       updateUI();
     </script>
+
     <script>
       (function () {
         let lastHeight = 0;

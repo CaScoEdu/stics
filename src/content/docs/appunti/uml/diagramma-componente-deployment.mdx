@@ -1,6 +1,6 @@
 ---
-title: "Diagrammi di componente e di deployment: sintesi del caso studio"
-description: "Componenti software, interfacce fornite e richieste, nodi di esecuzione e artefatti di deployment, con sintesi integrata sul portale di prenotazione risorse."
+title: "Diagrammi di componente e di deployment"
+description: "Componenti software, interfacce, artefatti, nodi di esecuzione e collegamenti sul portale di prenotazione risorse."
 sidebar:
   order: 5
 ---
@@ -28,7 +28,7 @@ I **diagrammi di componente** ([*Component Diagram*](https://it.wikipedia.org/wi
 <ExpectedResults>
 - Distinguere tra **componente software** (struttura logica/modulare) e **nodo di deployment** (ambiente fisico, server, contenitore o client di esecuzione).
 - Leggere e realizzare un **diagramma di componente** e un **diagramma di deployment** per il **portale di prenotazione risorse**.
-- Mettere in relazione i diversi diagrammi UML (casi d'uso, classi, sequenza, componenti, deployment) in una **sintesi coerente del caso studio**.
+- Riconoscere il ruolo degli **artefatti** distribuiti sui nodi e i principali collegamenti di rete.
 </ExpectedResults>
 
 <Prerequisites>
@@ -149,36 +149,12 @@ flowchart LR
 - **Disegnare infrastrutture inutilmente complesse:** includere solo i nodi e i collegamenti rilevanti per capire come funziona il sistema in esercizio.
 </AsideTip>
 
-## Sintesi integrata del caso studio: come dialogano i diagrammi UML
-
-Lungo tutto il corso abbiamo osservato lo stesso **Portale Prenotazione Risorse** da prospettive complementari. Nessun singolo diagramma basta da solo a descrivere tutto il sistema: ciascuno risponde a una domanda specifica.
-
-| Lezione e Diagramma | Domanda chiave a cui risponde | Cosa abbiamo modellato sul portale |
-| :--- | :--- | :--- |
-| **Lezione 1 — Analisi dei requisiti** | *Qual è il contesto, chi partecipa e quali regole valgono?* | Docenti, rappresentanti, responsabili, segreteria, risorse, fasce, divieto di sovrapposizioni |
-| **Lezione 2 — Casi d'uso** | *Quali funzionalità offre il sistema agli attori e in quali scenari?* | Consultare disponibilità, richiedere prenotazione (`<<include>>` verifica, `<<extend>>` approvazione), annullare |
-| **Lezione 3 — Classi** | *Quali sono le entità statiche, i loro dati/metodi e le relazioni?* | `Utente`, `Docente`, `Rappresentante`, `Risorsa`, `Aula`, `Attrezzatura`, `Prenotazione`, `FasciaOraria` |
-| **Lezione 4 — Sequenza** | *In che ordine collaborano i partecipanti e come si gestiscono i rami?* | Controllo sovrapposizione, `alt` (in attesa vs confermata vs conflitto), invio notifica |
-| **Lezione 5 — Componenti e Deployment** | *Come si articola il software in moduli e dove viene eseguito?* | Interfaccia web, servizi applicativi, database e servizio email distribuiti su client, server e DB |
-
-<AsideNote title="Coerenza tra i modelli">
-Un buon modello UML è **coerente tra le viste**: un'operazione o regola vista nello **scenario** (Lezione 2) deve trovare riscontro nelle **classi e nei metodi** (Lezione 3), nella **sequenza di messaggi** (Lezione 4) e nei **componenti/nodi** che la supportano a runtime (Lezione 5).
-</AsideNote>
-
-## Attività pratica finale: verifica trasversale sul portale
-
-Completa la sintesi del **Portale Prenotazione Risorse** verificando la coerenza tra i diversi diagrammi:
-
-1. **Traccia un flusso end-to-end:** scegli lo scenario *Richiedere prenotazione* (con approvazione del responsabile o conferma automatica) e verifica come compare nel **diagramma dei casi d'uso**, nelle **classi coinvolte**, nel **diagramma di sequenza** e nella **distribuzione tra componenti/nodi**.
-2. **Controlla le dipendenze tra componenti:** individua quale componente è responsabile di impedire due prenotazioni sovrapposte sulla stessa risorsa nella stessa fascia oraria e da quale livello dati dipende.
-3. **Valuta una possibile evoluzione:** ipotizza di aggiungere un calendario esterno o una dashboard per la segreteria: indica quali diagrammi andrebbero aggiornati (casi d'uso, classi, sequenza, componenti/deployment) e perché.
-
 ## Riepilogo
 
 <KeyConcepts>
 - I **diagrammi di componente** rappresentano l'organizzazione modulare del software e le dipendenze tra componenti.
 - I **diagrammi di deployment** rappresentano i **nodi** di esecuzione, gli **artefatti** distribuiti e i collegamenti tra ambienti client, server, database e servizi esterni.
-- I diversi diagrammi UML sono **viste complementari** dello stesso sistema: leggerli insieme permette di passare dall'analisi dei requisiti fino all'architettura eseguibile.
+- Separare le responsabilità in componenti chiari riduce l'accoppiamento e rende più agevoli manutenzione ed evoluzione.
 </KeyConcepts>
 
 ## Verifica dell'Apprendimento
@@ -206,15 +182,6 @@ Qual è la differenza tra un **componente** software e un **nodo** in un diagram
 - [ ] Il nodo è sempre una classe con attributi privati e metodi pubblici.
 </Quiz>
 
-<Quiz id="quiz-sintesi-coerenza">
-Perché è importante mantenere **coerenti** i diversi diagrammi UML (casi d'uso, classi, sequenza, componenti, deployment) sullo stesso progetto?
-
-- [ ] Perché ogni diagramma deve duplicare identicamente le stesse informazioni senza aggiungere nulla.
-- [x] Perché rappresentano viste complementari dello stesso sistema: se cambia una regola o una responsabilità, allineare i modelli evita incongruenze tra analisi, progettazione e architettura.
-    > Esatto: ogni diagramma chiarisce un aspetto diverso (*cosa*, *chi/come collabora*, *struttura statica*, *moduli e distribuzione*) all'interno di un quadro unitario.
-- [ ] Perché in UML si può usare un solo tipo di diagramma per ogni progetto.
-</Quiz>
-
 <Quiz id="quiz-completa-dep-artefatto">
 Nel diagramma di deployment, i pacchetti, moduli o file eseguibili distribuiti su un nodo si chiamano [[artefatti]].
 </Quiz>
@@ -235,10 +202,6 @@ Nel portale di prenotazione risorse, separare l'**Interfaccia Web**, il **Serviz
 - [x] Rendere più chiare le responsabilità, isolare le modifiche e gestire in modo ordinato le dipendenze tra moduli.
     > Esatto: la separazione in componenti riduce l'accoppiamento e facilita la manutenzione e l'evoluzione del sistema.
 - [ ] Eliminare la necessità di testare i casi limite come le sovrapposizioni orarie.
-</Quiz>
-
-<Quiz id="quiz-completa-sintesi-dinamica">
-Mentre il diagramma delle classi mostra la struttura statica, il diagramma di [[sequenza]] mostra l'interazione dinamica tra partecipanti lungo il tempo.
 </Quiz>
 
 <QuizResults

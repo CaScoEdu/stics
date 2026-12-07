@@ -1,0 +1,234 @@
+---
+title: "UML Lab 4 — Sequence Diagrams with Mermaid"
+description: "Fourth UML Lab exercise: dynamic and temporal modeling with a sequence diagram in Mermaid, participants, synchronous and return messages, alt/loop blocks, and updating project-documentation.md."
+sidebar:
+    order: 40
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In this fourth **UML Lab** exercise, we move from the static view of **Lesson 3** to **dynamic and temporal modeling**, representing the chronological order of message exchanges between actors and components of the **School Library Management** system using a **Sequence Diagram** in **Mermaid** inside **Section 5** of `project-documentation.md`[cite: 7].
+
+### Structure of a Sequence Diagram in Mermaid
+
+A **Sequence Diagram** shows **how** objects or modules collaborate over time to carry out a use case (for example, **recording a loan**)[cite: 7]. In **Mermaid**, it is declared with the `sequenceDiagram` keyword[cite: 7]:
+
+- **Participants (`participant` / `actor`)**: define the roles or components involved in the interaction (e.g., `Student`, `Interface`, `LoanSystem`, `CatalogArchive`)
+- **Synchronous messages (`->>`) and return messages (`-->>`)**:
+  - `->>` indicates a call/request from one participant to another
+  - `-->>` indicates a response or returned value along the lifeline
+- **Notes (`Note over ...` / `Note right of ...`)**: add brief explanatory notes or conditions on the flow
+- **Control fragments (`alt ... else ... end` / `opt ... end`)**: allow representing alternatives (e.g., copy available vs. copy unavailable) within the timeline[cite: 7]
+
+**Lesson 4 Objective**
+- Understand Mermaid's `sequenceDiagram` syntax (participants, `->`/`->>`/`-->>` messages, and `alt`/`else`/`end` blocks)
+- Complete the sequence diagram for the **loan request/recording** flow, insert it into **Section 5** of `project-documentation.md`, and sync the changes to **GitHub**[cite: 7]
+
+## Introduction
+
+<ExpectedResults>
+- understand the syntax rules of `sequenceDiagram` in Mermaid (participants, call/return messages, and `alt` blocks);
+- complete the sequence diagram for the School Library Management case study;
+- update Section 5 of `project-documentation.md` and check off Lesson 4 in `README.md`;
+- commit the changes and sync them to GitHub using VS Code Source Control.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- having completed **Lesson 3** and having the `uml-lab-library` repository updated in **Visual Studio Code** with `project-documentation.md` and `README.md`
+- knowing the theoretical concepts of **Sequence Diagrams** (lifeline, synchronous and return messages, alternatives)
+- knowing how to use the Markdown/Mermaid preview and the **Source Control** panel in **Visual Studio Code**.
+</Prerequisites>
+
+## Complete Reference Sequence Diagram
+
+Here is the **complete diagram** we aim to build for the **loan recording** flow in the **School Library Management** system[cite: 7]:
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  sequenceDiagram
+    autonumber
+    actor User as Student / Teacher
+    participant Biblio as Librarian
+    participant System as Loan System
+    participant Catalog as Catalog and Copies
+
+    User->>Biblio: Requests book loan (ISBN)
+    Biblio->>System: Starts loan registration(userId, isbn)
+    System->>Catalog: Checks copy availability(isbn)
+
+    alt Copy available
+        Catalog-->>System: Copy available (inventoryCode)
+        System->>Catalog: Updates copy status ("On loan")
+        System-->>Biblio: Loan recorded (dueDate)
+        Biblio-->>User: Confirms loan and due date
+    else Copy unavailable
+        Catalog-->>System: No copy available
+        System-->>Biblio: Reports unavailability
+        Biblio-->>User: Informs that the book is unavailable
+    end
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="How to read the complete diagram">
+- **Numbered sequence (`autonumber`)**: every arrow is numbered in chronological order from top to bottom.
+- **Preliminary check**: the `Loan System` queries `Catalog and Copies` to check whether a copy is available.
+- **`alt / else` branch**: if a copy is available, its status becomes `"On loan"` and the due date is returned; otherwise, unavailability is reported.
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Project File Structure
+
+In this exercise too, we update the two Markdown files in the repository[cite: 7]:
+
+<FileTree>
+- uml-lab-library/
+  - **project-documentation.md** Updated with the sequence diagram in Section 5
+  - **README.md** Updated by checking off Lesson 4 in the checklist
+</FileTree>
+
+## Coding
+
+**Step-by-step instructions**
+
+<Steps>
+1. ### Sync your local repository before starting:
+    - Open the `uml-lab-library` folder in **Visual Studio Code** and open the side-by-side preview (`Ctrl+Shift+V` or `Ctrl+K V`).
+    - In the **Source Control** view, open the **`...`** menu and click **Pull** to sync with the latest version on **GitHub**.
+
+2. ### Prepare the `mermaid` block in Section 5 of `project-documentation.md` and complete the `sequenceDiagram`:
+    - **Part 1 — Edit Section 5 in `project-documentation.md`**: replace the initial placeholder with the opening and closing `mermaid` code fence:
+
+    ```diff title="project-documentation.md"
+     ## 5. Sequence Diagram
+    -*(To be completed in Lesson 4 with Mermaid)*
+    +```mermaid
+    +```
+    ```
+
+    - **Part 2 — Insert and complete the Mermaid `sequenceDiagram`**: paste the partial code below inside the `mermaid` block and **complete it** by replacing the `{{TO DO: ...}}` placeholders and comparing it with the complete reference diagram:
+      - add the missing participant (`Catalog`);
+      - complete the availability check call to `Catalog` and the copy-available response;
+      - complete the `else` branch when no copy is available and close the block with `end`.
+
+    ```mermaid
+    sequenceDiagram
+        autonumber
+        actor User as Student / Teacher
+        participant Biblio as Librarian
+        participant System as Loan System
+        {{TO DO: add participant Catalog as Catalog and Copies}}
+
+        User->>Biblio: Requests book loan (ISBN)
+        Biblio->>System: Starts loan registration(userId, isbn)
+        {{TO DO: add message from System to Catalog to check availability}}
+
+        alt Copy available
+            {{TO DO: add Catalog -->> System response with inventoryCode}}
+            System->>Catalog: Updates copy status ("On loan")
+            System-->>Biblio: Loan recorded (dueDate)
+            Biblio-->>User: Confirms loan and due date
+        else Copy unavailable
+            {{TO DO: add unavailability response and final message to the user}}
+        {{TO DO: close the alt block with end}}
+    ```
+
+    <AsideTip title="Explanation of sequenceDiagram syntax">
+    - **`autonumber`**: automatically numbers every message in chronological order.
+    - **`actor` and `participant`**: define lifelines; with `as` you can assign a readable label while keeping a short identifier (`Biblio`, `System`, `Catalog`).
+    - **`->>` and `-->>`**: a solid arrow (`->>`) represents a request/invocation, while a dashed arrow (`-->>`) represents a response or return value.
+    - **`alt` / `else` / `end`**: encloses mutually exclusive alternative branches; every `alt` must end with `end`.
+    </AsideTip>
+
+3. ### Update the progress status in `project-documentation.md` and `README.md`:
+    - In `project-documentation.md`, update the top status line to:
+      `**Progress status:** Lesson 4 — Sequence diagram`
+    - In `README.md`, check off the Lesson 4 item by changing `- [ ]` to `- [x]`:
+      `- [x] **Lesson 4:** Sequence diagram`
+
+4. ### Save, Commit, and Push from Source Control:
+    - Save both files (`Ctrl+S`).
+    - Open **Source Control** (`Ctrl+Shift+G`), stage the modified files with **`+`**, enter the commit message `Lesson 4: completed sequence diagram in Mermaid`, and click **Commit**.
+    - Click **Sync Changes** (or **Push**) to send your changes to **GitHub**.
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Check in the **Visual Studio Code** preview that no `{{TO DO: ...}}` placeholders remain and that the `alt ... else ... end` block is complete and properly indented.
+- Open `project-documentation.md` on **GitHub** in your browser to verify that the sequence diagram renders without errors and that Lesson 4 is checked off in `README.md`.
+</AsideTip>
+
+<AsideCaution title="Watch out for closing alt/else blocks in Mermaid">
+Reference: [Mermaid Sequence Diagram Syntax](https://mermaid.js.org/syntax/sequenceDiagram.html).
+Every `alt` block must have its own closing `end` keyword: if `end` is missing, the Mermaid parser will report a syntax error.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **Sequence diagram (`sequenceDiagram`)**: represents the chronological order of interactions between actors and system components for a use case.
+- **Call (`->>`) and return (`-->>`) messages**: distinguish invoking an operation from returning a result.
+- **Conditions and alternatives (`alt` / `else` / `end`)**: model different behaviors based on the outcome of a check (e.g., copy available or unavailable).
+- **Incremental tracking on GitHub**: completing Section 5 in `project-documentation.md`, updating `README.md`, and running `commit`/`push`.
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-uml4-ordine-temporale">
+What is the main element that characterizes a sequence diagram compared to a class diagram?
+
+- [ ] Indicating the chronological order in which messages occur between actors and components.
+    > Exactly: a sequence diagram highlights the time dimension and the chronological order of message exchanges.
+- [ ] Defining primitive data types and `private`/`public` attribute visibility.
+- [ ] Representing geographic networks and IP addresses.
+</Quiz>
+
+<Quiz id="quiz-uml4-messaggi-ritorno">
+In Mermaid's `sequenceDiagram` syntax, which arrow is typically used to indicate a response or return message?
+
+- [ ] `-->>`
+    > Exactly: `-->>` draws a dashed arrow, suitable for representing responses or returned values along the lifeline.
+- [ ] `<|--`
+- [ ] `*--`
+</Quiz>
+
+<Quiz id="quiz-uml4-alt-else">
+What are the `alt`, `else`, and `end` keywords used for in a Mermaid `sequenceDiagram`?
+
+- [ ] To define an infinite loop with no conditions.
+- [x] To model conditional alternative flows (for example, copy available or copy unavailable), closing the block with `end`.
+    > Exactly: `alt` and `else` separate alternative branches and `end` closes the conditional construct.
+- [ ] To import external files into the diagram.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz Progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

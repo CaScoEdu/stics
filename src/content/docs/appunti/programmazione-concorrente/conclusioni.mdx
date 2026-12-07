@@ -1,0 +1,58 @@
+---
+title: "Programmazione Concorrente: conclusioni"
+description: "Sintesi dei concetti fondamentali sulla programmazione concorrente, dalla mutua esclusione e sincronizzazione fino ai problemi classici, con verifica finale e effetto confetti."
+sidebar:
+  order: 99
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Concurrency" size="large" variant="tip" />
+
+---
+
+<Card>
+Complimenti per aver completato il percorso su **Programmazione Concorrente**! Hai esplorato come più flussi di esecuzione interagiscono su risorse condivise, passando dall'analisi delle dipendenze fino ai meccanismi di coordinamento e sincronizzazione.
+</Card>
+
+## Cosa hai affrontato nel percorso
+
+<KeyConcepts>
+- **Introduzione alla programmazione concorrente**: esecuzione concorrente, non determinismo, interleaving e distinzione tra concorrenza e parallelismo.
+- **Grafo delle precedenze**: rappresentazione delle dipendenze tra attività/istruzioni e individuazione di ciò che può procedere in parallelo o in ordine vincolato.
+- **Competizione e mutua esclusione**: protezione delle sezioni critiche sulle risorse condivise per evitare race condition e incoerenze dei dati.
+- **Stallo e Starvation**: condizioni di deadlock (attesa circolare) e starvation (attesa indefinita), con strategie di prevenzione e gestione.
+- **Mutua esclusione con i semafori**: uso delle operazioni atomiche sui semafori per regolare l'accesso alle risorse condivise.
+- **Collaborazione tra Produttore e Consumatore**: sincronizzazione tramite buffer condiviso, gestione di buffer pieno/vuoto e coordinamento tra processi o thread.
+</KeyConcepts>
+
+<AsideNote title="Metodo per progettare sistemi concorrenti">
+Prima di scrivere codice concorrente, chiarisci sempre **quali risorse sono condivise**, **quali operazioni devono restare atomiche** (sezione critica), **quali condizioni di attesa** servono per coordinare i flussi e **come evitare stalli o attese indefinite**.
+</AsideNote>
+
+<AsideTip title="Dal modello teorico all'implementazione">
+Gli stessi principi restano validi quando passi a linguaggi e ambienti concreti (come `Thread`, `synchronized`, `wait` e `notify` o primitive di sincronizzazione del sistema operativo): capire il problema di coordinamento evita bug intermittenti e difficili da riprodurre.
+</AsideTip>
+
+## Conferma di Completamento
+
+<Quiz id="quiz-concorrenza-completato">
+Hai completato lo studio e le attività di questo percorso sulla Programmazione Concorrente?
+
+- [x] Sì, ho completato lo studio e le attività sulla Programmazione Concorrente!
+    > Ottimo lavoro! Hai collegato i concetti fondamentali di concorrenza, mutua esclusione, semafori, sincronizzazione e gestione degli stalli.
+</Quiz>
+
+<QuizResults
+titleLabel="Stato di completamento"
+progressLabel="Completamento Percorso"
+answeredLabel="conferma registrata"
+correctLabel="obiettivo raggiunto"
+resetLabel="Reimposta risposta"
+confetti={true}
+/>

@@ -1,0 +1,254 @@
+---
+title: "UML Lab 5 — Component and Deployment Diagrams with Mermaid"
+description: "Fifth UML Lab exercise: system architecture with a component diagram and infrastructure distribution with a deployment diagram in Mermaid for the School Library Management case study."
+sidebar:
+    order: 50
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In this fifth and final **UML Lab** exercise, we will complete the documentation for the **School Library Management** case study by adding both the **component architecture view** and the **infrastructure deployment view** in **Section 6** of `project-documentation.md`, both drawn with **Mermaid**.
+
+### Component Diagram and Deployment Diagram
+
+After analyzing requirements (Lesson 1), use cases (Lesson 2), class structure (Lesson 3), and temporal interaction (Lesson 4), these two diagrams complete the architectural and system-level view of the project:
+
+- **Component diagram**: shows the **software modules** (or services/packages) that make up the application, their **interfaces/responsibilities**, and **dependencies** among them (e.g., web/desk interface, loans service, catalog service, data access).
+- **Deployment diagram**: shows **where** software components run and how **physical or execution nodes** (e.g., client browser/librarian workstation, application server, database) communicate over the network.
+- **Choice in Mermaid**: using `flowchart` (for example `flowchart LR` or `flowchart TB` with `subgraph` and dependency/connection arrows), we can model both logical components and deployment nodes clearly and in a Git-versionable way.
+
+**Lesson 5 Objective**
+- Distinguish a **component diagram** (modular structure and software dependencies) from a **deployment diagram** (execution nodes and network links).
+- Complete the component and deployment diagrams in **Mermaid**, insert them into **Section 6** of `project-documentation.md`, and check off the checklist in `README.md` while syncing to **GitHub**.
+
+## Introduction
+
+<ExpectedResults>
+- understand the purposes and differences between a component diagram and a deployment diagram;
+- complete the component and deployment diagrams in Mermaid for the School Library Management case study;
+- update Section 6 of `project-documentation.md` and check off Lesson 5 in `README.md`;
+- commit the changes and sync them to GitHub using VS Code Source Control.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- having completed **Lesson 4** and having the `uml-lab-library` repository updated in **Visual Studio Code** with `project-documentation.md` and `README.md`
+- knowing the theoretical concepts of **Components**, **Interfaces/Dependencies**, **Nodes**, and **Deployment**
+- knowing how to use the Markdown/Mermaid preview and the **Source Control** panel in **Visual Studio Code**.
+</Prerequisites>
+
+## Reference Component and Deployment Diagrams
+
+Here are the **complete reference diagrams** for the **School Library Management** system: the first represents **software components and their dependencies**, and the second represents **deployment across execution nodes**.
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph ClientTier ["Presentation Layer"]
+        UI["🖥️ Library Web Interface"]
+    end
+
+    subgraph LogicTier ["Application Layer"]
+        Loans["🔄 Loans Service"]
+        Catalog["📚 Catalog & Copies Service"]
+        Users["👤 Users Service"]
+    end
+
+    subgraph DataTier ["Data Layer"]
+        DB["🗄️ Library Repository / Database"]
+    end
+
+    UI --> Loans
+    UI --> Catalog
+    Loans --> Catalog
+    Loans --> Users
+    Loans -.->|"query / update"| DB
+    Catalog -.->|"query / update"| DB
+    Users -.->|"query / update"| DB
+`} />
+
+<Mermaid chart={`
+  flowchart TB
+    subgraph ClientNode ["Client Node (Workstation / Browser)"]
+        Browser["🌐 Browser / Client Application"]
+    end
+
+    subgraph AppNode ["Application Server Node"]
+        AppServer["⚙️ Library Application Server"]
+    end
+
+    subgraph DbNode ["Database Server Node"]
+        DbEngine["💾 Relational DBMS"]
+    end
+
+    Browser -->|"HTTPS / REST"| AppServer
+    AppServer -->|"JDBC / SQL"| DbEngine
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="How to read the two reference diagrams">
+- **Component diagram**: the interface (`UI`) relies on application services (`Loans Service`, `Catalog & Copies Service`, `Users Service`), which access the data layer (`Library Repository / Database`).
+- **Deployment diagram**: the client communicates over `HTTPS / REST` with the application server, which in turn communicates with the database via `JDBC / SQL`.
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Project File Structure
+
+In this final exercise, we update the two Markdown files in the repository to wrap up the work:
+
+<FileTree>
+- uml-lab-library/
+  - **project-documentation.md** Completed with the component and deployment diagrams in Section 6
+  - **README.md** Updated by checking off Lesson 5 in the checklist as well
+</FileTree>
+
+## Coding
+
+**Step-by-step instructions**
+
+<Steps>
+1. ### Sync your local repository before starting:
+    - Open the `uml-lab-library` folder in **Visual Studio Code** and open the side-by-side preview (`Ctrl+Shift+V` or `Ctrl+K V`).
+    - In the **Source Control** view, open the **`...`** menu and click **Pull** to sync with the latest version on **GitHub**.
+
+2. ### Prepare the `mermaid` blocks in Section 6 of `project-documentation.md` and complete the diagrams:
+    - **Part 1 — Edit Section 6 in `project-documentation.md`**: replace the initial placeholder with opening and closing `mermaid` code fences (one for the component diagram and one for the deployment diagram):
+
+    ```diff title="project-documentation.md"
+     ## 6. Component and Deployment Diagrams
+    -*(To be completed in Lesson 5 with Mermaid)*
+    +```mermaid
+    +```
+    +
+    +```mermaid
+    +```
+    ```
+
+    - **Part 2 — Insert and complete the two Mermaid diagrams**: paste the partial templates below inside the `mermaid` blocks and **complete them** by replacing the `{{TO DO: ...}}` placeholders and comparing them with the reference diagrams:
+
+    ```mermaid
+    flowchart LR
+        subgraph ClientTier ["Presentation Layer"]
+            UI["🖥️ Library Web Interface"]
+        end
+
+        subgraph LogicTier ["Application Layer"]
+            Loans["🔄 Loans Service"]
+            Catalog["📚 Catalog & Copies Service"]
+            {{TO DO: add the Users component (Users Service)}}
+        end
+
+        subgraph DataTier ["Data Layer"]
+            DB["🗄️ Library Repository / Database"]
+        end
+
+        UI --> Loans
+        UI --> Catalog
+        Loans --> Catalog
+        {{TO DO: connect Loans to Users and add dependencies to DB}}
+    ```
+
+    ```mermaid
+    flowchart TB
+        subgraph ClientNode ["Client Node (Workstation / Browser)"]
+            Browser["🌐 Browser / Client Application"]
+        end
+
+        subgraph AppNode ["Application Server Node"]
+            AppServer["⚙️ Library Application Server"]
+        end
+
+        {{TO DO: add the DbNode subgraph and the DbEngine node}}
+
+        Browser -->|"HTTPS / REST"| AppServer
+        {{TO DO: add the connection from AppServer to DbEngine using the JDBC / SQL protocol}}
+    ```
+
+    <AsideTip title="Explanation of the two Mermaid diagrams">
+    - **Layers (`subgraph`)**: in the component diagram, they separate *Presentation*, *Application*, and *Data*; in the deployment diagram, they represent physical or execution *nodes*.
+    - **Solid (`-->`) and dashed (`-.->`) arrows**: help distinguish direct links or communication protocols from dependencies/operations on the data layer.
+    - **Connector labels (`-->|"..."|`)**: specify the protocol or nature of the exchange between nodes (e.g., `HTTPS / REST` and `JDBC / SQL`).
+    </AsideTip>
+
+3. ### Update the progress status in `project-documentation.md` and `README.md`:
+    - In `project-documentation.md`, update the top status line to:
+      `**Progress status:** Lesson 5 — Component and deployment diagrams (Completed)`
+    - In `README.md`, check off the Lesson 5 item by changing `- [ ]` to `- [x]`:
+      `- [x] **Lesson 5:** Component and deployment diagrams`
+
+4. ### Save, Commit, and Push from Source Control:
+    - Save both files (`Ctrl+S`).
+    - Open **Source Control** (`Ctrl+Shift+G`), stage the modified files with **`+`**, enter the commit message `Lesson 5: completed component and deployment diagrams`, and click **Commit**.
+    - Click **Sync Changes** (or **Push**) to send your changes to **GitHub**.
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Check in the **Visual Studio Code** preview that both diagrams render without errors and that no `{{TO DO: ...}}` placeholders remain.
+- Open `project-documentation.md` and `README.md` on **GitHub** in your browser to verify that all documentation is complete and that every lesson is checked off.
+</AsideTip>
+
+<AsideCaution title="Check that both Mermaid blocks are closed">
+Reference: [Mermaid Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html).
+Because you are inserting two separate diagrams in Section 6, verify that each Mermaid block has its own opening line and closing line.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **Component diagram**: describes the modular organization of the software and dependencies among different services/layers.
+- **Deployment diagram**: describes where components are placed on execution nodes and the network links/protocols between them.
+- **Project completion**: Lesson 5 wraps up the UML modeling cycle in `project-documentation.md` and updates `README.md` on GitHub.
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-uml5-componente-vs-deployment">
+What is the main difference between a component diagram and a deployment diagram?
+
+- [ ] The component diagram shows nodes and network protocols, while the deployment diagram shows only classes and attributes.
+- [x] The component diagram represents the modular structure of the software and its dependencies, while the deployment diagram represents where components run on nodes and how they communicate.
+    > Exactly: a component diagram covers logical/modular software architecture, whereas a deployment diagram covers infrastructure and execution nodes.
+- [ ] There is no difference: they always represent user functional requirements.
+</Quiz>
+
+<Quiz id="quiz-uml5-protocolli-nodi">
+In a deployment diagram for a web application connected to a database, what makes sense to show on the arrows between nodes?
+
+- [ ] Only the colors of the buttons on the HTML page.
+- [x] The protocols or communication channels between nodes (for example `HTTPS / REST` between client and application server and `JDBC / SQL` to the database).
+    > Exactly: specifying communication protocols or interfaces makes clear how nodes collaborate across the infrastructure.
+- [ ] Exclusively the birth dates of the code authors.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz Progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

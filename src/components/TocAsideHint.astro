@@ -23,8 +23,8 @@ const {
     : isEn
       ? 'Maybe this part below is easier to read with more horizontal space. You can hide the right sidebar while studying it and reopen it afterwards.'
       : 'Forse questa parte qui sotto si legge meglio con più spazio orizzontale. Puoi chiudere il pannello di destra mentre lo studi e riaprirlo dopo.',
-  hideLabel = isEn ? 'Hide right sidebar' : 'Nascondi pannello destro',
-  showLabel = isEn ? 'Show right sidebar' : 'Mostra pannello destro',
+  hideLabel = isEn ? 'Hide right sidebar →' : 'Nascondi pannello destro →',
+  showLabel = isEn ? 'Show right sidebar →' : 'Mostra pannello destro →',
 } = Astro.props;
 ---
 
@@ -193,8 +193,8 @@ const {
     // Sincronizza tutti i pulsanti dentro gli aside della pagina
     const asideBtns = document.querySelectorAll<HTMLButtonElement>('[data-toc-aside-toggle]');
     asideBtns.forEach((btn) => {
-      const hideText = btn.dataset.hideLabel || 'Nascondi pannello destro';
-      const showText = btn.dataset.showLabel || 'Mostra pannello destro';
+      const hideText = btn.dataset.hideLabel || 'Nascondi pannello destro →';
+      const showText = btn.dataset.showLabel || 'Mostra pannello destro →';
       btn.setAttribute('aria-pressed', String(hidden));
 
       const labelEl = btn.querySelector<HTMLElement>('.toc-aside-btn-label');

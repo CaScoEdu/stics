@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stack Simulation with Mutual Exclusion</title>
+    <style>
+      :root {
+        --bg-page: #ffffff;
+        --bg-panel: antiquewhite;
+        --bg-stack: #ffffff;
+        --text-main: #222222;
+        --border-main: #333333;
+        --cell-border: #000000;
+        --btn-active: aquamarine;
+        --btn-hover: #6ef7c8;
+        --btn-disabled-bg: #cccccc;
+        --btn-disabled-text: #666666;
+        --cell-highlight: greenyellow;
+        --cell-error: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, Arial, sans-serif;
+        color: var(--text-main);
+        background-color: var(--bg-page);
+        margin: 20px;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #top-bar {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--border-main);
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: var(--bg-stack);
+      }
+
+      .lang-btn {
+        width: auto;
+        margin: 0;
+        padding: 6px 12px;
+        background-color: transparent;
+        color: var(--text-main);
+        font-size: 12px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+      }
+
+      .lang-btn.active {
+        background-color: var(--text-main);
+        color: #ffffff;
+      }
+
+      #panels-container {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .panel {
+        background-color: var(--bg-panel);
+        border: 1px solid var(--border-main);
+        border-radius: 8px;
+        padding: 20px;
+        width: 32%;
+        min-height: 300px;
+      }
+
+      .panel h2 {
+        text-align: center;
+        margin-top: 0;
+      }
+
+      fieldset {
+        border: 1px solid var(--border-main);
+        border-radius: 6px;
+        padding: 8px 12px 12px;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      legend {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 6px;
+      }
+
+      #stack {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        height: 250px;
+        border: 1px solid var(--cell-border);
+        margin: 10px 0;
+        background-color: var(--bg-stack);
+        overflow: hidden;
+      }
+
+      #stack-container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .stack-cell {
+        height: 25px;
+        text-align: center;
+        border-top: 1px solid var(--cell-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+      }
+
+      .highlight {
+        background-color: var(--cell-highlight);
+      }
+
+      .error {
+        background-color: var(--cell-error);
+        color: #ffffff;
+      }
+
+      #top-value {
+        font-size: 18px;
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .action-btn {
+        background-color: var(--btn-active);
+        margin: 5px 0;
+        padding: 10px;
+        width: 100%;
+        cursor: pointer;
+        border: 1px solid var(--border-main);
+        border-radius: 6px;
+        font-weight: bold;
+        transition: background-color 0.15s ease;
+      }
+
+      .action-btn:hover:not(:disabled) {
+        background-color: var(--btn-hover);
+      }
+
+      .action-btn:disabled {
+        background-color: var(--btn-disabled-bg);
+        color: var(--btn-disabled-text);
+        cursor: not-allowed;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 6px 8px;
+        margin-top: 5px;
+        border: 1px solid var(--border-main);
+        border-radius: 4px;
+        background-color: var(--bg-stack);
+      }
+
+      input.largerCheckbox {
+        width: 80px;
+        height: 40px;
+        cursor: pointer;
+      }
+
+      @media (max-width: 820px) {
+        #panels-container {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .panel {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <div id="top-bar">
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button
+            type="button"
+            id="btn-lang-it"
+            class="lang-btn"
+            aria-pressed="false"
+          >
+            IT
+          </button>
+          <button
+            type="button"
+            id="btn-lang-en"
+            class="lang-btn"
+            aria-pressed="false"
+          >
+            EN
+          </button>
+        </div>
+      </div>
+
+      <div id="panels-container">
+        <!-- Process 1: push instructions -->
+        <div class="panel" id="push-instructions">
+          <h2 id="push-title">Process 1 - Push Instructions</h2>
+          <p id="push-step1-desc">
+            <span id="push-step1-before">1) Increment the </span>
+            <code>stackTop</code>
+            <span id="push-step1-after"> index</span>
+          </p>
+          <button
+            type="button"
+            id="increment-button"
+            class="action-btn"
+            disabled
+          >
+            Execute Instruction 1
+          </button>
+          <p id="push-step2-desc">
+            <span id="push-step2-before">2) Insert value into </span>
+            <code>stack[stackTop]</code>
+            <span id="push-step2-after"></span>
+          </p>
+          <button type="button" id="insert-button" class="action-btn" disabled>
+            Execute Instruction 2
+          </button>
+        </div>
+
+        <!-- Pannello centrale: visualizzazione pila -->
+        <div class="panel" id="stack-view">
+          <h2 id="stack-title">Pila</h2>
+
+          <fieldset>
+            <legend id="mutex-legend">Enable Mutual Exclusion</legend>
+            <input
+              type="checkbox"
+              id="mutual-exclusion-toggle"
+              checked
+              class="largerCheckbox"
+            />
+          </fieldset>
+          <button type="button" id="reset-button" class="action-btn">
+            Reset
+          </button>
+          <div id="stack">
+            <div id="stack-container"></div>
+          </div>
+          <div id="top-value">
+            <span id="top-label">Top index</span>: <span id="top-index">-1</span>
+          </div>
+        </div>
+
+        <!-- Process 2: pop instructions -->
+        <div class="panel" id="pop-instructions">
+          <h2 id="pop-title">Process 2 - Pop Instructions</h2>
+          <p id="pop-step1-desc">
+            <span id="pop-step1-before">1) Remove value from </span>
+            <code>stack[stackTop]</code>
+            <span id="pop-step1-after"></span>
+          </p>
+          <button type="button" id="remove-button" class="action-btn" disabled>
+            Execute Instruction 1
+          </button>
+          <input
+            type="text"
+            id="pop-value"
+            placeholder="Extracted value"
+            readonly
+          />
+          <p id="pop-step2-desc">
+            <span id="pop-step2-before">2) Decrement the </span>
+            <code>stackTop</code>
+            <span id="pop-step2-after"> index</span>
+          </p>
+          <button
+            type="button"
+            id="decrement-button"
+            class="action-btn"
+            disabled
+          >
+            Execute Instruction 2
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const STACK_SIZE = 10;
+
+      const I18N = {
+        en: {
+          docTitle: "Stack Simulation with Mutual Exclusion",
+          pushTitle: "Process 1 - Push Instructions",
+          pushStep1Before: "1) Increment the ",
+          pushStep1After: " index",
+          pushStep2Before: "2) Insert value into ",
+          pushStep2After: "",
+          execStep1: "Execute Instruction 1",
+          execStep2: "Execute Instruction 2",
+          stackTitle: "Pila",
+          mutexLegend: "Enable Mutual Exclusion",
+          resetBtn: "Reset",
+          topLabel: "Top index",
+          popTitle: "Process 2 - Pop Instructions",
+          popStep1Before: "1) Remove value from ",
+          popStep1After: "",
+          popPlaceholder: "Extracted value",
+          popStep2Before: "2) Decrement the ",
+          popStep2After: " index",
+          inconsistencyAlert:
+            "Inconsistency detected! You can continue, but the updated cells will be highlighted in red.",
+          stackFullAlert: "Stack is full! The index cannot be incremented.",
+          stackEmptyAlert: "Stack is empty! You cannot remove a value.",
+          lowerLimitAlert: "Index already at the lower limit!",
+        },
+        it: {
+          docTitle: "Simulazione Pila con Mutua Esclusione",
+          pushTitle: "Processo 1 - Istruzioni Push",
+          pushStep1Before: "1) Incrementa l'indice ",
+          pushStep1After: "",
+          pushStep2Before: "2) Inserisci il valore in ",
+          pushStep2After: "",
+          execStep1: "Esegui Istruzione 1",
+          execStep2: "Esegui Istruzione 2",
+          stackTitle: "Pila",
+          mutexLegend: "Attiva Mutua Esclusione",
+          resetBtn: "Reset",
+          topLabel: "Indice cima",
+          popTitle: "Processo 2 - Istruzioni Pop",
+          popStep1Before: "1) Rimuovi il valore da ",
+          popStep1After: "",
+          popPlaceholder: "Valore estratto",
+          popStep2Before: "2) Decrementa l'indice ",
+          popStep2After: "",
+          inconsistencyAlert:
+            "Inconsistenza rilevata! Puoi continuare, ma le celle aggiornate saranno evidenziate in rosso.",
+          stackFullAlert:
+            "La pila è piena! L'indice non può essere incrementato.",
+          stackEmptyAlert: "La pila è vuota! Non puoi rimuovere un valore.",
+          lowerLimitAlert: "L'indice è già al limite inferiore!",
+        },
+      };
+
+      const els = {
+        btnIt: document.getElementById("btn-lang-it"),
+        btnEn: document.getElementById("btn-lang-en"),
+        pushTitle: document.getElementById("push-title"),
+        pushStep1Before: document.getElementById("push-step1-before"),
+        pushStep1After: document.getElementById("push-step1-after"),
+        incrementBtn: document.getElementById("increment-button"),
+        pushStep2Before: document.getElementById("push-step2-before"),
+        pushStep2After: document.getElementById("push-step2-after"),
+        insertBtn: document.getElementById("insert-button"),
+        stackTitle: document.getElementById("stack-title"),
+        mutexLegend: document.getElementById("mutex-legend"),
+        mutexToggle: document.getElementById("mutual-exclusion-toggle"),
+        resetBtn: document.getElementById("reset-button"),
+        stackContainer: document.getElementById("stack-container"),
+        topLabel: document.getElementById("top-label"),
+        topIndex: document.getElementById("top-index"),
+        popTitle: document.getElementById("pop-title"),
+        popStep1Before: document.getElementById("pop-step1-before"),
+        popStep1After: document.getElementById("pop-step1-after"),
+        removeBtn: document.getElementById("remove-button"),
+        popValue: document.getElementById("pop-value"),
+        popStep2Before: document.getElementById("pop-step2-before"),
+        popStep2After: document.getElementById("pop-step2-after"),
+        decrementBtn: document.getElementById("decrement-button"),
+      };
+
+      function detectInitialLang() {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q === "it" || q === "en") return q;
+        return navigator.language &&
+          navigator.language.toLowerCase().startsWith("it")
+          ? "it"
+          : "en";
+      }
+
+      const state = {
+        lang: detectInitialLang(),
+        stackTop: -1,
+        stack: new Array(STACK_SIZE).fill(null),
+        nuovoValore: 0,
+        mutuaEsclusione: true,
+        ultimaOperazione: null,
+        operazioneParziale: false,
+        statoInconsistente: false,
+      };
+
+      function t() {
+        return I18N[state.lang];
+      }
+
+      function applyLanguage() {
+        const tr = t();
+        const isIt = state.lang === "it";
+
+        document.documentElement.lang = state.lang;
+        document.title = tr.docTitle;
+
+        els.pushTitle.textContent = tr.pushTitle;
+        els.pushStep1Before.textContent = tr.pushStep1Before;
+        els.pushStep1After.textContent = tr.pushStep1After;
+        els.incrementBtn.textContent = tr.execStep1;
+        els.pushStep2Before.textContent = tr.pushStep2Before;
+        els.pushStep2After.textContent = tr.pushStep2After;
+        els.insertBtn.textContent = tr.execStep2;
+
+        els.stackTitle.textContent = tr.stackTitle;
+        els.mutexLegend.textContent = tr.mutexLegend;
+        els.resetBtn.textContent = tr.resetBtn;
+        els.topLabel.textContent = tr.topLabel;
+
+        els.popTitle.textContent = tr.popTitle;
+        els.popStep1Before.textContent = tr.popStep1Before;
+        els.popStep1After.textContent = tr.popStep1After;
+        els.removeBtn.textContent = tr.execStep1;
+        els.popValue.placeholder = tr.popPlaceholder;
+        els.popStep2Before.textContent = tr.popStep2Before;
+        els.popStep2After.textContent = tr.popStep2After;
+        els.decrementBtn.textContent = tr.execStep2;
+
+        els.btnIt.classList.toggle("active", isIt);
+        els.btnIt.setAttribute("aria-pressed", String(isIt));
+        els.btnEn.classList.toggle("active", !isIt);
+        els.btnEn.setAttribute("aria-pressed", String(!isIt));
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "it" && lang !== "en") return;
+        state.lang = lang;
+        applyLanguage();
+      }
+
+      function updateStackView() {
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < STACK_SIZE; i++) {
+          const cell = document.createElement("div");
+          cell.className = "stack-cell";
+          cell.textContent = state.stack[i] !== null ? state.stack[i] : "";
+          if (i === state.stackTop) {
+            cell.classList.add("highlight");
+          }
+          if (state.statoInconsistente && i === state.stackTop) {
+            cell.classList.add("error");
+          }
+          fragment.appendChild(cell);
+        }
+        els.stackContainer.replaceChildren(fragment);
+        els.topIndex.textContent = state.stackTop;
+      }
+
+      function enablePushStep(step) {
+        els.incrementBtn.disabled = step !== 1;
+        els.insertBtn.disabled = step !== 2;
+        if (state.mutuaEsclusione && step === 2) {
+          els.removeBtn.disabled = true;
+          els.decrementBtn.disabled = true;
+        }
+      }
+
+      function enablePopStep(step) {
+        els.removeBtn.disabled = step !== 1;
+        els.decrementBtn.disabled = step !== 2;
+        if (state.mutuaEsclusione && step === 2) {
+          els.incrementBtn.disabled = true;
+          els.insertBtn.disabled = true;
+        }
+      }
+
+      function toggleMutualExclusion() {
+        state.mutuaEsclusione = els.mutexToggle.checked;
+        state.ultimaOperazione = null;
+        state.operazioneParziale = false;
+        state.statoInconsistente = false;
+        enablePushStep(1);
+        enablePopStep(1);
+        updateStackView();
+      }
+
+      function resetStack() {
+        state.stackTop = -1;
+        state.ultimaOperazione = null;
+        state.operazioneParziale = false;
+        state.statoInconsistente = false;
+        state.stack.fill(null);
+        updateStackView();
+        enablePushStep(1);
+        enablePopStep(1);
+      }
+
+      function enterInconsistencyState() {
+        state.statoInconsistente = true;
+        alert(t().inconsistencyAlert);
+        updateStackView();
+      }
+
+      function incrementTop() {
+        if (state.stackTop >= STACK_SIZE - 1) {
+          alert(t().stackFullAlert);
+          return;
+        }
+        state.stackTop++;
+        updateStackView();
+        enablePushStep(2);
+        if (
+          !state.mutuaEsclusione &&
+          state.operazioneParziale &&
+          state.ultimaOperazione === "pop"
+        ) {
+          enterInconsistencyState();
+        }
+        state.operazioneParziale = true;
+        state.ultimaOperazione = "push";
+      }
+
+      function insertValue() {
+        state.stack[state.stackTop] = ++state.nuovoValore;
+        state.operazioneParziale = false;
+        updateStackView();
+        enablePushStep(1);
+        if (state.mutuaEsclusione) {
+          enablePopStep(1);
+        }
+      }
+
+      function removeValue() {
+        if (state.stackTop < 0) {
+          alert(t().stackEmptyAlert);
+          return;
+        }
+        els.popValue.value = state.stack[state.stackTop];
+        state.stack[state.stackTop] = null;
+        updateStackView();
+        enablePopStep(2);
+        if (
+          !state.mutuaEsclusione &&
+          state.operazioneParziale &&
+          state.ultimaOperazione === "push"
+        ) {
+          enterInconsistencyState();
+        }
+        state.operazioneParziale = true;
+        state.ultimaOperazione = "pop";
+      }
+
+      function decrementTop() {
+        if (state.stackTop < 0) {
+          alert(t().lowerLimitAlert);
+          return;
+        }
+        state.stackTop--;
+        state.operazioneParziale = false;
+        updateStackView();
+        enablePopStep(1);
+        if (state.mutuaEsclusione) {
+          enablePushStep(1);
+        }
+      }
+
+      els.btnIt.addEventListener("click", () => setLanguage("it"));
+      els.btnEn.addEventListener("click", () => setLanguage("en"));
+      els.mutexToggle.addEventListener("change", toggleMutualExclusion);
+      els.resetBtn.addEventListener("click", resetStack);
+      els.incrementBtn.addEventListener("click", incrementTop);
+      els.insertBtn.addEventListener("click", insertValue);
+      els.removeBtn.addEventListener("click", removeValue);
+      els.decrementBtn.addEventListener("click", decrementTop);
+
+      applyLanguage();
+      updateStackView();
+      enablePushStep(1);
+      enablePopStep(1);
+    </script>
+    <script>
+      (function () {
+        let lastHeight = 0;
+        let rafId = null;
+
+        function getContentHeight() {
+          const root = document.querySelector(".app") || document.body;
+          if (!root) return 0;
+          const rect = root.getBoundingClientRect();
+          const styles = window.getComputedStyle(root);
+          const marginY =
+            (parseFloat(styles.marginTop) || 0) +
+            (parseFloat(styles.marginBottom) || 0);
+          return Math.ceil(rect.height + marginY + 32);
+        }
+
+        function sendHeight() {
+          rafId = null;
+          const height = getContentHeight();
+          if (!height || Math.abs(height - lastHeight) < 4) return;
+          lastHeight = height;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "SIMULATOR_RESIZE", height },
+              "*",
+            );
+          }
+        }
+
+        function scheduleHeightReport() {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(sendHeight);
+        }
+
+        window.addEventListener("load", () => {
+          scheduleHeightReport();
+          setTimeout(scheduleHeightReport, 150);
+        });
+        window.addEventListener("resize", scheduleHeightReport);
+
+        if ("ResizeObserver" in window) {
+          const target = document.querySelector(".app") || document.body;
+          if (target) {
+            const ro = new ResizeObserver(scheduleHeightReport);
+            ro.observe(target);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

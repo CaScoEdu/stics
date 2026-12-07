@@ -1,0 +1,73 @@
+---
+title: "UML: Conclusions"
+description: "How UML diagrams work together on the resource booking portal, final hands-on activity, and concluding completion check with confetti."
+sidebar:
+  order: 6
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="tip" />
+---
+
+<Card>
+Throughout this track, we have examined the same **Resource Booking Portal** from complementary perspectives: bringing together requirements, use cases, classes, sequence, components, and deployment allows us to move from problem analysis to an executable architecture.
+</Card>
+
+## How UML Diagrams Work Together
+
+No single diagram is enough on its own to describe the entire system: each one answers a specific question about the booking portal.
+
+| Lesson and Diagram | Key Question It Answers | What We Modeled on the Portal |
+| :--- | :--- | :--- |
+| **Lesson 1 — Requirements Analysis** | *What is the context, who participates, and what rules apply?* | Teachers, class representatives, managers, administrative office, resources, time slots, no-overlap rule |
+| **Lesson 2 — Use Cases** | *What features does the system offer actors and in which scenarios?* | Check availability, request booking (`<<include>>` availability check, `<<extend>>` approval), cancel |
+| **Lesson 3 — Classes** | *What are the static entities, their data/methods, and relationships?* | `User`, `Teacher`, `Representative`, `Resource`, `Room`, `Equipment`, `Booking`, `TimeSlot` |
+| **Lesson 4 — Sequence** | *In what order do participants collaborate and how are branches handled?* | Overlap check, `alt` (pending vs. confirmed vs. conflict), sending notification |
+| **Lesson 5 — Components and Deployment** | *How is the software organized into modules and where does it run?* | Web interface, application services, database, and email service distributed across client, server, and DB |
+
+<AsideNote title="Consistency across models">
+A good UML model is **consistent across views**: an operation or rule seen in a **scenario** (Lesson 2) must be reflected in the **classes and methods** (Lesson 3), in the **message sequence** (Lesson 4), and in the **components/nodes** that support it at runtime (Lesson 5).
+</AsideNote>
+
+## Final Hands-On Activity: Cross-Diagram Check on the Portal
+
+Wrap up the synthesis of the **Resource Booking Portal** by verifying consistency across the different diagrams:
+
+1. **Trace an end-to-end flow:** pick the *Request booking* scenario (with manager approval or automatic confirmation) and check how it appears in the **use case diagram**, in the **involved classes**, in the **sequence diagram**, and in the **distribution across components/nodes**.
+2. **Check dependencies between components:** identify which component is responsible for preventing two overlapping bookings on the same resource in the same time slot, and which data layer it depends on.
+3. **Evaluate a possible evolution:** suppose you add an external calendar or a dashboard for the administrative office—indicate which diagrams would need to be updated (use cases, classes, sequence, components/deployment) and why.
+
+<AsideTip title="Big-picture view of the project">
+Comparing multiple views of the same case study helps you spot missing rules, misplaced responsibilities, or bottlenecks right away before writing any code.
+</AsideTip>
+
+## Summary
+
+<KeyConcepts>
+- Different UML diagrams are **complementary views** of the same system: requirements and use cases define the *what* and *who*, classes and sequence define structure and dynamics, and components and deployment define modules and infrastructure.
+- Maintaining **consistency across views** prevents mismatches as business rules, flows, or architecture evolve.
+</KeyConcepts>
+
+## UML Completion Confirmation
+
+<Quiz id="quiz-sintesi-portale-completato">
+Have you completed studying and working through the activities in these UML notes?
+
+- [x] Yes, I have completed studying and working through the activities in these UML notes!
+    > Great job! You connected all the UML views from domain and requirements all the way to components and deployment. That means you have mastered the fundamentals of UML.
+</Quiz>
+
+<QuizResults
+titleLabel="Completion status"
+progressLabel="Track Completion"
+answeredLabel="confirmation recorded"
+correctLabel="goal achieved"
+resetLabel="Reset answer"
+confetti={true}
+/>

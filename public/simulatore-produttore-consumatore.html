@@ -5,20 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Produttore-Consumatore</title>
     <style>
+      :root {
+        --bg-page: #f5f5f5;
+        --bg-card: #ffffff;
+        --bg-box: #eeeeee;
+        --text-main: #222222;
+        --border-main: #333333;
+        --accent-btn: #007bff;
+        --accent-btn-hover: #0056b3;
+        --btn-disabled: #aaaaaa;
+        --color-ok: #15803d;
+        --color-block: #b91c1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: Arial, sans-serif;
+        font-family: system-ui, -apple-system, Arial, sans-serif;
+        color: var(--text-main);
         margin: 0;
         padding: 16px;
+        background-color: var(--bg-page);
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
         display: flex;
         flex-direction: column;
         align-items: center;
-        box-sizing: border-box;
-        background-color: #f5f5f5;
       }
 
       #top-bar {
-        width: 80%;
-        max-width: 1200px;
+        width: 100%;
         display: flex;
         justify-content: flex-end;
         margin-bottom: 12px;
@@ -26,10 +48,10 @@
 
       .lang-switch {
         display: inline-flex;
-        border: 1px solid #333;
+        border: 1px solid var(--border-main);
         border-radius: 6px;
         overflow: hidden;
-        background: #fff;
+        background-color: var(--bg-card);
       }
 
       .lang-btn {
@@ -38,31 +60,33 @@
         font-weight: bold;
         border: none;
         background: transparent;
-        color: #222;
+        color: var(--text-main);
         cursor: pointer;
       }
 
       .lang-btn.active {
-        background-color: #222;
-        color: #fff;
+        background-color: var(--text-main);
+        color: #ffffff;
       }
 
       #container {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: repeat(3, 1fr);
         gap: 20px;
-        width: 80%;
-        max-width: 1200px;
+        width: 100%;
       }
 
       #producer,
       #buffer,
       #consumer {
         padding: 20px;
-        border: 2px solid #333;
+        border: 2px solid var(--border-main);
         border-radius: 10px;
         text-align: center;
-        background-color: #ffffff;
+        background-color: var(--bg-card);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
 
       h2 {
@@ -70,56 +94,69 @@
         margin-bottom: 10px;
       }
 
+      p {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 8px 0;
+      }
+
+      .wait-label.ready {
+        color: var(--text-main);
+      }
+
+      .wait-label.blocked {
+        color: var(--color-block);
+      }
+
       #MESSAGE_BOX {
         padding: 20px;
-        border: 1px solid #333;
-        border-radius: 5px;
-        background-color: #eee;
+        border: 1px solid var(--border-main);
+        border-radius: 6px;
+        background-color: var(--bg-box);
         margin: 20px 0;
         font-size: 18px;
+        font-weight: 600;
       }
 
       .semaphore {
         padding: 10px 20px;
         margin: 10px 0;
         border-radius: 20px;
-        color: white;
+        color: #ffffff;
         font-weight: bold;
       }
 
       .semaphore.green {
-        background-color: green;
+        background-color: var(--color-ok);
       }
 
       .semaphore.red {
-        background-color: red;
+        background-color: var(--color-block);
       }
 
       button.action-btn {
         margin-top: 10px;
         padding: 10px 20px;
         font-size: 16px;
+        font-weight: 600;
         cursor: pointer;
-        background-color: #007bff;
-        color: white;
+        background-color: var(--accent-btn);
+        color: #ffffff;
         border: none;
-        border-radius: 5px;
+        border-radius: 6px;
+        transition: background-color 0.15s ease;
+      }
+
+      button.action-btn:hover:not(:disabled) {
+        background-color: var(--accent-btn-hover);
       }
 
       button.action-btn:disabled {
-        background-color: #aaa;
+        background-color: var(--btn-disabled);
         cursor: not-allowed;
       }
 
-      p {
-        font-size: 18px;
-      }
-
       @media (max-width: 820px) {
-        #top-bar,
-        #container {
-          width: 100%;
-        }
         #container {
           grid-template-columns: 1fr;
         }
@@ -127,50 +164,61 @@
     </style>
   </head>
   <body>
-    <div id="top-bar">
-      <div class="lang-switch" role="group" aria-label="Language selector">
-        <button
-          type="button"
-          id="btn-lang-it"
-          class="lang-btn"
-          onclick="setLanguage('it')"
-        >
-          IT
-        </button>
-        <button
-          type="button"
-          id="btn-lang-en"
-          class="lang-btn"
-          onclick="setLanguage('en')"
-        >
-          EN
-        </button>
-      </div>
-    </div>
-
-    <div id="container">
-      <!-- Produttore -->
-      <div id="producer">
-        <h2 id="producer-title">Produttore</h2>
-        <p id="WAIT_PRELEVATO">WAIT(PRELEVATO)</p>
-        <div class="semaphore" id="SEMAPHORE_PRELEVATO">PRELEVATO</div>
-        <button id="PRODUCE_BTN" class="action-btn">Genera Messaggio</button>
+    <div class="app">
+      <div id="top-bar">
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button
+            type="button"
+            id="btn-lang-it"
+            class="lang-btn"
+            aria-pressed="false"
+          >
+            IT
+          </button>
+          <button
+            type="button"
+            id="btn-lang-en"
+            class="lang-btn"
+            aria-pressed="false"
+          >
+            EN
+          </button>
+        </div>
       </div>
 
-      <!-- Buffer -->
-      <div id="buffer">
-        <h2 id="buffer-title">Buffer</h2>
-        <div id="MESSAGE_BOX">Vuoto</div>
-      </div>
+      <div id="container">
+        <div id="producer">
+          <div>
+            <h2 id="producer-title">Produttore</h2>
+            <p id="WAIT_PRELEVATO" class="wait-label ready">WAIT(PRELEVATO)</p>
+            <div class="semaphore green" id="SEMAPHORE_PRELEVATO">
+              PRELEVATO
+            </div>
+          </div>
+          <button type="button" id="PRODUCE_BTN" class="action-btn">
+            Genera Messaggio
+          </button>
+        </div>
 
-      <!-- Consumatore -->
-      <div id="consumer">
-        <h2 id="consumer-title">Consumatore</h2>
-        <p id="WAIT_DEPOSITATO">WAIT(DEPOSITATO)</p>
-        <div class="semaphore" id="SEMAPHORE_DEPOSITATO">DEPOSITATO</div>
-        <button id="CONSUME_BTN" class="action-btn" disabled>
-          Consuma Messaggio
-        </button>
+        <div id="buffer">
+          <h2 id="buffer-title">Buffer</h2>
+          <div id="MESSAGE_BOX">Vuoto</div>
+        </div>
+
+        <div id="consumer">
+          <div>
+            <h2 id="consumer-title">Consumatore</h2>
+            <p id="WAIT_DEPOSITATO" class="wait-label blocked">
+              WAIT(DEPOSITATO)
+            </p>
+            <div class="semaphore red" id="SEMAPHORE_DEPOSITATO">
+              DEPOSITATO
+            </div>
+          </div>
+          <button type="button" id="CONSUME_BTN" class="action-btn" disabled>
+            Consuma Messaggio
+          </button>
+        </div>
       </div>
     </div>
 
@@ -215,101 +263,89 @@
           : "en";
       }
 
-      let currentLang = detectInitialLang();
-      const PRODUCE_BTN = document.getElementById("PRODUCE_BTN");
-      const CONSUME_BTN = document.getElementById("CONSUME_BTN");
-      const MESSAGE_BOX = document.getElementById("MESSAGE_BOX");
+      const els = {
+        btnIt: document.getElementById("btn-lang-it"),
+        btnEn: document.getElementById("btn-lang-en"),
+        producerTitle: document.getElementById("producer-title"),
+        waitPrelevato: document.getElementById("WAIT_PRELEVATO"),
+        semPrelevato: document.getElementById("SEMAPHORE_PRELEVATO"),
+        produceBtn: document.getElementById("PRODUCE_BTN"),
+        bufferTitle: document.getElementById("buffer-title"),
+        messageBox: document.getElementById("MESSAGE_BOX"),
+        consumerTitle: document.getElementById("consumer-title"),
+        waitDepositato: document.getElementById("WAIT_DEPOSITATO"),
+        semDepositato: document.getElementById("SEMAPHORE_DEPOSITATO"),
+        consumeBtn: document.getElementById("CONSUME_BTN"),
+      };
 
-      const SEMAPHORE_PRELEVATO = document.getElementById(
-        "SEMAPHORE_PRELEVATO",
-      );
-      const SEMAPHORE_DEPOSITATO = document.getElementById(
-        "SEMAPHORE_DEPOSITATO",
-      );
-      const WAIT_PRELEVATO = document.getElementById("WAIT_PRELEVATO");
-      const WAIT_DEPOSITATO = document.getElementById("WAIT_DEPOSITATO");
+      const state = {
+        lang: detectInitialLang(),
+        hasMessage: false,
+        prelevato: true,
+        depositato: false,
+      };
 
-      let BUFFER = null; // Buffer con un solo spazio
-      let PRELEVATO = true; // Semaforo PRELEVATO
-      let DEPOSITATO = false; // Semaforo DEPOSITATO
+      function render() {
+        const tr = I18N[state.lang];
+        const isIt = state.lang === "it";
 
-      function t() {
-        return I18N[currentLang];
-      }
-
-      function applyLanguage() {
-        const tr = t();
-        document.documentElement.lang = currentLang;
+        document.documentElement.lang = state.lang;
         document.title = tr.docTitle;
 
-        document.getElementById("producer-title").textContent =
-          tr.producerTitle;
-        WAIT_PRELEVATO.textContent = tr.waitConsumed;
-        SEMAPHORE_PRELEVATO.textContent = tr.semConsumed;
-        PRODUCE_BTN.textContent = tr.produceBtn;
+        els.producerTitle.textContent = tr.producerTitle;
+        els.waitPrelevato.textContent = tr.waitConsumed;
+        els.semPrelevato.textContent = tr.semConsumed;
+        els.produceBtn.textContent = tr.produceBtn;
 
-        document.getElementById("buffer-title").textContent = tr.bufferTitle;
-        MESSAGE_BOX.textContent = BUFFER !== null ? tr.message : tr.empty;
+        els.bufferTitle.textContent = tr.bufferTitle;
+        els.messageBox.textContent = state.hasMessage ? tr.message : tr.empty;
 
-        document.getElementById("consumer-title").textContent =
-          tr.consumerTitle;
-        WAIT_DEPOSITATO.textContent = tr.waitDeposited;
-        SEMAPHORE_DEPOSITATO.textContent = tr.semDeposited;
-        CONSUME_BTN.textContent = tr.consumeBtn;
+        els.consumerTitle.textContent = tr.consumerTitle;
+        els.waitDepositato.textContent = tr.waitDeposited;
+        els.semDepositato.textContent = tr.semDeposited;
+        els.consumeBtn.textContent = tr.consumeBtn;
 
-        document
-          .getElementById("btn-lang-it")
-          .classList.toggle("active", currentLang === "it");
-        document
-          .getElementById("btn-lang-en")
-          .classList.toggle("active", currentLang === "en");
+        els.btnIt.classList.toggle("active", isIt);
+        els.btnIt.setAttribute("aria-pressed", String(isIt));
+        els.btnEn.classList.toggle("active", !isIt);
+        els.btnEn.setAttribute("aria-pressed", String(!isIt));
+
+        els.semPrelevato.className = `semaphore ${state.prelevato ? "green" : "red"}`;
+        els.semDepositato.className = `semaphore ${state.depositato ? "green" : "red"}`;
+
+        els.waitPrelevato.className = `wait-label ${state.prelevato ? "ready" : "blocked"}`;
+        els.waitDepositato.className = `wait-label ${state.depositato ? "ready" : "blocked"}`;
+
+        els.produceBtn.disabled = !state.prelevato;
+        els.consumeBtn.disabled = !state.depositato;
       }
 
       function setLanguage(lang) {
         if (lang !== "it" && lang !== "en") return;
-        currentLang = lang;
-        applyLanguage();
-        updateColors();
+        state.lang = lang;
+        render();
       }
 
-      function updateColors() {
-        SEMAPHORE_PRELEVATO.className = PRELEVATO
-          ? "semaphore green"
-          : "semaphore red";
-        SEMAPHORE_DEPOSITATO.className = DEPOSITATO
-          ? "semaphore green"
-          : "semaphore red";
+      els.btnIt.addEventListener("click", () => setLanguage("it"));
+      els.btnEn.addEventListener("click", () => setLanguage("en"));
 
-        WAIT_PRELEVATO.style.color = PRELEVATO ? "black" : "red";
-        WAIT_DEPOSITATO.style.color = DEPOSITATO ? "black" : "red";
-      }
-
-      PRODUCE_BTN.addEventListener("click", () => {
-        if (PRELEVATO) {
-          BUFFER = "Messaggio";
-          MESSAGE_BOX.textContent = t().message;
-          PRELEVATO = false;
-          DEPOSITATO = true;
-          PRODUCE_BTN.disabled = true;
-          CONSUME_BTN.disabled = false;
-          updateColors();
-        }
+      els.produceBtn.addEventListener("click", () => {
+        if (!state.prelevato) return;
+        state.hasMessage = true;
+        state.prelevato = false;
+        state.depositato = true;
+        render();
       });
 
-      CONSUME_BTN.addEventListener("click", () => {
-        if (DEPOSITATO) {
-          BUFFER = null;
-          MESSAGE_BOX.textContent = t().empty;
-          PRELEVATO = true;
-          DEPOSITATO = false;
-          PRODUCE_BTN.disabled = false;
-          CONSUME_BTN.disabled = true;
-          updateColors();
-        }
+      els.consumeBtn.addEventListener("click", () => {
+        if (!state.depositato) return;
+        state.hasMessage = false;
+        state.prelevato = true;
+        state.depositato = false;
+        render();
       });
 
-      applyLanguage();
-      updateColors();
+      render();
     </script>
     <script>
       (function () {
@@ -330,8 +366,14 @@
             const rect = el.getBoundingClientRect();
             if (rect.height === 0 && rect.width === 0) continue;
             const styles = window.getComputedStyle(el);
-            minTop = Math.min(minTop, rect.top - (parseFloat(styles.marginTop) || 0));
-            maxBottom = Math.max(maxBottom, rect.bottom + (parseFloat(styles.marginBottom) || 0));
+            minTop = Math.min(
+              minTop,
+              rect.top - (parseFloat(styles.marginTop) || 0),
+            );
+            maxBottom = Math.max(
+              maxBottom,
+              rect.bottom + (parseFloat(styles.marginBottom) || 0),
+            );
           }
           if (!isFinite(minTop) || !isFinite(maxBottom)) return 0;
           return Math.ceil(maxBottom - minTop + 20);
@@ -343,7 +385,10 @@
           if (!height || Math.abs(height - lastHeight) < 4) return;
           lastHeight = height;
           if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "SIMULATOR_RESIZE", height }, "*");
+            window.parent.postMessage(
+              { type: "SIMULATOR_RESIZE", height },
+              "*",
+            );
           }
         }
 

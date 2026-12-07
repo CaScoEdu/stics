@@ -1,6 +1,6 @@
 ---
-title: "Component and Deployment Diagrams: Case Study Summary"
-description: "Software components, provided and required interfaces, execution nodes, and deployment artifacts, with an integrated summary of the resource booking portal."
+title: "Component and Deployment Diagrams"
+description: "Software components, interfaces, artifacts, execution nodes, and connections on the resource booking portal."
 sidebar:
   order: 5
 ---
@@ -20,41 +20,41 @@ import { Badge } from '@astrojs/starlight/components';
 ---
 
 <Card>
-**Component diagrams** ([*Component Diagram*](https://en.wikipedia.org/wiki/Component_diagram)) and **deployment diagrams** ([*Deployment Diagram*](https://en.wikipedia.org/wiki/Deployment_diagram)) complete UML's structural view: the former show **how software is divided into modules or components**, along with their dependencies and interfaces; the latter show **where and on which physical or virtual nodes** those components run in production.
+**Component diagrams** ([*Component Diagram*](https://en.wikipedia.org/wiki/Component_diagram)) and **deployment diagrams** ([*Deployment Diagram*](https://en.wikipedia.org/wiki/Deployment_diagram)) complete the structural view of UML: the former show **how software is divided into modules or components** with their dependencies and interfaces, while the latter show **where and on which physical or virtual nodes** those components run in production.
 </Card>
 
 ## Introduction
 
 <ExpectedResults>
 - Distinguish between a **software component** (logical/modular structure) and a **deployment node** (physical environment, server, container, or execution client).
-- Read and create a **component diagram** and a **deployment diagram** for the **resource booking portal**.
-- Relate the different UML diagrams (use case, class, sequence, component, and deployment) in a **coherent case study summary**.
+- Read and build a **component diagram** and a **deployment diagram** for the **resource booking portal**.
+- Recognize the role of **artifacts** deployed onto nodes and the main network connections.
 </ExpectedResults>
 
 <Prerequisites>
-- Analyze the system's requirements, actors, and scenarios (Lessons 1 and 2).
-- Model domain classes and relationships (Lesson 3), and dynamic interactions between modules/objects (Lesson 4).
+- Having analyzed system requirements, actors, and scenarios (Lessons 1 and 2).
+- Having modeled domain classes and relationships (Lesson 3) and dynamic interactions between modules/objects (Lesson 4).
 </Prerequisites>
 
-## Software components vs. deployment nodes
+## Software Components vs. Deployment Nodes
 
-As a system grows, it is not enough to know which classes exist and which messages they exchange: we also need to understand **how software modules are grouped** and **which infrastructure they run on**.
+As a system grows, knowing which classes exist and what messages they exchange is not enough: you need to understand **how software modules are grouped** and **what infrastructure they run on**.
 
-| UML concept | What it represents | Example in the booking portal |
+| UML Concept | What It Represents | Example in the Booking Portal |
 | :--- | :--- | :--- |
-| **Component** | An independent, replaceable **software module** with well-defined **interfaces** (provided or required) and explicit dependencies | *Booking Module*, *Resource Module*, *Web Client*, *Notification Adapter* |
-| **Node** | A physical or virtual **execution environment** (browser/client device, application server, database server, external service) | *User Browser*, *Application Server*, *Database Server*, *SMTP/Email Server* |
-| **Artifact** | A concrete **product** deployed to or executed on a node (package, web bundle, executable, configuration file) | *Frontend Bundle*, *Application/API Server*, *Database Schema and Data* |
+| **Component** | An autonomous, replaceable **software module** with well-defined **interfaces** (provided or required) and explicit dependencies | *Booking Module*, *Resources Module*, *Web Client*, *Notifications Adapter* |
+| **Node** | A physical or virtual **execution environment** (client browser/device, application server, database server, external service) | *User Browser*, *Application Server*, *Database Server*, *SMTP/Email Server* |
+| **Artifact** | A **concrete deliverable** deployed or executed on a node (package, web bundle, executable, configuration file) | *Frontend Bundle*, *API/Application Server*, *DB Schema and Data* |
 
 <AsideNote title="Component (modular logic) vs. Node (execution infrastructure)">
-Two components may be part of the same **artifact** or be deployed on different **nodes**. For example, the web interface runs in the **user's browser** (the client node), booking logic runs on an **application server**, data resides on a **database server**, and email delivery relies on an **external service**.
+Two components can belong to the same **artifact** or be distributed across different **nodes**. For example, the web interface runs in the **user's browser** (client node), the booking logic runs on an **application server**, data resides on a **database server**, and email delivery relies on an **external service**.
 </AsideNote>
 
-## Build the diagrams step by step
+## Building the Diagrams Step by Step
 
-### 1. A component with essential dependencies
+### 1. A Component with Essential Dependencies
 
- A component exposes what it offers to other modules and declares which services it depends on to perform its task.
+A component exposes what it offers to other modules and declares which services it depends on to perform its job.
 
 <Mermaid chart={`
 flowchart LR
@@ -66,7 +66,7 @@ flowchart LR
     Mail["✉️ EmailAdapter"]
 
     Comp -->|"requires data access"| Repo
-    Comp -->|"requires notification delivery"| Mail
+    Comp -->|"requires alert delivery"| Mail
 
     classDef comp fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef dep fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px;
@@ -75,16 +75,16 @@ flowchart LR
     class Repo,Mail dep;
 `} />
 
-### 2. Component architecture of the portal
+### 2. Component Architecture of the Portal
 
-In the **Resource Booking Portal**, responsibilities can be grouped into a few clear components, keeping the user interface separate from domain logic, data access, and notification delivery.
+In the **Resource Booking Portal**, we can group responsibilities into a few clear components, keeping the user interface separate from domain logic, data access, and notification delivery.
 
 <Mermaid chart={`
 flowchart TD
     UI["🖥️ Web Interface (UI)"]
-    Auth["🔐 Authentication and Roles Module"]
+    Auth["🔐 Authentication & Roles Module"]
     Book["📅 Booking Service"]
-    Res["🏫 Resource and Time Slot Manager"]
+    Res["🏫 Resources & Time Slots Manager"]
     Notif["✉️ Notification Service"]
     DB["🗄️ Persistence Layer"]
 
@@ -106,9 +106,9 @@ flowchart TD
     class DB ext;
 `} />
 
-### 3. Deployment diagram: nodes and connections
+### 3. Deployment Diagram: Nodes and Connections
 
-The **deployment diagram** ([*Deployment Diagram*](https://en.wikipedia.org/wiki/Deployment_diagram)) shows the **nodes** involved at runtime and the communication channels between them (for example, HTTPS between client and server, a database connection, and the protocol used to connect to the mail service).
+The **deployment** diagram ([*Deployment Diagram*](https://en.wikipedia.org/wiki/Deployment_diagram)) shows the **nodes** involved at runtime and the communication channels between them (for example, HTTPS between client and server, database connection, and protocol toward the mail service).
 
 <TocAsideHint />
 
@@ -119,7 +119,7 @@ flowchart LR
     end
 
     subgraph AppNode ["⚙️ Application Server Node"]
-        BE["Artifact: Booking, Resource, and Roles Services"]
+        BE["Artifact: Booking, Resources & Roles Service"]
     end
 
     subgraph DbNode ["🗄️ Database Server Node"]
@@ -131,7 +131,7 @@ flowchart LR
     end
 
     ClientNode <-->|"HTTPS (API / JSON)"| AppNode
-    AppNode <-->|"Database connection"| DbNode
+    AppNode <-->|"DB Connection"| DbNode
     AppNode -->|"Send notifications (SMTP / API)"| MailNode
 
     classDef node fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a;
@@ -144,106 +144,69 @@ flowchart LR
 <TocAsideHint variant="restore" />
 
 <AsideTip title="Common mistakes in component and deployment diagrams">
-- **Confusing domain classes with components or nodes:** a class such as `TimeSlot` or `Booking` is part of the object model (Lesson 3), not a physical server or an entire distributed subsystem.
-- **Mixing software dependencies with the physical network:** the **component diagram** clarifies software modularity; the **deployment diagram** clarifies where artifacts run and which nodes communicate over the network.
-- **Drawing unnecessarily complex infrastructure:** include only the nodes and connections relevant to understanding how the system operates.
+- **Confusing domain classes with components or nodes:** a class such as `TimeSlot` or `Booking` is an element of the object model (Lesson 3), not a physical server or an entire distributed subsystem.
+- **Mixing software dependencies and physical networking:** the **component diagram** clarifies software modularity; the **deployment diagram** clarifies where artifacts run and which nodes communicate over the network.
+- **Drawing unnecessarily complex infrastructure:** include only the nodes and links relevant to understanding how the system operates in production.
 </AsideTip>
-
-## Integrated case study summary: how UML diagrams work together
-
-Throughout the course, we have examined the same **Resource Booking Portal** from complementary perspectives. No single diagram is enough to describe the entire system: each answers a specific question.
-
-| Lesson and diagram | Key question it answers | What we modeled in the portal |
-| :--- | :--- | :--- |
-| **Lesson 1 — Requirements analysis** | *What is the context, who is involved, and which rules apply?* | Teachers, representatives, managers, administrative staff, resources, time slots, no-overlap rule |
-| **Lesson 2 — Use cases** | *What functionality does the system offer to actors, and in which scenarios?* | View availability, request a booking (`<<include>>` validation, `<<extend>>` approval), cancel |
-| **Lesson 3 — Classes** | *What are the static entities, their data/methods, and their relationships?* | `User`, `Teacher`, `Representative`, `Resource`, `Room`, `Equipment`, `Booking`, `TimeSlot` |
-| **Lesson 4 — Sequence** | *In what order do participants collaborate, and how are branches handled?* | Overlap check, `alt` (pending vs. confirmed vs. conflict), sending a notification |
-| **Lesson 5 — Components and deployment** | *How is the software divided into modules, and where does it run?* | Web interface, application services, database, and email service distributed across client, server, and database nodes |
-
-<AsideNote title="Consistency across models">
-A good UML model is **consistent across views**: an operation or rule shown in a **scenario** (Lesson 2) should be reflected in the **classes and methods** (Lesson 3), the **sequence of messages** (Lesson 4), and the **components/nodes** that support it at runtime (Lesson 5).
-</AsideNote>
-
-## Final practical activity: cross-check the portal
-
-Complete the summary of the **Resource Booking Portal** by checking consistency across the different diagrams:
-
-1. **Trace an end-to-end flow:** choose the *Request a booking* scenario (with manager approval or automatic confirmation) and check how it appears in the **use case diagram**, the **involved classes**, the **sequence diagram**, and the **distribution across components/nodes**.
-2. **Check component dependencies:** identify which component is responsible for preventing overlapping bookings for the same resource and time slot, and which data layer it depends on.
-3. **Consider a possible enhancement:** suppose an external calendar or an administrative dashboard is added. Indicate which diagrams should be updated (use cases, classes, sequence, components/deployment) and why.
 
 ## Summary
 
 <KeyConcepts>
 - **Component diagrams** represent the modular organization of software and dependencies between components.
 - **Deployment diagrams** represent execution **nodes**, deployed **artifacts**, and connections between client, server, database, and external service environments.
-- The different UML diagrams are **complementary views** of the same system: reading them together connects requirements analysis to executable architecture.
+- Separating responsibilities into clear components reduces coupling and makes maintenance and evolution easier.
 </KeyConcepts>
 
-## Knowledge Check
+## Check Your Understanding
 
 <QuizIntro
-resetLabel="Reimposta tutte le risposte"
-textLabel="Quiz answers on this page are saved in your browser's local storage and remain available between visits."
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
 />
 
 <Quiz id="quiz-comp-definizione">
 What does a UML **component diagram** primarily represent?
 
 - [ ] The chronological order of messages exchanged between two objects in a `loop`.
-- [x] The division of software into modules/components, their interfaces, and their dependencies.
-    > Correct: a component diagram describes the modular software architecture and how its functional blocks depend on one another.
-- [ ] The physical location of network cables in a school building.
+- [x] The division of software into modules/components, their interfaces, and their mutual dependencies.
+    > Exactly: a component diagram describes the modular architecture of the software and how different functional blocks depend on one another.
+- [ ] The physical location of network cables inside the school building.
 </Quiz>
 
 <Quiz id="quiz-dep-nodo-vs-comp">
 What is the difference between a software **component** and a **node** in a deployment diagram?
 
-- [ ] There is no difference: they are synonyms in UML.
-- [x] A component is a software module, while a node is an execution environment (physical, virtual, client/server/database) on which artifacts are deployed and executed.
-    > Correct: a deployment diagram connects software (artifacts/components) to the infrastructure on which it runs.
+- [ ] There is no difference: in UML they are synonyms.
+- [x] A component is a software module, whereas a node is an execution environment (physical, virtual, or client/server/DB) where artifacts are deployed and run.
+    > Exactly: a deployment diagram links software (artifacts/components) to the infrastructure on which it runs.
 - [ ] A node is always a class with private attributes and public methods.
 </Quiz>
 
-<Quiz id="quiz-sintesi-coerenza">
-Why is it important to keep the different UML diagrams (use case, class, sequence, component, deployment) **consistent** within the same project?
-
-- [ ] Because every diagram must duplicate exactly the same information without adding anything.
-- [x] Because they represent complementary views of the same system: when a rule or responsibility changes, aligning the models prevents inconsistencies between analysis, design, and architecture.
-    > Correct: each diagram clarifies a different aspect (*what*, *who/how they collaborate*, *static structure*, *modules and deployment*) within a unified picture.
-- [ ] Because UML allows only one type of diagram per project.
-</Quiz>
-
 <Quiz id="quiz-completa-dep-artefatto">
-In a deployment diagram, packages, modules, or executable files deployed on a node are called [[artifacts]].
+In a deployment diagram, the packages, modules, or executable files deployed onto a node are called [[artifacts]].
 </Quiz>
 
 <Quiz id="quiz-dep-collegamenti">
-In the booking portal's deployment diagram, which connection typically describes the interaction between the **user's browser** and the **application server**?
+In the booking portal deployment diagram, which connection typically describes the interaction between the **user's browser** and the **application server**?
 
 - [ ] An inheritance relationship (`<|--`) between classes.
-- [x] A communication/network connection (for example, an HTTPS request/response) between the client and server nodes.
-    > Correct: a deployment diagram shows how the nodes involved in running the system communicate.
-- [ ] An `alt` combined fragment with an `else` branch.
+- [x] A communication / network link (for example, request/response over HTTPS) between the client node and the server node.
+    > Exactly: a deployment diagram shows how the nodes involved in executing the system communicate.
+- [ ] A combined `alt` fragment with an `else` branch.
 </Quiz>
 
 <Quiz id="quiz-comp-separazione">
-In the resource booking portal, separating the **Web Interface**, **Booking Service**, **Resource Manager**, and **Persistence Layer** into distinct components primarily helps to:
+In the resource booking portal, separating the **Web Interface**, **Booking Service**, **Resources Manager**, and **Persistence Layer** into distinct components mainly helps to:
 
-- [ ] Avoid defining the system's business rules.
-- [x] Clarify responsibilities, isolate changes, and manage dependencies between modules in an organized way.
-    > Correct: separating components reduces coupling and makes the system easier to maintain and evolve.
+- [ ] Avoid defining the business rules of the system.
+- [x] Clarify responsibilities, isolate changes, and manage dependencies between modules in an orderly way.
+    > Exactly: separating into components reduces coupling and facilitates system maintenance and evolution.
 - [ ] Eliminate the need to test edge cases such as overlapping time slots.
-</Quiz>
-
-<Quiz id="quiz-completa-sintesi-dinamica">
-While a class diagram shows static structure, a [[sequence]] diagram shows dynamic interactions between participants over time.
 </Quiz>
 
 <QuizResults
 titleLabel="Your score"
-progressLabel="Quiz progress"
+progressLabel="Quiz Progress"
 answeredLabel="questions answered"
 correctLabel="correct answers"
 resetLabel="Reset all answers"

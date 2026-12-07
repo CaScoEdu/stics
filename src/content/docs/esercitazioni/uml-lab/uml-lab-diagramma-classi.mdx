@@ -1,0 +1,310 @@
+---
+title: "UML Lab 3 — Diagramma delle classi con Mermaid"
+description: "Terza esercitazione di UML Lab: modellazione statica con il diagramma delle classi in Mermaid, classi, attributi, metodi, associazioni, molteplicità ed ereditarietà per il caso di studio Gestione Biblioteca Scolastica."
+sidebar:
+    order: 30
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In questa terza esercitazione di **UML Lab** passeremo dall'analisi funzionale (cosa fa il sistema) alla **modellazione statica della struttura dei dati**, progettando il **Diagramma delle classi** in **Mermaid** per il caso di studio **Gestione Biblioteca Scolastica** all'interno della **Sezione 4** di `documentazione-progetto.md`.
+
+### Struttura di un Diagramma delle Classi in Mermaid
+
+Un **Diagramma delle classi** descrive le entità principali del dominio applicativo, le loro proprietà (attributi), le operazioni (metodi) e le relazioni strutturali che le collegano. In **Mermaid** si dichiara con la parola chiave `classDiagram`:
+
+- **Definizione di una classe (`class NomeClasse { ... }`)**: racchiude attributi e metodi della classe.
+- **Modificatori di visibilità**:
+  - **`+`** (`public`): accessibile dall'esterno;
+  - **`-`** (`private`): accessibile solo all'interno della classe (incapsulamento);
+  - **`#`** (`protected`): accessibile nella classe e nelle sottoclassi.
+- **Attributi e metodi**:
+  - Un attributo si scrive nella forma `-nomeAttributo : Tipo` (es. `-titolo : String`, `-disponibile : boolean`).
+  - Un metodo si scrive nella forma `+nomeMetodo(parametri) : TipoRitorno` (es. `+isDisponibile() : boolean`).
+- **Relazioni tra classi**:
+  - **Generalizzazione / Ereditarietà (`<|--`)**: rappresenta una relazione *"è un"* (*is-a*). Nel nostro caso `Studente` e `Docente` specializzano una superclasse comune `UtenteBiblioteca`.
+  - **Composizione (`*--`)**: legame forte intero–parte in cui la parte non ha senso senza il tutto (es. un `Libro` è composto da una o più `CopiaLibro` fisiche).
+  - **Associazione con molteplicità (`-->`)**: collega due classi indicando quante istanze partecipano alla relazione (`"1"`, `"0..*"`, `"1..*"`).
+
+**Obiettivo della Lezione 3**
+- Comprendere la sintassi `classDiagram` di **Mermaid** (visibilità, attributi, metodi, ereditarietà, composizione e molteplicità).
+- Completare il diagramma delle classi per **Gestione Biblioteca Scolastica**, inserirlo nella **Sezione 4** di `documentazione-progetto.md` e sincronizzare le modifiche su **GitHub**.
+
+## Introduzione
+
+<ExpectedResults>
+- vengono comprese le regole sintattiche di `classDiagram` in Mermaid (attributi, metodi, visibilità, ereditarietà e molteplicità);
+- viene completato il diagramma delle classi del caso di studio Gestione Biblioteca Scolastica;
+- viene aggiornata la Sezione 4 di `documentazione-progetto.md` e spuntata la Lezione 3 nel `README.md`;
+- le modifiche vengono salvate con commit e sincronizzate su GitHub tramite Source Control di VS Code.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- aver completato la **Lezione 2** ed avere il repository `uml-lab-biblioteca` aggiornato in **Visual Studio Code** con `documentazione-progetto.md` e `README.md`
+- conoscere i concetti teorici di **Diagramma delle classi** (classe, attributi, metodi, incapsulamento, ereditarietà, composizione e molteplicità)
+- saper usare l'anteprima Markdown/Mermaid e il pannello **Source Control** di **Visual Studio Code**.
+</Prerequisites>
+
+## Diagramma delle Classi completo di riferimento
+
+Ecco il **diagramma completo** a cui dobbiamo arrivare per rappresentare le entità e le relazioni del sistema **Gestione Biblioteca Scolastica**:
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  classDiagram
+    direction LR
+
+    class UtenteBiblioteca {
+        -idUtente : String
+        -nome : String
+        -cognome : String
+        -email : String
+        +getNominativo() String
+    }
+
+    class Studente {
+        -matricola : String
+        -classe : String
+        +getMaxPrestiti() int
+    }
+
+    class Docente {
+        -dipartimento : String
+        +getMaxPrestiti() int
+    }
+
+    class Libro {
+        -isbn : String
+        -titolo : String
+        -autore : String
+        -annoPubblicazione : int
+        +getScheda() String
+    }
+
+    class CopiaLibro {
+        -codiceInventario : String
+        -stato : String
+        +isDisponibile() boolean
+        +aggiornaStato(nuovoStato) void
+    }
+
+    class Prestito {
+        -idPrestito : String
+        -dataInizio : Date
+        -dataScadenza : Date
+        -dataRestituzione : Date
+        +isInRitardo() boolean
+        +registraRestituzione(data) void
+    }
+
+    class Bibliotecario {
+        -idOperatore : String
+        -nome : String
+        +registraPrestito(utente, copia) Prestito
+        +registraRestituzione(prestito) void
+    }
+
+    UtenteBiblioteca <|-- Studente : eredita
+    UtenteBiblioteca <|-- Docente : eredita
+    Libro "1" *-- "1..*" CopiaLibro : possiede
+    UtenteBiblioteca "1" --> "0..*" Prestito : richiede
+    CopiaLibro "1" --> "0..*" Prestito : oggetto di
+    Bibliotecario "1" --> "0..*" Prestito : gestisce
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="Come leggere il diagramma completo">
+- **Gerarchia degli utenti**: `Studente` e `Docente` ereditano (`<|--`) i dati anagrafici comuni da `UtenteBiblioteca`, ridefinendo il numero massimo di prestiti consentiti (`getMaxPrestiti()`).
+- **Catalogo e copie fisiche**: un `Libro` (identificato dall'ISBN) è composto (`*--`) da una o più `CopiaLibro` inventariate sullo scaffale.
+- **Gestione dei prestiti**: ogni `Prestito` collega un `UtenteBiblioteca`, una specifica `CopiaLibro` e il `Bibliotecario` che registra l'operazione.
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Struttura dei file del progetto
+
+Anche in questa esercitazione aggiorniamo i due file Markdown presenti nel repository:
+
+<FileTree>
+- uml-lab-biblioteca/
+  - **documentazione-progetto.md** Aggiornato con il diagramma delle classi nella Sezione 4
+  - **README.md** Aggiornato segnando completata la Lezione 3 nella checklist
+</FileTree>
+
+## Codifica
+
+**Fasi operative**
+
+<Steps>
+1. ### Sincronizza il repository locale prima di iniziare:
+    - Apri la cartella `uml-lab-biblioteca` in **Visual Studio Code** e apri l'anteprima affiancata (`Ctrl+Shift+V` oppure `Ctrl+K V`).
+    - Nella vista **Source Control**, apri il menu **`...`** e clicca su **Pull** per assicurarti di partire dall'ultima versione su **GitHub**.
+
+2. ### Prepara il blocco `mermaid` nella Sezione 4 di `documentazione-progetto.md` e completa il `classDiagram`:
+    - **Parte 1 — Modifica la Sezione 4 in `documentazione-progetto.md`**: sostituisci il segnaposto iniziale con l'apertura e la chiusura del blocco `mermaid`:
+
+    ```diff title="documentazione-progetto.md"
+     ## 4. Diagramma delle Classi
+    -*(Da completare nella Lezione 3 con Mermaid)*
+    +```mermaid
+    +```
+    ```
+
+    - **Parte 2 — Inserisci e completa il `classDiagram` Mermaid**: inserisci all'interno del blocco `mermaid` il codice parziale qui sotto e **completalo** sostituendo i commenti/segnaposto `{{DA COMPLETARE: ...}}` con l'aiuto del diagramma completo di riferimento:
+      - completa la classe `Docente` (attributo `-dipartimento : String` e metodo `+getMaxPrestiti() int`);
+      - aggiungi la classe `CopiaLibro` con attributi e metodi;
+      - completa la classe `Bibliotecario` e le relazioni mancanti (ereditarietà di `Docente`, composizione tra `Libro` e `CopiaLibro`, associazioni verso `Prestito`).
+
+    ```mermaid
+    classDiagram
+        direction LR
+
+        class UtenteBiblioteca {
+            -idUtente : String
+            -nome : String
+            -cognome : String
+            -email : String
+            +getNominativo() String
+        }
+
+        class Studente {
+            -matricola : String
+            -classe : String
+            +getMaxPrestiti() int
+        }
+
+        class Docente {
+            {{DA COMPLETARE: aggiungi attributo -dipartimento e metodo +getMaxPrestiti()}}
+        }
+
+        class Libro {
+            -isbn : String
+            -titolo : String
+            -autore : String
+            -annoPubblicazione : int
+            +getScheda() String
+        }
+
+        {{DA COMPLETARE: definisci la classe CopiaLibro con -codiceInventario, -stato, +isDisponibile() e +aggiornaStato(nuovoStato)}}
+
+        class Prestito {
+            -idPrestito : String
+            -dataInizio : Date
+            -dataScadenza : Date
+            -dataRestituzione : Date
+            +isInRitardo() boolean
+            +registraRestituzione(data) void
+        }
+
+        class Bibliotecario {
+            -idOperatore : String
+            -nome : String
+            {{DA COMPLETARE: aggiungi i metodi +registraPrestito(utente, copia) e +registraRestituzione(prestito)}}
+        }
+
+        UtenteBiblioteca <|-- Studente : eredita
+        {{DA COMPLETARE: aggiungi ereditarietà di Docente da UtenteBiblioteca}}
+        {{DA COMPLETARE: aggiungi composizione tra Libro "1" e CopiaLibro "1..*"}}
+        UtenteBiblioteca "1" --> "0..*" Prestito : richiede
+        {{DA COMPLETARE: collega CopiaLibro e Bibliotecario a Prestito con le rispettive molteplicità}}
+    ```
+
+    <AsideTip title="Spiegazione della sintassi classDiagram">
+    - **`classDiagram` e `direction LR`**: dichiarano un diagramma delle classi orientato da sinistra a destra per migliorare la leggibilità su schermo largo.
+    - **Visibilità (`-` e `+`)**: i prefissi `-` (privato) e `+` (pubblico) indicano l'incapsulamento dei campi e l'interfaccia pubblica dei metodi.
+    - **Relazioni**: `<|--` indica l'ereditarietà (con la punta triangolare rivolta verso la superclasse `UtenteBiblioteca`), `*--` indica la composizione (il rombo pieno sta sul lato del contenitore `Libro`), mentre `-->` indica un'associazione navigabile con molteplicità racchiuse tra virgolette (`"1"`, `"0..*"`, `"1..*"`).
+    </AsideTip>
+
+3. ### Aggiorna lo stato di avanzamento in `documentazione-progetto.md` e `README.md`:
+    - In `documentazione-progetto.md`, aggiorna la riga di stato in alto in:
+      `**Stato avanzamento:** Lezione 3 — Diagramma delle classi`
+    - In `README.md`, spunta la voce della Lezione 3 cambiando `- [ ]` in `- [x]`:
+      `- [x] **Lezione 3:** Diagramma delle classi`
+
+4. ### Salva, fai Commit e Push da Source Control:
+    - Salva entrambi i file (`Ctrl+S`).
+    - Apri **Source Control** (`Ctrl+Shift+G`), aggiungi i file modificati allo staging con **`+`**, scrivi il messaggio di commit `Lezione 3: completato diagramma delle classi in Mermaid` e clicca su **Commit**.
+    - Clicca su **Sync Changes** (o **Push**) per inviare le modifiche su **GitHub**.
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Suggerimenti">
+- Verifica nell'anteprima di **Visual Studio Code** che tutti i segnaposto `{{DA COMPLETARE: ...}}` siano stati sostituiti e che le frecce con molteplicità non generino errori di sintassi.
+- Apri `documentazione-progetto.md` su **GitHub** nel browser per controllare che il diagramma delle classi sia renderizzato correttamente e che nel `README.md` la Lezione 3 risulti spuntata.
+</AsideTip>
+
+<AsideCaution title="Attenzione alle virgolette nelle molteplicità Mermaid">
+Riferimento: [Mermaid Class Diagram Syntax](https://mermaid.js.org/syntax/classDiagram.html).
+Racchiudi sempre le molteplicità tra doppi apici (`"1"`, `"0..*"`, `"1..*"`) prima e dopo l'operatore di relazione (`*--`, `-->`), altrimenti caratteri come `*` o `..` possono causare errori di parsing.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Diagramma delle classi (`classDiagram`)**: rappresenta la struttura statica del sistema attraverso classi, attributi, metodi e relazioni.
+- **Visibilità e incapsulamento**: utilizzo dei modificatori `+` (`public`), `-` (`private`) e `#` (`protected`).
+- **Ereditarietà (`<|--`)**: fattorizzazione di attributi e comportamenti comuni in una superclasse (`UtenteBiblioteca`) specializzata dalle sottoclassi (`Studente`, `Docente`).
+- **Composizione (`*--`) e molteplicità**: modellazione di legami strutturali forti (`Libro` – `CopiaLibro`) e della cardinalità delle associazioni (`"1"`, `"0..*"`, `"1..*"`).
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-uml3-visibilita">
+In un diagramma delle classi UML (e nella sintassi Mermaid), quale simbolo indica che un attributo è privato (`private`)?
+
+- [ ] `+`
+- [x] `-`
+    > Esatto: il segno meno `-` indica visibilità privata (`private`), mentre `+` indica visibilità pubblica (`public`) e `#` protetta (`protected`).
+- [ ] `*`
+</Quiz>
+
+<Quiz id="quiz-uml3-ereditarieta">
+Quale relazione collega `UtenteBiblioteca` a `Studente` e `Docente` nel diagramma della biblioteca?
+
+- [ ] Una composizione, perché lo studente è parte fisica della biblioteca.
+- [x] Una generalizzazione / ereditarietà (`<|--`), perché `Studente` e `Docente` sono specializzazioni di `UtenteBiblioteca`.
+    > Esatto: `Studente` e `Docente` ereditano gli attributi comuni (come nome, cognome ed email) da `UtenteBiblioteca`.
+- [ ] Una dipendenza temporanea senza attributi condivisi.
+</Quiz>
+
+<Quiz id="quiz-uml3-molteplicita-mermaid">
+Come vanno scritte le molteplicità (ad esempio `0..*` o `1..*`) in una relazione tra classi in Mermaid?
+
+- [ ] Senza virgolette e attaccate al nome della classe.
+- [x] Racchiuse tra doppi apici (`"0..*"`, `"1..*"`) accanto all'operatore di relazione.
+    > Esatto: racchiudere le molteplicità tra doppi apici evita ambiguità con i simboli speciali della sintassi Mermaid.
+- [ ] Solo nei commenti con `%%`.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
+ 

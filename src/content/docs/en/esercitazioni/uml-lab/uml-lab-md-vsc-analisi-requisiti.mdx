@@ -1,0 +1,326 @@
+---
+title: UML Lab 1 — Markdown, VS Code, and Case Study Analysis
+description: "First UML Lab exercise: introduction to Markdown and its use on GitHub, configuring VS Code with Mermaid, creating the documentation template, and publishing to GitHub."
+sidebar:
+    order: 10
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="caution" />
+
+In this first **UML Lab** exercise, we will set up a workflow to document a small software project inside a single **Markdown** (`.md`) file enriched with **Mermaid** diagrams, publishing it right away to **GitHub** through **Source Control** in **Visual Studio Code**.
+
+**Markdown** is a plain-text format widely used across software development: it is the standard format for `README.md` files on **GitHub**, for technical repository documentation, for developer notes, and for many web documentation platforms. Unlike a document written inside a closed visual editor, it remains readable even when opened as plain text and is rendered automatically by **GitHub** (including tables and Mermaid diagrams) directly in the browser.
+
+<AsideTip title="Why keep documentation close to the project in Markdown?">
+Keeping documentation in an `.md` file inside the project folder lets you edit it with the same editor you use for code, track revisions over time with **Git**, and immediately see the updated result on the remote repository.
+</AsideTip>
+
+**Exercise case study**
+- **Chosen domain:** **School Library Management**, a simple system for browsing the catalog, managing users (students and teachers), and recording loans and returns of resources/books.
+- **Final goal of the UML Lab track:** progressively document this project in `project-documentation.md`, including **use cases**, **classes** (associations, compositions, aggregations, and inheritance), **sequence**, **components**, and **deployment**.
+
+## Introduction
+
+<ExpectedResults>
+- understand essential Markdown syntax and its role in software documentation;
+- create the lab working folder and configure Markdown/Mermaid preview in Visual Studio Code;
+- set up and fill out the `project-documentation.md` file starting from the initial template;
+- initialize a Git repository via VS Code Source Control, publish it to GitHub, add a `README.md`, and sync it locally.
+</ExpectedResults>
+
+<Tools vscode git github />
+
+<Prerequisites>
+- knowing how to create folders and files on your computer and navigate the filesystem
+- knowing the basics of **Visual Studio Code** (opening folders, editing files, Source Control, and preview)
+- having **Git** installed and an active **GitHub** account
+- having a clear grasp of the introductory requirements analysis and UML modeling concepts covered in the first theory lesson.
+</Prerequisites>
+
+## Special Characters and Essential Markdown Syntax
+
+Before creating the document, let's look at the special characters **Markdown** uses to structure and format text:
+
+| Character / Syntax | What It Does in Markdown | Practical Example |
+| :--- | :--- | :--- |
+| `#`, `##`, `###` | Creates **headings** (hierarchical titles and subtitles) | `## 2. System Requirements` |
+| `**...**` | Applies **bold** formatting | `**School Library Management**` |
+| `*...*` or `_..._` | Applies *italic* formatting | `*To be completed in Lesson 2*` |
+| `-` or `*` | Creates **bulleted lists** | `- Search for a book by author` |
+| `1.` | Creates **numbered lists** | `1. Open the folder in VS Code` |
+| `` `...` `` | Formats **inline code or file names** | `` `project-documentation.md` `` |
+| ```` ``` ```` | Opens and closes a **code block** or a `mermaid` diagram | ```` ```markdown ```` ... ```` ``` ```` |
+| `\|` and `:---` | Builds **tables** (separating columns and aligning the header) | `\| ID \| Requirement \|` / `\| :--- \| :--- \|` |
+| `>` | Creates a **block quote or callout** (`blockquote`) | `> Note on system requirement` |
+| `---` | Inserts a **horizontal rule** between sections | `---` |
+| `[text](url)` | Inserts a **hyperlink** | `[Markdown Guide](https://www.markdownguide.org/)` |
+
+<AsideTip title="Watch out for special characters when you want to write them literally">
+Because characters like `#`, `*`, `` ` ``, `|`, and `>` have special meaning in Markdown, if you need to display them as plain characters in a sentence without triggering formatting, you can precede them with a backslash `\` (for example `\|` inside a table cell).
+</AsideTip>
+
+## Lesson 1 Workflow
+
+Here is how the first lab session unfolds: you start by setting up the environment in **Visual Studio Code**, fill out `project-documentation.md`, publish the repository to **GitHub** via **Source Control**, add the `README.md` directly on GitHub, and finally re-sync the local folder.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph Setup ["Local Environment (VS Code)"]
+        DIR["Folder uml-lab-library"]
+        MD["project-documentation.md"]
+        SC["Source Control\n(Init + Stage + Commit)"]
+    end
+
+    subgraph Remote ["GitHub"]
+        REPO["Remote repository\numl-lab-library"]
+        README["Add a README\n(README.md)"]
+    end
+
+    DIR --> MD
+    MD --> SC
+    SC -->|"Publish to GitHub"| REPO
+    REPO --> README
+    README -.->|"Pull / Sync"| SC
+`} />
+
+<AsideTip title="Diagram explanation">
+When working on a repository connected to **GitHub**, each time you add a diagram in upcoming lessons you only need a new **Commit** and **Sync Changes / Push** from **Source Control** to update the online documentation as well.
+</AsideTip>
+
+<AsideCaution>
+Always save the file with the `.md` extension (for example `project-documentation.md`) and not as an extensionless text file or `.txt`.
+</AsideCaution>
+
+## <IconInline icon="seti:folder" /> Project File Structure
+
+By the end of this first exercise, the working folder will contain these two Markdown files:
+
+<FileTree>
+- uml-lab-library/
+  - **project-documentation.md** Main project document with initial analysis and sections for UML diagrams
+  - **README.md** Introductory repository page created on GitHub and synced locally
+</FileTree>
+
+## Coding
+
+**Step-by-step instructions**
+
+<Steps>
+1. ### Create the folder and open the project in Visual Studio Code:
+    - Prerequisite: **Visual Studio Code** installed.
+    - Create the `uml-lab-library` folder and open it in **Visual Studio Code** (`File -> Open Folder...`).
+
+    <AsideTip title="Step explanation">
+    Opening the project folder directly in **Visual Studio Code** lets you organize the exercise files from Explorer and use both the side-by-side preview and the **Source Control** panel.
+    </AsideTip>
+
+2. ### Enable Markdown preview and Mermaid support:
+    - Install or check in **Visual Studio Code** the extension dedicated to **Mermaid** preview in Markdown files (for example *Markdown Preview Mermaid Support*).
+    - Use the Markdown preview shortcut (`Ctrl+Shift+V` or `Ctrl+K V`) to view the rendered output alongside the source.
+
+    <AsideTip title="Feature explanation">
+    The side-by-side preview lets you immediately check that headings, lists, and tables are formatted properly while you write, and in upcoming lessons it will also render `mermaid` blocks in real time.
+    </AsideTip>
+
+3. ### Create `project-documentation.md` with the initial template:
+    - Inside `uml-lab-library/`, create the file `project-documentation.md` and paste the template below.
+    - Fill in only the fields marked with `{{TO DO: First and Last Name}}` and `{{TO DO: Class}}`, leaving the rest of the structure unchanged.
+
+    ```markdown title="project-documentation.md"
+    # Project Documentation: School Library Management
+
+    > **How to fill out this template:** enter only `{{TO DO: First and Last Name}}` and `{{TO DO: Class}}`. The rest of the document is already set up as a base for upcoming exercises.
+
+    **Author:** `{{TO DO: First and Last Name}}`  
+    **Class:** `{{TO DO: Class}}`  
+    **Progress status:** Lesson 1 — Initial analysis
+
+    ---
+
+    ## 1. Domain Description and Goals
+
+    The system supports basic management of a school library: browsing the catalog, managing users (students and teachers), and recording loans and returns of resources/books.
+
+    - **Context:** Managing the catalog, users, and loans in the school library.
+    - **Main goal:** Enable resource search and loan registration/return.
+
+    ---
+
+    ## 2. System Requirements
+
+    ### 2.1 Functional Requirements (FR)
+
+    | ID | Requirement | Priority |
+    | :--- | :--- | :--- |
+    | FR-01 | Search for a resource by title, author, or code | High |
+    | FR-02 | Record a loan while checking availability | High |
+    | FR-03 | Record a return and update availability | Medium |
+
+    ### 2.2 Non-Functional Requirements (NFR)
+
+    | ID | Category | Requirement |
+    | :--- | :--- | :--- |
+    | NFR-01 | Usability | Simple and fast interface to browse |
+    | NFR-02 | Reliability | Data consistency for active loans and available copies |
+
+    ---
+
+    ## 3. Use Case Diagram
+    *(To be completed in Lesson 2 with Mermaid)*
+
+    ---
+
+    ## 4. Class Diagram
+    *(To be completed in Lesson 3 with Mermaid)*
+
+    ---
+
+    ## 5. Sequence Diagram
+    *(To be completed in Lesson 4 with Mermaid)*
+
+    ---
+
+    ## 6. Component and Deployment Diagrams
+    *(To be completed in Lesson 5 with Mermaid)*
+    ```
+
+    <AsideTip title="Watch out for Markdown table syntax">
+    In a Markdown table, every row must keep the same number of vertical bars `|`. You do not need to manually align the `:---` dashes: the preview calculates the columns automatically.
+    </AsideTip>
+
+4. ### Initialize the local Git repository and make the first commit from VS Code:
+    - Open the **Source Control** view in the left sidebar of **Visual Studio Code** (or press `Ctrl+Shift+G`).
+    - Click the **Initialize Repository** button and select the `uml-lab-library` folder.
+    - In the **Changes** section, hover over `project-documentation.md` and click **`+`** (**Stage Changes**) to move it into the staging area.
+    - Type in the commit message box: `Lesson 1: set up project documentation template`.
+    - Click the **Commit** button (or press `Ctrl+Enter`) to record the first commit locally.
+
+    <AsideTip title="Explanation of Source Control steps">
+    - **Initialize Repository**: creates the local Git repository inside the `uml-lab-library` folder.
+    - **Stage (`+`)**: prepares modified or new files to be included in the next snapshot.
+    - **Commit**: saves a snapshot (version) of your work in Git's local history.
+    </AsideTip>
+
+5. ### Publish the repository to GitHub via Source Control:
+    - In the **Source Control** view, click **Publish to GitHub** (or open the Command Palette with `Ctrl+Shift+P` and search for `GitHub: Publish to GitHub`).
+    - If prompted, authorize access to your **GitHub** account from your browser or VS Code.
+    - Confirm the repository name (`uml-lab-library`), choose whether to make it **Public** or **Private** (following your instructor's guidelines), and verify that `project-documentation.md` is selected.
+
+6. ### View `project-documentation.md` and add `README.md` on GitHub:
+    - Open the `uml-lab-library` repository in your browser on **GitHub**.
+    - Click **`project-documentation.md`** in the file list first to see how GitHub renders headings, quotes, lists, and tables (you can also use the **Raw** button to inspect the plain source and then return to **Preview / Code**).
+    - Go back to the main repository page: since there is no `README.md` file yet, you will see the box with the green **Add a README** button.
+    - Click **Add a README**, paste the Markdown text below into the GitHub editor, and click **Commit changes...**:
+
+    ```markdown title="README.md"
+    # UML Lab — School Library Management
+
+    Repository dedicated to **UML Lab** exercises with **Markdown** and **Mermaid**.
+
+    ## Repository Contents
+    - [`project-documentation.md`](./project-documentation.md): domain analysis, functional/non-functional requirements, and project UML diagrams.
+
+    ## Exercise Progress
+    - [x] **Lesson 1:** Domain analysis, requirements, and repository setup
+    - [ ] **Lesson 2:** Use case diagram
+    - [ ] **Lesson 3:** Class diagram
+    - [ ] **Lesson 4:** Sequence diagram
+    - [ ] **Lesson 5:** Component and deployment diagrams
+    ```
+
+7. ### Sync `README.md` in Visual Studio Code (`Pull`):
+    - Return to **Visual Studio Code** in the **Source Control** view.
+    - Open the **`...`** menu (**Views and More Actions**) and click **Pull** (or click **Sync Changes** if prompted) to download the new `README.md` file created on GitHub into your local folder as well.
+
+    <AsideTip title="Why Pull after an edit on GitHub?">
+    When you create or edit a file directly in the browser on GitHub, the remote repository has a newer commit than your local folder. Running **Pull** immediately brings VS Code back in sync with GitHub and avoids conflicts in later lessons.
+    </AsideTip>
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Check in the **Visual Studio Code** preview and on **GitHub** that your details (`First and Last Name` and `Class`) are filled in properly in place of the `{{TO DO: ...}}` placeholders.
+- Verify that the formatted `README.md` appears right away on the main repository page on GitHub and that clicking the [`project-documentation.md`](./project-documentation.md) link opens the project document.
+- Check in **Visual Studio Code** Explorer that both files (`project-documentation.md` and `README.md`) are present.
+</AsideTip>
+
+## Summary
+
+<KeyConcepts>
+- **Markdown (`.md`)**: lightweight plain-text markup language used for technical documentation and `README.md` files on GitHub.
+- **Special characters in Markdown**: markers such as `#` (headings), `**` (bold), `-` / `1.` (lists), `` ` `` / ```` ``` ```` (code and Mermaid blocks), `|` (tables), `>` (blockquotes), and `- [ ]` / `- [x]` (checklists).
+- **Visual Studio Code**: editor used to create `project-documentation.md`, view its side-by-side preview, and manage Git via **Source Control**.
+- **Source Control + GitHub**: built-in VS Code interface to initialize the local repository, stage/commit changes, publish to GitHub (`Publish to GitHub`), and pull remote changes (`Pull`).
+- **Functional (FR) and non-functional requirements (NFR)**: expected system capabilities and qualities/constraints (usability, reliability).
+- **Incremental documentation**: progressively building the same file across all 5 UML Lab exercises.
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-uml1-md-cos-e">
+What is a key characteristic of a Markdown (`.md`) file?
+
+- [ ] It is a compiled binary file executable only by a browser.
+- [x] It is a plain-text file with readable markers widely used for README files on GitHub and technical documentation.
+    > Exactly: Markdown uses readable text characters (`#`, `-`, `|`, etc.) to structure the document and is widely adopted for READMEs and project documentation.
+- [ ] It can contain only text without tables or diagrams.
+</Quiz>
+
+<Quiz id="quiz-uml1-caratteri-md">
+Which character combination is used in Markdown to create a second-level heading (`H2`) or a table separator row?
+
+- [ ] `<b>` for the heading and `<table-row>` for the table.
+- [x] `##` for the second-level heading and `|` / `:---` for the table structure.
+    > Exactly: `##` defines a second-level heading, while `|` separates columns and `:---` defines the separator row under the table header.
+- [ ] `//` for the heading and `;;` for the table.
+</Quiz>
+
+<Quiz id="quiz-uml1-rf-vs-rnf">
+Which of these is an example of a non-functional requirement (NFR)?
+
+- [ ] Allowing users to search for a book by author.
+- [ ] Recording the return of a copy to the library.
+- [x] Ensuring that browsing the catalog is fast and clear for the user.
+    > Exactly: usability and speed of use describe a system quality/non-functional requirement rather than a single operational feature.
+</Quiz>
+
+<Quiz id="quiz-uml1-github-readme-pull">
+After creating `README.md` directly on the GitHub website via **Add a README**, which action must you run in VS Code to have it in your local folder too?
+
+- [ ] `Initialize Repository`
+- [x] `Pull` (from the `...` menu in Source Control)
+    > Exactly: `Pull` downloads the latest commits from the remote repository on GitHub (including the `README.md` created online) into your local folder.
+- [ ] `Discard All Changes`
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz Progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

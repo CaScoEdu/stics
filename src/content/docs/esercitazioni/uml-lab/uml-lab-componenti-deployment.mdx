@@ -1,0 +1,254 @@
+---
+title: "UML Lab 5 — Diagrammi di componente e deployment con Mermaid"
+description: "Quinta esercitazione di UML Lab: architettura del sistema con diagramma di componente e distribuzione sull'infrastruttura con diagramma di deployment in Mermaid per il caso di studio Gestione Biblioteca Scolastica."
+sidebar:
+    order: 50
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In questa quinta ed ultima esercitazione di **UML Lab** completeremo la documentazione del caso di studio **Gestione Biblioteca Scolastica** aggiungendo nella **Sezione 6** di `documentazione-progetto.md` sia la **vista architetturale dei componenti** sia la **vista di deployment** sull'infrastruttura, entrambe rappresentate con **Mermaid**.
+
+### Diagramma di Componente e Diagramma di Deployment
+
+Dopo aver analizzato i requisiti (Lezione 1), i casi d'uso (Lezione 2), la struttura delle classi (Lezione 3) e l'interazione temporale (Lezione 4), questi due diagrammi completano la visione architetturale e sistemistica del progetto:
+
+- **Diagramma di componente**: mostra i **moduli software** (o servizi/pacchetti) che compongono l'applicazione, le loro **interfacce/responsabilità** e le **dipendenze** tra loro (es. interfaccia web/sportello, servizio prestiti, servizio catalogo, accesso ai dati).
+- **Diagramma di deployment**: mostra **dove** vengono eseguiti i componenti software e come comunicano i **nodi fisici o di esecuzione** (es. client browser/postazione bibliotecario, server applicativo, database) attraverso la rete.
+- **Scelta in Mermaid**: con `flowchart` (ad esempio `flowchart LR` o `flowchart TB` con `subgraph` e frecce di dipendenza/connessione) possiamo modellare in modo chiaro e versionabile con Git sia i componenti logici sia i nodi di deployment.
+
+**Obiettivo della Lezione 5**
+- Distinguere il **diagramma di componente** (struttura modulare e dipendenze software) dal **diagramma di deployment** (nodi di esecuzione e collegamenti di rete).
+- Completare i diagrammi di componente e deployment in **Mermaid**, inserirli nella **Sezione 6** di `documentazione-progetto.md` e chiudere la checklist nel `README.md` sincronizzando su **GitHub**.
+
+## Introduzione
+
+<ExpectedResults>
+- vengono compresi gli scopi e le differenze tra diagramma di componente e diagramma di deployment;
+- vengono completati in Mermaid i diagrammi di componente e di deployment per il caso di studio Gestione Biblioteca Scolastica;
+- viene aggiornata la Sezione 6 di `documentazione-progetto.md` e spuntata la Lezione 5 nel `README.md`;
+- le modifiche vengono salvate con commit e sincronizzate su GitHub tramite Source Control di VS Code.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- aver completato la **Lezione 4** ed avere il repository `uml-lab-biblioteca` aggiornato in **Visual Studio Code** con `documentazione-progetto.md` e `README.md`
+- conoscere i concetti teorici di **Componenti**, **Interfacce/Dipendenze**, **Nodi** e **Deployment**
+- saper usare l'anteprima Markdown/Mermaid e il pannello **Source Control** di **Visual Studio Code**.
+</Prerequisites>
+
+## Diagrammi di Componente e Deployment di riferimento
+
+Ecco i **diagrammi completi** di riferimento per il sistema **Gestione Biblioteca Scolastica**: il primo rappresenta i **componenti software e le loro dipendenze**, il secondo il **deployment sui nodi di esecuzione**.
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph ClientTier ["Livello Presentazione"]
+        UI["🖥️ Interfaccia Biblioteca Web"]
+    end
+
+    subgraph LogicTier ["Livello Applicativo"]
+        Prestiti["🔄 Servizio Prestiti"]
+        Catalogo["📚 Servizio Catalogo e Copie"]
+        Utenti["👤 Servizio Utenti"]
+    end
+
+    subgraph DataTier ["Livello Dati"]
+        DB["🗄️ Repository / Database Biblioteca"]
+    end
+
+    UI --> Prestiti
+    UI --> Catalogo
+    Prestiti --> Catalogo
+    Prestiti --> Utenti
+    Prestiti -.->|"query / update"| DB
+    Catalogo -.->|"query / update"| DB
+    Utenti -.->|"query / update"| DB
+`} />
+
+<Mermaid chart={`
+  flowchart TB
+    subgraph ClientNode ["Nodo Client (Postazione / Browser)"]
+        Browser["🌐 Browser / Applicazione Client"]
+    end
+
+    subgraph AppNode ["Nodo Server Applicativo"]
+        AppServer["⚙️ Server Applicativo Biblioteca"]
+    end
+
+    subgraph DbNode ["Nodo Database Server"]
+        DbEngine["💾 DBMS Relazionale"]
+    end
+
+    Browser -->|"HTTPS / REST"| AppServer
+    AppServer -->|"JDBC / SQL"| DbEngine
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="Come leggere i due diagrammi di riferimento">
+- **Diagramma di componente**: l'interfaccia (`UI`) si appoggia ai servizi applicativi (`Servizio Prestiti`, `Servizio Catalogo e Copie`, `Servizio Utenti`), i quali accedono al livello dati (`Repository / Database Biblioteca`).
+- **Diagramma di deployment**: il client comunica via `HTTPS / REST` con il server applicativo, che a sua volta dialoga con il database tramite `JDBC / SQL`.
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Struttura dei file del progetto
+
+In questa esercitazione finale aggiorniamo i due file Markdown presenti nel repository per completare il lavoro:
+
+<FileTree>
+- uml-lab-biblioteca/
+  - **documentazione-progetto.md** Completato con i diagrammi di componente e deployment nella Sezione 6
+  - **README.md** Aggiornato segnando completata anche la Lezione 5 nella checklist
+</FileTree>
+
+## Codifica
+
+**Fasi operative**
+
+<Steps>
+1. ### Sincronizza il repository locale prima di iniziare:
+    - Apri la cartella `uml-lab-biblioteca` in **Visual Studio Code** e apri l'anteprima affiancata (`Ctrl+Shift+V` oppure `Ctrl+K V`).
+    - Nella vista **Source Control**, apri il menu **`...`** e clicca su **Pull** per allinearti all'ultima versione su **GitHub**.
+
+2. ### Prepara i blocchi `mermaid` nella Sezione 6 di `documentazione-progetto.md` e completa i diagrammi:
+    - **Parte 1 — Modifica la Sezione 6 in `documentazione-progetto.md`**: sostituisci il segnaposto iniziale con l'apertura e la chiusura dei blocchi `mermaid` (uno per il diagramma di componente e uno per il diagramma di deployment):
+
+    ```diff title="documentazione-progetto.md"
+     ## 6. Diagrammi di Componente e Deployment
+    -*(Da completare nella Lezione 5 con Mermaid)*
+    +```mermaid
+    +```
+    +
+    +```mermaid
+    +```
+    ```
+
+    - **Parte 2 — Inserisci e completa i due diagrammi Mermaid**: inserisci all'interno dei blocchi `mermaid` le tracce parziali qui sotto e **completale** sostituendo i segnaposto `{{DA COMPLETARE: ...}}` confrontandole con i diagrammi di riferimento:
+
+    ```mermaid
+    flowchart LR
+        subgraph ClientTier ["Livello Presentazione"]
+            UI["🖥️ Interfaccia Biblioteca Web"]
+        end
+
+        subgraph LogicTier ["Livello Applicativo"]
+            Prestiti["🔄 Servizio Prestiti"]
+            Catalogo["📚 Servizio Catalogo e Copie"]
+            {{DA COMPLETARE: aggiungi il componente Utenti (Servizio Utenti)}}
+        end
+
+        subgraph DataTier ["Livello Dati"]
+            DB["🗄️ Repository / Database Biblioteca"]
+        end
+
+        UI --> Prestiti
+        UI --> Catalogo
+        Prestiti --> Catalogo
+        {{DA COMPLETARE: collega Prestiti a Utenti e aggiungi le dipendenze verso DB}}
+    ```
+
+    ```mermaid
+    flowchart TB
+        subgraph ClientNode ["Nodo Client (Postazione / Browser)"]
+            Browser["🌐 Browser / Applicazione Client"]
+        end
+
+        subgraph AppNode ["Nodo Server Applicativo"]
+            AppServer["⚙️ Server Applicativo Biblioteca"]
+        end
+
+        {{DA COMPLETARE: aggiungi il subgraph DbNode e il nodo DbEngine}}
+
+        Browser -->|"HTTPS / REST"| AppServer
+        {{DA COMPLETARE: aggiungi il collegamento da AppServer a DbEngine con protocollo JDBC / SQL}}
+    ```
+
+    <AsideTip title="Spiegazione dei due diagrammi in Mermaid">
+    - **Livelli (`subgraph`)**: nel diagramma di componente separano *Presentazione*, *Applicativo* e *Dati*; in quello di deployment rappresentano i *nodi* fisici o di esecuzione.
+    - **Frecce continue (`-->`) e tratteggiate (`-.->`)**: aiutano a distinguere collegamenti diretti o protocolli di comunicazione dalle dipendenze/operazioni sul livello dati.
+    - **Etichette sui connettori (`-->|"..."|`)**: specificano il protocollo o la natura dello scambio tra nodi (es. `HTTPS / REST` e `JDBC / SQL`).
+    </AsideTip>
+
+3. ### Aggiorna lo stato di avanzamento in `documentazione-progetto.md` e `README.md`:
+    - In `documentazione-progetto.md`, aggiorna la riga di stato in alto in:
+      `**Stato avanzamento:** Lezione 5 — Diagrammi di componente e deployment (Completato)`
+    - In `README.md`, spunta la voce della Lezione 5 cambiando `- [ ]` in `- [x]`:
+      `- [x] **Lezione 5:** Diagrammi di componente e deployment`
+
+4. ### Salva, fai Commit e Push da Source Control:
+    - Salva entrambi i file (`Ctrl+S`).
+    - Apri **Source Control** (`Ctrl+Shift+G`), aggiungi i file modificati allo staging con **`+`**, scrivi il messaggio di commit `Lezione 5: completati diagrammi di componente e deployment` e clicca su **Commit**.
+    - Clicca su **Sync Changes** (o **Push**) per inviare le modifiche su **GitHub**.
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Suggerimenti">
+- Controlla nell'anteprima di **Visual Studio Code** che entrambi i diagrammi renderizzino senza errori e che non restino segnaposto `{{DA COMPLETARE: ...}}`.
+- Apri `documentazione-progetto.md` e `README.md` su **GitHub** nel browser per verificare che tutta la documentazione sia completa e che tutte le lezioni risultino spuntate.
+</AsideTip>
+
+<AsideCaution title="Controlla la chiusura di entrambi i blocchi Mermaid">
+Riferimento: [Mermaid Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html).
+Poiché nella Sezione 6 inserisci due diagrammi distinti, verifica che ogni blocco Mermaid abbia la propria riga iniziale e la propria riga finale di chiusura.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Diagramma di componente**: descrive l'organizzazione modulare del software e le dipendenze tra i diversi servizi/livelli.
+- **Diagramma di deployment**: descrive la collocazione dei componenti sui nodi di esecuzione e i collegamenti di rete/protocolli tra loro.
+- **Completamento del progetto**: con la Lezione 5 si chiude il ciclo di modellazione UML in `documentazione-progetto.md` e si aggiorna il `README.md` su GitHub.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-uml5-componente-vs-deployment">
+Qual è la differenza principale tra un diagramma di componente e un diagramma di deployment?
+
+- [ ] Il diagramma di componente mostra i nodi e i protocolli di rete, mentre il diagramma di deployment mostra solo le classi e gli attributi.
+- [x] Il diagramma di componente rappresenta la struttura modulare del software e le dipendenze, mentre il diagramma di deployment rappresenta dove vengono eseguiti i componenti sui nodi e come comunicano.
+    > Esatto: il diagramma di componente riguarda l'architettura logica/modulare del software, mentre quello di deployment riguarda l'infrastruttura e i nodi di esecuzione.
+- [ ] Non ci sono differenze: rappresentano sempre i requisiti funzionali dell'utente.
+</Quiz>
+
+<Quiz id="quiz-uml5-protocolli-nodi">
+In un diagramma di deployment per un'applicazione web collegata a un database, cosa ha senso indicare sulle frecce tra i nodi?
+
+- [ ] Solo i colori dei pulsanti della pagina HTML.
+- [x] I protocolli o canali di comunicazione tra i nodi (ad esempio `HTTPS / REST` tra client e server applicativo e `JDBC / SQL` verso il database).
+    > Esatto: esplicitare protocolli o interfacce di comunicazione chiarisce come i nodi collaborano sull'infrastruttura.
+- [ ] Esclusivamente la data di nascita degli autori del codice.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

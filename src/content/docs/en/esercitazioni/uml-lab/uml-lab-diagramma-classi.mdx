@@ -1,0 +1,309 @@
+---
+title: "UML Lab 3 — Class Diagrams with Mermaid"
+description: "Third UML Lab exercise: static modeling with a class diagram in Mermaid, classes, attributes, methods, associations, multiplicity, and inheritance for the School Library Management case study."
+sidebar:
+    order: 30
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge size="large" text="UML" variant="caution"/>
+
+In this third **UML Lab** exercise, we will move from functional analysis (what the system does) to **static modeling of the data structure**, designing the **Class Diagram** in **Mermaid** for the **School Library Management** case study inside **Section 4** of `project-documentation.md`[cite: 6].
+
+### Structure of a Class Diagram in Mermaid
+
+A **Class Diagram** describes the main entities in the application domain, their properties (attributes), operations (methods), and the structural relationships that connect them[cite: 6]. In **Mermaid**, it is declared with the `classDiagram` keyword[cite: 6]:
+
+- **Defining a class (`class ClassName { ... }`)**: groups the attributes and methods of the class
+- **Visibility modifiers**:
+  - **`+`** (`public`): accessible from outside
+  - **`-`** (`private`): accessible only inside the class (encapsulation)
+  - **`#`** (`protected`): accessible within the class and its subclasses
+- **Attributes and methods**:
+  - An attribute is written as `-attributeName : Type` (e.g., `-title : String`, `-available : boolean`)
+  - A method is written as `+methodName(parameters) : ReturnType` (e.g., `+isAvailable() : boolean`)
+- **Relationships between classes**:
+  - **Generalization / Inheritance (`<|--`)**: represents an *"is-a"* relationship. In our case, `Student` and `Teacher` specialize a common superclass `LibraryUser`
+  - **Composition (`*--`)**: strong whole–part relationship where the part does not make sense without the whole (e.g., a `Book` is composed of one or more physical `BookCopy` instances)
+  - **Association with multiplicity (`-->`)**: connects two classes by indicating how many instances participate in the relationship (`"1"`, `"0..*"`, `"1..*"`)[cite: 6]
+
+**Lesson 3 Objective**
+- Understand Mermaid's `classDiagram` syntax (visibility, attributes, methods, inheritance, composition, and multiplicity)
+- Complete the class diagram for **School Library Management**, insert it into **Section 4** of `project-documentation.md`, and sync the changes to **GitHub**[cite: 6]
+
+## Introduction
+
+<ExpectedResults>
+- understand the syntax rules of `classDiagram` in Mermaid (attributes, methods, visibility, inheritance, and multiplicity);
+- complete the class diagram for the School Library Management case study;
+- update Section 4 of `project-documentation.md` and check off Lesson 3 in `README.md`;
+- commit the changes and sync them to GitHub using VS Code Source Control.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- having completed **Lesson 2** and having the `uml-lab-library` repository updated in **Visual Studio Code** with `project-documentation.md` and `README.md`
+- knowing the theoretical concepts of **Class Diagrams** (class, attributes, methods, encapsulation, inheritance, composition, and multiplicity)
+- knowing how to use the Markdown/Mermaid preview and the **Source Control** panel in **Visual Studio Code**.
+</Prerequisites>
+
+## Complete Reference Class Diagram
+
+Here is the **complete diagram** we aim to build to represent the entities and relationships of the **School Library Management** system[cite: 6]:
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  classDiagram
+    direction LR
+
+    class LibraryUser {
+        -userId : String
+        -firstName : String
+        -lastName : String
+        -email : String
+        +getFullName() String
+    }
+
+    class Student {
+        -studentId : String
+        -className : String
+        +getMaxLoans() int
+    }
+
+    class Teacher {
+        -department : String
+        +getMaxLoans() int
+    }
+
+    class Book {
+        -isbn : String
+        -title : String
+        -author : String
+        -publicationYear : int
+        +getSummary() String
+    }
+
+    class BookCopy {
+        -inventoryCode : String
+        -status : String
+        +isAvailable() boolean
+        +updateStatus(newStatus) void
+    }
+
+    class Loan {
+        -loanId : String
+        -startDate : Date
+        -dueDate : Date
+        -returnDate : Date
+        +isOverdue() boolean
+        +recordReturn(date) void
+    }
+
+    class Librarian {
+        -operatorId : String
+        -name : String
+        +recordLoan(user, copy) Loan
+        +recordReturn(loan) void
+    }
+
+    LibraryUser <|-- Student : inherits
+    LibraryUser <|-- Teacher : inherits
+    Book "1" *-- "1..*" BookCopy : has
+    LibraryUser "1" --> "0..*" Loan : requests
+    BookCopy "1" --> "0..*" Loan : subject of
+    Librarian "1" --> "0..*" Loan : manages
+`} />
+
+<TocAsideHint variant="restore"/>
+
+<AsideTip title="How to read the complete diagram">
+- **User hierarchy**: `Student` and `Teacher` inherit (`<|--`) common personal data from `LibraryUser`, overriding the maximum number of allowed loans (`getMaxLoans()`).
+- **Catalog and physical copies**: a `Book` (identified by its ISBN) is composed (`*--`) of one or more `BookCopy` items cataloged on the shelf.
+- **Loan management**: each `Loan` links a `LibraryUser`, a specific `BookCopy`, and the `Librarian` who records the operation.
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Project File Structure
+
+In this exercise too, we update the two Markdown files in the repository[cite: 6]:
+
+<FileTree>
+- uml-lab-library/
+  - **project-documentation.md** Updated with the class diagram in Section 4
+  - **README.md** Updated by checking off Lesson 3 in the checklist
+</FileTree>
+
+## Coding
+
+**Step-by-step instructions**
+
+<Steps>
+1. ### Sync your local repository before starting:
+    - Open the `uml-lab-library` folder in **Visual Studio Code** and open the side-by-side preview (`Ctrl+Shift+V` or `Ctrl+K V`).
+    - In the **Source Control** view, open the **`...`** menu and click **Pull** to make sure you start from the latest version on **GitHub**.
+
+2. ### Prepare the `mermaid` block in Section 4 of `project-documentation.md` and complete the `classDiagram`:
+    - **Part 1 — Edit Section 4 in `project-documentation.md`**: replace the initial placeholder with the opening and closing `mermaid` code fence:
+
+    ```diff title="project-documentation.md"
+     ## 4. Class Diagram
+    -*(To be completed in Lesson 3 with Mermaid)*
+    +```mermaid
+    +```
+    ```
+
+    - **Part 2 — Insert and complete the Mermaid `classDiagram`**: paste the partial code below inside the `mermaid` block and **complete it** by replacing the `{{TO DO: ...}}` comments/placeholders with the help of the complete reference diagram:
+      - complete the `Teacher` class (`-department : String` attribute and `+getMaxLoans() int` method);
+      - add the `BookCopy` class with attributes and methods;
+      - complete the `Librarian` class and the missing relationships (`Teacher` inheritance, composition between `Book` and `BookCopy`, associations to `Loan`).
+
+    ```mermaid
+    classDiagram
+        direction LR
+
+        class LibraryUser {
+            -userId : String
+            -firstName : String
+            -lastName : String
+            -email : String
+            +getFullName() String
+        }
+
+        class Student {
+            -studentId : String
+            -className : String
+            +getMaxLoans() int
+        }
+
+        class Teacher {
+            {{TO DO: add -department attribute and +getMaxLoans() method}}
+        }
+
+        class Book {
+            -isbn : String
+            -title : String
+            -author : String
+            -publicationYear : int
+            +getSummary() String
+        }
+
+        {{TO DO: define the BookCopy class with -inventoryCode, -status, +isAvailable(), and +updateStatus(newStatus)}}
+
+        class Loan {
+            -loanId : String
+            -startDate : Date
+            -dueDate : Date
+            -returnDate : Date
+            +isOverdue() boolean
+            +recordReturn(date) void
+        }
+
+        class Librarian {
+            -operatorId : String
+            -name : String
+            {{TO DO: add methods +recordLoan(user, copy) and +recordReturn(loan)}}
+        }
+
+        LibraryUser <|-- Student : inherits
+        {{TO DO: add Teacher inheritance from LibraryUser}}
+        {{TO DO: add composition between Book "1" and BookCopy "1..*"}}
+        LibraryUser "1" --> "0..*" Loan : requests
+        {{TO DO: connect BookCopy and Librarian to Loan with their respective multiplicities}}
+    ```
+
+    <AsideTip title="Explanation of classDiagram syntax">
+    - **`classDiagram` and `direction LR`**: declare a class diagram oriented left-to-right to improve readability on wide screens.
+    - **Visibility (`-` and `+`)**: the `-` (private) and `+` (public) prefixes indicate field encapsulation and the public interface of methods.
+    - **Relationships**: `<|--` indicates inheritance (with the triangular arrowhead pointing toward the superclass `LibraryUser`), `*--` indicates composition (the filled diamond sits on the container side `Book`), while `-->` indicates a navigable association with multiplicities enclosed in quotes (`"1"`, `"0..*"`, `"1..*"`).
+    </AsideTip>
+
+3. ### Update the progress status in `project-documentation.md` and `README.md`:
+    - In `project-documentation.md`, update the top status line to:
+      `**Progress status:** Lesson 3 — Class diagram`
+    - In `README.md`, check off the Lesson 3 item by changing `- [ ]` to `- [x]`:
+      `- [x] **Lesson 3:** Class diagram`
+
+4. ### Save, Commit, and Push from Source Control:
+    - Save both files (`Ctrl+S`).
+    - Open **Source Control** (`Ctrl+Shift+G`), stage the modified files with **`+`**, enter the commit message `Lesson 3: completed class diagram in Mermaid`, and click **Commit**.
+    - Click **Sync Changes** (or **Push**) to send your changes to **GitHub**.
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Check in the **Visual Studio Code** preview that all `{{TO DO: ...}}` placeholders have been replaced and that arrows with multiplicities do not cause syntax errors.
+- Open `project-documentation.md` on **GitHub** in your browser to verify that the class diagram renders properly and that Lesson 3 is checked off in `README.md`.
+</AsideTip>
+
+<AsideCaution title="Watch out for quotes in Mermaid multiplicities">
+Reference: [Mermaid Class Diagram Syntax](https://mermaid.js.org/syntax/classDiagram.html).
+Always enclose multiplicities in double quotes (`"1"`, `"0..*"`, `"1..*"`) before and after the relationship operator (`*--`, `-->`); otherwise characters like `*` or `..` can cause parsing errors.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **Class diagram (`classDiagram`)**: represents the static structure of the system through classes, attributes, methods, and relationships.
+- **Visibility and encapsulation**: using the `+` (`public`), `-` (`private`), and `#` (`protected`) modifiers.
+- **Inheritance (`<|--`)**: factoring common attributes and behaviors into a superclass (`LibraryUser`) specialized by subclasses (`Student`, `Teacher`).
+- **Composition (`*--`) and multiplicity**: modeling strong structural links (`Book` – `BookCopy`) and association cardinality (`"1"`, `"0..*"`, `"1..*"`).
+</KeyConcepts>
+
+## Check Your Understanding
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to the quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-uml3-visibilita">
+In a UML class diagram (and in Mermaid syntax), which symbol indicates that an attribute is private (`private`)?
+
+- [ ] `+`
+- [x] `-`
+    > Exactly: the minus sign `-` indicates private (`private`) visibility, while `+` indicates public (`public`) and `#` indicates protected (`protected`).
+- [ ] `*`
+</Quiz>
+
+<Quiz id="quiz-uml3-ereditarieta">
+Which relationship connects `LibraryUser` to `Student` and `Teacher` in the library diagram?
+
+- [ ] A composition, because the student is a physical part of the library.
+- [x] A generalization / inheritance (`<|--`), because `Student` and `Teacher` are specializations of `LibraryUser`.
+    > Exactly: `Student` and `Teacher` inherit common attributes (such as first name, last name, and email) from `LibraryUser`.
+- [ ] A temporary dependency with no shared attributes.
+</Quiz>
+
+<Quiz id="quiz-uml3-molteplicita-mermaid">
+How should multiplicities (such as `0..*` or `1..*`) be written in a relationship between classes in Mermaid?
+
+- [ ] Without quotes and attached to the class name.
+- [x] Enclosed in double quotes (`"0..*"`, `"1..*"`) next to the relationship operator.
+    > Exactly: enclosing multiplicities in double quotes avoids ambiguity with special symbols in Mermaid syntax.
+- [ ] Only inside comments with `%%`.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz Progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />
