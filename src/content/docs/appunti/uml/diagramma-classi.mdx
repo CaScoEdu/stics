@@ -13,6 +13,10 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="caution" />
+---
 
 <Card>
 I **diagrammi delle classi** ([*Class Diagram*](https://it.wikipedia.org/wiki/Diagramma_delle_classi)) rappresentano la **struttura statica** di un sistema: mostrano quali **classi** esistono, quali dati (**attributi**) e comportamenti (**metodi**) possiedono e come sono collegate tra loro. Sono il ponte naturale tra l'**analisi del dominio** e la **progettazione orientata agli oggetti**.

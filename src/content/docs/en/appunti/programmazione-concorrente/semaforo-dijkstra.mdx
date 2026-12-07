@@ -16,6 +16,10 @@ import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
 import dijkstraImg from "@/assets/wiki/dijkstra.jpg";
 import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Concurrency" size="large" variant="tip" />
+---
 
 
 Introduction to Dijkstra semaphores, the primitives `wait` and `signal` based on the integer variable `S`, and the resolution of mutual exclusion.

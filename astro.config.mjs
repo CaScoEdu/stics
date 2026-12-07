@@ -48,7 +48,6 @@ export default defineConfig({
       },
       social: [
         { icon: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/carloscocco/' },
-        { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@stics-edu' },
         { icon: 'github', label: 'GitHub', href: 'https://github.com/CaScoEdu/stics' },
       ],
       sidebar: [
@@ -71,15 +70,14 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
-              label: 'Unified Modeling Language (UML)',
+              label: 'Unified Modeling Language',
+              badge: { text: 'UML', variant: 'caution' },
               collapsed: true,
-              translations: {
-                en: 'Unified Modeling Language (UML)',
-              },
               items: [{ autogenerate: { directory: 'appunti/uml' } }],
             },
             {
               label: 'Programmazione Concorrente',
+              badge: { text: 'Concurrency', variant: 'tip' },
               collapsed: true,
               translations: {
                 en: 'Concurrent Programming',
@@ -96,18 +94,26 @@ export default defineConfig({
           },
           items: [
             {
-              label: 'Software Engineering',
+              label: 'Lab',
+              badge: { text: 'UML', variant: 'caution' },
               collapsed: true,
               translations: {
-                en: 'Software Engineering',
+                en: 'Lab',
               },
+              items: [{ autogenerate: { directory: 'esercitazioni/uml-lab' } }],
+            },
+            {
+              label: 'Lab',
+              badge: { text: 'Software Engineering', variant: 'note' },
+              collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/software-engineering' } }]
             },
             {
-              label: 'Web Lab',
+              label: 'Lab',
+              badge: { text: 'Web', variant: 'success' },
               collapsed: true,
               translations: {
-                en: 'Web Lab',
+                en: 'Lab',
               },
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab' } }],
             },

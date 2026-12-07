@@ -1,0 +1,326 @@
+---
+title: UML Lab 1 — Markdown, VS Code e analisi del caso di studio
+description: "Prima esercitazione di UML Lab: introduzione a Markdown e al suo uso su GitHub, configurazione di VS Code con Mermaid, creazione del template documentale e pubblicazione su GitHub."
+sidebar:
+    order: 10
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="caution" />
+
+In questa prima esercitazione di **UML Lab** imposteremo il metodo di lavoro per documentare un piccolo progetto software in un unico file **Markdown** (`.md`) arricchito da diagrammi **Mermaid**, pubblicandolo fin da subito su **GitHub** tramite **Source Control** di **Visual Studio Code**.
+
+**Markdown** è un formato di testo semplice estremamente diffuso nel mondo dello sviluppo software: è lo standard usato per i file `README.md` su **GitHub**, per la documentazione tecnica dei repository, per le note degli sviluppatori e per molte piattaforme di documentazione web. A differenza di un documento scritto in un editor visuale chiuso, resta leggibile anche aperto come semplice file di testo e viene renderizzato automaticamente da **GitHub** (inclusi tabelle e diagrammi Mermaid) direttamente nel browser.
+
+<AsideTip title="Perché documentare in Markdown vicino al progetto?">
+Tenere la documentazione in un file `.md` nella cartella del progetto permette di modificarla con lo stesso editor usato per il codice, tracciare le revisioni nel tempo con **Git** e visualizzare subito il risultato aggiornato sul repository remoto.
+</AsideTip>
+
+**Caso di studio dell'esercitazione**
+- **Dominio scelto:** **Gestione Biblioteca Scolastica**, un sistema semplice per consultare il catalogo, gestire gli utenti (studenti e docenti) e registrare prestiti e restituzioni di risorse/libri.
+- **Obiettivo finale del percorso UML Lab:** documentare progressivamente questo progetto in `documentazione-progetto.md` includendo **casi d'uso**, **classi** (associazioni, composizioni, aggregazioni ed ereditarietà), **sequenza**, **componenti** e **deployment**.
+
+## Introduzione
+
+<ExpectedResults>
+- viene compresa la sintassi essenziale di Markdown e il suo ruolo nella documentazione software;
+- viene creata la cartella di lavoro del laboratorio e configurata l'anteprima Markdown/Mermaid in Visual Studio Code;
+- viene impostato e compilato il file `documentazione-progetto.md` a partire dal template iniziale;
+- viene inizializzato un repository Git tramite Source Control di VS Code, pubblicato su GitHub, arricchito con un `README.md` e sincronizzato in locale.
+</ExpectedResults>
+
+<Tools vscode git github />
+
+<Prerequisites>
+- saper creare cartelle e file sul computer e navigare nel filesystem
+- conoscere le basi di **Visual Studio Code** (apertura cartelle, modifica file, Source Control e anteprima)
+- avere **Git** installato e un account **GitHub** attivo
+- avere chiare le nozioni introduttive di analisi dei requisiti e modellazione UML affrontate nella prima lezione teorica.
+</Prerequisites>
+
+## Caratteri speciali e sintassi essenziale di Markdown
+
+Prima di creare il documento, vediamo quali caratteri speciali usa **Markdown** per dare struttura e formattazione al testo:
+
+| Carattere / Sintassi | A cosa serve in Markdown | Esempio pratico |
+| :--- | :--- | :--- |
+| `#`, `##`, `###` | Crea **intestazioni** (titoli e sottotitoli gerarchici) | `## 2. Requisiti del Sistema` |
+| `**...**` | Applica il **grassetto** | `**Gestione Biblioteca Scolastica**` |
+| `*...*` o `_..._` | Applica il **corsivo** | `*Da completare nella Lezione 2*` |
+| `-` o `*` | Crea **elenchi puntati** | `- Ricercare un libro per autore` |
+| `1.` | Crea **elenchi numerati** | `1. Aprire la cartella in VS Code` |
+| `` `...` `` | Formatta **codice o nomi di file inline** | `` `documentazione-progetto.md` `` |
+| ```` ``` ```` | Apre e chiude un **blocco di codice** o un diagramma `mermaid` | ```` ```markdown ```` ... ```` ``` ```` |
+| `\|` e `:---` | Costruisce **tabelle** (separando le colonne e allineando l'intestazione) | `\| ID \| Requisito \|` / `\| :--- \| :--- \|` |
+| `>` | Crea una **citazione o nota in blocco** (`blockquote`) | `> Nota sul requisito di sistema` |
+| `---` | Inserisce un **separatore orizzontale** tra sezioni | `---` |
+| `[testo](url)` | Inserisce un **collegamento ipertestuale** | `[Markdown Guide](https://www.markdownguide.org/)` |
+
+<AsideTip title="Attenzione ai caratteri speciali quando vuoi scriverli letteralmente">
+Poiché caratteri come `#`, `*`, `` ` ``, `|` e `>` hanno un significato speciale per Markdown, se in una frase devi mostrarli come semplice carattere senza attivare la formattazione puoi farli precedere da un backslash `\` (ad esempio `\|` dentro una cella di tabella).
+</AsideTip>
+
+## Flusso di lavoro della Lezione 1
+
+Vediamo come si articola la prima sessione in laboratorio: si parte dalla configurazione dell'ambiente in **Visual Studio Code**, si compila `documentazione-progetto.md`, si pubblica il repository su **GitHub** tramite **Source Control**, si aggiunge il `README.md` direttamente da GitHub e si riallinea infine la cartella locale.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph Setup ["Ambiente Locale (VS Code)"]
+        DIR["Cartella uml-lab-biblioteca"]
+        MD["documentazione-progetto.md"]
+        SC["Source Control\n(Init + Stage + Commit)"]
+    end
+
+    subgraph Remote ["GitHub"]
+        REPO["Repository remoto\numl-lab-biblioteca"]
+        README["Add a README\n(README.md)"]
+    end
+
+    DIR --> MD
+    MD --> SC
+    SC -->|"Publish to GitHub"| REPO
+    REPO --> README
+    README -.->|"Pull / Sync"| SC
+`} />
+
+<AsideTip title="Spiegazione del diagramma">
+Lavorando su un repository collegato a **GitHub**, ogni volta che aggiungerai un diagramma nelle lezioni successive ti basterà fare un nuovo **Commit** e **Sync Changes / Push** da **Source Control** per aggiornare anche la documentazione online.
+</AsideTip>
+
+<AsideCaution>
+Salva sempre il file con estensione `.md` (ad esempio `documentazione-progetto.md`) e non come file di testo senza estensione o `.txt`.
+</AsideCaution>
+
+## <IconInline icon="seti:folder" /> Struttura dei file del progetto
+
+Al termine di questa prima esercitazione la cartella di lavoro conterrà questi due file Markdown:
+
+<FileTree>
+- uml-lab-biblioteca/
+  - **documentazione-progetto.md** Documento principale del progetto con analisi iniziale e sezioni per i diagrammi UML
+  - **README.md** Pagina introduttiva del repository creata su GitHub e sincronizzata in locale
+</FileTree>
+
+## Codifica
+
+**Fasi operative**
+
+<Steps>
+1. ### Crea la cartella e apri il progetto in Visual Studio Code:
+    - Prerequisito: **Visual Studio Code** installato.
+    - Crea la cartella `uml-lab-biblioteca` e aprila in **Visual Studio Code** (`File -> Open Folder...`).
+
+    <AsideTip title="Spiegazione del passaggio">
+    Aprire direttamente la cartella del progetto in **Visual Studio Code** ti permette di gestire i file dell'esercitazione in modo ordinato dall'Esplora risorse e di usare sia l'anteprima affiancata sia il pannello **Source Control**.
+    </AsideTip>
+
+2. ### Attiva l'anteprima Markdown e il supporto Mermaid:
+    - Installa o verifica in **Visual Studio Code** l'estensione dedicata all'anteprima **Mermaid** nei file Markdown (ad esempio *Markdown Preview Mermaid Support*).
+    - Usa la scorciatoia di anteprima Markdown (`Ctrl+Shift+V` oppure `Ctrl+K V`) per visualizzare il rendering accanto al sorgente.
+
+    <AsideTip title="Spiegazione della funzionalità">
+    L'anteprima affiancata ti consente di controllare subito se titoli, elenchi e tabelle sono formattati correttamente mentre scrivi, e nelle prossime lezioni renderizzerà in tempo reale anche i blocchi `mermaid`.
+    </AsideTip>
+
+3. ### Crea il file `documentazione-progetto.md` con il template iniziale:
+    - All'interno di `uml-lab-biblioteca/`, crea il file `documentazione-progetto.md` e incolla il template seguente.
+    - Compila esclusivamente i campi evidenziati con `{{DA COMPILARE: Nome e Cognome}}` e `{{DA COMPILARE: Classe}}`, lasciando invariato il resto della struttura.
+
+    ```markdown title="documentazione-progetto.md"
+    # Documentazione del Progetto: Gestione Biblioteca Scolastica
+
+    > **Come compilare questo template:** inserisci solo `{{DA COMPILARE: Nome e Cognome}}` e `{{DA COMPILARE: Classe}}`. Il resto del documento è già impostato come base per le prossime esercitazioni.
+
+    **Autore:** `{{DA COMPILARE: Nome e Cognome}}`  
+    **Classe:** `{{DA COMPILARE: Classe}}`  
+    **Stato avanzamento:** Lezione 1 — Analisi iniziale
+
+    ---
+
+    ## 1. Descrizione del Dominio e Obiettivi
+
+    Il sistema supporta la gestione di base di una biblioteca scolastica: consultazione del catalogo, gestione degli utenti (studenti e docenti) e registrazione di prestiti e restituzioni.
+
+    - **Contesto:** Gestione del catalogo, degli utenti e dei prestiti nella biblioteca scolastica.
+    - **Obiettivo principale:** Permettere la ricerca delle risorse e la registrazione/restituzione dei prestiti.
+
+    ---
+
+    ## 2. Requisiti del Sistema
+
+    ### 2.1 Requisiti Funzionali (RF)
+
+    | ID | Requisito | Priorità |
+    | :--- | :--- | :--- |
+    | RF-01 | Ricercare una risorsa per titolo, autore o codice | Alta |
+    | RF-02 | Registrare un prestito verificando la disponibilità | Alta |
+    | RF-03 | Registrare la restituzione e aggiornare la disponibilità | Media |
+
+    ### 2.2 Requisiti Non Funzionali (RNF)
+
+    | ID | Categoria | Requisito |
+    | :--- | :--- | :--- |
+    | RNF-01 | Usabilità | Interfaccia semplice e rapida da consultare |
+    | RNF-02 | Affidabilità | Coerenza dei dati sui prestiti attivi e sulle copie disponibili |
+
+    ---
+
+    ## 3. Diagramma dei Casi d'Uso
+    *(Da completare nella Lezione 2 con Mermaid)*
+
+    ---
+
+    ## 4. Diagramma delle Classi
+    *(Da completare nella Lezione 3 con Mermaid)*
+
+    ---
+
+    ## 5. Diagramma di Sequenza
+    *(Da completare nella Lezione 4 con Mermaid)*
+
+    ---
+
+    ## 6. Diagrammi di Componente e Deployment
+    *(Da completare nella Lezione 5 con Mermaid)*
+    ```
+
+    <AsideTip title="Attenzione alla sintassi delle tabelle Markdown">
+    In una tabella Markdown ogni riga deve mantenere lo stesso numero di barre verticali `|`. Non serve allineare a mano i trattini `:---`: l'anteprima calcola automaticamente le colonne.
+    </AsideTip>
+
+4. ### Inizializza il repository Git locale e fai il primo commit da VS Code:
+    - Apri la vista **Source Control** (**Controllo del codice sorgente**) nella barra laterale sinistra di **Visual Studio Code** (oppure premi `Ctrl+Shift+G`).
+    - Clicca sul pulsante **Initialize Repository** (**Inizializza repository**) e seleziona la cartella `uml-lab-biblioteca`.
+    - Nella sezione **Changes** (**Modifiche**), passa il mouse su `documentazione-progetto.md` e clicca su **`+`** (**Stage Changes** / **Aggiungi modifiche**) per inserirlo nell'area di staging.
+    - Scrivi nella casella del messaggio di commit: `Lezione 1: impostato template documentazione progetto`.
+    - Clicca sul pulsante **Commit** (oppure premi `Ctrl+Enter`) per registrare il primo commit in locale.
+
+    <AsideTip title="Spiegazione dei passaggi in Source Control">
+    - **Initialize Repository**: crea il repository Git locale nella cartella `uml-lab-biblioteca`.
+    - **Stage (`+`)**: prepara i file modificati o nuovi da includere nel prossimo salvataggio.
+    - **Commit**: salva un'istantanea (versione) del lavoro nella cronologia locale di Git.
+    </AsideTip>
+
+5. ### Pubblica il repository su GitHub tramite Source Control:
+    - Nella vista **Source Control**, clicca su **Publish to GitHub** (oppure apri la Command Palette con `Ctrl+Shift+P` e cerca `GitHub: Publish to GitHub`).
+    - Se richiesto, consenti l'accesso al tuo account **GitHub** dal browser o da VS Code.
+    - Conferma il nome del repository (`uml-lab-biblioteca`), scegli se renderlo **Public** o **Private** (secondo le indicazioni del docente) e verifica che `documentazione-progetto.md` sia selezionato.
+
+6. ### Visualizza `documentazione-progetto.md` e aggiungi il `README.md` su GitHub:
+    - Apri il repository `uml-lab-biblioteca` nel browser su **GitHub**.
+    - Clicca prima su **`documentazione-progetto.md`** nell'elenco dei file per osservare come GitHub renderizza titoli, citazioni, elenchi e tabelle (puoi anche usare il pulsante **Raw** per vedere il sorgente puro e poi tornare a **Preview / Code**).
+    - Torna alla pagina principale del repository: poiché non c'è ancora un file `README.md`, vedrai il riquadro con il pulsante verde **Add a README**[cite: 10].
+    - Clicca su **Add a README**[cite: 10], incolla il testo Markdown seguente nell'editor di GitHub e clicca su **Commit changes...**:
+
+    ```markdown title="README.md"
+    # UML Lab — Gestione Biblioteca Scolastica
+
+    Repository dedicato alle esercitazioni di **UML Lab** con **Markdown** e **Mermaid**.
+
+    ## Contenuto del repository
+    - [`documentazione-progetto.md`](./documentazione-progetto.md): analisi del dominio, requisiti funzionali/non funzionali e diagrammi UML del progetto.
+
+    ## Avanzamento delle esercitazioni
+    - [x] **Lezione 1:** Analisi del dominio, requisiti e setup repository
+    - [ ] **Lezione 2:** Diagramma dei casi d'uso
+    - [ ] **Lezione 3:** Diagramma delle classi
+    - [ ] **Lezione 4:** Diagramma di sequenza
+    - [ ] **Lezione 5:** Diagrammi di componente e deployment
+    ```
+
+7. ### Sincronizza il `README.md` in Visual Studio Code (`Pull`):
+    - Torna in **Visual Studio Code** nella vista **Source Control**.
+    - Apri il menu **`...`** (**Views and More Actions**) e clicca su **Pull** (oppure clicca su **Sync Changes** se proposto) per scaricare anche in locale il nuovo file `README.md` creato su GitHub.
+
+    <AsideTip title="Perché fare Pull dopo una modifica su GitHub?">
+    Quando crei o modifichi un file direttamente dal browser su GitHub, il repository remoto ha un commit più recente rispetto alla tua cartella locale. Eseguire **Pull** riallinea subito VS Code con GitHub evitando conflitti nelle lezioni successive.
+    </AsideTip>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Suggerimenti">
+- Controlla nell'anteprima di **Visual Studio Code** e su **GitHub** che i tuoi dati (`Nome e Cognome` e `Classe`) siano inseriti correttamente al posto dei segnaposto `{{DA COMPILARE: ...}}`.
+- Verifica che nella pagina principale del repository su GitHub compaia subito il `README.md` formattato e che cliccando sul link [`documentazione-progetto.md`](./documentazione-progetto.md) si apra il documento del progetto.
+- Controlla nell'Esplora risorse di **Visual Studio Code** che siano presenti entrambi i file (`documentazione-progetto.md` e `README.md`).
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Markdown (`.md`)**: linguaggio di marcatura leggero in testo semplice usato per documentazione tecnica e file `README.md` su GitHub.
+- **Caratteri speciali in Markdown**: marcatori come `#` (intestazioni), `**` (grassetto), `-` / `1.` (elenchi), `` ` `` / ```` ``` ```` (codice e blocchi Mermaid), `|` (tabelle), `>` (citazioni) e `- [ ]` / `- [x]` (checklist).
+- **Visual Studio Code**: editor usato per creare `documentazione-progetto.md`, visualizzarne l'anteprima affiancata e gestire Git tramite **Source Control**.
+- **Source Control + GitHub**: interfaccia integrata in VS Code per inizializzare il repository locale, fare stage/commit, pubblicare su GitHub (`Publish to GitHub`) e riallineare le modifiche remote (`Pull`).
+- **Requisiti funzionali (RF) e non funzionali (RNF)**: funzionalità attese dal sistema e qualità/vincoli (usabilità, affidabilità).
+- **Documentazione incrementale**: costruzione progressiva dello stesso file lungo le 5 esercitazioni di UML Lab.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-uml1-md-cos-e">
+Qual è una caratteristica principale di un file Markdown (`.md`)?
+
+- [ ] È un file binario compilato eseguibile solo da un browser.
+- [x] È un file di testo semplice con marcatori leggibili molto usato anche per file README su GitHub e documentazione tecnica.
+    > Esatto: Markdown usa caratteri di testo leggibili (`#`, `-`, `|`, ecc.) per strutturare il documento ed è ampiamente adottato per README e documentazione di progetto.
+- [ ] Può contenere solo testo senza tabelle o diagrammi.
+</Quiz>
+
+<Quiz id="quiz-uml1-caratteri-md">
+Quale combinazione di caratteri si usa in Markdown per creare un'intestazione di secondo livello (`H2`) o una riga di separazione di una tabella?
+
+- [ ] `<b>` per l'intestazione e `<table-row>` per la tabella.
+- [x] `##` per l'intestazione di secondo livello e `|` / `:---` per la struttura tabellare.
+    > Esatto: `##` definisce un titolo di secondo livello, mentre `|` separa le colonne e `:---` definisce la riga separatrice dell'intestazione della tabella.
+- [ ] `//` per l'intestazione e `;;` per la tabella.
+</Quiz>
+
+<Quiz id="quiz-uml1-rf-vs-rnf">
+Quale tra questi è un esempio di requisito non funzionale (RNF)?
+
+- [ ] Permettere di cercare un libro per autore.
+- [ ] Registrare la restituzione di una copia in biblioteca.
+- [x] Garantire che la consultazione del catalogo sia rapida e chiara per l'utente.
+    > Esatto: l'usabilità e la rapidità d'uso descrivono una qualità/requisito non funzionale del sistema, non una singola funzione operativa.
+</Quiz>
+
+<Quiz id="quiz-uml1-github-readme-pull">
+Dopo aver creato il file `README.md` direttamente sul sito di GitHub tramite **Add a README**, quale operazione devi eseguire in VS Code per averlo anche nella cartella locale?
+
+- [ ] `Initialize Repository`
+- [x] `Pull` (dal menu `...` di Source Control)
+    > Esatto: `Pull` scarica dal repository remoto su GitHub i commit più recenti (incluso il `README.md` creato online) nella cartella locale.
+- [ ] `Discard All Changes`
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

@@ -1,59 +1,70 @@
 ---
 title: 🚀 Getting Started
 icon: rocket
-
 ---
 import { Aside } from "@astrojs/starlight/components";
 import AsideNote from "@/components/AsideNote.astro";
 import TocAsideHint from "@/components/TocAsideHint.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import { Icon } from '@astrojs/starlight/components';
+import { Icon } from "@astrojs/starlight/components";
 import IconInline from "@/components/IconInline.astro";
 import { QuizIntro, Quiz, QuizResults } from "starlight-quiz/components";
 
+## How Content Is Organized
+
+On **STICS**, the main navigation is organized around three core sections:
+
+- **Notes:** concise lessons, diagrams, and deeper theory insights.
+- **Exercises:** hands-on lab activities to practice step by step.
+- **Projects:** multi-step builds to complete over time.
+
+**Quizzes** do not have their own separate section or folder: they are embedded directly inside pages so you can check your understanding right away. Whenever a page includes a quiz, you can also track your progress from the right panel.
+
+---
+
+## The Four Interface Panels
 
 <AsideNote>
 The screen is divided into **four panels**:
-- <IconInline icon="up-arrow" />the **Top Panel**
-- <IconInline icon="left-arrow" />the **Left Panel**
-- <IconInline icon="document" />the **Center Panel**
-- <IconInline icon="right-arrow" />the **Right Panel**
+- <IconInline icon="up-arrow" /> the **Top Panel**
+- <IconInline icon="left-arrow" /> the **Left Panel**
+- <IconInline icon="document" /> the **Center Panel**
+- <IconInline icon="right-arrow" /> the **Right Panel**
 </AsideNote>
 
-## <IconInline icon="up-arrow" />The Top Panel
+### <IconInline icon="up-arrow" /> The Top Panel
 The **top panel** contains:
-- the logo
+- the STICS logo
 - the search box <IconInline icon="magnifier" />
-- links to social media:
-  - <IconInline icon="linkedin" />LinkedIn
+- links to external channels:
+  - <IconInline icon="linkedin" /> LinkedIn
   - <IconInline icon="youtube" /> YouTube
   - <IconInline icon="github" /> GitHub
-- a button to **hide or show the right panel**
-- a **theme** selector (Light/Dark) <IconInline icon="sun" />/<IconInline icon="moon" />
-- a **language** selector (English/Italian) <IconInline icon="translate" />
+- the button to **hide or show the right panel**
+- the **theme** selector (Light/Dark) <IconInline icon="sun" /> / <IconInline icon="moon" />
+- the **language** selector (Italian/English) <IconInline icon="translate" />
 
-## <IconInline icon="left-arrow" />The Left Panel
-In this panel, you can **select the page** you are interested in:
-- choose a section (Notes, Practical Labs, or Projects)
+### <IconInline icon="left-arrow" /> The Left Panel
+In this panel, you can **select the page** you want to read:
+- choose a section (**Notes**, **Exercises**, or **Projects**)
 - choose a topic
-- choose a page
+- choose the page to open
 
-## <IconInline icon="document" />The Center Panel
-This is the **main panel**, which displays the **content of the selected page**.
+### <IconInline icon="document" /> The Center Panel
+This is the **main panel** displaying the **content of the selected page** (text, code, diagrams, simulations, and any embedded quizzes).
 
-## <IconInline icon="right-arrow" />The Right Panel
-In this panel, you can see:
-- your **quiz progress** (if the page contains a quiz)
-- your **progress on the current page** and **select a section**.
+### <IconInline icon="right-arrow" /> The Right Panel
+In this panel, you can:
+- track your **quiz progress** (if the page includes a quiz)
+- follow your **progress on the current page** and **jump to a section**
 
+#### Expanding the Center Panel
+When **diagrams are hard to read** in the center panel, you can **hide the right panel** to **expand the center panel**. Sometimes you will see this hint:
 
-### Expanding the Center Panel
-If **diagrams in the center panel are difficult to read**, you can
-**hide the right panel** to **expand the center panel**.
-Sometimes you will see the following hint:
 <TocAsideHint />
-#### Example Diagram
-This diagram is provided just to demonstrate the effect of **expanding the center panel**:
+
+##### Example Diagram
+Just to try out the **center panel expansion** effect:
 
 <Mermaid chart={`
 sequenceDiagram
@@ -62,102 +73,104 @@ participant HTML as index.html / DOM
 participant JS as script.js
 participant CSS as style.css
 
-alt Selection from Dropdown Menu
-  User->>HTML: Select an option in <select> (onchange)
-  HTML->>JS: Call evidenziaEdificioDaMenu()
-else Direct Selection from Map
-  User->>HTML: Click an SVG building (onclick)
-  HTML->>JS: Call selezionaDaMappa(idEdificio)
-  JS->>HTML: Update the <select> value
+alt Dropdown Selection
+    User->>HTML: Selects option in <select> (onchange)
+    HTML->>JS: Calls highlightBuildingFromMenu()
+else Direct Map Selection
+    User->>HTML: Clicks SVG building (onclick)
+    HTML->>JS: Calls selectFromMap(buildingId)
+    JS->>HTML: Updates <select> value
 end
 
-JS->>JS: rimuoviSelezionePrecedente()
-JS->>HTML: document.getElementById(idSelezionato)
-HTML-->>JS: Return the SVG building element
-JS->>CSS: Aggiunge la classe .attivo
-CSS-->>User: Show the highlighted building (yellow border and glow)
+JS->>JS: clearPreviousSelection()
+JS->>HTML: document.getElementById(selectedId)
+HTML-->>JS: Returns SVG building element
+JS->>CSS: Adds .active class
+CSS-->>User: Displays highlighted building (yellow border and glow)
 `} />
 
-## <IconInline icon="magnifier" />Knowledge Check
+---
 
-<QuizIntro 
-resetLabel="Reset all answers"
-textLabel="Quiz answers on this page are saved in your browser's local storage and remain available between visits"
+## <IconInline icon="approve-check" /> Knowledge Check
+
+<QuizIntro
+  resetLabel="Reset all answers"
+  textLabel="Your quiz answers on this page are saved in your browser's local storage and remain stored between visits."
 />
 
-<Quiz id="quiz-menu-tendina">
+<Quiz id="quiz-sidebar-nav">
 What is the main purpose of the left panel?
 
-- [ ] Show progress on the current page.
-- [x] Allow you to select the page you are interested in.
-  > Correct: the left panel lets you navigate between pages.
-- [ ] Change the site's theme.
+- [ ] Show your progress on the current page.
+- [x] Let you select the page you want to open.
+  > Correct: the left panel is used to navigate across sections, topics, and pages.
+- [ ] Change the site theme.
 </Quiz>
 
-<Quiz id="quiz-evento-onchange">
+<Quiz id="quiz-top-panel-language">
 Which option is available in the top panel?
 
-- [ ] Select a section of the page.
+- [ ] Jump to a section on the page.
 - [ ] View the content of the selected page.
-- [x] Select the language, Italian or English.
+- [x] Switch the language between Italian and English.
   > Correct: the top panel includes a language selector.
 </Quiz>
 
-<Quiz id="quiz-tema">
+<Quiz id="quiz-theme">
 Which themes can you select in the top panel?
 
 - [ ] Blue or green.
 - [x] Light or dark.
-  > Correct: the theme selector lets you choose between the light and dark themes.
+  > Correct: the theme selector lets you switch between light and dark mode.
 - [ ] Italian or English.
 </Quiz>
 
-<Quiz id="quiz-lingua">
+<Quiz id="quiz-language">
 Which languages can you select in the top panel?
 
 - [ ] French or German.
 - [ ] Light or dark.
 - [x] Italian or English.
-  > Correct: the language selector lets you choose between Italian and English.
+  > Correct: the language selector lets you switch between Italian and English.
 </Quiz>
 
-<Quiz id="quiz-getelementbyid">
-What is the purpose of the center panel?
+<Quiz id="quiz-center-panel">
+What is the role of the center panel?
 
-- [x] Show the content of the selected page.
-  > Correct: the center panel is the main panel for displaying content.
-- [ ] Show social media links.
-- [ ] Select a section from the table of contents.
+- [x] Display the content of the selected page.
+  > Correct: the center panel is the main area dedicated to page content.
+- [ ] Display social links.
+- [ ] Select a heading from the table of contents.
 </Quiz>
 
-<Quiz id="quiz-classe-attivo">
+<Quiz id="quiz-right-panel">
 What can you do in the right panel?
 
-- [ ] Change the site's language.
-- [x] Check your progress on the page and select a section.
-  > Correct: the right panel shows your progress and lets you jump to a section.
+- [ ] Change the site language.
+- [x] Check your progress on the page and jump to a section.
+  > Correct: the right panel shows your progress and lets you jump to a heading.
 - [ ] Choose which page to open in the center panel.
 </Quiz>
 
-<Quiz id="quiz-clic-mappa">
-Why might it be useful to hide the right panel?
+<Quiz id="quiz-expand-center">
+Why might hiding the right panel be useful?
 
-- [ ] To view social media links.
-- [x] To expand the center panel and read diagrams more easily.
-  > Correct: hiding the right panel allows the center panel to expand.
-- [ ] To automatically change the page language.
+- [ ] To view social links.
+- [x] To widen the center panel and read diagrams more easily.
+  > Correct: hiding the right panel lets the center panel expand.
+- [ ] To automatically switch the page language.
 </Quiz>
 
-<QuizResults 
-titleLabel="Your score"
-progressLabel="Quiz progress"
-answeredLabel="questions answered"
-correctLabel="correct answers"
-resetLabel="Reset all answers"
- />
+<QuizResults
+  titleLabel="Your score"
+  progressLabel="Quiz Progress"
+  answeredLabel="questions answered"
+  correctLabel="correct answers"
+  resetLabel="Reset all answers"
+/>
 
- ## <IconInline icon="left-arrow" />Previous / Next<IconInline icon="right-arrow" />
- At the bottom of the page, you can go to the next page or return to the previous one
- by clicking the cards:
-  - **Next** <IconInline icon="right-arrow" /> and
-  - <IconInline icon="left-arrow" /> **Previous**
+---
+
+## <IconInline icon="left-arrow" /> Previous / Next <IconInline icon="right-arrow" />
+
+At the bottom of the page, you can move forward or back to the previous page by clicking the **Next** <IconInline icon="right-arrow" /> and <IconInline icon="left-arrow" /> **Previous** cards.

@@ -1,58 +1,69 @@
 ---
 title: 🚀 Iniziamo
 icon: rocket
-
 ---
 import { Aside } from "@astrojs/starlight/components";
 import AsideNote from "@/components/AsideNote.astro";
 import TocAsideHint from "@/components/TocAsideHint.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import { Icon } from '@astrojs/starlight/components';
+import { Icon } from "@astrojs/starlight/components";
 import IconInline from "@/components/IconInline.astro";
 import { QuizIntro, Quiz, QuizResults } from "starlight-quiz/components";
 
+## Come sono organizzati i contenuti
+
+Su **STICS** trovi tre sezioni principali nella navigazione:
+
+- **Appunti:** lezioni sintetiche, schemi e approfondimenti teorici.
+- **Esercitazioni:** attività pratiche guidate da svolgere in laboratorio.
+- **Progetti:** percorsi strutturati da realizzare in più passaggi.
+
+I **Quiz** non hanno una sezione o una cartella dedicata: sono inseriti direttamente all'interno delle pagine per permetterti di verificare subito ciò che hai studiato. Quando una pagina contiene un quiz, puoi monitorare l'avanzamento anche dal pannello a destra.
+
+---
+
+## I quattro pannelli dell'interfaccia
 
 <AsideNote>
 Lo schermo è diviso in **quattro pannelli**:
-- <IconInline icon="up-arrow" />il **Pannello Superiore**
-- <IconInline icon="left-arrow" />il **Pannello a Sinistra**
-- <IconInline icon="document" />il **Pannello Centrale**
-- <IconInline icon="right-arrow" />il **Pannello a Destra**
+- <IconInline icon="up-arrow" /> il **Pannello Superiore**
+- <IconInline icon="left-arrow" /> il **Pannello a Sinistra**
+- <IconInline icon="document" /> il **Pannello Centrale**
+- <IconInline icon="right-arrow" /> il **Pannello a Destra**
 </AsideNote>
 
-## <IconInline icon="up-arrow" />il Pannello Superiore
+### <IconInline icon="up-arrow" /> Il Pannello Superiore
 Il **pannello superiore** contiene:
-- il logo
+- il logo di STICS
 - il riquadro per la ricerca <IconInline icon="magnifier" />
-- link a siti social:
-  - <IconInline icon="linkedin" />LinkedIn
+- i link ai canali esterni:
+  - <IconInline icon="linkedin" /> LinkedIn
   - <IconInline icon="youtube" /> YouTube
   - <IconInline icon="github" /> GitHub
-- pulsante per **nascondere o mostrare il pannello di destra**
-- selettore del **tema** (Chiaro/Scuro) <IconInline icon="sun" />/<IconInline icon="moon" />
-- selettore della **lingua** (Italiano/Inglese)<IconInline icon="translate" />
+- il pulsante per **nascondere o mostrare il pannello a destra**
+- il selettore del **tema** (Chiaro/Scuro) <IconInline icon="sun" /> / <IconInline icon="moon" />
+- il selettore della **lingua** (Italiano/Inglese) <IconInline icon="translate" />
 
-## <IconInline icon="up-arrow" />il Pannello a Sinistra
+### <IconInline icon="left-arrow" /> Il Pannello a Sinistra
 In questo pannello puoi **selezionare la pagina** di tuo interesse:
-- scegli la sezione (Appunti, Esercitazioni o Progetti)
+- scegli la sezione (**Appunti**, **Esercitazioni** o **Progetti**)
 - scegli un argomento
-- scegli la pagina
+- scegli la pagina da aprire
 
-## <IconInline icon="document" />il Pannello Centrale
-È il **pannello principale** con i **contenuti della pagina selezionata**.
+### <IconInline icon="document" /> Il Pannello Centrale
+È il **pannello principale** con i **contenuti della pagina selezionata** (testo, codice, diagrammi, simulazioni ed eventuali quiz).
 
-## <IconInline icon="right-arrow" />il Pannello a Destra 
-In questo pannello puoi vedere:
-- il tuo **avanzamento nel quiz** (se la pagina contiene un quiz)
-- il tuo **avanzamento nella pagina** attuale e **selezionare un paragrafo**.
+### <IconInline icon="right-arrow" /> Il Pannello a Destra
+In questo pannello puoi:
+- controllare il tuo **avanzamento nel quiz** (se la pagina ne contiene uno)
+- seguire l'**avanzamento nella pagina** attuale e **selezionare un paragrafo**
 
+#### Espansione del Pannello Centrale
+Nel caso di **diagrammi difficili da leggere** nel pannello centrale, puoi **nascondere il pannello a destra** per **espandere il pannello centrale**. A volte troverai questo suggerimento:
 
-### Espansione Pannello Centrale
-Nel caso di **diagrammi difficili da leggere** nel pannello centrale, è possibile
-**nascondere il pannello a destra** per **espandere il pannello centrale**.
-A volte troverai il seguente suggerimento:
 <TocAsideHint />
-#### Diagramma di esempio
+
+##### Diagramma di esempio
 Al solo scopo di provare l'effetto di **espansione del pannello centrale**:
 
 <Mermaid chart={`
@@ -78,23 +89,25 @@ JS->>CSS: Aggiunge la classe .attivo
 CSS-->>Utente: Mostra l'edificio illuminato (bordo giallo e bagliore)
 `} />
 
-## <IconInline icon="magnifier" />Verifica dell'Apprendimento
+---
 
-<QuizIntro 
-resetLabel="Reimposta tutte le risposte"
-textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+## <IconInline icon="approve-check" /> Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra."
 />
 
-<Quiz id="quiz-menu-tendina">
+<Quiz id="quiz-menu-laterale">
 Qual è la funzione principale del pannello a sinistra?
 
 - [ ] Mostrare l'avanzamento nella pagina attuale.
 - [x] Permettere di selezionare la pagina di interesse.
-  > Esatto: il pannello a sinistra serve a navigare tra le pagine.
+  > Esatto: il pannello a sinistra serve a navigare tra sezioni, argomenti e pagine.
 - [ ] Cambiare il tema del sito.
 </Quiz>
 
-<Quiz id="quiz-evento-onchange">
+<Quiz id="quiz-pannello-superiore-lingua">
 Quale opzione è disponibile nel pannello superiore?
 
 - [ ] Selezionare un paragrafo della pagina.
@@ -121,7 +134,7 @@ Quali lingue puoi selezionare nel pannello superiore?
   > Esatto: il selettore della lingua permette di scegliere tra italiano e inglese.
 </Quiz>
 
-<Quiz id="quiz-getelementbyid">
+<Quiz id="quiz-pannello-centrale">
 Qual è il ruolo del pannello centrale?
 
 - [x] Mostrare i contenuti della pagina selezionata.
@@ -130,7 +143,7 @@ Qual è il ruolo del pannello centrale?
 - [ ] Selezionare un paragrafo dal sommario.
 </Quiz>
 
-<Quiz id="quiz-classe-attivo">
+<Quiz id="quiz-pannello-destra">
 Che cosa puoi fare nel pannello a destra?
 
 - [ ] Cambiare la lingua del sito.
@@ -139,7 +152,7 @@ Che cosa puoi fare nel pannello a destra?
 - [ ] Scegliere quale pagina aprire nel pannello centrale.
 </Quiz>
 
-<Quiz id="quiz-clic-mappa">
+<Quiz id="quiz-espansione-centrale">
 Perché potrebbe essere utile nascondere il pannello a destra?
 
 - [ ] Per visualizzare i link ai social.
@@ -148,17 +161,16 @@ Perché potrebbe essere utile nascondere il pannello a destra?
 - [ ] Per cambiare automaticamente la lingua della pagina.
 </Quiz>
 
-<QuizResults 
-titleLabel="Il tuo punteggio"
-progressLabel="Avanzamento Quiz"
-answeredLabel="risposte alle domande"
-correctLabel="risposte corrette"
-resetLabel="Reimposta tutte le risposte"
- />
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="risposte alle domande"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>
 
- ## <IconInline icon="left-arrow" />Indietro / Avanti<IconInline icon="right-arrow" />
- A fondo pagina puo avanzare o tornare alla pagina precedente
-  cliccando sulle card 
-  - **Avanti**<IconInline icon="right-arrow" /> e 
-  - <IconInline icon="left-arrow" />**Indietro**
-  
+---
+
+## <IconInline icon="left-arrow" /> Indietro / Avanti <IconInline icon="right-arrow" />
+
+A fondo pagina puoi avanzare o tornare alla pagina precedente cliccando sulle card **Avanti** <IconInline icon="right-arrow" /> e <IconInline icon="left-arrow" /> **Indietro**.

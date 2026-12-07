@@ -13,6 +13,10 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="caution" />
+---
 
 <Card>
 **Use case diagrams** ([*Use Case Diagram*](https://en.wikipedia.org/wiki/Use_case_diagram)) show **who interacts with a system** and **which main features it offers** from the perspective of users and external systems. They are a key tool in [requirements analysis](https://en.wikipedia.org/wiki/Requirements_analysis) for defining the **system scope** before moving on to technical details.

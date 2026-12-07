@@ -1,0 +1,264 @@
+---
+title: "UML Lab 2 — Diagrammi dei casi d'uso con Mermaid"
+description: "Seconda esercitazione di UML Lab: introduzione a Mermaid rispetto a strumenti visuali come Visual Paradigm Online, struttura del diagramma dei casi d'uso, completamento guidato e aggiornamento di documentazione-progetto.md."
+sidebar:
+    order: 20
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="UML" size="large" variant="caution" />
+
+In questa seconda esercitazione di **UML Lab** tradurremo i requisiti del caso di studio **Gestione Biblioteca Scolastica** in un **Diagramma dei casi d'uso** disegnato in **Mermaid** all'interno del file `documentazione-progetto.md`.
+
+### Cos'è Mermaid e come si confronta con Visual Paradigm Online
+
+**Mermaid** è un linguaggio testuale che permette di generare diagrammi (flussi, casi d'uso, classi, sequenza, componenti, deployment) a partire da istruzioni scritte come semplice testo. Poiché il diagramma è codice, vive accanto alla documentazione Markdown, si può versionare con **Git** e si aggiorna modificando righe di testo.
+
+Strumenti come **Visual Paradigm Online**, invece, sono editor grafici visuali basati su trascinamento (*drag-and-drop*), palette di forme UML e moduli dedicati:
+
+| Aspetto | Mermaid (testo + Git/VS Code) | Visual Paradigm Online (editor visuale) |
+| :--- | :--- | :--- |
+| **Modalità di creazione** | Scrittura di testo/codice (`flowchart`, `classDiagram`, ecc.) | Trascinamento di forme e connettori su canvas grafico |
+| **Controllo versione (`Git`)** | Diff testuale riga per riga, chiarissimo su **GitHub** | File di progetto/diagramma spesso più pesanti o meno leggibili nei diff testuali |
+| **Integrazione con Markdown** | Nativa nei file `.md` (anteprima in **VS Code** e su **GitHub**) | Richiede esportazione immagine/link o incorporamento esterno |
+| **Velocità di modifica e riuso** | Copia, incolla e modifica rapida di nodi e relazioni | Molto comodo per layout fini e modellazione UML completa con ispettore proprietà |
+
+<AsideTip title="Perché usare Mermaid in questo laboratorio?">
+In un flusso di lavoro basato su **VS Code**, **Markdown** e **GitHub**, scrivere il diagramma in **Mermaid** ti consente di tenere tutto in un unico file `documentazione-progetto.md`, vedere esattamente cosa cambia a ogni `commit` e aggiornare il diagramma senza dover riesportare immagini ogni volta.
+</AsideTip>
+
+### Struttura di un Diagramma dei Casi d'Uso
+
+Un **Diagramma dei casi d'uso** descrive **cosa** il sistema deve fare dal punto di vista di chi interagisce con esso, senza entrare ancora nei dettagli interni dell'implementazione:
+
+- **Attori (`Studente`, `Docente`, `Bibliotecario`)**: ruoli esterni al sistema (persone, altri sistemi o dispositivi) che avviano o ricevono interazioni. Si collocano **all'esterno** del confine del sistema.
+- **Confine del sistema (`subgraph`)**: delimita il perimetro dell'applicazione da realizzare (`Sistema Gestione Biblioteca Scolastica`) e contiene al suo interno i casi d'uso.
+- **Casi d'uso (`(["..."])`)**: funzionalità o obiettivi significativi offerti dal sistema a un attore (es. *Consultare catalogo e cercare risorse*, *Registrare prestito*).
+- **Associazioni (`-->`)**: collegano gli attori ai casi d'uso a cui partecipano.
+- **Relazioni tra casi d'uso (`<<include>>` ed `<<extend>>`)**:
+  - **`<<include>>`**: indica una sotto-funzionalità **obbligatoria** che viene sempre eseguita quando si svolge il caso d'uso principale (es. registrare/richiedere un prestito **include** la verifica della disponibilità della copia).
+  - **`<<extend>>`**: indica un comportamento **opzionale o condizionale** che può estendere un caso d'uso base solo in determinate circostanze (es. segnalare un ritardo **estende** la registrazione della restituzione).
+
+**Obiettivo della Lezione 2**
+- Comprendere le differenze tra **Mermaid** e strumenti visuali come **Visual Paradigm Online** e la struttura di un diagramma dei casi d'uso.
+- Completare il diagramma dei casi d'uso in **Mermaid**, inserirlo nella **Sezione 3** di `documentazione-progetto.md` e pubblicare l'aggiornamento su **GitHub**.
+
+## Introduzione
+
+<ExpectedResults>
+- vengono comprese le caratteristiche di Mermaid a confronto con strumenti visuali come Visual Paradigm Online e la struttura di un diagramma dei casi d'uso;
+- viene completato in Mermaid il diagramma dei casi d'uso con attori, confine del sistema, `<<include>>` e `<<extend>>`;
+- viene aggiornata la Sezione 3 di `documentazione-progetto.md` e spuntata la Lezione 2 nel `README.md`;
+- le modifiche vengono salvate con commit e sincronizzate su GitHub tramite Source Control di VS Code.
+</ExpectedResults>
+
+<Tools git github vscode/>
+
+<Prerequisites>
+- aver completato la **Lezione 1** ed avere il repository `uml-lab-biblioteca` aperto in **Visual Studio Code** con `documentazione-progetto.md` e `README.md`
+- conoscere i concetti teorici di **Diagrammi dei casi d'uso** (attori, casi d'uso, confine del sistema, inclusione ed estensione)
+- saper usare l'anteprima Markdown/Mermaid e il pannello **Source Control** di **Visual Studio Code**.
+</Prerequisites>
+
+## Diagramma dei Casi d'Uso completo di riferimento
+
+Ecco il **diagramma completo** a cui dobbiamo arrivare per il caso di studio **Gestione Biblioteca Scolastica**: osserva come sono disposti attori, riquadro del sistema, casi d'uso e frecce `<<include>>` ed `<<extend>>`.
+
+<TocAsideHint/>
+
+<Mermaid chart={`
+  flowchart LR
+    Studente(["🎓 Studente"])
+    Docente(["👩‍🏫 Docente"])
+    Biblio(["📚 Bibliotecario"])
+
+    subgraph SistemaBiblioteca ["Sistema Gestione Biblioteca Scolastica"]
+        UC1(["Consultare catalogo e cercare risorse"])
+        UC2(["Richiedere prestito"])
+        UC3(["Registrare prestito"])
+        UC4(["Registrare restituzione"])
+        UC5(["Verificare disponibilità copia"])
+        UC6(["Segnalare ritardo / sollecito"])
+    end
+
+    Studente --> UC1
+    Studente --> UC2
+    Docente --> UC1
+    Docente --> UC2
+    Biblio --> UC1
+    Biblio --> UC3
+    Biblio --> UC4
+
+    UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+    UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+    UC6 -.->|"&lt;&lt;extend&gt;&gt;"| UC4
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Studente,Docente,Biblio actor;
+    class UC1,UC2,UC3,UC4,UC5,UC6 usecase;
+    class SistemaBiblioteca system;
+`} />
+
+<TocAsideHint variant="restore"/>
+
+
+<AsideTip title="Come leggere il diagramma completo">
+- **Studente** e **Docente** possono consultare il catalogo (`UC1`) e richiedere un prestito (`UC2`); il **Bibliotecario** può consultare il catalogo (`UC1`) e registrare prestiti (`UC3`) e restituzioni (`UC4`).
+- Sia `UC2` sia `UC3` includono (`<<include>>`) la verifica della disponibilità (`UC5`).
+- `UC6` (`Segnalare ritardo / sollecito`) estende (`<<extend>>`) `UC4` (`Registrare restituzione`).
+</AsideTip>
+
+## <IconInline icon="seti:folder"/> Struttura dei file del progetto
+
+In questa esercitazione aggiorniamo i due file Markdown già presenti nel repository:
+
+<FileTree>
+- uml-lab-biblioteca/
+  - **documentazione-progetto.md** Aggiornato con il diagramma dei casi d'uso nella Sezione 3
+  - **README.md** Aggiornato segnando completata la Lezione 2 nella checklist
+</FileTree>
+
+## Codifica
+
+**Fasi operative**
+
+<Steps>
+1. ### Sincronizza il repository locale prima di iniziare:
+    - Apri la cartella `uml-lab-biblioteca` in **Visual Studio Code** e apri l'anteprima affiancata (`Ctrl+Shift+V` oppure `Ctrl+K V`).
+    - Nella vista **Source Control**, apri il menu **`...`** e clicca su **Pull** per allinearti all'ultima versione su **GitHub**.
+
+2. ### Completa il codice parziale e inseriscilo nella Sezione 3 di `documentazione-progetto.md`:
+    - Apri `documentazione-progetto.md` e portati alla **Sezione 3 (`## 3. Diagramma dei Casi d'Uso`)**.
+    - Copia il codice **parziale** qui sotto e **completalo** seguendo i commenti/segnaposto `{{DA COMPLETARE: ...}}` e confrontandolo con il diagramma completo mostrato all'inizio:
+      - aggiungi l'attore mancante (`Biblio`) e i casi d'uso mancanti (`UC4`, `UC5`, `UC6`);
+      - completa le associazioni degli attori e le relazioni `<<include>>` ed `<<extend>>`;
+      - assegna le classi di stile (`class`) anche ai nuovi nodi.
+
+    ```mermaid
+    flowchart LR
+        Studente(["🎓 Studente"])
+        Docente(["👩‍🏫 Docente"])
+        {{DA COMPLETARE: aggiungi l'attore Biblio}}
+
+        subgraph SistemaBiblioteca ["Sistema Gestione Biblioteca Scolastica"]
+            UC1(["Consultare catalogo e cercare risorse"])
+            UC2(["Richiedere prestito"])
+            UC3(["Registrare prestito"])
+            {{DA COMPLETARE: aggiungi UC4, UC5 e UC6}}
+        end
+
+        Studente --> UC1
+        Studente --> UC2
+        Docente --> UC1
+        Docente --> UC2
+        {{DA COMPLETARE: collega Biblio a UC1, UC3 e UC4}}
+
+        UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+        {{DA COMPLETARE: aggiungi <<include>> di UC3 verso UC5 e <<extend>> di UC6 verso UC4}}
+
+        classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+        classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+        classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+        class Studente,Docente actor;
+        class UC1,UC2,UC3 usecase;
+        class SistemaBiblioteca system;
+    ```
+
+    <AsideCaution title="Controlla i 3 backtick finali del blocco Mermaid">
+    Se per qualche motivo tecnico i tre backtick finali (```` ``` ````) di chiusura del blocco `mermaid` non dovessero comparire quando incolli o copi il codice, aggiungili tu manualmente alla fine del blocco in `documentazione-progetto.md`, altrimenti il diagramma non verrà chiuso correttamente.
+    </AsideCaution>
+
+3. ### Aggiorna lo stato di avanzamento in `documentazione-progetto.md` e `README.md`:
+    - In `documentazione-progetto.md`, aggiorna la riga di stato in alto in:
+      `**Stato avanzamento:** Lezione 2 — Diagramma dei casi d'uso`
+    - In `README.md`, spunta la voce della Lezione 2 cambiando `- [ ]` in `- [x]`:
+      `- [x] **Lezione 2:** Diagramma dei casi d'uso`
+
+4. ### Salva, fai Commit e Push da Source Control:
+    - Salva entrambi i file (`Ctrl+S`).
+    - Apri **Source Control** (`Ctrl+Shift+G`), aggiungi i file modificati allo staging con **`+`**, scrivi il messaggio di commit `Lezione 2: completato diagramma casi d'uso in Mermaid` e clicca su **Commit**.
+    - Clicca su **Sync Changes** (o **Push**) per inviare le modifiche su **GitHub**.
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Suggerimenti">
+- Controlla nell'anteprima di **Visual Studio Code** che non sia rimasto alcun segnaposto `{{DA COMPLETARE: ...}}` e che il diagramma renderizzi senza errori.
+- Apri `documentazione-progetto.md` su **GitHub** nel browser per verificare che il diagramma sia visibile e che nel `README.md` la Lezione 2 risulti spuntata.
+</AsideTip>
+
+<AsideCaution title="Attenzione alle virgolette negli stereotipi Mermaid">
+Riferimento: [Mermaid Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html).
+Mantieni sempre le virgolette intorno a `"&lt;&lt;include&gt;&gt;"` e `"&lt;&lt;extend&gt;&gt;"` tra le barre verticali `|...|` per evitare errori di sintassi nel parser Mermaid.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Mermaid vs Visual Paradigm Online**: Mermaid definisce i diagrammi tramite testo versionabile con Git e integrato in Markdown, mentre Visual Paradigm Online offre un ambiente grafico visuale con palette e ispettore proprietà.
+- **Struttura di un diagramma dei casi d'uso**: attori esterni, confine del sistema (`subgraph`), casi d'uso (`(["..."])`), associazioni (`-->`) e relazioni tra casi d'uso.
+- **Relazione `<<include>>`**: inclusione obbligatoria di una sotto-funzionalità nel caso d'uso principale.
+- **Relazione `<<extend>>`**: estensione facoltativa o condizionata di un caso d'uso base.
+- **Completamento incrementale e sincronizzazione**: partire da una traccia parziale, completarla in `documentazione-progetto.md` e pubblicarla su GitHub tramite **Source Control**.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-uml2-mermaid-vs-visual">
+Qual è uno dei principali vantaggi di rappresentare un diagramma con Mermaid rispetto a un editor grafico visuale come Visual Paradigm Online?
+
+- [ ] Non richiede mai di scrivere testo né di usare un editor di codice.
+- [x] Il diagramma è espresso come testo semplice, quindi è facilmente tracciabile con Git e integrabile direttamente nei file Markdown.
+    > Esatto: essendo basato su testo, un diagramma Mermaid si integra nei file `.md` e produce diff chiari nel controllo versione.
+- [ ] Permette di disegnare solo diagrammi di rete senza attori o casi d'uso.
+</Quiz>
+
+<Quiz id="quiz-uml2-attori-sistema">
+In un diagramma dei casi d'uso, dove si collocano gli attori (come Studente o Bibliotecario)?
+
+- [ ] All'interno del confine del sistema, come funzionalità interne del database.
+- [x] All'esterno del confine del sistema, perché rappresentano ruoli esterni che interagiscono con esso.
+    > Esatto: gli attori sono esterni al sistema e si collegano ai casi d'uso tramite linee di associazione.
+- [ ] Solo dentro la sezione dei requisiti non funzionali.
+</Quiz>
+
+<Quiz id="quiz-uml2-include-extend">
+Qual è la differenza principale tra una relazione `<<include>>` e una relazione `<<extend>>` tra casi d'uso?
+
+- [ ] Non c'è alcuna differenza: indicano sempre una chiamata casuale.
+- [x] `<<include>>` indica una parte obbligatoria inclusa nel flusso, mentre `<<extend>>` indica un'aggiunta opzionale o condizionata.
+    > Esatto: `<<include>>` è sempre presente quando si svolge il caso d'uso di partenza, mentre `<<extend>>` scatta solo in condizioni particolari.
+- [ ] `<<extend>>` si usa solo per disegnare server e reti.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
