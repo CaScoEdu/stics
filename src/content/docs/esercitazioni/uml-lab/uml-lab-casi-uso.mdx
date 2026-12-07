@@ -21,7 +21,7 @@ import TocAsideHint from '@/components/TocAsideHint.astro';
 import Tools from "@/components/Tools.astro";
 import { Badge } from '@astrojs/starlight/components';
 
-<Badge text="UML" size="large" variant="caution" />
+<Badge size="large" text="UML" variant="caution"/>
 
 In questa seconda esercitazione di **UML Lab** tradurremo i requisiti del caso di studio **Gestione Biblioteca Scolastica** in un **Diagramma dei casi d'uso** disegnato in **Mermaid** all'interno del file `documentazione-progetto.md`.
 
@@ -119,7 +119,6 @@ Ecco il **diagramma completo** a cui dobbiamo arrivare per il caso di studio **G
 
 <TocAsideHint variant="restore"/>
 
-
 <AsideTip title="Come leggere il diagramma completo">
 - **Studente** e **Docente** possono consultare il catalogo (`UC1`) e richiedere un prestito (`UC2`); il **Bibliotecario** può consultare il catalogo (`UC1`) e registrare prestiti (`UC3`) e restituzioni (`UC4`).
 - Sia `UC2` sia `UC3` includono (`<<include>>`) la verifica della disponibilità (`UC5`).
@@ -145,9 +144,17 @@ In questa esercitazione aggiorniamo i due file Markdown già presenti nel reposi
     - Apri la cartella `uml-lab-biblioteca` in **Visual Studio Code** e apri l'anteprima affiancata (`Ctrl+Shift+V` oppure `Ctrl+K V`).
     - Nella vista **Source Control**, apri il menu **`...`** e clicca su **Pull** per allinearti all'ultima versione su **GitHub**.
 
-2. ### Completa il codice parziale e inseriscilo nella Sezione 3 di `documentazione-progetto.md`:
-    - Apri `documentazione-progetto.md` e portati alla **Sezione 3 (`## 3. Diagramma dei Casi d'Uso`)**.
-    - Copia il codice **parziale** qui sotto e **completalo** seguendo i commenti/segnaposto `{{DA COMPLETARE: ...}}` e confrontandolo con il diagramma completo mostrato all'inizio:
+2. ### Prepara il blocco `mermaid` nella Sezione 3 di `documentazione-progetto.md` e completa la `flowchart`:
+    - **Parte 1 — Modifica la Sezione 3 in `documentazione-progetto.md`**: sostituisci il segnaposto iniziale con l'apertura e la chiusura del blocco `mermaid`:
+
+    ```diff title="documentazione-progetto.md"
+     ## 3. Diagramma dei Casi d'Uso
+    -*(Da completare nella Lezione 2 con Mermaid)*
+    +```mermaid
+    +```
+    ```
+
+    - **Parte 2 — Inserisci e completa la `flowchart` Mermaid**: inserisci all'interno del blocco `mermaid` il codice parziale qui sotto e **completalo** seguendo i commenti/segnaposto `{{DA COMPLETARE: ...}}` e confrontandolo con il diagramma completo mostrato all'inizio:
       - aggiungi l'attore mancante (`Biblio`) e i casi d'uso mancanti (`UC4`, `UC5`, `UC6`);
       - completa le associazioni degli attori e le relazioni `<<include>>` ed `<<extend>>`;
       - assegna le classi di stile (`class`) anche ai nuovi nodi.
@@ -183,9 +190,12 @@ In questa esercitazione aggiorniamo i due file Markdown già presenti nel reposi
         class SistemaBiblioteca system;
     ```
 
-    <AsideCaution title="Controlla i 3 backtick finali del blocco Mermaid">
-    Se per qualche motivo tecnico i tre backtick finali (```` ``` ````) di chiusura del blocco `mermaid` non dovessero comparire quando incolli o copi il codice, aggiungili tu manualmente alla fine del blocco in `documentazione-progetto.md`, altrimenti il diagramma non verrà chiuso correttamente.
-    </AsideCaution>
+    <AsideTip title="Spiegazione del codice Mermaid da completare">
+    - **`flowchart LR`**: imposta un flusso da sinistra a destra (`Left-to-Right`), comodo per avere gli attori sulla sinistra e il confine del sistema con i casi d'uso sulla destra.
+    - **Nodi attori e casi d'uso**: `(["..."])` crea nodi a forma di pillola/ovale, mentre `subgraph SistemaBiblioteca [...]` raggruppa i casi d'uso dentro il perimetro del sistema.
+    - **Connettori e relazioni**: `-->` disegna una linea continua per le associazioni attore–caso d'uso; `-.->|"&lt;&lt;include&gt;&gt;"|` e `-.->|"&lt;&lt;extend&gt;&gt;"|` disegnano frecce tratteggiate etichettate tra casi d'uso.
+    - **Stili (`classDef` e `class`)**: definiscono colori di riempimento, bordo e testo per distinguere visivamente attori, casi d'uso e contenitore del sistema; ricordati di aggiungere i nuovi identificatori (`Biblio`, `UC4`, `UC5`, `UC6`) nelle relative righe `class`.
+    </AsideTip>
 
 3. ### Aggiorna lo stato di avanzamento in `documentazione-progetto.md` e `README.md`:
     - In `documentazione-progetto.md`, aggiorna la riga di stato in alto in:
