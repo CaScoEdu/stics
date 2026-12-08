@@ -1,0 +1,383 @@
+---
+title: Gestione del Progetto con GitHub Issues e Projects
+description: Esercitazione pratica per pianificare e sviluppare un sito web passo passo utilizzando Visual Studio Code, Source Control, GitHub Issues e bacheche Kanban con GitHub Projects.
+---
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Software Engineering" size="large" variant="note" />
+---
+
+Impara a pianificare, tracciare e sviluppare un progetto web passo passo utilizzando **Visual Studio Code**, **Source Control**, **GitHub Issues** e una bacheca Kanban su **GitHub Projects**.
+
+## Introduzione
+
+<ExpectedResults>
+- Creare un progetto base (`index.html`) in **Visual Studio Code** e pubblicarlo su **GitHub** tramite **Source Control**.
+- Suddividere le migliorie future in **GitHub Issues** concrete (aggiunta del foglio di stile CSS e aggiunta dell'interattività JavaScript).
+- Creare una bacheca **GitHub Projects** e comprendere il significato delle colonne predefinite (**Backlog**, **Ready**, **In progress**, **In review**, **Done**).
+- Sviluppare una funzionalità alla volta spostando le schede lungo la bacheca e collegando i commit alle Issue tramite parole chiave (es. `Closes #1`).
+</ExpectedResults>
+
+<Tools html css js vscode git github />
+
+<Prerequisites>
+- avere Git installato e configurato sul proprio computer
+- avere un account [GitHub](https://github.com) attivo
+- saper creare file e usare le funzioni base di **Source Control** in **Visual Studio Code**
+</Prerequisites>
+
+## Diagramma dei Casi d'Uso
+
+Il Diagramma dei Casi d'Uso descrive il flusso di lavoro dell'esercitazione:
+- lo sviluppatore pubblica la base HTML tramite **Source Control**, crea le **Issue** per CSS e JavaScript e le organizza sulla bacheca **GitHub Projects**,
+- quindi sviluppa un incremento alla volta, aggiorna lo stato delle schede e chiude automaticamente le **Issue** tramite commit (`Closes #n`).
+
+<Mermaid chart={`
+  flowchart TD
+    Sviluppatore(["👨‍💻 Sviluppatore"])
+
+    subgraph Sistema ["Gestione Progetto con Issues e Projects"]
+        U1(["Pubblicare base HTML via Source Control"])
+        U2(["Creare Issue per CSS e JavaScript"])
+        U3(["Organizzare schede su bacheca Kanban"])
+        U4(["Sviluppare incremento e chiudere Issue"])
+        U1 --> U2
+        U2 --> U3
+        U3 --> U4
+    end
+
+    Sviluppatore --> U1
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Sviluppatore actor;
+    class U1,U2,U3,U4 usecase;
+    class Sistema system;
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura dei file del progetto
+
+Al termine delle fasi di sviluppo, la cartella del progetto includerà la pagina iniziale e i file aggiunti tramite le due Issue:
+
+<FileTree>
+- progetto-kanban-web/
+  - **index.html** Pagina HTML di partenza, poi collegata a stile e script
+  - **style.css** Foglio di stile aggiunto tramite la Issue #1
+  - **app.js** Script JavaScript aggiunto tramite la Issue #2
+</FileTree>
+
+## Diagramma di Sequenza
+
+- A cosa serve: Illustra l'ordine delle operazioni dalla creazione della Issue alla modifica del codice in VS Code fino alla sincronizzazione su GitHub con chiusura automatica della Issue.
+
+- Nota di lettura: Il tempo scorre verticalmente dall'alto verso il basso.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+sequenceDiagram
+actor Dev as Sviluppatore
+participant Board as GitHub Projects (Kanban)
+participant Issues as GitHub Issues
+participant VSC as VS Code / Source Control
+participant Repo as Repository GitHub
+
+Dev->>Issues: Crea Issue #1 (CSS) e #2 (JS)
+Dev->>Board: Aggiunge schede e le sposta in Ready
+Dev->>Board: Sposta #1 in In progress
+Dev->>VSC: Crea style.css e collega index.html
+Dev->>Board: Sposta #1 in In review e testa nel browser
+Dev->>VSC: Stage (+), Commit ("... Closes #1") e Sync Changes
+VSC->>Repo: Invia commit su branch remoto
+Repo-->>Issues: Chiude automaticamente Issue #1
+Repo-->>Board: Aggiorna stato scheda verso Done
+`} />
+
+<TocAsideHint variant="restore" />
+
+Il **Diagramma di Sequenza** mette in evidenza il legame tra pianificazione, codice e cronologia Git:
+- la bacheca **GitHub Projects** mostra in tempo reale su quale attività si sta lavorando;
+- includere `Closes #1` nel messaggio di commit sincronizzato su **GitHub** chiude automaticamente l'Issue collegata.
+
+## Diagramma dei Componenti
+
+Vediamo come interagiscono i diversi strumenti durante l'esercitazione: l'editor **Visual Studio Code** con **Source Control**, il repository remoto su **GitHub**, il sistema di **Issues** e la bacheca **GitHub Projects**.
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph Locale ["Postazione Locale"]
+        FILES["File del Progetto\n(index.html, style.css, app.js)"]
+        SC["VS Code Source Control\n(Stage + Commit + Sync)"]
+    end
+
+    subgraph GH ["Piattaforma GitHub"]
+        REPO["Repository Remoto"]
+        ISS["GitHub Issues\n(#1 CSS, #2 JS)"]
+        PROJ["GitHub Projects\n(Backlog, Ready, In progress,\nIn review, Done)"]
+    end
+
+    FILES --> SC
+    SC -->|"Push / Sync Changes"| REPO
+    REPO <-->|"Riferimenti Closes #n"| ISS
+    ISS <-->|"Elementi collegati"| PROJ
+`} />
+
+In pratica, **Visual Studio Code** è il luogo in cui si scrivono i file e si preparano i commit, mentre **GitHub** centralizza codice, tracciamento delle attività (**Issues**) e avanzamento visivo (**Projects**).
+
+## Diagramma di Deployment
+
+Vediamo dove risiedono i file di lavoro e come vengono sincronizzati tra computer locale e cloud di **GitHub**:
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph DevPC ["PC Sviluppatore"]
+        WS["Cartella Locale\nprogetto-kanban-web"]
+        GITL["Repository Git Locale\n(.git)"]
+    end
+
+    subgraph GitHubCloud ["Cloud GitHub"]
+        REPOR["Repository Remoto\n(GitHub)"]
+        BOARDC["Bacheca Project & Issues"]
+    end
+
+    WS <-->|"Modifiche / Checkout"| GITL
+    GITL <-->|"HTTPS / Git Sync"| REPOR
+    REPOR <-->|"Stato Issue e Commit"| BOARDC
+`} />
+
+In questo schema, la cartella locale e il repository Git sul PC dialogano con il repository remoto su **GitHub**, dove restano salvate la cronologia dei commit, le **Issue** e la bacheca **Project**.
+## Fase 1: Creazione del Progetto Base e Pubblicazione su GitHub
+
+Partiamo da una pagina HTML minimale in **Visual Studio Code** e pubblichiamola su **GitHub** tramite l'interfaccia grafica di **Source Control**:
+
+<Steps>
+1. ### Crea la cartella e il file `index.html` in VS Code:
+    - Crea una nuova cartella chiamata `progetto-kanban-web` e aprila in **Visual Studio Code** (**File > Apri cartella...**).
+    - Crea il file `index.html` con una struttura minima priva di stile e di script:
+
+    ```html title="index.html"
+    <!DOCTYPE html>
+    <html lang="it">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bacheca Attività</title>
+    </head>
+    <body>
+        <main class="card">
+            <h1>Il mio progetto web</h1>
+            <p id="messaggio">Versione iniziale solo HTML.</p>
+            <button id="btn-saluta" type="button">Cliccami</button>
+        </main>
+    </body>
+    </html>
+    ```
+
+    **`index.html`**: definisce la struttura della pagina e i contenitori principali (`<main class="card">`, il paragrafo `#messaggio` e il pulsante `#btn-saluta`).
+
+2. ### Inizializza e pubblica con Source Control di VS Code:
+    - Clicca sull'icona **Controllo Codice Sorgente** (*Source Control*) nella barra laterale sinistra di VS Code (scorciatoia `Ctrl+Shift+G` su Windows/Linux o `Cmd+Shift+G` su Mac).
+    - Clicca sul pulsante **Inizializza Repository** (*Initialize Repository*).
+    - Passa il cursore su `index.html` nell'elenco *Modifiche (Changes)* e clicca sul pulsante **`+`** (*Stage Changes*) per spostarlo in *Modifiche in staging (Staged Changes)*.
+    - Scrivi `Versione iniziale HTML` nella casella del messaggio di commit in alto e clicca su **Commit**.
+    - Clicca su **Pubblica Branch** (*Publish Branch*) e seleziona **Publish to GitHub public repository**.
+</Steps>
+
+## Fase 2: Creazione delle Issues (CSS e JavaScript)
+
+Ora che la base HTML è su GitHub, invece di modificare tutto in modo disordinato, definiamo due attività distinte nella scheda **Issues** del repository:
+
+<Steps>
+1. ### Crea la Issue `#1` per il CSS:
+    - Apri il repository su [github.com](https://github.com) e clicca sulla scheda **Issues**.
+    - Clicca su **New issue**.
+    - Imposta come titolo: `Aggiungere foglio di stile style.css`.
+    - Nella descrizione scrivi cosa va realizzato (es. *"Creare il file `style.css` per centrare il contenuto, migliorare la tipografia e dare stile al pulsante, collegandolo in `index.html`"*).
+    - Nella barra laterale destra assegna l'etichetta (**Labels**) `enhancement` e clicca su **Create** (o **Submit new issue**). GitHub le assegnerà il numero **`#1`**.
+
+2. ### Crea la Issue `#2` per JavaScript:
+    - Clicca nuovamente su **New issue**.
+    - Imposta come titolo: `Aggiungere interattività con app.js`.
+    - Nella descrizione scrivi l'obiettivo (es. *"Creare il file `app.js` per gestire il click sul pulsante e aggiornare dinamicamente il testo del paragrafo"*).
+    - Assegna l'etichetta `enhancement` e crea la Issue. GitHub le assegnerà il numero **`#2`**.
+</Steps>
+
+## Fase 3: Creazione del GitHub Project e Importazione delle Issues
+
+Creiamo ora la bacheca Kanban per visualizzare e organizzare il lavoro:
+
+<Steps>
+1. ### Crea un nuovo Project:
+    - Dalla scheda **Projects** del repository (o dal menu del tuo profilo GitHub), clicca su **New project**.
+    - Scegli il modello **Board** (bacheca Kanban), assegna un nome (es. `Sviluppo Sito Web`) e conferma.
+    - Nella vista predefinita **Backlog** vedrai comparire automaticamente cinque contenitori (colonne) che rappresentano gli stati del flusso di lavoro:
+      - **Backlog**: idee e attività censite ma non ancora pianificate nel dettaglio.
+      - **Ready**: attività pronte per essere prese in carico.
+      - **In progress**: attività su cui stai lavorando attivamente in questo momento.
+      - **In review**: attività completate dal punto di vista del codice e in fase di verifica/revisione.
+      - **Done**: attività verificate e concluse.
+
+2. ### Collega le Issue `#1` e `#2` alla bacheca:
+    - Nella colonna **Backlog**, clicca su **`+ Add item`** in basso.
+    - Digita `#` nella barra di ricerca per visualizzare le Issue del tuo repository e seleziona prima **`#1` Aggiungere foglio di stile style.css** e poi **`#2` Aggiungere interattività con app.js**.
+    - Sposta entrambe le schede da **Backlog** a **Ready** trascinandole con il mouse, perché sono ormai ben definite e pronte per essere sviluppate.
+</Steps>
+
+<AsideTip title="Collega il Project al repository">
+Dalla scheda **Projects** dentro il tuo repository GitHub puoi usare **Link a project** per associare stabilmente la bacheca al repository: in questo modo potrai assegnare un'Issue al Project direttamente dalla barra laterale destra mentre la crei.
+</AsideTip>
+
+## Fase 4: Sviluppo Step-by-Step e Chiusura Automatica delle Issues
+
+Lavoriamo ora su **una Issue alla volta**, mantenendo sempre allineata la bacheca con lo stato reale del codice:
+
+<Steps>
+1. ### Sviluppa la Issue `#1` (Aggiungere CSS):
+    - Sulla bacheca del Project, trascina la scheda **`#1` Aggiungere foglio di stile style.css** da **Ready** a **In progress**.
+    - Torna in **Visual Studio Code** e crea il file `style.css`:
+
+    ```css title="style.css"
+    body {
+        font-family: system-ui, -apple-system, sans-serif;
+        margin: 0;
+        padding: 2rem;
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .card {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    button {
+        margin-top: 1rem;
+        padding: 0.6rem 1.1rem;
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    ```
+    **`style.css`**: cura l'aspetto grafico della pagina (tipografia, sfondo, riquadro centrale `.card` con bordi arrotondati e ombra, stile del pulsante) senza alterare la struttura HTML.
+
+    - Collega `style.css` dentro `<head>` nel file `index.html`:
+
+    ```diff lang="html"
+         <title>Bacheca Attività</title>
+    +    <link rel="stylesheet" href="./style.css" />
+     </head>
+    ```
+
+    - Dopo aver verificato il risultato nel browser, sposta la scheda `#1` in **In review** sulla bacheca.
+    - In **Source Control** su VS Code fai **Stage (`+`)** di `index.html` e `style.css`, scrivi il messaggio di commit `Aggiunto foglio di stile CSS - Closes #1`, clicca su **Commit** e poi su **Sync Changes**.
+    - Torna su GitHub: noterai che la parola chiave `Closes #1` ha chiuso automaticamente la Issue `#1` e spostato la scheda in **Done**!
+
+2. ### Sviluppa la Issue `#2` (Aggiungere JavaScript):
+    - Sposta la scheda **`#2` Aggiungere interattività con app.js** da **Ready** a **In progress**.
+    - Crea il file `app.js` in **Visual Studio Code**:
+
+    ```javascript title="app.js"
+    const messaggio = document.getElementById('messaggio');
+    const pulsante = document.getElementById('btn-saluta');
+
+    pulsante.addEventListener('click', () => {
+        messaggio.textContent = 'Interattività JavaScript attiva!';
+    });
+    ```
+
+    - Collega `app.js` prima della chiusura di `</body>` in `index.html`:
+
+    ```diff lang="html"
+             <button id="btn-saluta" type="button">Cliccami</button>
+         </main>
+    +    <script src="./app.js"></script>
+     </body>
+    ```
+    **`app.js`**: aggiunge il comportamento dinamico selezionando gli elementi tramite `document.getElementById()` e registrando un listener `click` sul pulsante per aggiornare il testo del paragrafo.
+
+
+    - Sposta la scheda `#2` in **In review**, verifica il funzionamento del pulsante nel browser, poi da **Source Control** esegui **Stage (`+`)**, **Commit** con messaggio `Aggiunta interattività JS - Closes #2` e **Sync Changes**.
+    - Verifica su GitHub che entrambe le Issue risultino chiuse (**Closed**) e tutte le schede siano arrivate nella colonna **Done**.
+</Steps>
+
+## Riepilogo
+
+<KeyConcepts>
+- **GitHub Issue**: unità di lavoro tracciabile che descrive una funzionalità da aggiungere o un problema da risolvere, identificata da un numero univoco (`#1`, `#2`, ...).
+- **Label**: etichetta che categorizza le Issue (ad esempio `enhancement`, `bug`, `documentation`).
+- **GitHub Projects (Board)**: bacheca Kanban collegata al repository per gestire il flusso operativo tra le colonne **Backlog**, **Ready**, **In progress**, **In review** e **Done**.
+- **Closing Keywords (`Closes #numero`)**: parole chiave inserite nei messaggi di commit o nelle Pull Request che chiudono automaticamente l'Issue collegata al momento dell'aggiornamento su GitHub.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-project-colonne">
+Qual è la differenza tra la colonna **Ready** e la colonna **In progress** in una bacheca GitHub Projects?
+
+- [ ] **Ready** contiene le attività già chiuse, mentre **In progress** quelle eliminate.
+- [x] **Ready** contiene le attività già definite e pronte per essere iniziate, mentre **In progress** indica quelle su cui si sta lavorando attivamente.
+    > Esatto: separare ciò che è pronto da ciò che è effettivamente in corso evita di iniziare troppe attività contemporaneamente.
+- [ ] Non c'è alcuna differenza: sono due nomi diversi per la colonna **Done**.
+</Quiz>
+
+<Quiz id="quiz-project-in-review">
+A che cosa serve la colonna **In review** prima di spostare un'attività in **Done**?
+
+- [ ] A conservare le idee grezze non ancora analizzate.
+- [x] A segnalare che la modifica è stata sviluppata ed è in fase di verifica o controllo prima della chiusura definitiva.
+    > Esatto: **In review** rappresenta la fase di test o revisione del codice prima di dichiarare l'attività completata.
+- [ ] A cancellare automaticamente i file locali su Visual Studio Code.
+</Quiz>
+
+<Quiz id="quiz-closing-keyword">
+Che cosa succede su GitHub se includi `Closes #1` nel messaggio di un commit inviato al branch principale (`main`)?
+
+- [ ] GitHub crea una nuova Issue con numero `#1`.
+- [x] GitHub chiude automaticamente la Issue `#1` e aggiorna lo stato della scheda collegata nel Project.
+    > Esatto: parole chiave come `Closes #1` o `Fixes #1` collegano direttamente lo sviluppo nel codice al tracciamento dell'attività.
+- [ ] GitHub elimina il file `style.css` dal repository.
+</Quiz>
+
+<Quiz id="quiz-workflow-incrementale">
+Perché è utile creare Issue separate (ad esempio una per il CSS e una per JavaScript) invece di una sola Issue generica *"Finire tutto il sito"*?
+
+- [x] Perché permette di pianificare, testare e tracciare ogni singolo avanzamento in modo chiaro e verificabile.
+    > Esatto: suddividere il lavoro in attività piccole e concrete rende più semplice il monitoraggio sulla bacheca Kanban e il controllo delle modifiche nei commit.
+- [ ] Perché GitHub permette al massimo un file per ogni commit.
+- [ ] Perché Visual Studio Code non riconosce più di un file alla volta.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

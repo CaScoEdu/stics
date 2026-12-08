@@ -235,6 +235,12 @@ btnSaluto.addEventListener('click', () => {
 </TabItem>
 </Tabs>
 
+### Come funzionano i file del progetto
+
+* **`index.html`**: definisce la struttura della pagina statica con il contenitore `.card`, il titolo, il paragrafo `#messaggio` e il pulsante `#btn-saluto`, collegando `style.css` in `<head>` e `app.js` prima della chiusura di `</body>`.
+* **`style.css`**: imposta l'aspetto visivo della scheda `.card` (larghezza massima, centratura, sfondo bianco, bordi arrotondati e ombra) e lo stile del pulsante.
+* **`app.js`**: recupera `#btn-saluto` e `#messaggio` tramite `document.getElementById()` e associa un ascoltatore all'evento `click` per aggiornare il testo del paragrafo direttamente nel browser.
+
 ## Configurazione su GitHub Pages
 
 <Steps>

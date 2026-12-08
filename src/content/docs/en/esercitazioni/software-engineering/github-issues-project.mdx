@@ -1,0 +1,383 @@
+---
+title: Project Management with GitHub Issues and Projects
+description: A hands-on exercise in planning and developing a website step by step using Visual Studio Code, Source Control, GitHub Issues, and Kanban boards with GitHub Projects.
+---
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Software Engineering" size="large" variant="note" />
+---
+
+Learn to plan, track, and develop a web project step by step using **Visual Studio Code**, **Source Control**, **GitHub Issues**, and a Kanban board in **GitHub Projects**.
+
+## Introduction
+
+<ExpectedResults>
+- Create a basic project (`index.html`) in **Visual Studio Code** and publish it to **GitHub** through **Source Control**.
+- Break future improvements into concrete **GitHub Issues** (adding a CSS stylesheet and JavaScript interactivity).
+- Create a **GitHub Projects** board and understand the meaning of its default columns (**Backlog**, **Ready**, **In progress**, **In review**, **Done**).
+- Develop one feature at a time by moving cards across the board and linking commits to Issues with keywords (e.g. `Closes #1`).
+</ExpectedResults>
+
+<Tools html css js vscode git github />
+
+<Prerequisites>
+- Git installed and configured on your computer
+- An active [GitHub](https://github.com) account
+- Ability to create files and use the basic **Source Control** features in **Visual Studio Code**
+</Prerequisites>
+
+## Use Case Diagram
+
+The Use Case Diagram describes the exercise workflow:
+- the developer publishes the HTML foundation through **Source Control**, creates **Issues** for CSS and JavaScript, and organizes them on the **GitHub Projects** board;
+- they then develop one increment at a time, update card statuses, and automatically close **Issues** through commits (`Closes #n`).
+
+<Mermaid chart={`
+  flowchart TD
+    Developer(["👨‍💻 Developer"])
+
+    subgraph System ["Project Management with Issues and Projects"]
+        U1(["Publish HTML foundation via Source Control"])
+        U2(["Create Issues for CSS and JavaScript"])
+        U3(["Organize cards on Kanban board"])
+        U4(["Develop an increment and close Issue"])
+        U1 --> U2
+        U2 --> U3
+        U3 --> U4
+    end
+
+    Developer --> U1
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Developer actor;
+    class U1,U2,U3,U4 usecase;
+    class System system;
+`} />
+
+## <IconInline icon="seti:folder" /> Project File Structure
+
+At the end of the development steps, the project folder will contain the home page and the files added through the two Issues:
+
+<FileTree>
+- kanban-web-project/
+    - **index.html** Starting HTML page, later connected to the stylesheet and script
+    - **style.css** Stylesheet added through Issue #1
+    - **app.js** JavaScript script added through Issue #2
+</FileTree>
+
+## Sequence Diagram
+
+- Purpose: Illustrates the sequence of operations from creating an Issue and editing code in VS Code to syncing with GitHub and automatically closing the Issue.
+
+- How to read it: Time flows vertically from top to bottom.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+sequenceDiagram
+actor Dev as Developer
+participant Board as GitHub Projects (Kanban)
+participant Issues as GitHub Issues
+participant VSC as VS Code / Source Control
+participant Repo as Repository GitHub
+
+Dev->>Issues: Creates Issue #1 (CSS) and #2 (JS)
+Dev->>Board: Adds cards and moves them to Ready
+Dev->>Board: Moves #1 to In progress
+Dev->>VSC: Creates style.css and links index.html
+Dev->>Board: Moves #1 to In review and tests in browser
+Dev->>VSC: Stage (+), Commit ("... Closes #1"), and Sync Changes
+VSC->>Repo: Pushes commit to remote branch
+Repo-->>Issues: Automatically closes Issue #1
+Repo-->>Board: Updates card status to Done
+`} />
+
+<TocAsideHint variant="restore" />
+
+The **Sequence Diagram** highlights the connection between planning, code, and Git history:
+- the **GitHub Projects** board shows in real time which task is being worked on;
+- including `Closes #1` in the commit message synced to **GitHub** automatically closes the linked Issue.
+
+## Component Diagram
+
+This diagram shows how the tools interact during the exercise: the **Visual Studio Code** editor with **Source Control**, the remote **GitHub** repository, the **Issues** system, and the **GitHub Projects** board.
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph Local ["Local Machine"]
+        FILES["Project Files\n(index.html, style.css, app.js)"]
+        SC["VS Code Source Control\n(Stage + Commit + Sync)"]
+    end
+
+    subgraph GH ["GitHub Platform"]
+        REPO["Remote Repository"]
+        ISS["GitHub Issues\n(#1 CSS, #2 JS)"]
+        PROJ["GitHub Projects\n(Backlog, Ready, In progress,\nIn review, Done)"]
+    end
+
+    FILES --> SC
+    SC -->|"Push / Sync Changes"| REPO
+    REPO <-->|"Riferimenti Closes #n"| ISS
+    ISS <-->|"Elementi collegati"| PROJ
+`} />
+
+In practice, **Visual Studio Code** is where files are written and commits are prepared, while **GitHub** centralizes code, task tracking (**Issues**), and visual progress (**Projects**).
+
+## Deployment Diagram
+
+This diagram shows where the working files are stored and how they are synced between the local computer and the **GitHub** cloud:
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph DevPC ["Developer's PC"]
+        WS["Local Folder\nkanban-web-project"]
+        GITL["Local Git Repository\n(.git)"]
+    end
+
+    subgraph GitHubCloud ["Cloud GitHub"]
+        REPOR["Remote Repository\n(GitHub)"]
+        BOARDC["Projects & Issues Board"]
+    end
+
+    WS <-->|"Changes / Checkout"| GITL
+    GITL <-->|"HTTPS / Git Sync"| REPOR
+    REPOR <-->|"Issue and Commit Status"| BOARDC
+`} />
+
+In this diagram, the local folder and Git repository on the computer communicate with the remote repository on **GitHub**, where the commit history, **Issues**, and **Project** board are stored.
+## Phase 1: Create the Basic Project and Publish It to GitHub
+
+Start with a minimal HTML page in **Visual Studio Code** and publish it to **GitHub** through the **Source Control** graphical interface:
+
+<Steps>
+1. ### Create the folder and `index.html` file in VS Code:
+    - Create a new folder named `kanban-web-project` and open it in **Visual Studio Code** (**File > Open Folder...**).
+    - Create the `index.html` file with a minimal structure and no styling or scripts:
+
+    ```html title="index.html"
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Task Board</title>
+    </head>
+    <body>
+        <main class="card">
+            <h1>My Web Project</h1>
+            <p id="messaggio">Initial HTML-only version.</p>
+            <button id="btn-saluta" type="button">Click me</button>
+        </main>
+    </body>
+    </html>
+    ```
+
+    **`index.html`**: defines the page structure and the main elements (`<main class="card">`, the `#messaggio` paragraph, and the `#btn-saluta` button).
+
+2. ### Initialize and publish with VS Code Source Control:
+    - Click the **Source Control** icon in the VS Code left sidebar (shortcut `Ctrl+Shift+G` on Windows/Linux or `Cmd+Shift+G` on Mac).
+    - Click **Initialize Repository**.
+    - Hover over `index.html` in the *Changes* list and click the **`+`** button (*Stage Changes*) to move it to *Staged Changes*.
+    - Enter `Initial HTML version` in the commit message box at the top and click **Commit**.
+    - Click **Publish Branch** and select **Publish to GitHub public repository**.
+</Steps>
+
+## Phase 2: Create Issues (CSS and JavaScript)
+
+Now that the HTML foundation is on GitHub, define two separate tasks in the repository's **Issues** tab instead of making changes in an unstructured way:
+
+<Steps>
+1. ### Create Issue `#1` for CSS:
+    - Open the repository on [github.com](https://github.com) and click the **Issues** tab.
+    - Click **New issue**.
+    - Set the title to: `Add style.css stylesheet`.
+    - In the description, explain what needs to be done (e.g. *"Create the `style.css` file to center the content, improve the typography, and style the button, then link it in `index.html`"*).
+    - In the right sidebar, assign the `enhancement` **label** and click **Create** (or **Submit new issue**). GitHub will assign it the number **`#1`**.
+
+2. ### Create Issue `#2` for JavaScript:
+    - Click **New issue** again.
+    - Set the title to: `Add interactivity with app.js`.
+    - In the description, state the goal (e.g. *"Create the `app.js` file to handle the button click and dynamically update the paragraph text"*).
+    - Assign the `enhancement` label and create the Issue. GitHub will assign it the number **`#2`**.
+</Steps>
+
+## Phase 3: Create a GitHub Project and Import the Issues
+
+Now create a Kanban board to visualize and organize the work:
+
+<Steps>
+1. ### Create a new Project:
+    - From the repository's **Projects** tab (or your GitHub profile menu), click **New project**.
+    - Choose the **Board** template (Kanban board), give it a name (e.g. `Website Development`), and confirm.
+    - In the default **Backlog** view, five containers (columns) will appear automatically to represent workflow states:
+      - **Backlog**: ideas and recorded tasks that have not yet been planned in detail.
+      - **Ready**: tasks ready to be picked up.
+      - **In progress**: tasks currently being actively worked on.
+      - **In review**: tasks whose code is complete and is being checked or reviewed.
+      - **Done**: tasks that have been verified and completed.
+
+2. ### Link Issues `#1` and `#2` to the board:
+    - In the **Backlog** column, click **`+ Add item`** at the bottom.
+    - Type `#` in the search bar to see your repository's Issues, then select **`#1` Add style.css stylesheet** followed by **`#2` Add interactivity with app.js**.
+    - Drag both cards from **Backlog** to **Ready**, since their scope is now clear and they are ready for development.
+</Steps>
+
+<AsideTip title="Link the Project to the repository">
+From the **Projects** tab in your GitHub repository, use **Link a project** to permanently associate the board with the repository. This lets you assign an Issue to the Project directly from the right sidebar while creating it.
+</AsideTip>
+
+## Phase 4: Step-by-Step Development and Automatic Issue Closure
+
+Now work on **one Issue at a time**, keeping the board aligned with the actual state of the code:
+
+<Steps>
+1. ### Develop Issue `#1` (Add CSS):
+    - On the Project board, drag the **`#1` Add style.css stylesheet** card from **Ready** to **In progress**.
+    - Return to **Visual Studio Code** and create the `style.css` file:
+
+    ```css title="style.css"
+    body {
+        font-family: system-ui, -apple-system, sans-serif;
+        margin: 0;
+        padding: 2rem;
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .card {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    button {
+        margin-top: 1rem;
+        padding: 0.6rem 1.1rem;
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    ```
+    **`style.css`**: defines the page's appearance (typography, background, centered `.card` with rounded corners and a shadow, and button styling) without changing the HTML structure.
+
+    - Link `style.css` inside `<head>` in the `index.html` file:
+
+    ```diff lang="html"
+         <title>Task Board</title>
+    +    <link rel="stylesheet" href="./style.css" />
+     </head>
+    ```
+
+    - After checking the result in the browser, move card `#1` to **In review** on the board.
+    - In VS Code **Source Control**, **Stage (`+`)** `index.html` and `style.css`, enter the commit message `Add CSS stylesheet - Closes #1`, click **Commit**, then **Sync Changes**.
+    - Return to GitHub: the `Closes #1` keyword will have automatically closed Issue `#1` and moved the card to **Done**!
+
+2. ### Develop Issue `#2` (Add JavaScript):
+    - Move the **`#2` Add interactivity with app.js** card from **Ready** to **In progress**.
+    - Create the `app.js` file in **Visual Studio Code**:
+
+    ```javascript title="app.js"
+    const messaggio = document.getElementById('messaggio');
+    const pulsante = document.getElementById('btn-saluta');
+
+    pulsante.addEventListener('click', () => {
+        messaggio.textContent = 'JavaScript interactivity is active!';
+    });
+    ```
+
+    - Link `app.js` before the closing `</body>` tag in `index.html`:
+
+    ```diff lang="html"
+             <button id="btn-saluta" type="button">Click me</button>
+         </main>
+    +    <script src="./app.js"></script>
+     </body>
+    ```
+    **`app.js`**: adds dynamic behavior by selecting elements with `document.getElementById()` and registering a `click` listener on the button to update the paragraph text.
+
+
+    - Move card `#2` to **In review**, test the button in the browser, then use **Source Control** to **Stage (`+`)**, **Commit** with the message `Add JS interactivity - Closes #2`, and **Sync Changes**.
+    - Check on GitHub that both Issues are **Closed** and all cards have moved to the **Done** column.
+</Steps>
+
+## Summary
+
+<KeyConcepts>
+- **GitHub Issue**: a trackable unit of work describing a feature to add or a problem to solve, identified by a unique number (`#1`, `#2`, ...).
+- **Label**: a tag that categorizes Issues (e.g. `enhancement`, `bug`, `documentation`).
+- **GitHub Projects (Board)**: a Kanban board linked to the repository for managing workflow across the **Backlog**, **Ready**, **In progress**, **In review**, and **Done** columns.
+- **Closing keywords (`Closes #number`)**: keywords in commit messages or Pull Requests that automatically close the linked Issue when the update reaches GitHub.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Quiz answers on this page are saved in your browser's local storage and remain available between visits"
+/>
+
+<Quiz id="quiz-project-colonne">
+What is the difference between the **Ready** and **In progress** columns on a GitHub Projects board?
+
+- [ ] **Ready** contains completed tasks, while **In progress** contains deleted ones.
+- [x] **Ready** contains tasks that are defined and ready to start, while **In progress** indicates tasks being actively worked on.
+    > Correct: separating what is ready from what is actively underway helps prevent too many tasks from being started at once.
+- [ ] There is no difference; they are two names for the **Done** column.
+</Quiz>
+
+<Quiz id="quiz-project-in-review">
+What is the purpose of the **In review** column before moving a task to **Done**?
+
+- [ ] To store unrefined ideas that have not yet been analyzed.
+- [x] To indicate that the change has been developed and is being tested or reviewed before final closure.
+    > Correct: **In review** represents the testing or code review stage before declaring a task complete.
+- [ ] To automatically delete local files in Visual Studio Code.
+</Quiz>
+
+<Quiz id="quiz-closing-keyword">
+What happens on GitHub if you include `Closes #1` in a commit message pushed to the default branch (`main`)?
+
+- [ ] GitHub creates a new Issue numbered `#1`.
+- [x] GitHub automatically closes Issue `#1` and updates the linked card's status in the Project.
+    > Correct: keywords such as `Closes #1` or `Fixes #1` directly link code development to task tracking.
+- [ ] GitHub deletes the `style.css` file from the repository.
+</Quiz>
+
+<Quiz id="quiz-workflow-incrementale">
+Why is it useful to create separate Issues (for example, one for CSS and one for JavaScript) instead of a single generic Issue like *"Finish the whole website"*?
+
+- [x] Because it makes it possible to plan, test, and track each increment clearly and verifiably.
+    > Correct: breaking work into small, concrete tasks makes it easier to track on the Kanban board and review changes in commits.
+- [ ] Because GitHub allows at most one file per commit.
+- [ ] Because Visual Studio Code cannot recognize more than one file at a time.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />

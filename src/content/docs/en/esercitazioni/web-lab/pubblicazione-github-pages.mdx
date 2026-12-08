@@ -1,0 +1,339 @@
+---
+title: Publishing a Website on GitHub Pages
+description: Publish a static website on GitHub Pages using a Git repository, a deployment branch or folder, and online verification.
+sidebar:
+    order: 20
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Web" size="large" variant="success" />
+---
+
+Learn how to publish a static website (HTML, CSS, and JavaScript) online using **Git**, **GitHub**, and **GitHub Pages**, making it accessible at a public URL.
+
+## Introduction
+
+<ExpectedResults>
+- the static website project is organized in a local folder with `index.html` as its entry point;
+- changes are tracked with Git and uploaded to a remote GitHub repository;
+- GitHub Pages is enabled and correctly configured in the repository settings;
+- the published site is accessible and up to date at `https://<username>.github.io/<repo-name>/`.
+</ExpectedResults>
+
+<Tools html css js git github vscode />
+
+<Prerequisites>
+- be able to create and edit HTML, CSS, and JavaScript files
+- know the basic Git commands (`init`, `add`, `commit`, `push`) or how to use Source Control in Visual Studio Code
+- have an active GitHub account and an existing or new repository
+- know how to open a page in a browser and use the developer tools
+</Prerequisites>
+
+## Use Case Diagram
+
+The Use Case Diagram describes the publishing workflow:
+- the developer prepares the website files locally, uploads the code to GitHub, and enables **GitHub Pages**;
+- the visitor then accesses the published site in a browser, or receives a `404` page if the path or main file is not yet available.
+
+<Mermaid chart={`
+  flowchart LR
+    Developer(["👨‍💻 Developer"])
+    Visitor(["🌐 Visitor"])
+
+    subgraph System ["Publishing with GitHub Pages"]
+        U1(["Upload the site to a GitHub repository"])
+        U2(["Enable and configure GitHub Pages"])
+        U3(["Visit the website online"])
+        U4(["View a 404 error"])
+        U1 --> U2
+        U3 -.-> U4
+    end
+
+    Developer --> U1
+    Visitor --> U3
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Developer,Visitor actor;
+    class U1,U2,U3,U4 usecase;
+    class System system;
+`} />
+
+## <IconInline icon="seti:folder" /> Project File Structure
+
+Before publishing, prepare a folder containing the essential files for the static website:
+
+<FileTree>
+- sito-github-pages/
+    - **index.html** Website home page
+    - **style.css** Stylesheet for layout and colors
+    - **app.js** JavaScript script for page interactions
+</FileTree>
+
+## Sequence Diagram
+
+- Purpose: Illustrates the sequence of operations from pushing code to GitHub to loading the page in the user's browser.
+
+- Reading note: Time flows vertically from top to bottom.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+sequenceDiagram
+actor Dev as Developer
+participant Local as Local (VS Code / Source Control)
+participant GH as GitHub & Pages
+participant Browser as User's Browser
+
+Dev->>Local: Save index.html, style.css, app.js
+Dev->>Local: Initialize Repository, Stage (+), and Commit
+Dev->>GH: Publish to GitHub (public repository)
+Local->>GH: Sync Changes / Push to main
+GH->>GH: Publish static files to GitHub Pages
+Browser->>GH: Request https://<username>.github.io/<repo>/
+GH-->>Browser: Return index.html and linked resources
+Browser-->>Dev: Verify the website online
+`} />
+
+<TocAsideHint variant="restore" />
+
+The **Sequence Diagram** shows how a simple `push` to **GitHub** updates a site hosted on **GitHub Pages**:
+- static files are served over HTTPS without the need for a dedicated application server;
+- each new `commit` pushed to the configured branch triggers a deployment update.
+
+## Component Diagram
+
+See how the components involved in deploying and accessing a static website on [GitHub Pages](https://it.wikipedia.org/wiki/GitHub) work together:
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph Local ["Local Environment (VS Code)"]
+        FILES["Static Files\n(index.html, style.css, app.js)"]
+        SC["Source Control\n(Init + Stage + Commit)"]
+    end
+
+    subgraph Cloud ["GitHub"]
+        REPO["Remote Repository\n(Publish to GitHub)"]
+        PAGES["GitHub Pages Service"]
+    end
+
+    CLIENT["Web Browser"]
+
+    FILES --> SC
+    SC -->|"Publish to GitHub"| REPO
+    SC -->|"Sync Changes / Push"| REPO
+    REPO -->|"Serves static files"| PAGES
+    CLIENT -->|"HTTPS request"| PAGES
+    PAGES -->|"HTML / CSS / JS response"| CLIENT
+`} />
+
+In practice, GitHub Pages serves static files directly from the repository. Since it does not run server-side code (such as PHP or dynamic database queries), all interaction logic runs in the browser using **HTML**, **CSS**, and **JavaScript**.
+
+## Deployment Diagram
+
+See where files reside during local development and where they are served once published on **GitHub Pages**:
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph DevHost ["Developer's Computer"]
+        WS["sito-github-pages folder"]
+    end
+
+    subgraph PagesHost ["Infrastruttura GitHub Pages"]
+        CDN["HTTPS Static Servers\n(<username>.github.io)"]
+    end
+
+    subgraph UserHost ["User's Device"]
+        UA["Web Browser"]
+    end
+
+    WS -->|"Push via HTTPS / SSH"| CDN
+    UA -->|"HTTPS GET"| CDN
+    CDN -->|"200 OK (file statici)"| UA
+`} />
+
+In this diagram, the local folder is the starting point for version control, **GitHub Pages** hosts the static files over HTTPS, and the user's **browser** downloads and runs the resources.
+
+## Coding
+
+Here is a minimal static website ready to be uploaded to **GitHub Pages**:
+
+<Tabs>
+
+<TabItem label="index.html" icon="seti:html">
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My GitHub Pages Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card">
+        <h1>Website Published with GitHub Pages</h1>
+        <p id="message">Static page ready to be extended into a PWA.</p>
+        <button id="btn-greeting" type="button">Update status</button>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+```
+</TabItem>
+<TabItem label="style.css" icon="seti:css">
+```css
+.card {
+max-width: 540px;
+margin: 0 auto;
+padding: 1.5rem;
+background: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+button {
+margin-top: 1rem;
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background: #2563eb;
+color: #ffffff;
+cursor: pointer;
+}
+```
+</TabItem>
+<TabItem label="app.js" icon="seti:javascript">
+```javascript
+const btnGreeting = document.getElementById('btn-greeting');
+const message = document.getElementById('message');
+
+btnGreeting.addEventListener('click', () => {
+    message.textContent = 'Updated in the browser with JavaScript!';
+});
+```
+</TabItem>
+</Tabs>
+
+### How the project files work
+
+* **`index.html`**: defines the structure of the static page with the `.card` container, the heading, the `#messaggio` paragraph, and the `#btn-saluto` button. It links to `style.css` in `<head>` and loads `app.js` before the closing `</body>` tag.
+* **`style.css`**: defines the appearance of the `.card` (maximum width, centering, white background, rounded corners, and shadow) and the button's style.
+* **`app.js`**: retrieves `#btn-saluto` and `#messaggio` using `document.getElementById()` and adds a `click` event listener to update the paragraph text directly in the browser.
+
+## Setting Up GitHub Pages
+
+<Steps>
+1. ### Initialize the repository and create the first commit in Source Control:
+    - Open the project folder in **Visual Studio Code**, go to the **Source Control** view (`Ctrl+Shift+G`), and click **Initialize Repository**.
+    - Hover over the files in the **Changes** section, click **`+`** (**Stage Changes**), enter a commit message (e.g. `Initial website publication`), and click **Commit**.
+
+2. ### Publish the repository to GitHub (and make it public for Pages):
+    - Click **Publish to GitHub** in the **Source Control** view (or search for `GitHub: Publish to GitHub` in the Command Palette with `Ctrl+Shift+P`).
+    - Confirm the repository name and select **Public**: with a free GitHub account, **GitHub Pages** requires the repository to be public.
+
+3. ### Enable GitHub Pages in the repository settings:
+    - Open the newly created repository on **GitHub** and go to **Settings -> Pages**.
+    - Under **Build and deployment -> Source**, select **Deploy from a branch**, choose the branch (e.g. `main`) and the `/ (root)` folder, then click **Save**.
+
+4. ### Verify the public URL:
+    - Wait several seconds or a couple of minutes for deployment to finish (you can also check the **Actions** tab).
+    - Return to **Settings -> Pages** and open `https://<username>.github.io/<repo-name>/` to verify that the site is online.
+</Steps>
+
+<AsideTip title="Updating the site after the initial publication">
+Once **GitHub Pages** is enabled, you do not need to repeat the setup in **Settings -> Pages**. Whenever you edit files in **Visual Studio Code**, save them, create a **Commit**, and click **Sync Changes** (or **Push**) in **Source Control** to update the live page automatically.
+
+**Quick editing test:**
+1. Open `index.html` or `app.js` in **Visual Studio Code** and change the text shown on the page (for example, update the message or button label), then save with `Ctrl+S`.
+2. Open the **Source Control** view (`Ctrl+Shift+G`), click **`+`** (**Stage Changes**) next to the modified file, enter a message such as `Test website update`, and click **Commit**.
+3. Click **Sync Changes** (or **Push**) to send the commit to **GitHub**.
+4. Wait several seconds (you can also check the repository's **Actions** tab), then reload `https://<username>.github.io/<repo-name>/` (use `Ctrl+F5` to bypass the browser cache if needed) and verify that the change appears online.
+</AsideTip>
+
+## Testing the Code
+
+<AsideTip title="Tips">
+- Use `Live Server` to check locally that `index.html`, `style.css`, and `app.js` are linked correctly and that there are no errors in the browser console (`F12`).
+- After enabling **GitHub Pages**, open the public URL in a private browsing window to check for blocked resources or incorrect paths.
+</AsideTip>
+
+<AsideTip title="Why test in a private browsing window?">
+A private browsing window starts without **cache**, **cookies**, or **session data** saved by the browser. This lets you check what a new visitor will actually see and reduces the chance of viewing an old version of the site or masking issues with incorrect paths or unloaded resources.
+</AsideTip>
+
+<AsideCaution title="Watch out for relative paths (./) and capitalization">
+Reference: [`GitHub Pages`](https://docs.github.com/en/pages).
+On **GitHub Pages**, a site is often hosted in a subpath (`https://<username>.github.io/<repo-name>/`). Always use consistent relative paths (such as `style.css` or `./style.css`) and match capitalization in file names: Linux web servers are *case-sensitive*, unlike Windows.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **GitHub Pages**: a free hosting service for static websites stored in GitHub repositories.
+- **Static files**: client-side HTML, CSS, and JavaScript served directly over HTTPS without server-side processing.
+- **Relative paths**: essential when a site is published under `https://<username>.github.io/<repo-name>/`.
+- **Continuous updates**: each `commit` and `push` to the configured branch updates the published files.
+</KeyConcepts>
+
+## Knowledge Check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Your answers to this page's quizzes are saved in your browser's local storage and remain there between visits"
+/>
+
+<Quiz id="quiz-ghpages-cosa-ospita">
+What type of application can be hosted directly on GitHub Pages?
+
+- [ ] Applications with a relational database and server-side backend logic.
+- [x] Static websites made up of HTML, CSS, and JavaScript run by the browser.
+    > Correct: GitHub Pages serves static files and does not run backend code such as PHP, Python, or direct database queries.
+- [ ] Only compressed `.zip` files for users to download.
+</Quiz>
+
+<Quiz id="quiz-ghpages-percorsi">
+Why is it important to use relative paths (such as `./style.css` or `app.js`) instead of the absolute root path `/style.css` in a project repository?
+
+- [ ] Because the browser ignores paths that start with `/`.
+- [x] Because the project site is served under `https://<username>.github.io/<repo-name>/`, and an absolute `/style.css` path would point to the domain root.
+    > Correct: for project repositories, the base path includes the repository name, so relative paths prevent `404` errors for resources.
+- [ ] Because GitHub Pages automatically converts all paths to uppercase.
+</Quiz>
+
+<Quiz id="quiz-ghpages-aggiornamento">
+How do you update a site already published on GitHub Pages after editing the code locally?
+
+- [ ] Recreating the repository from scratch each time.
+- [x] Saving the changes, creating a `commit`, and pushing to the branch configured in Pages.
+    > Correct: once GitHub Pages is configured, new `push` operations to the selected branch update the published site.
+- [ ] Editing only the local `style.css` file without uploading it to GitHub.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />
