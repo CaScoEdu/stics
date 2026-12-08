@@ -1,0 +1,551 @@
+---
+title: Trasformazione di un sito web in PWA
+description: Trasformare un sito web statico in una Progressive Web App (PWA) con Web App Manifest, icone e Service Worker con cache.
+sidebar:
+    order: 45
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import IconInline from "@/components/IconInline.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Web" size="large" variant="success" />
+---
+
+Impara a trasformare un sito web statico già pubblicato in una **Progressive Web App (PWA)** aggiungendo un **Web App Manifest** (`manifest.webmanifest`) e un **Service Worker** (`sw.js`) per supportare l'installazione e la consultazione offline.
+
+## Introduzione
+
+<ExpectedResults>
+- il file `manifest.webmanifest` definisce nome, icona, `start_url` e modalità di visualizzazione (`standalone`);
+- il Service Worker (`sw.js`) viene registrato da JavaScript e mette in cache le risorse principali (`install` e `activate`);
+- le richieste di rete vengono intercettate tramite `fetch` per servire la cache anche in assenza di connessione;
+- negli strumenti per sviluppatori del browser (pannello Application) risultano validi sia il Manifest sia il Service Worker.
+</ExpectedResults>
+
+<Tools html css js git github vscode />
+
+<Prerequisites>
+- aver completato la pubblicazione di un sito statico su **GitHub Pages** (su connessione **HTTPS**)
+- conoscere `fetch()`, `async`/`await` e la gestione degli eventi in JavaScript
+- saper ispezionare cache, manifest e service worker negli strumenti per sviluppatori del browser
+</Prerequisites>
+
+## Diagramma dei Casi d'Uso
+
+Il Diagramma dei Casi d'Uso descrive cosa aggiunge la trasformazione in **PWA** rispetto a un semplice sito web:
+- l'utente può installare l'app sul dispositivo e aprire le risorse già messe in cache anche offline,
+- mentre il Service Worker gestisce la cache e l'aggiornamento delle risorse quando la rete è disponibile.
+
+<Mermaid chart={`
+  flowchart LR
+    Utente(["📱 Utente"])
+    SW(["⚙️ Service Worker"])
+
+    subgraph Sistema ["Progressive Web App (PWA)"]
+        U1(["Installare l'app sul dispositivo"])
+        U2(["Aprire la pagina anche offline"])
+        U3(["Mettere in cache e servire le risorse"])
+        U1
+        U2 -.-> U3
+    end
+
+    Utente --> U1
+    Utente --> U2
+    SW --> U3
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef system fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a;
+
+    class Utente,SW actor;
+    class U1,U2,U3 usecase;
+    class Sistema system;
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura dei file del progetto
+
+Partendo dal sito statico, aggiungi il manifest, il service worker e le icone nella cartella del progetto:
+
+<FileTree>
+- sito-pwa-github-pages/
+  - **index.html** Collega il manifest e registra il Service Worker
+  - **style.css** Stili della pagina
+  - **app.js** Logica applicativa e registrazione di `sw.js`
+  - **manifest.webmanifest** Metadati dell'app, icone, colori e `display: "standalone"`
+  - **sw.js** Service Worker per cache delle risorse e risposta offline
+  - **icons/**
+    - **icon-192.png** Icona 192x192 pixel
+    - **icon-512.png** Icona 512x512 pixel
+</FileTree>
+
+## Diagramma di Sequenza
+
+- A cosa serve: Illustra il ciclo di vita principale del Service Worker: registrazione dalla pagina, installazione con pre-caching e risposta alle richieste `fetch` anche offline.
+
+- Nota di lettura: Il tempo scorre verticalmente dall'alto verso il basso.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+sequenceDiagram
+actor Utente
+participant Pagina as Pagina HTML / JS
+participant SW as Service Worker (sw.js)
+participant Cache as Cache Storage
+participant Rete as Rete / GitHub Pages
+
+Utente->>Pagina: Apre il sito su HTTPS
+Pagina->>SW: navigator.serviceWorker.register('./sw.js')
+SW->>Cache: install -> caches.open() e addAll(asset)
+Cache-->>SW: Risorse salvate in cache
+
+alt Connessione disponibile o risorsa in cache
+  Utente->>SW: Richiede risorsa (fetch)
+  SW->>Cache: Cerca corrispondenza in cache
+  Cache-->>SW: Restituisce risorsa (o fallback di rete)
+  SW-->>Pagina: Restituisce Response
+  Pagina-->>Utente: Mostra la pagina e i dati
+end
+`} />
+
+<TocAsideHint variant="restore" />
+
+Il **Diagramma di Sequenza** evidenzia il ruolo intermedio del **Service Worker**:
+- gira in un thread separato rispetto al DOM e non blocca l'interfaccia;
+- durante l'evento `install` può pre-caricare in **Cache Storage** i file essenziali (`index.html`, `style.css`, `app.js`, `manifest.webmanifest`);
+- durante l'evento `fetch` intercetta le richieste e può restituire la copia in cache quando l'utente è offline.
+
+## Diagramma dei Componenti
+
+Vediamo come dialogano i componenti di una [Progressive Web App](https://it.wikipedia.org/wiki/Progressive_web_app) nel browser:
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph Browser ["Ambiente Browser"]
+        DOM["Interfaccia HTML / DOM"]
+        APP["Script Principale (app.js)"]
+        MAN["Web App Manifest\n(manifest.webmanifest)"]
+        SW["Service Worker\n(sw.js)"]
+        CACHE["Cache Storage"]
+    end
+
+    NET["Rete / GitHub Pages"]
+
+    DOM --> APP
+    DOM --> MAN
+    APP -->|"Registra"| SW
+    SW <-->|"Legge / Scrive"| CACHE
+    SW <-->|"Richieste di rete"| NET
+`} />
+
+In pratica, il **Manifest** descrive l'identità visiva e l'avvio dell'app (nome, icona, modalità `standalone`), mentre il **Service Worker** gestisce la cache e la resilienza alla rete tramite **Cache Storage** e `fetch`.
+
+## Diagramma di Deployment
+
+Vediamo come viene distribuita una PWA su **GitHub Pages** e come viene usata dal dispositivo dell'utente:
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph Pages ["GitHub Pages (HTTPS)"]
+        DIST["File Statici + manifest.webmanifest + sw.js + icone"]
+    end
+
+    subgraph Device ["Dispositivo Utente"]
+        BR["Browser / App Installata (standalone)"]
+        CS["Cache Locale del Browser"]
+    end
+
+    DIST -->|"Download iniziale su HTTPS"| BR
+    BR -->|"Memorizza risorse"| CS
+    BR -.->|"Offline: legge da cache"| CS
+`} />
+
+In questo diagramma, il primo caricamento avviene tramite **HTTPS** da **GitHub Pages**, mentre le visite successive o l'uso offline possono contare sulle risorse salvate nella **Cache Storage** locale del browser.
+
+## Generare le icone con Favicon.io
+
+Prima di scrivere il manifest, genera le icone nelle dimensioni richieste dai browser per l'installazione della PWA:
+
+<Steps>
+1. ### Scegli il generatore su Favicon.io:
+    - Apri [favicon.io](https://favicon.io/) nel browser.
+    - Scegli una delle tre modalità disponibili in base al tuo progetto:
+      - **Text** (per creare un'icona con iniziali o sigla, scegliendo font, colore del testo, forma e sfondo);
+      - **Image** (per convertire un tuo logo PNG/JPG quadrato);
+      - **Emoji** (per scegliere un'emoji già pronta).
+
+2. ### Scarica ed estrai il pacchetto `.zip`:
+    - Clicca su **Download** per scaricare l'archivio `favicon_io.zip`.
+    - Estrai il contenuto dell'archivio sul tuo computer.
+
+3. ### Copia i file nella cartella `icons/` del progetto:
+    - Crea una sottocartella chiamata `icons` dentro la cartella del tuo progetto in **Visual Studio Code**.
+    - Copia all'interno di `icons/` almeno questi file estratti dallo zip:
+      - `android-chrome-192x192.png`
+      - `android-chrome-512x512.png`
+      - `apple-touch-icon.png` (opzionale ma consigliata per dispositivi iOS/iPadOS)
+</Steps>
+
+<AsideTip title="Perché servono 192x192 e 512x512?">
+I browser richiedono almeno un'icona **192x192 px** (usata nella schermata Home o nel menu delle app) e un'icona **512x512 px** (usata nella schermata di avvio *splash screen* quando la PWA viene aperta in modalità `standalone`).
+</AsideTip>
+
+## Codifica
+
+Ecco i file principali per trasformare il sito in **PWA** (con percorsi relativi adatti a un repository su GitHub Pages):
+
+
+### index.html, style.css, app.js
+<Tabs>
+
+<TabItem label="index.html" icon="seti:html">
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <title>La mia PWA su GitHub Pages</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <main class="card">
+        <h1>Progressive Web App</h1>
+        <p id="stato-rete">Verifica connessione...</p>
+        <button id="btn-azione" type="button">Testa interazione</button>
+    </main>
+
+    <script src="./app.js"></script>
+</body>
+</html>
+```
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+```css
+.card {
+max-width: 540px;
+margin: 0 auto;
+padding: 1.5rem;
+background: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+button {
+margin-top: 1rem;
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background: #2563eb;
+color: #ffffff;
+cursor: pointer;
+}body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 2rem;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.card {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 1.5rem;
+}
+
+.badge-rete {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-rete.offline {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.65rem 1.1rem;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+```
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+```javascript
+function aggiornaStatoConnessione() {
+    statoRete.textContent = navigator.onLine
+        ? 'Connessione attiva (online)'
+        : 'Modalita offline (risorse servite dalla cache)';
+}
+
+btnAzione.addEventListener('click', () => {
+    statoRete.textContent = 'Azione eseguita correttamente anche in PWA!';
+});
+
+window.addEventListener('online', aggiornaStatoConnessione);
+window.addEventListener('offline', aggiornaStatoConnessione);
+aggiornaStatoConnessione();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+        try {
+            await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        } catch (errore) {
+            console.error('Registrazione Service Worker fallita:', errore);
+        }
+    });
+}
+
+```
+</TabItem>
+</Tabs>
+
+Ecco una breve spiegazione di come funziona `app.js`:
+
+* **`aggiornaStatoConnessione()`**: controlla `navigator.onLine` e aggiorna il testo mostrato in pagina a seconda che il browser risulti online o offline.
+* **Listener sul pulsante (`btnAzione`)**: al click modifica il messaggio visibile per confermare che l'interazione JavaScript funziona anche in modalità PWA.
+* **Eventi `online` e `offline` + avvio iniziale**: ascolta i cambi di connessione del browser per aggiornare subito lo stato e invoca `aggiornaStatoConnessione()` all'avvio per impostare il valore iniziale.
+* **Registrazione del Service Worker**: verifica che il browser supporti `navigator.serviceWorker` e, al caricamento della pagina (`load`), registra `./sw.js` con `scope: './'` tramite `async/await` e `try/catch` per intercettare eventuali errori di registrazione.
+
+### sw.js
+
+```javascript title="sw.js"
+const CACHE_NAME = 'pwa-lab-v1';
+const ASSETS_TO_CACHE = [
+    './',
+    './index.html',
+    './style.css',
+    './app.js',
+    './manifest.webmanifest',
+    './icons/icon-192.png',
+    './icons/icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.addAll(ASSETS_TO_CACHE);
+        await self.skipWaiting();
+    })());
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+        const chiavi = await caches.keys();
+        await Promise.all(
+            chiavi
+                .filter((chiave) => chiave !== CACHE_NAME)
+                .map((chiave) => caches.delete(chiave))
+        );
+        await self.clients.claim();
+    })());
+});
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') {
+        return;
+    }
+
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const rispostaInCache = await cache.match(event.request);
+        if (rispostaInCache) {
+            return rispostaInCache;
+        }
+
+        try {
+            const rispostaRete = await fetch(event.request);
+            if (rispostaRete.ok) {
+                cache.put(event.request, rispostaRete.clone());
+            }
+            return rispostaRete;
+        } catch (errore) {
+            return cache.match('./index.html');
+        }
+    })());
+});
+```
+
+Ecco una breve spiegazione di come funziona `sw.js`:
+
+* **Configurazione della cache (`CACHE_NAME` e `ASSETS_TO_CACHE`)**: definisce il nome della versione della cache (`pwa-lab-v1`) e l'elenco dei file statici da salvare in anticipo.
+* **Evento `install**`: apre la cache tramite `caches.open()`, inserisce tutte le risorse elencate con `cache.addAll()` e chiama `self.skipWaiting()` per far avanzare più rapidamente il nuovo Service Worker.
+* **Evento `activate**`: recupera le chiavi esistenti con `caches.keys()`, elimina le versioni di cache obsolete diverse da `CACHE_NAME` e chiama `self.clients.claim()` per prendere subito il controllo delle pagine aperte.
+* **Evento `fetch**`: intercetta le richieste `GET`, prova prima a rispondere con una corrispondenza trovata in cache (`cache.match()`); se non c'è, effettua la richiesta di rete (`fetch()`), salva una copia valida nella cache (`cache.put()`) e, in caso di errore di rete, ripiega su `./index.html`.
+
+### manifest.webmanifest
+
+```json title="manifest.webmanifest"
+{
+  "name": "La mia PWA su GitHub Pages",
+  "short_name": "PWA Lab",
+  "description": "Esercitazione di trasformazione di un sito statico in Progressive Web App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icons/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+```
+
+### Come funziona `manifest.webmanifest`
+
+* **`name` e `short_name**`: definiscono rispettivamente il nome esteso dell'applicazione e quello abbreviato usato dove lo spazio è ridotto (come sotto le icone sulla schermata Home).
+* **`start_url` e `scope**`: indicano con percorsi relativi (`./`) la pagina di avvio dell'app e l'ambito di navigazione controllato dalla PWA, così funzionano correttamente anche quando il sito è ospitato in una sottocartella di GitHub Pages.
+* **`display`**: impostato su `"standalone"`, fa aprire l'app installata in una finestra propria simile a un'applicazione nativa, senza la barra degli indirizzi del browser.
+* **`background_color` e `theme_color**`: stabiliscono il colore di sfondo della schermata iniziale all'avvio e il colore del tema dell'interfaccia/barra del browser.
+* **`icons`**: elenca le icone (`192x192` e `512x512` pixel in formato PNG) con i relativi percorsi e dimensioni che il browser e il sistema operativo usano per l'installazione e l'avvio.
+
+## Pubblicazione su GitHub Pages
+
+<Steps>
+1. ### Verifica i nuovi file in Source Control:
+    - Salva tutti i file (`Ctrl+S`) in **Visual Studio Code**.
+    - Apri la vista **Source Control** (`Ctrl+Shift+G`) e controlla che in **Changes** siano presenti i file aggiornati (`index.html`, `style.css`, `app.js`) e i file aggiunti per la PWA (`manifest.webmanifest`, `sw.js` e la cartella `icons/`).
+
+2. ### Prepara il commit e sincronizza su GitHub:
+    - Clicca su **`+`** (**Stage All Changes**) per includere tutte le modifiche.
+    - Inserisci un messaggio di commit descrittivo (es. `Trasformazione del sito in PWA`) e clicca su **Commit**.
+    - Clicca su **Sync Changes** (o **Push**) per inviare il commit al repository pubblico su **GitHub**.
+
+3. ### Attendi l'aggiornamento di GitHub Pages:
+    - Attendi qualche decina di secondi affinché **GitHub Pages** pubblichi i nuovi file (puoi controllare lo stato del deployment anche nella scheda **Actions** del repository).
+    - Apri l'indirizzo `https://<utente>.github.io/<nome-repo>/` per verificare che la PWA sia online su **HTTPS**.
+</Steps>
+
+<AsideTip title="Aggiornamenti successivi della PWA">
+Ogni volta che modifichi i file in **Visual Studio Code**, ti basterà salvarli, fare **Commit** e cliccare su **Sync Changes** in **Source Control**: ricorda però di incrementare anche `CACHE_NAME` in `sw.js` (es. da `pwa-lab-v1` a `pwa-lab-v2`) quando aggiorni le risorse in cache, così la nuova versione verrà attivata in modo pulito.
+</AsideTip>
+
+## Test del codice
+
+<AsideTip title="Verifica di Manifest, Service Worker e modalità Offline">
+- Apri l'URL pubblico su `https://<utente>.github.io/<nome-repo>/` (consigliata una finestra in incognito per partire senza cache o dati pregressi) e premi `F12` per aprire gli **Strumenti per sviluppatori**.
+- Vai nella scheda **Application**:
+  - sotto **Manifest**, controlla che nome, `start_url`, `display: standalone` e le icone `192x192` e `512x512` vengano caricati senza avvisi;
+  - sotto **Service Workers**, verifica che `sw.js` risulti attivo (`activated and is running`);
+  - sotto **Cache Storage**, apri `pwa-lab-v1` e controlla che le risorse siano presenti.
+- Spunta **Offline** nella sezione **Service Workers** (oppure nel pannello **Network**) e ricarica la pagina (`F5`): l'app deve continuare a caricarsi e mostrare lo stato offline.
+- Su browser compatibili (come Chrome o Edge su desktop o smartphone), verifica che compaia l'opzione per **installare l'app**.
+</AsideTip>
+
+<AsideCaution title="Attenzione a HTTPS, percorsi relativi e versione della cache">
+Riferimento: [`Service Worker API`](https://developer.mozilla.org/it/docs/Web/API/Service_Worker_API).
+- I Service Worker funzionano solo su **HTTPS** (come su GitHub Pages) o su `localhost` in sviluppo locale.
+- Controlla che ogni percorso inserito in `ASSETS_TO_CACHE` dentro `sw.js` esista davvero e rispetti maiuscole/minuscole: se un file non viene trovato (`404`), `cache.addAll()` fallisce e il Service Worker non completa l'installazione.
+- Quando aggiorni i file dell'app, incrementa `CACHE_NAME` (es. da `pwa-lab-v1` a `pwa-lab-v2`) affinché l'evento `activate` rimuova le vecchie cache.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Progressive Web App (PWA)**: applicazione web che combina tecnologie web standard con funzionalità come l'installazione sul dispositivo e il funzionamento offline.
+- **Web App Manifest (`manifest.webmanifest`)**: file JSON che definisce identità visiva, icone, `start_url`, `scope` e modalità `standalone`.
+- **Service Worker (`sw.js`)**: script in background che gestisce gli eventi del ciclo di vita (`install`, `activate`) e intercetta le richieste `fetch`.
+- **Cache Storage**: spazio di archiviazione del browser usato dal Service Worker per conservare risorse statiche e risposte anche senza rete.
+- **Aggiornamento versioni**: cambiare `CACHE_NAME` consente di gestire in modo pulito le nuove versioni dei file dell'app.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-pwa-manifest">
+A che cosa serve principalmente il file `manifest.webmanifest` in una PWA?
+
+- [ ] A sostituire il file `style.css` per definire le regole grafiche della pagina.
+- [x] A descrivere metadati dell'applicazione come nome, icone, `start_url` e modalità di visualizzazione (`standalone`).
+    > Esatto: il manifest fornisce al browser e al sistema operativo le informazioni necessarie per presentare e avviare l'app.
+- [ ] A salvare i dati degli utenti su un database remoto.
+</Quiz>
+
+<Quiz id="quiz-pwa-service-worker">
+Quale caratteristica distingue il **Service Worker** rispetto al normale codice JavaScript eseguito nella pagina?
+
+- [ ] Ha accesso diretto al `DOM` della pagina tramite `document.getElementById()`.
+- [x] Opera in background come proxy di rete indipendente dal DOM e può gestire la cache e le richieste `fetch`.
+    > Esatto: il Service Worker non accede direttamente al DOM, ma intercetta eventi come `install`, `activate` e `fetch` per gestire la cache.
+- [ ] Funziona solo su connessioni non cifrate `http://`.
+</Quiz>
+
+<Quiz id="quiz-pwa-cache-addall">
+Che cosa succede se uno dei file indicati nell'array `ASSETS_TO_CACHE` passato a `cache.addAll()` non viene trovato (errore `404`)?
+
+- [ ] Il browser ignora il file mancante e installa comunque il Service Worker senza errori.
+- [x] La Promise di `cache.addAll()` viene rifiutata e l'installazione del Service Worker non va a buon fine.
+    > Esatto: `cache.addAll()` è atomico; se anche una sola risorsa fallisce, la fase di `install` non si completa.
+- [ ] GitHub Pages crea automaticamente il file mancante.
+</Quiz>
+
+<Quiz id="quiz-pwa-cache-aggiornamento">
+Perché è importante aggiornare il nome della cache (ad esempio da `pwa-lab-v1` a `pwa-lab-v2`) quando si pubblica una nuova versione dei file di una PWA?
+
+- [ ] Perché il browser cancella automaticamente tutto il codice HTML a ogni ricarica.
+- [x] Per poter distinguere la nuova cache in `install` e rimuovere le cache obsolete in `activate`.
+    > Esatto: cambiare versione della cache in `sw.js` permette di aggiornare in modo controllato le risorse salvate sul dispositivo dell'utente.
+- [ ] Perché senza cambiare `CACHE_NAME` il file `manifest.webmanifest` non viene letto.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
