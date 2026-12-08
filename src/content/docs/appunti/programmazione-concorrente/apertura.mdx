@@ -1,0 +1,80 @@
+---
+title: 🗺️ Programmazione Concorrente - Apertura
+description: Panoramica del percorso su concorrenza, grafo delle precedenze, mutua esclusione, stallo e starvation, semafori e problema Produttore-Consumatore.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+
+<Badge text="Appunti" size="large" variant="note" />
+<Badge text="Concurrency" size="large" variant="tip" />
+---
+
+Questo modulo accompagna dai concetti fondamentali dell'esecuzione concorrente fino ai meccanismi classici di sincronizzazione e coordinamento tra processi o thread che condividono risorse.
+
+## Obiettivi del percorso
+
+<ExpectedResults>
+- Comprendere la differenza tra esecuzione sequenziale, concorrente e parallela e individuare le dipendenze tra istruzioni o attività tramite il **grafo delle precedenze**.
+- Riconoscere i rischi legati all'accesso concorrente a risorse condivise (**race condition**, sezione critica) e il ruolo della **mutua esclusione**.
+- Analizzare le problematiche di **stallo (deadlock)** e **starvation** e comprendere le condizioni che le favoriscono.
+- Applicare strumenti classici di sincronizzazione come i **semafori** e studiare lo schema **Produttore e Consumatore** per il coordinamento su buffer condivisi.
+</ExpectedResults>
+
+<Prerequisites>
+- conoscere i concetti base di programmazione (variabili, funzioni, strutture di controllo e strutture dati)
+- avere familiarità con i concetti generali di sistema operativo, processi e gestione della memoria
+- saper leggere diagrammi e tracce di esecuzione passo passo
+</Prerequisites>
+
+## Mappa del Percorso
+
+Le **6 lezioni** seguono una progressione logica dalle dipendenze di esecuzione alla competizione e alla collaborazione tra attività concorrenti, fino alla sintesi finale:
+
+<Mermaid chart={`
+  flowchart LR
+    C1["1. Introduzione e\nGrafo Precedenze"] --> C2["2. Mutua Esclusione\n(Competizione)"]
+    C2 --> C3["3. Stallo e\nStarvation"]
+    C3 --> C4["4. Semafori e\nSincronizzazione"]
+    C4 --> C5["5. Produttore e\nConsumatore"]
+    C5 --> END["Programmazione\nConcorrente: Conclusioni"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class C1,C2,C3,C4,C5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="Introduzione alla programmazione concorrente" icon="open-book">
+    Cosa significa eseguire più attività in modo concorrente, perché nasce l'esigenza e quali sfide introduce rispetto all'esecuzione sequenziale.
+  </Card>
+  <Card title="Grafo delle precedenze" icon="random">
+    Analisi delle dipendenze tra operazioni per capire quali istruzioni o compiti possono procedere in parallelo e quali devono rispettare un ordine.
+  </Card>
+  <Card title="Competizione: la mutua esclusione" icon="seti:config">
+    Accesso alle risorse condivise, sezioni critiche, condizioni di corsa e principio di **mutua esclusione**.
+  </Card>
+  <Card title="Stallo e Starvation" icon="warning">
+    Blocco reciproco delle attività in attesa (**deadlock**) e mancata assegnazione delle risorse nel tempo (**starvation**).
+  </Card>
+  <Card title="Realizzazione della Mutua Esclusione con i Semafori" icon="seti:todo">
+    Uso dei **semafori** per regolare l'accesso alle sezioni critiche e sincronizzare l'avanzamento delle attività concorrenti.
+  </Card>
+  <Card title="Collaborazione tra Produttore e Consumatore" icon="laptop">
+    Coordinamento tra chi produce dati e chi li elabora tramite un buffer condiviso, gestendo piena/vuota e mutua esclusione.
+  </Card>
+  <Card title="Programmazione Concorrente: conclusioni" icon="approve-check-circle">
+    Quadro d'insieme dei principi di sincronizzazione, errori tipici da evitare e collegamento con le implementazioni pratiche.
+  </Card>
+</CardGrid>
+
+<AsideTip title="Come studiare questo modulo">
+Prima di passare ai dettagli implementativi, chiediti sempre quale **risorsa condivisa** è coinvolta e quale **condizione di sincronizzazione** deve essere rispettata: chiarisce subito se il problema è di *competizione* (mutua esclusione) o di *coordinamento* (attesa/notifica).
+</AsideTip>

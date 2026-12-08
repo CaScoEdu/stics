@@ -1,0 +1,80 @@
+---
+title: 🗺️ Concurrent Programming - Opening
+description: Overview of the track on concurrency, precedence graphs, mutual exclusion, deadlock and starvation, semaphores, and the Producer–Consumer problem.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+
+<Badge text="Notes" size="large" variant="note" />
+<Badge text="Concurrency" size="large" variant="tip" />
+---
+
+This module guides you from the core concepts of concurrent execution to classic synchronization and coordination mechanisms among processes or threads sharing resources.
+
+## Course Goals
+
+<ExpectedResults>
+- Understand the difference between sequential, concurrent, and parallel execution, and identify dependencies among instructions or tasks using a **precedence graph**.
+- Recognize risks arising from concurrent access to shared resources (**race conditions**, **critical sections**) and the role of **mutual exclusion**.
+- Analyze **deadlock** and **starvation** issues and understand the conditions that cause them.
+- Apply classic synchronization primitives such as **semaphores** and study the **Producer–Consumer** pattern for coordinating access to shared buffers.
+</ExpectedResults>
+
+<Prerequisites>
+- familiarity with programming basics (variables, functions, control structures, and data structures)
+- basic understanding of operating systems, processes, and memory management
+- ability to read diagrams and step-by-step execution traces
+</Prerequisites>
+
+## Module Roadmap
+
+The **6 lessons** follow a logical progression from execution dependencies to competition and collaboration among concurrent tasks, ending with a final synthesis:
+
+<Mermaid chart={`
+  flowchart LR
+    C1["1. Intro &\nPrecedence Graph"] --> C2["2. Mutual Exclusion\n(Competition)"]
+    C2 --> C3["3. Deadlock &\nStarvation"]
+    C3 --> C4["4. Semaphores &\nSynchronization"]
+    C4 --> C5["5. Producer &\nConsumer"]
+    C5 --> END["Concurrent Programming:\nConclusions"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class C1,C2,C3,C4,C5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="Introduction to concurrent programming" icon="open-book">
+    What it means to run multiple tasks concurrently, why the need arises, and what challenges it introduces compared to sequential execution.
+  </Card>
+  <Card title="Precedence graph" icon="random">
+    Analyzing dependencies among operations to see which instructions or tasks can run in parallel and which must follow a specific order.
+  </Card>
+  <Card title="Competition: mutual exclusion" icon="seti:config">
+    Access to shared resources, critical sections, race conditions, and the **mutual exclusion** principle.
+  </Card>
+  <Card title="Deadlock and Starvation" icon="warning">
+    Mutual blocking of waiting tasks (**deadlock**) and indefinite postponement of resource allocation (**starvation**).
+  </Card>
+  <Card title="Implementing Mutual Exclusion with Semaphores" icon="seti:todo">
+    Using **semaphores** to regulate access to critical sections and synchronize the progress of concurrent tasks.
+  </Card>
+  <Card title="Collaboration between Producer and Consumer" icon="laptop">
+    Coordinating data producers and consumers through a shared buffer while handling full/empty states and mutual exclusion.
+  </Card>
+  <Card title="Concurrent Programming: conclusions" icon="approve-check-circle">
+    Big-picture summary of synchronization principles, common pitfalls to avoid, and links to hands-on implementations.
+  </Card>
+</CardGrid>
+
+<AsideTip title="How to study this module">
+Before diving into implementation details, always ask which **shared resource** is involved and which **synchronization condition** must hold: it immediately clarifies whether you are dealing with *competition* (mutual exclusion) or *coordination* (waiting/notification).
+</AsideTip>

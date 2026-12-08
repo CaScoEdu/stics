@@ -1,0 +1,77 @@
+---
+title: 🗺️ Evoluzione dei Sistemi Informativi e Informatici - Apertura
+description: Panoramica del percorso storico e concettuale dall'organizzazione manuale delle informazioni fino ai sistemi distribuiti, al Web e al Cloud.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+
+<Badge text="Appunti" size="large" variant="note" />
+<Badge text="Evoluzione dei Sistemi Informativi e Informatici" size="large" variant="note" />
+---
+
+Questo modulo ripercorre l'evoluzione dei **sistemi informativi** e dei **sistemi informatici**, mostrando come l'esigenza di raccogliere, conservare, elaborare e trasmettere informazioni abbia guidato il passaggio dagli archivi manuali al calcolo automatico, fino alle reti globali e al Cloud computing.
+
+## Obiettivi del percorso
+
+<ExpectedResults>
+- Distinguere tra **sistema informativo** (organizzazione dei flussi di dati) e **sistema informatico** (infrastruttura tecnologica a supporto).
+- Riconoscere le tappe fondamentali del calcolo automatico: dagli strumenti meccanici ai modelli teorici (**Macchina di Turing**) e all'**architettura di Von Neumann**.
+- Comprendere l'evoluzione dell'elaborazione centrale: dai **mainframe** con **time-sharing** alla nascita di **Unix**, del linguaggio **C** e dei moderni **linguaggi e paradigmi di programmazione**.
+- Ricostruire il passaggio dall'elaborazione isolata alla comunicazione in rete: dalle reti locali ad **ARPANET**, **ISO/OSI**, **TCP/IP**, **Personal Computer**, **World Wide Web**, **Mobile** e **Cloud**.
+</ExpectedResults>
+
+<Prerequisites>
+- curiosità verso la storia dell'informatica e l'evoluzione delle tecnologie digitali
+- nozioni di base sul funzionamento generale di un computer (hardware, software, dati e programmi)
+</Prerequisites>
+
+## Mappa del Percorso
+
+Le **11 lezioni** del modulo seguono un filo cronologico e concettuale suddiviso in quattro grandi fasi, fino alla pagina di sintesi conclusiva:
+
+<Mermaid chart={`
+  flowchart LR
+    E1["1. Origini e Calcolo\nArchivi manuali, meccanica,\nBabbage e Turing"] --> E2["2. Calcolatori e Architetture\nPre-Von Neumann,\nVon Neumann e Mainframe"]
+    E2 --> E3["3. Sistemi e Linguaggi\nUnix, linguaggio C,\nparadigmi di programmazione"]
+    E3 --> E4["4. Reti e Era Moderna\nARPANET, TCP/IP, PC,\nWeb, Mobile e Cloud"]
+    E4 --> END["Conclusioni\ne Sintesi"]
+
+    classDef era fill:#1e40af,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class E1,E2,E3,E4 era;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="1. Dalle Origini al Calcolo Programmabile" icon="open-book">
+    - **I sistemi informativi prima delle macchine**
+    - **Dai supporti manuali al calcolo meccanico**
+    - **Babbage, Ada Lovelace e l'idea di programmabilità**
+    - **La Macchina di Turing e la calcolabilità**
+  </Card>
+  <Card title="2. L'Nascita dell'Elaboratore Elettronico" icon="seti:config">
+    - **I primi calcolatori elettronici pre-Von Neumann**
+    - **L'architettura di Von Neumann, il ciclo Fetch–Decode–Execute e i primi passi verso le reti**
+    - **Mainframe, Sistemi Operativi e Time-Sharing**
+  </Card>
+  <Card title="3. Sistemi Operativi e Linguaggi" icon="seti:code">
+    - **L'era Unix, il linguaggio C e la nascita del software portabile**
+    - **Evoluzione dei linguaggi e dei paradigmi di programmazione**
+  </Card>
+  <Card title="4. Reti, Web e Ubiquitous Computing" icon="laptop">
+    - **Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP**
+    - **Personal Computer, World Wide Web, Mobile e Cloud**
+    - **Evoluzione dei Sistemi Informativi e Informatici — Conclusioni**
+  </Card>
+</CardGrid>
+
+<AsideTip title="Come leggere questo modulo">
+Non limitarti alle date: per ogni passaggio osserva quale **problema pratico** si voleva risolvere (velocità di calcolo, separazione tra hardware e software, condivisione delle risorse, interconnessione globale) e come ciascuna innovazione abbia preparato quella successiva.
+</AsideTip>

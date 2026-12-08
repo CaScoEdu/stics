@@ -1,0 +1,77 @@
+---
+title: 🗺️ UML - Apertura
+description: Panoramica del percorso teorico su UML, dall'analisi dei requisiti e dai diagrammi strutturali e comportamentali fino alle conclusioni.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+
+<Badge text="Appunti" size="large" variant="note" />
+<Badge text="UML" size="large" variant="caution" />
+---
+
+Questo modulo introduce **UML** (*Unified Modeling Language*) come linguaggio standard per analizzare, progettare e documentare un sistema software prima e durante lo sviluppo, mettendo in relazione requisiti, struttura statica, interazioni dinamiche e architettura fisica.
+
+## Obiettivi del percorso
+
+<ExpectedResults>
+- Comprendere il ruolo della modellazione **UML** e il passaggio dall'analisi dei requisiti alla progettazione del sistema.
+- Distinguere tra diagrammi **strutturali** (statici) e diagrammi **comportamentali** (dinamici), sapendo scegliere lo strumento adatto a ciascuna fase.
+- Leggere e progettare i diagrammi principali: **Casi d'Uso**, **Classi e dominio**, **Sequenza e interazione**, **Componenti e deployment**.
+- Collegare i modelli teorici ai laboratori pratici di documentazione e progettazione software.
+</ExpectedResults>
+
+<Prerequisites>
+- conoscere i concetti base della programmazione (variabili, funzioni, moduli e strutture dati)
+- avere familiarità con i principi della programmazione orientata agli oggetti (classi, oggetti, attributi, metodi, ereditarietà)
+- saper leggere schemi e flussi logici di un processo o di un'applicazione
+</Prerequisites>
+
+## Mappa del Percorso
+
+Il modulo accompagna dall'analisi iniziale ai diversi punti di vista del sistema, fino alla sintesi finale:
+
+<Mermaid chart={`
+  flowchart LR
+    U1["1. Introduzione\ne Requisiti"] --> U2["2. Casi d'Uso\n(Funzionale)"]
+    U2 --> U3["3. Classi e\nDominio (Statico)"]
+    U3 --> U4["4. Sequenza e\nInterazione (Dinamico)"]
+    U4 --> U5["5. Componenti e\nDeployment (Architettura)"]
+    U5 --> END["UML:\nConclusioni"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class U1,U2,U3,U4,U5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="Introduzione a UML e analisi dei requisiti" icon="open-book">
+    Cos'è UML, perché si modella un software e come si raccolgono e classificano requisiti funzionali e non funzionali.
+  </Card>
+  <Card title="Diagrammi dei casi d'uso" icon="seti:todo">
+    Definizione di attori, confini del sistema, casi d'uso e relazioni (`include`, `extend`) per descrivere cosa fa il sistema verso l'esterno.
+  </Card>
+  <Card title="Diagrammi delle classi e dominio" icon="seti:config">
+    Modellazione delle entità del dominio, attributi, metodi, visibilità, molteplicità e relazioni (associazione, aggregazione, composizione, ereditarietà).
+  </Card>
+  <Card title="Diagrammi di sequenza e interazione" icon="random">
+    Rappresentazione temporale dei messaggi scambiati tra attori e oggetti per realizzare uno scenario o un caso d'uso.
+  </Card>
+  <Card title="Diagrammi di componente e di deployment" icon="laptop">
+    Organizzazione dei moduli software e mappatura degli artefatti sui nodi hardware e sulle risorse di rete.
+  </Card>
+  <Card title="UML: conclusioni" icon="approve-check-circle">
+    Sintesi dei concetti chiave, confronto tra le viste del modello e collegamenti con la pratica progettuale.
+  </Card>
+</CardGrid>
+
+<AsideTip title="Teoria e laboratorio insieme">
+Mentre studi queste pagine di appunti, puoi mettere subito in pratica i concetti nella sezione **Lab UML** per scrivere i diagrammi in **Markdown** e **Mermaid.js** su un caso di studio concreto.
+</AsideTip>

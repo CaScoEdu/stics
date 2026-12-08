@@ -1,0 +1,79 @@
+---
+title: 🗺️ UML Lab - Opening
+description: Overview of the hands-on UML modeling track with Visual Studio Code, Markdown, and Mermaid.js applied to the School Library Management case study.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+import Tools from '@/components/Tools.astro';
+
+<Badge text="UML" size="large" variant="caution" />
+---
+
+This lab track guides you step by step through modeling a real-world software system — **School Library Management** — starting from problem analysis and building core **UML** diagrams directly in **Markdown** with **Mermaid.js**.
+
+## Course Goals
+
+<ExpectedResults>
+- Organize a software project's technical documentation in **Visual Studio Code** using **Markdown** syntax.
+- Analyze the **School Library Management** case study by identifying actors (students, teachers, librarian), functional requirements, entities, and workflows.
+- Incrementally create core **UML** diagrams (**Use Case**, **Class**, **Sequence**, **Component**, and **Deployment**) using **Mermaid.js**.
+- Consolidate a single, coherent technical document from initial analysis to the final summary page.
+</ExpectedResults>
+
+<Tools vscode markdown mermaid uml />
+
+<Prerequisites>
+- ability to create and edit text files in **Visual Studio Code**
+- familiarity with object-oriented programming basics (classes, attributes, methods, relationships)
+- understanding of the role of **UML** models during software analysis and design
+</Prerequisites>
+
+## Lab Roadmap
+
+The track is structured into **5 progressive labs** built around the **School Library Management** thread, followed by a final wrap-up page:
+
+<Mermaid chart={`
+  flowchart LR
+    L1["Lab 1\nMarkdown, VS Code\n& School Library"] --> L2["Lab 2\nUse Case\nDiagram"]
+    L2 --> L3["Lab 3\nClass\nDiagram"]
+    L3 --> L4["Lab 4\nSequence\nDiagrams"]
+    L4 --> L5["Lab 5\nComponent &\nDeployment"]
+    L5 --> END["Conclusions\n& Summary"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class L1,L2,L3,L4,L5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="UML Lab 1 — Markdown and Analysis" icon="document">
+    Setting up the workspace in **VS Code**, **Markdown** essentials, and guided reading of the **School Library Management** domain to extract requirements and actors.
+  </Card>
+  <Card title="UML Lab 2 — Use Cases" icon="seti:todo">
+    Representing library features (book search, borrowing, returning, catalog management) using a **Use Case Diagram** in Mermaid.
+  </Card>
+  <Card title="UML Lab 3 — Class Diagram" icon="seti:config">
+    Static modeling of domain entities (`Book`, `Copy`, `Member`, `Loan`), attributes, methods, and associations (**Class Diagram**).
+  </Card>
+  <Card title="UML Lab 4 — Sequence Diagrams" icon="random">
+    Dynamic modeling of message exchange over time during key scenarios such as registering a loan or a return (**Sequence Diagram**).
+  </Card>
+  <Card title="UML Lab 5 — Component and Deployment" icon="laptop">
+    Architectural view of software modules and their physical distribution across librarian workstation, server, and database (**Component & Deployment Diagram**).
+  </Card>
+  <Card title="UML Lab — Conclusions" icon="approve-check-circle">
+    Overall review of the library documentation produced, consistency checks across diagrams, and final skill wrap-up.
+  </Card>
+</CardGrid>
+
+<AsideTip title="One case study from start to finish">
+Keep all files inside the same working folder in **Visual Studio Code**: each lab explores a different perspective (functional, static, dynamic, and architectural) of the same **School Library Management** system, helping you build a complete and cohesive project.
+</AsideTip>

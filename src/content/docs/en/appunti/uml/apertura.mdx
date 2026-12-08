@@ -1,0 +1,78 @@
+---
+title: 🗺️ UML - Opening
+description: Overview of the theoretical track on UML, covering requirements analysis, structural and behavioral diagrams, and conclusions.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+
+<Badge text="Notes" size="large" variant="note" />
+<Badge text="UML" size="large" variant="caution" />
+
+---
+
+This module introduces **UML** (*Unified Modeling Language*) as a standard notation for analyzing, designing, and documenting software systems before and during development, connecting requirements, static structure, dynamic interactions, and physical architecture.
+
+## Course Goals
+
+<ExpectedResults>
+- Understand the role of **UML** modeling and the transition from requirements analysis to system design.
+- Distinguish between **structural** (static) and **behavioral** (dynamic) diagrams, choosing the right tool for each phase.
+- Read and design core diagrams: **Use Cases**, **Classes and domain**, **Sequence and interaction**, and **Component and deployment**.
+- Connect theoretical models to hands-on software documentation and design labs.
+</ExpectedResults>
+
+<Prerequisites>
+- familiarity with programming basics (variables, functions, modules, and data structures)
+- understanding of object-oriented programming principles (classes, objects, attributes, methods, inheritance)
+- ability to read logical flows and process diagrams
+</Prerequisites>
+
+## Module Roadmap
+
+The module progresses from initial analysis across different views of the system, ending with a final synthesis:
+
+<Mermaid chart={`
+  flowchart LR
+    U1["1. Intro &\nRequirements"] --> U2["2. Use Cases\n(Functional)"]
+    U2 --> U3["3. Classes &\nDomain (Static)"]
+    U3 --> U4["4. Sequence &\nInteraction (Dynamic)"]
+    U4 --> U5["5. Component &\nDeployment (Architecture)"]
+    U5 --> END["UML:\nConclusions"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class U1,U2,U3,U4,U5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="Introduction to UML and requirements analysis" icon="open-book">
+    What UML is, why we model software, and how to gather and classify functional and non-functional requirements.
+  </Card>
+  <Card title="Use case diagrams" icon="seti:todo">
+    Defining actors, system boundaries, use cases, and relationships (`include`, `extend`) to describe external system behavior.
+  </Card>
+  <Card title="Class and domain diagrams" icon="seti:config">
+    Modeling domain entities, attributes, methods, visibility, multiplicity, and relationships (association, aggregation, composition, inheritance).
+  </Card>
+  <Card title="Sequence and interaction diagrams" icon="random">
+    Representing messages exchanged over time between actors and objects to fulfill a scenario or use case.
+  </Card>
+  <Card title="Component and deployment diagrams" icon="laptop">
+    Organizing software modules and mapping artifacts onto hardware nodes and network resources.
+  </Card>
+  <Card title="UML: conclusions" icon="approve-check-circle">
+    Summary of key concepts, comparison across model views, and links to practical design work.
+  </Card>
+</CardGrid>
+
+<AsideTip title="Theory and lab side by side">
+While studying these notes, apply the concepts directly in the **UML Lab** section to write diagrams in **Markdown** and **Mermaid.js** on a concrete case study.
+</AsideTip>

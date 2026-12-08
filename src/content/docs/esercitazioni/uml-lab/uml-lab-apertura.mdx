@@ -1,0 +1,79 @@
+---
+title: 🗺️ UML Lab - Apertura
+description: Panoramica del percorso pratico di modellazione UML con Visual Studio Code, Markdown e Mermaid.js applicato al caso di studio Gestione Biblioteca Scolastica.
+sidebar:
+  order: 0
+---
+
+import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+import Tools from '@/components/Tools.astro';
+
+<Badge text="UML" size="large" variant="caution" />
+---
+
+Questo percorso di laboratorio guida passo dopo passo nella modellazione di un sistema software reale — la **Gestione Biblioteca Scolastica** — partendo dall'analisi del problema fino alla realizzazione dei principali diagrammi **UML** direttamente in **Markdown** con **Mermaid.js**.
+
+## Obiettivi del percorso
+
+<ExpectedResults>
+- Organizzare la documentazione tecnica di un progetto software in **Visual Studio Code** usando la sintassi **Markdown**.
+- Analizzare il caso di studio **Gestione Biblioteca Scolastica** individuando attori (studenti, docenti, bibliotecario), requisiti funzionali, entità e flussi operativi.
+- Realizzare in modo incrementale i diagrammi **UML** fondamentali (**Casi d'Uso**, **Classi**, **Sequenza**, **Componenti** e **Deployment**) tramite **Mermaid.js**.
+- Consolidare un unico documento tecnico coerente dall'analisi iniziale fino alla pagina di sintesi finale.
+</ExpectedResults>
+
+<Tools vscode markdown mermaid uml />
+
+<Prerequisites>
+- saper creare e modificare file di testo in **Visual Studio Code**
+- conoscere i concetti di base della programmazione orientata agli oggetti (classi, attributi, metodi, relazioni)
+- aver compreso il ruolo dei modelli **UML** nelle fasi di analisi e progettazione del software
+</Prerequisites>
+
+## Mappa dei Laboratori
+
+Il percorso è strutturato in **5 laboratori progressivi** basati sul filo conduttore della **Gestione Biblioteca Scolastica**, seguiti da una pagina di riepilogo finale:
+
+<Mermaid chart={`
+  flowchart LR
+    L1["Lab 1\nMarkdown, VS Code\ne Biblioteca Scolastica"] --> L2["Lab 2\nDiagramma dei\nCasi d'Uso"]
+    L2 --> L3["Lab 3\nDiagramma\ndelle Classi"]
+    L3 --> L4["Lab 4\nDiagrammi\ndi Sequenza"]
+    L4 --> L5["Lab 5\nComponenti e\nDeployment"]
+    L5 --> END["Conclusioni\ne Sintesi"]
+
+    classDef step fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class L1,L2,L3,L4,L5 step;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="UML Lab 1 — Markdown e Analisi" icon="document">
+    Impostazione dell'ambiente in **VS Code**, basi di **Markdown** e lettura guidata del dominio **Gestione Biblioteca Scolastica** per estrarre requisiti e attori.
+  </Card>
+  <Card title="UML Lab 2 — Casi d'Uso" icon="seti:todo">
+    Rappresentazione delle funzionalità della biblioteca (ricerca libri, prestito, restituzione, gestione catalogo) tramite **Use Case Diagram** in Mermaid.
+  </Card>
+  <Card title="UML Lab 3 — Diagramma delle Classi" icon="seti:config">
+    Modellazione statica delle entità del dominio (`Libro`, `Copia`, `Utente`, `Prestito`), attributi, metodi e associazioni (**Class Diagram**).
+  </Card>
+  <Card title="UML Lab 4 — Diagrammi di Sequenza" icon="random">
+    Analisi dinamica dello scambio di messaggi nel tempo durante scenari chiave come la registrazione di un prestito o di una restituzione (**Sequence Diagram**).
+  </Card>
+  <Card title="UML Lab 5 — Componenti e Deployment" icon="laptop">
+    Visione architetturale dei moduli applicativi e della loro distribuzione fisica tra postazione bibliotecario, server e database (**Component & Deployment Diagram**).
+  </Card>
+  <Card title="UML Lab — Conclusioni" icon="approve-check-circle">
+    Revisione complessiva della documentazione prodotta per la biblioteca, controllo di coerenza tra i diagrammi e verifica finale delle competenze.
+  </Card>
+</CardGrid>
+
+<AsideTip title="Un unico caso di studio dall'inizio alla fine">
+Conserva tutti i file nella stessa cartella di lavoro in **Visual Studio Code**: ogni laboratorio approfondisce un diverso punto di vista (funzionale, statico, dinamico e architetturale) dello stesso sistema **Gestione Biblioteca Scolastica**, permettendoti di costruire un progetto completo e coerente.
+</AsideTip>

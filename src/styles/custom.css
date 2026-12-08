@@ -33,3 +33,17 @@ html[data-toc-hidden='true'] .right-sidebar-container {
     max-width: 100%;
   }
 }
+
+[data-theme="dark"] .mermaid svg .flowchart-link,
+[data-theme="dark"] .mermaid svg .edgePath path,
+[data-theme="dark"] .mermaid svg .messageLine0,
+[data-theme="dark"] .mermaid svg .messageLine1,
+[data-theme="dark"] .mermaid svg .relation {
+  stroke: #cbd5e1;
+}
+
+[data-theme="dark"] .mermaid svg marker path,
+[data-theme="dark"] .mermaid svg marker polygon {
+  fill: #cbd5e1;
+  stroke: #cbd5e1;
+}
