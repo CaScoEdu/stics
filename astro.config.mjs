@@ -113,17 +113,17 @@ export default defineConfig({
           ]
         },
         {
-          label: '🧩Progetti',
+          label: '🧩 Progetti',
           collapsed: true,
           translations: {
-            'en': '🧩Practical Projects',
+            'en': '🧩 Practical Projects',
           },
           items: [
             {
-              label: 'Mappa Interattiva',
+              label: '🧩📍 Mappa Interattiva',
               collapsed: true,
               translations: {
-                en: 'Interactive Map',
+                en: '🧩📍 Interactive Map',
               },
               items: [{ autogenerate: { directory: 'progetti/mappa-interattiva' } }],
             }
