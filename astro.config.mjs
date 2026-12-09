@@ -52,78 +52,71 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          slug: 'iniziamo'
+          slug: 'iniziamo',
+          label: '🗺️ Iniziamo',
+          translations: {
+            'en': '🗺️ Get Started',
+          },
         },
         {
-          label: 'Appunti',
+          label: '📝 Appunti',
           collapsed: true,
           translations: {
-            'en': 'Notes',
+            'en': '📝Notes',
           },
           items: [
             {
-              label: 'Evoluzione dei Sistemi Informativi e Informatici',
+              label: '🕰️ Evoluzione dei Sistemi Informativi e Informatici',
               collapsed: true,
               translations: {
-                en: 'Evolution of Information & Computing Systems',
+                en: '🕰️ Evolution of Information & Computing Systems',
               },
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
-              label: 'Unified Modeling Language',
-              badge: { text: 'UML', variant: 'caution' },
+              label: '📊 Unified Modeling Language',
               collapsed: true,
               items: [{ autogenerate: { directory: 'appunti/uml' } }],
             },
             {
-              label: 'Programmazione Concorrente',
-              badge: { text: 'Concurrency', variant: 'tip' },
+              label: '🔀 Programmazione Concorrente',
               collapsed: true,
               translations: {
-                en: 'Concurrent Programming',
+                en: '🔀 Concurrent Programming',
               },
               items: [{ autogenerate: { directory: 'appunti/programmazione-concorrente' } }],
             }
           ]
         },
         {
-          label: 'Esercitazioni',
+          label: '🧪 Esercitazioni',
           collapsed: true,
           translations: {
-            'en': 'Practical Labs',
+            'en': '🧪 Practical Labs',
           },
           items: [
             {
-              label: 'Lab',
-              badge: { text: 'UML', variant: 'caution' },
+              label: '🧪📊 Lab UML',
               collapsed: true,
-              translations: {
-                en: 'Lab',
-              },
               items: [{ autogenerate: { directory: 'esercitazioni/uml-lab' } }],
             },
             {
-              label: 'Lab',
-              badge: { text: 'Software Engineering', variant: 'note' },
+              label: '🧪⚙️ Lab Software Engineering',
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/software-engineering' } }]
             },
             {
-              label: 'Lab',
-              badge: { text: 'Web', variant: 'success' },
+              label: '🧪🌐 Lab Web',
               collapsed: true,
-              translations: {
-                en: 'Lab',
-              },
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab' } }],
             },
           ]
         },
         {
-          label: 'Progetti',
+          label: '🧩Progetti',
           collapsed: true,
           translations: {
-            'en': 'Practical Projects',
+            'en': '🧩Practical Projects',
           },
           items: [
             {
