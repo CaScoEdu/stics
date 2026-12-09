@@ -3,16 +3,20 @@ title: 🗺️🕰️ Apertura
 description: Panoramica del percorso storico e concettuale dall'organizzazione manuale delle informazioni fino ai sistemi distribuiti, al Web e al Cloud.
 sidebar:
   order: 0
-  
 ---
 
 import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import AsideNote from '@/components/AsideNote.astro';
 import AsideTip from '@/components/AsideTip.astro';
 import ExpectedResults from '@/components/ExpectedResults.astro';
 import Mermaid from '@/components/Mermaid.astro';
 import Prerequisites from '@/components/Prerequisites.astro';
 
-Questo modulo ripercorre l'evoluzione dei **sistemi informativi** e dei **sistemi informatici**, mostrando come l'esigenza di raccogliere, conservare, elaborare e trasmettere informazioni abbia guidato il passaggio dagli archivi manuali al calcolo automatico, fino alle reti globali e al Cloud computing.
+<AsideTip title="Benvenuti nel primo modulo didattico di STICS!">
+Qui inizia il nostro viaggio alla scoperta di come l'essere umano ha imparato a gestire, elaborare e condividere le informazioni.
+</AsideTip>
+
+Questo percorso ripercorre l'evoluzione dei **sistemi informativi** e dei **sistemi informatici**, mostrando come l'esigenza di raccogliere, conservare, elaborare e trasmettere dati abbia guidato il passaggio dagli archivi manuali al calcolo automatico, fino alle reti globali e al Cloud computing.
 
 ## Obiettivi del percorso
 
@@ -52,21 +56,21 @@ Le **11 lezioni** del modulo seguono un filo cronologico e concettuale suddiviso
     - **Dai supporti manuali al calcolo meccanico**
     - **Babbage, Ada Lovelace e l'idea di programmabilità**
     - **La Macchina di Turing e la calcolabilità**
-  </Card>
-  <Card title="2. L'Nascita dell'Elaboratore Elettronico" icon="seti:config">
+</Card>
+<Card title="2. La Nascita dell'Elaboratore Elettronico" icon="seti:config">
     - **I primi calcolatori elettronici pre-Von Neumann**
     - **L'architettura di Von Neumann, il ciclo Fetch–Decode–Execute e i primi passi verso le reti**
     - **Mainframe, Sistemi Operativi e Time-Sharing**
-  </Card>
-  <Card title="3. Sistemi Operativi e Linguaggi" icon="seti:code">
+</Card>
+ <Card title="3. Sistemi Operativi e Linguaggi" icon="seti:code">
     - **L'era Unix, il linguaggio C e la nascita del software portabile**
     - **Evoluzione dei linguaggi e dei paradigmi di programmazione**
-  </Card>
-  <Card title="4. Reti, Web e Ubiquitous Computing" icon="laptop">
-    - **Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP**
-    - **Personal Computer, World Wide Web, Mobile e Cloud**
-    - **Evoluzione dei Sistemi Informativi e Informatici — Conclusioni**
-  </Card>
+</Card>
+<Card title="4. Reti, Web e Ubiquitous Computing" icon="laptop">
+- **Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP**
+- **Personal Computer, World Wide Web, Mobile e Cloud**
+- **Evoluzione dei Sistemi Informativi e Informatici — Conclusioni**
+</Card>
 </CardGrid>
 
 <AsideTip title="Come leggere questo modulo">

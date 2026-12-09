@@ -6,36 +6,36 @@ interface Props {
   showLabel?: string;
   /** 'hint' (default): sempre visibile per nascondere/mostrare.
    *  'restore': appare in stile danger rosso solo quando il pannello destro è nascosto. */
-  variant?: 'hint' | 'restore';
+  variant?: "hint" | "restore";
 }
 
-const isEn = Astro.url.pathname.startsWith('/en/');
+const isEn = Astro.url.pathname.startsWith("/en/");
 
 const {
-  variant = 'hint',
-  title = variant === 'restore'
-    ? isEn ? 'Right sidebar is still hidden' : 'Pannello destro ancora nascosto'
-    : isEn ? 'Reading tip' : 'Suggerimento di lettura',
-  message = variant === 'restore'
+  variant = "hint",
+  title = variant === "restore"
     ? isEn
-      ? 'Finished examining the diagram? Remember to reopen the right sidebar to navigate the rest of the page.'
-      : 'Hai finito di esaminare il diagramma? Ricordati di riaprire il pannello di destra per navigare il resto della pagina.'
+      ? "Right sidebar is still hidden"
+      : "Pannello destro ancora nascosto"
     : isEn
-      ? 'Maybe this part below is easier to read with more horizontal space. You can hide the right sidebar while studying it and reopen it afterwards.'
-      : 'Forse questa parte qui sotto si legge meglio con più spazio orizzontale. Puoi chiudere il pannello di destra mentre lo studi e riaprirlo dopo.',
-  hideLabel = isEn ? 'Hide right sidebar →' : 'Nascondi pannello destro →',
-  showLabel = isEn ? 'Show right sidebar →' : 'Mostra pannello destro →',
+      ? "Reading tip"
+      : "Suggerimento di lettura",
+  message = variant === "restore"
+    ? isEn
+      ? "Finished examining the diagram? Remember to reopen the right sidebar to navigate the rest of the page."
+      : "Hai finito di esaminare il diagramma? Ricordati di riaprire il pannello di destra per navigare il resto della pagina."
+    : isEn
+      ? "Maybe this part below is easier to read with more horizontal space. You can hide the right sidebar while studying it and reopen it afterwards."
+      : "Forse questa parte qui sotto si legge meglio con più spazio orizzontale. Puoi chiudere il pannello di destra mentre lo studi e riaprirlo dopo.",
+  hideLabel = isEn ? "Hide right sidebar →" : "Nascondi pannello destro →",
+  showLabel = isEn ? "Show right sidebar →" : "Mostra pannello destro →",
 } = Astro.props;
 ---
 
-<aside
-  class="toc-aside-hint"
-  data-toc-variant={variant}
-  aria-label={title}
->
+<aside class="toc-aside-hint" data-toc-variant={variant} aria-label={title}>
   <div class="toc-aside-body">
     <p class="toc-aside-title">
-      {variant === 'restore' ? '🚨' : '⚠️'} {title}
+      {variant === "restore" ? "🚨" : "⚠️"} {title}
     </p>
     <p class="toc-aside-text">{message}</p>
   </div>
@@ -90,7 +90,11 @@ const {
   .toc-aside-hint {
     /* Colori default in stile caution arancione con fallback leggibili */
     --aside-border: var(--sl-color-orange-high, #d97706);
-    --aside-bg: color-mix(in srgb, var(--sl-color-orange, #f59e0b) 14%, transparent);
+    --aside-bg: color-mix(
+      in srgb,
+      var(--sl-color-orange, #f59e0b) 14%,
+      transparent
+    );
     --aside-title: var(--sl-color-orange-high, #b45309);
 
     display: flex;
@@ -105,27 +109,41 @@ const {
     background-color: var(--aside-bg);
   }
 
-  :global(:root:not([data-theme='light'])) .toc-aside-hint {
+  :global(:root:not([data-theme="light"])) .toc-aside-hint {
     --aside-border: var(--sl-color-orange-high, #fbbf24);
-    --aside-bg: color-mix(in srgb, var(--sl-color-orange, #f59e0b) 16%, transparent);
+    --aside-bg: color-mix(
+      in srgb,
+      var(--sl-color-orange, #f59e0b) 16%,
+      transparent
+    );
     --aside-title: var(--sl-color-orange-high, #fcd34d);
   }
 
   /* Stile danger rosso per la variant 'restore' */
-  .toc-aside-hint[data-toc-variant='restore'] {
+  .toc-aside-hint[data-toc-variant="restore"] {
     --aside-border: var(--sl-color-red-high, #dc2626);
-    --aside-bg: color-mix(in srgb, var(--sl-color-red, #ef4444) 13%, transparent);
+    --aside-bg: color-mix(
+      in srgb,
+      var(--sl-color-red, #ef4444) 13%,
+      transparent
+    );
     --aside-title: var(--sl-color-red-high, #b91c1c);
   }
 
-  :global(:root:not([data-theme='light'])) .toc-aside-hint[data-toc-variant='restore'] {
+  :global(:root:not([data-theme="light"]))
+    .toc-aside-hint[data-toc-variant="restore"] {
     --aside-border: var(--sl-color-red-high, #f87171);
-    --aside-bg: color-mix(in srgb, var(--sl-color-red, #ef4444) 16%, transparent);
+    --aside-bg: color-mix(
+      in srgb,
+      var(--sl-color-red, #ef4444) 16%,
+      transparent
+    );
     --aside-title: var(--sl-color-red-high, #fca5a5);
   }
 
   /* In modalità 'restore', nasconde l'aside se il pannello non è nascosto */
-  :global(html:not([data-toc-hidden='true'])) .toc-aside-hint[data-toc-variant='restore'] {
+  :global(html:not([data-toc-hidden="true"]))
+    .toc-aside-hint[data-toc-variant="restore"] {
     display: none;
   }
 
@@ -158,18 +176,21 @@ const {
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .toc-aside-btn:hover {
     background-color: var(--aside-bg);
   }
 
-  .toc-aside-btn[aria-pressed='true'] {
+  .toc-aside-btn[aria-pressed="true"] {
     border-color: var(--aside-border);
   }
 
-  .toc-aside-btn[aria-pressed='true'] .toc-aside-panel-fill {
+  .toc-aside-btn[aria-pressed="true"] .toc-aside-panel-fill {
     opacity: 0.15;
   }
 
@@ -179,25 +200,28 @@ const {
 </style>
 
 <script>
-  const STORAGE_KEY = 'stics-hide-toc';
+  const STORAGE_KEY = "stics-hide-toc";
 
   function syncTocControls(hidden: boolean) {
-    document.documentElement.dataset.tocHidden = hidden ? 'true' : 'false';
+    document.documentElement.dataset.tocHidden = hidden ? "true" : "false";
 
     // Sincronizza l'icona nell'header, se presente
-    const headerBtn = document.getElementById('toc-toggle') as HTMLButtonElement | null;
-    if (headerBtn) {
-      headerBtn.setAttribute('aria-pressed', String(hidden));
-    }
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-toc-toggle]")
+      .forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(hidden));
+      });
 
     // Sincronizza tutti i pulsanti dentro gli aside della pagina
-    const asideBtns = document.querySelectorAll<HTMLButtonElement>('[data-toc-aside-toggle]');
+    const asideBtns = document.querySelectorAll<HTMLButtonElement>(
+      "[data-toc-aside-toggle]",
+    );
     asideBtns.forEach((btn) => {
-      const hideText = btn.dataset.hideLabel || 'Nascondi pannello destro →';
-      const showText = btn.dataset.showLabel || 'Mostra pannello destro →';
-      btn.setAttribute('aria-pressed', String(hidden));
+      const hideText = btn.dataset.hideLabel || "Nascondi pannello destro →";
+      const showText = btn.dataset.showLabel || "Mostra pannello destro →";
+      btn.setAttribute("aria-pressed", String(hidden));
 
-      const labelEl = btn.querySelector<HTMLElement>('.toc-aside-btn-label');
+      const labelEl = btn.querySelector<HTMLElement>(".toc-aside-btn-label");
       if (labelEl) {
         labelEl.textContent = hidden ? showText : hideText;
       } else {
@@ -207,16 +231,19 @@ const {
   }
 
   function initTocAsideHints() {
-    const initialHidden = localStorage.getItem(STORAGE_KEY) === 'true';
+    const initialHidden = localStorage.getItem(STORAGE_KEY) === "true";
     syncTocControls(initialHidden);
 
-    const asideBtns = document.querySelectorAll<HTMLButtonElement>('[data-toc-aside-toggle]');
+    const asideBtns = document.querySelectorAll<HTMLButtonElement>(
+      "[data-toc-aside-toggle]",
+    );
     asideBtns.forEach((btn) => {
-      if (btn.dataset.bound === 'true') return;
-      btn.dataset.bound = 'true';
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
 
-      btn.addEventListener('click', () => {
-        const nextHidden = document.documentElement.dataset.tocHidden !== 'true';
+      btn.addEventListener("click", () => {
+        const nextHidden =
+          document.documentElement.dataset.tocHidden !== "true";
         localStorage.setItem(STORAGE_KEY, String(nextHidden));
         syncTocControls(nextHidden);
       });
@@ -224,5 +251,5 @@ const {
   }
 
   initTocAsideHints();
-  document.addEventListener('astro:after-swap', initTocAsideHints);
+  document.addEventListener("astro:after-swap", initTocAsideHints);
 </script>

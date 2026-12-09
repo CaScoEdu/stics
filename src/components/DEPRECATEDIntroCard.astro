@@ -1,5 +1,4 @@
 ---
-import StepCard from "@/components/StepCard.astro";
 import { Aside } from "@astrojs/starlight/components";
 
 interface Props {
@@ -10,7 +9,6 @@ interface Props {
 const { resultsTitle, prerequirementsTitle } = Astro.props;
 ---
 
-<StepCard prerequirementsTitle={prerequirementsTitle}>
   <slot />
   <Aside type="note" title={resultsTitle} icon="rocket">
     <slot name="results" />
@@ -18,4 +16,3 @@ const { resultsTitle, prerequirementsTitle } = Astro.props;
   <Aside type="tip" title={prerequirementsTitle} icon="puzzle">
     <slot name="prerequirements" />
   </Aside>
-</StepCard>

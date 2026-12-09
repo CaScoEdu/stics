@@ -2,9 +2,10 @@
 const isEn = Astro.url.pathname.startsWith('/en/');
 const label = isEn ? 'Toggle right sidebar' : 'Mostra/nascondi pannello destro';
 ---
+
 <button
-  id="toc-toggle"
   type="button"
+  data-toc-toggle
   aria-pressed="false"
   aria-label={label}
   title={label}
@@ -65,7 +66,6 @@ const label = isEn ? 'Toggle right sidebar' : 'Mostra/nascondi pannello destro';
     background-color: var(--sl-color-gray-6);
   }
 
-  /* Quando il pannello destro è nascosto, svuotiamo il riempimento destro */
   :global(html[data-toc-hidden='true']) .toc-icon-btn .toc-panel-fill {
     opacity: 0.15;
   }
@@ -79,25 +79,43 @@ const label = isEn ? 'Toggle right sidebar' : 'Mostra/nascondi pannello destro';
 <script>
   const STORAGE_KEY = 'stics-hide-toc';
 
-  function initTocToggle() {
-    const btn = document.getElementById('toc-toggle') as HTMLButtonElement | null;
-    if (!btn) return;
+  function syncAllTocControls(hidden: boolean) {
+    document.documentElement.dataset.tocHidden = hidden ? 'true' : 'false';
 
-    const applyState = (hidden: boolean) => {
-      document.documentElement.dataset.tocHidden = hidden ? 'true' : 'false';
+    document.querySelectorAll<HTMLButtonElement>('[data-toc-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(hidden));
-    };
+    });
 
-    applyState(localStorage.getItem(STORAGE_KEY) === 'true');
+    document.querySelectorAll<HTMLButtonElement>('[data-toc-aside-toggle]').forEach((btn) => {
+      const hideText = btn.dataset.hideLabel || 'Nascondi pannello destro →';
+      const showText = btn.dataset.showLabel || 'Mostra pannello destro →';
+      btn.setAttribute('aria-pressed', String(hidden));
 
-    if (!btn.dataset.bound) {
+      const labelEl = btn.querySelector<HTMLElement>('.toc-aside-btn-label');
+      if (labelEl) {
+        labelEl.textContent = hidden ? showText : hideText;
+      } else {
+        btn.textContent = hidden ? showText : hideText;
+      }
+    });
+  }
+
+  function initTocToggle() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-toc-toggle]');
+    if (!buttons.length) return;
+
+    syncAllTocControls(localStorage.getItem(STORAGE_KEY) === 'true');
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
+
       btn.addEventListener('click', () => {
         const nextHidden = document.documentElement.dataset.tocHidden !== 'true';
         localStorage.setItem(STORAGE_KEY, String(nextHidden));
-        applyState(nextHidden);
+        syncAllTocControls(nextHidden);
       });
-    }
+    });
   }
 
   initTocToggle();

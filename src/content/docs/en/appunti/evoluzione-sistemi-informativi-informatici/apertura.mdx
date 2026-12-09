@@ -5,39 +5,42 @@ sidebar:
   order: 0
 ---
 
-import { Badge, Card, CardGrid } from '@astrojs/starlight/components';
+import { Card, CardGrid } from '@astrojs/starlight/components';
 import AsideTip from '@/components/AsideTip.astro';
 import ExpectedResults from '@/components/ExpectedResults.astro';
 import Mermaid from '@/components/Mermaid.astro';
 import Prerequisites from '@/components/Prerequisites.astro';
 
+<AsideTip title="Welcome to the first learning module of STICS!">
+Here begins our journey to discover how humans have learned to manage, process, and share information.
+</AsideTip>
 
-This module traces the evolution of **information systems** and **computing systems**, showing how the need to collect, store, process, and transmit information drove the shift from manual archives to automated computation, global networks, and Cloud computing.
+This module traces the evolution of **information systems** and **computing systems**, showing how the need to collect, store, process, and transmit data drove the transition from manual archives to automatic calculation, and ultimately to global networks and Cloud computing.
 
-## Course Goals
+## Learning Objectives
 
 <ExpectedResults>
 - Distinguish between an **information system** (organization of data flows) and a **computing system** (supporting technological infrastructure).
-- Recognize key milestones in automated computation: from mechanical devices to theoretical models (**Turing Machine**) and the **Von Neumann architecture**.
-- Understand the evolution of centralized processing: from **mainframes** with **time-sharing** to the rise of **Unix**, the **C** language, and modern **programming languages and paradigms**.
-- Trace the transition from isolated computing to networked communication: from local networks to **ARPANET**, **ISO/OSI**, **TCP/IP**, **Personal Computers**, the **World Wide Web**, **Mobile**, and **Cloud**.
+- Recognize the key milestones of automatic computation: from mechanical tools to theoretical models (**Turing Machine**) and the **Von Neumann architecture**.
+- Understand the evolution of centralized processing: from **mainframes** with **time-sharing** to the birth of **Unix**, the **C** language, and modern **programming languages and paradigms**.
+- Reconstruct the transition from isolated computing to networked communication: from local networks to **ARPANET**, **ISO/OSI**, **TCP/IP**, **Personal Computers**, the **World Wide Web**, **Mobile**, and the **Cloud**.
 </ExpectedResults>
 
 <Prerequisites>
 - curiosity about the history of computing and the evolution of digital technologies
-- basic familiarity with how a computer works overall (hardware, software, data, and programs)
+- basic notions of how a computer generally works (hardware, software, data, and programs)
 </Prerequisites>
 
 ## Module Roadmap
 
-The **11 lessons** follow a chronological and conceptual progression grouped into four major eras, leading to the final summary page:
+The **11 lessons** of this module follow a chronological and conceptual thread divided into four major phases, leading up to the final summary page:
 
 <Mermaid chart={`
   flowchart LR
-    E1["1. Origins & Computing\nManual archives, mechanics,\nBabbage & Turing"] --> E2["2. Computers & Architectures\nPre-Von Neumann,\nVon Neumann & Mainframes"]
-    E2 --> E3["3. Systems & Languages\nUnix, C language,\nprogramming paradigms"]
-    E3 --> E4["4. Networks & Modern Era\nARPANET, TCP/IP, PCs,\nWeb, Mobile & Cloud"]
-    E4 --> END["Conclusions\n& Summary"]
+    E1["1. Origins and Computation\nManual archives, mechanics,\nBabbage, and Turing"] --> E2["2. Computers and Architectures\nPre-Von Neumann,\nVon Neumann, and Mainframes"]
+    E2 --> E3["3. Systems and Languages\nUnix, C language,\nprogramming paradigms"]
+    E3 --> E4["4. Networks and Modern Era\nARPANET, TCP/IP, PC,\nWeb, Mobile, and Cloud"]
+    E4 --> END["Conclusions\nand Summary"]
 
     classDef era fill:#1e40af,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
@@ -47,28 +50,36 @@ The **11 lessons** follow a chronological and conceptual progression grouped int
 `} />
 
 <CardGrid>
-  <Card title="1. From Origins to Programmable Computing" icon="open-book">
-    - **Information systems before machines**
-    - **From manual aids to mechanical calculation**
-    - **Babbage, Ada Lovelace, and the idea of programmability**
-    - **The Turing Machine and computability**
+  <Card title="1. Dalle Origini al Calcolo Programmabile" icon="open-book">
+
+    - **I sistemi informativi prima delle macchine**
+    - **Dai supporti manuali al calcolo meccanico**
+    - **Babbage, Ada Lovelace e l'idea di programmabilità**
+    - **La Macchina di Turing e la calcolabilità**
+
   </Card>
-  <Card title="2. Birth of the Electronic Computer" icon="seti:config">
-    - **Early electronic computers before Von Neumann**
-    - **The Von Neumann architecture, the Fetch–Decode–Execute cycle, and early steps toward networks**
-    - **Mainframes, Operating Systems, and Time-Sharing**
+  <Card title="2. La Nascita dell'Elaboratore Elettronico" icon="seti:config">
+
+    - **I primi calcolatori elettronici pre-Von Neumann**
+    - **L'architettura di Von Neumann, il ciclo Fetch–Decode–Execute e i primi passi verso le reti**
+    - **Mainframe, Sistemi Operativi e Time-Sharing**
+
   </Card>
-  <Card title="3. Operating Systems and Languages" icon="seti:code">
-    - **The Unix era, the C language, and portable software**
-    - **Evolution of programming languages and paradigms**
+  <Card title="3. Sistemi Operativi e Linguaggi" icon="seti:code">
+
+    - **L'era Unix, il linguaggio C e la nascita del software portabile**
+    - **Evoluzione dei linguaggi e dei paradigmi di programmazione**
+
   </Card>
-  <Card title="4. Networks, Web, and Ubiquitous Computing" icon="laptop">
-    - **From local networks to the Internet: ARPANET, ISO/OSI, and TCP/IP**
-    - **Personal Computers, World Wide Web, Mobile, and Cloud**
-    - **Evolution of Information and Computing Systems — Conclusions**
+  <Card title="4. Reti, Web e Ubiquitous Computing" icon="laptop">
+
+    - **Dalle reti locali a Internet: ARPANET, ISO/OSI e TCP/IP**
+    - **Personal Computer, World Wide Web, Mobile e Cloud**
+    - **Evoluzione dei Sistemi Informativi e Informatici — Conclusioni**
+
   </Card>
 </CardGrid>
 
 <AsideTip title="How to read this module">
-Look beyond dates: for each milestone, notice what **practical problem** it aimed to solve (calculation speed, separation of hardware and software, resource sharing, global interconnection) and how each innovation paved the way for the next.
+Do not stop at dates: for every transition, observe what **practical problem** needed to be solved (computing speed, separation between hardware and software, resource sharing, global interconnection) and how each innovation paved the way for the next.
 </AsideTip>

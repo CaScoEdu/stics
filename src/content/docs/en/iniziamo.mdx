@@ -7,9 +7,16 @@ import { Aside } from "@astrojs/starlight/components";
 import AsideNote from "@/components/AsideNote.astro";
 import TocAsideHint from "@/components/TocAsideHint.astro";
 import Mermaid from "@/components/Mermaid.astro";
-import { Icon } from "@astrojs/starlight/components";
+import { Card, CardGrid, Icon } from "@astrojs/starlight/components";
 import IconInline from "@/components/IconInline.astro";
 import { QuizIntro, Quiz, QuizResults } from "starlight-quiz/components";
+import DefaultThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import DefaultLanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import TocToggle from '@/components/TocToggle.astro';
+import Search from "@astrojs/starlight/components/Search.astro";
+import lightLogo from "@/assets/light-logo.svg";
+import darkLogo from "@/assets/dark-logo.svg";
+import DemoLogo from "@/components/DemoLogo.astro";
 
 ## How Content Is Organized
 
@@ -33,31 +40,38 @@ The screen is divided into **four panels**:
 - <IconInline icon="right-arrow" /> the **Right Panel**
 </AsideNote>
 
-### <IconInline icon="up-arrow" /> The Top Panel
+<Card title="The Top Panel" icon="up-arrow">
 The **top panel** contains:
-- the STICS logo
-- the search box <IconInline icon="magnifier" />
+- the logo <span style="display: inline-flex; align-items: center; vertical-align: middle;"><DemoLogo href="../" /></span> for returning to the home page
+- the <span style="display: inline-flex; align-items: center; vertical-align: middle; max-width: 11rem;"><Search /></span> box for searching across pages
 - links to external channels:
-  - <IconInline icon="linkedin" /> LinkedIn
-  - <IconInline icon="youtube" /> YouTube
-  - <IconInline icon="github" /> GitHub
-- the button to **hide or show the right panel**
-- the **theme** selector (Light/Dark) <IconInline icon="sun" /> / <IconInline icon="moon" />
-- the **language** selector (Italian/English) <IconInline icon="translate" />
+  - <a href="https://www.linkedin.com/in/carloscocco/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle;"><IconInline icon="linkedin" /> LinkedIn</a>
+  - <a href="https://github.com/CaScoEdu/stics" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle;"><IconInline icon="github" /> GitHub</a>
+- the <span style="display: inline-flex; align-items: center; vertical-align: middle;"><TocToggle /></span> button for **hiding or showing the right panel**: 
+- the **theme** selector: <span style="display: inline-flex; align-items: center; vertical-align: middle; max-height: 2rem; overflow: hidden;"><DefaultThemeSelect /></span>
+- the **language** selector: <span style="display: inline-flex; align-items: center; vertical-align: middle; max-height: 2rem; overflow: hidden;"><DefaultLanguageSelect /></span>
+</Card>
 
-### <IconInline icon="left-arrow" /> The Left Panel
-In this panel, you can **select the page** you want to read:
+<Card title="The Center Panel" icon="document">
+This is the **main panel** displaying the **content of the selected page** (text, code, diagrams, simulations, and any embedded quizzes).
+</Card>
+<CardGrid columns="2" gap="1rem">
+
+<Card title="The Left Panel" icon="left-arrow">
+    In this panel, you can **select the page** you want to read:
 - choose a section (**Notes**, **Exercises**, or **Projects**)
 - choose a topic
 - choose the page to open
+</Card>
 
-### <IconInline icon="document" /> The Center Panel
-This is the **main panel** displaying the **content of the selected page** (text, code, diagrams, simulations, and any embedded quizzes).
+<Card title="The Right Panel" icon="right-arrow">
 
-### <IconInline icon="right-arrow" /> The Right Panel
 In this panel, you can:
 - track your **quiz progress** (if the page includes a quiz)
 - follow your **progress on the current page** and **jump to a section**
+</Card>
+
+</CardGrid>
 
 #### Expanding the Center Panel
 When **diagrams are hard to read** in the center panel, you can **hide the right panel** to **expand the center panel**. Sometimes you will see this hint:
@@ -89,6 +103,8 @@ HTML-->>JS: Returns SVG building element
 JS->>CSS: Adds .active class
 CSS-->>User: Displays highlighted building (yellow border and glow)
 `} />
+
+<TocAsideHint variant="restore" />
 
 ---
 
@@ -175,3 +191,9 @@ Why might hiding the right panel be useful?
 ## <IconInline icon="left-arrow" /> Previous / Next <IconInline icon="right-arrow" />
 
 At the bottom of the page, you can move forward or back to the previous page by clicking the **Next** <IconInline icon="right-arrow" /> and <IconInline icon="left-arrow" /> **Previous** cards.
+
+---
+
+## <IconInline icon="rocket" /> Ready to take the first step?
+
+The next page already kicks off the first module: **🗺️🕰️ Apertura**, covering the evolution of **information systems** and **computing systems** (from manual archives and mechanical calculation to Turing, Von Neumann, Unix/C, networks, the Web, and the Cloud).

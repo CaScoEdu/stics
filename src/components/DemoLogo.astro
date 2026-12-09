@@ -1,0 +1,38 @@
+---
+import lightLogo from "@/assets/light-logo.svg";
+import darkLogo from "@/assets/dark-logo.svg";
+
+interface Props {
+  href?: string;
+}
+
+const isEn = Astro.url.pathname.startsWith('/en/');
+const { href = isEn ? "/en/" : "/" } = Astro.props;
+---
+
+<a href={href} title="STICS Home" class="demo-logo-link">
+  <img src={lightLogo.src} alt="STICS" class="demo-logo demo-logo--light" />
+  <img src={darkLogo.src} alt="STICS" class="demo-logo demo-logo--dark" />
+</a>
+
+<style>
+  .demo-logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .demo-logo {
+    height: 1.75rem;
+    width: auto;
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .demo-logo--light {
+    display: block;
+  }
+
+  :global(:root:not([data-theme='light'])) .demo-logo--dark {
+    display: block;
+  }
+</style>

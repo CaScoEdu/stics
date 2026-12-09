@@ -1,7 +1,5 @@
 ---
 import type { StarlightIcon } from "@astrojs/starlight/types";
-import IconGroup from "./IconGroup.astro";
-import BadgeList from "./BadgeList.astro";
 
 interface Props {
   pageType: string;
@@ -29,8 +27,6 @@ import { Aside, Card, LinkButton } from "@astrojs/starlight/components";
 
 <div class="custom-wrapper-card">
   <Card title={pageType} icon={pageTypeIcon}>
-    {badgeTextList.length > 0 && <BadgeList badgeTextList={badgeTextList} />}
-    {techIconList.length > 0 && <IconGroup techIconList={techIconList} />}
 
     {
       asideIntroTitle && (
