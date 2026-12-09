@@ -1,4 +1,7 @@
 ---
+import { Card } from '@astrojs/starlight/components';
+
+
 interface Props {
   currentStep?:
     | "L1"
@@ -232,11 +235,13 @@ const ROADMAP: Record<"it" | "en", LessonGroup[]> = {
 
 const UI = {
   it: {
-    summary: "⏳ Timeline storica: tappe e date dell'evoluzione dei sistemi informativi",
+    title: "Timeline storica",
+    summary: "tappe e date dell'evoluzione dei sistemi informativi",
     hereBadge: "📍 SIAMO QUI — ",
   },
   en: {
-    summary: "⏳ Historical Timeline: Milestones & Dates in Information Systems",
+    title: "Historical Timeline",
+    summary: "Milestones & Dates in Information Systems",
     hereBadge: "📍 YOU ARE HERE — ",
   },
 };
@@ -285,13 +290,14 @@ for (let i = 0; i < allMilestoneIds.length - 1; i++) {
 
 const mermaidChart = lines.join("\n");
 ---
-
+<Card title={tr.title} icon="clock">
 <details class="history-timeline-box" open={open}>
   <summary>{tr.summary}</summary>
   <div class="history-timeline-body">
     <pre class="mermaid">{mermaidChart}</pre>
   </div>
 </details>
+</Card>
 
 <style>
   .history-timeline-box {

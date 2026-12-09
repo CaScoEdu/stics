@@ -74,7 +74,7 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
-              label: '📊 Unified Modeling Language',
+              label: '📊 UML',
               collapsed: true,
               items: [{ autogenerate: { directory: 'appunti/uml' } }],
             },
@@ -89,24 +89,24 @@ export default defineConfig({
           ]
         },
         {
-          label: '🧪 Esercitazioni',
+          label: '💻 Esercitazioni',
           collapsed: true,
           translations: {
-            'en': '🧪 Practical Labs',
+            'en': '💻 Practical Labs',
           },
           items: [
             {
-              label: '🧪📊 Lab UML',
+              label: '💻📊 Lab UML',
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/uml-lab' } }],
             },
             {
-              label: '🧪⚙️ Lab Software Engineering',
+              label: '💻⚙️ Lab Software Engineering',
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/software-engineering' } }]
             },
             {
-              label: '🧪🌐 Lab Web',
+              label: '💻🌐 Lab Web',
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab' } }],
             },

@@ -1,6 +1,6 @@
 ---
-title: WebSocket con server pubblico
-description: Procedura passo passo per pubblicare il server WebSocket su Render e consentire ai client di chattare dai PC.
+title: 💻🌐 WebSocket with a Public Server
+description: Step-by-step guide to deploying the WebSocket server on Render and enabling clients to chat from their PCs.
 sidebar:
     order: 51
 ---
@@ -21,10 +21,6 @@ import TocAsideHint from '@/components/TocAsideHint.astro';
 import Tools from "@/components/Tools.astro";
 import { Badge } from '@astrojs/starlight/components';
 import IconInline from "@/components/IconInline.astro";
-
-
-<Badge text="Web" size="large" variant="success" />
----
 
 After trying WebSockets locally, let's see how to use a remote WebSocket server. By publishing `server.js` on a cloud service for persistent **Node.js** processes, such as [**Render**](https://render.com/), the server becomes reachable over the network and browsers can connect to its secure **`wss://`** endpoint—even from workstations that cannot communicate directly over the local network or from outside the classroom.
 
