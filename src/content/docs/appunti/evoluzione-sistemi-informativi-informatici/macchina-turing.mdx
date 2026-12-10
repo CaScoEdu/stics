@@ -5,11 +5,9 @@ sidebar:
   order: 4
 ---
 
-import { Image } from "astro:assets";
-import { Card} from "@astrojs/starlight/components";
-import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import turingMachineImg from "@/assets/wiki/turing-machine.png";
+import turingImg from "@/assets/wiki/turing.jpg";
 import AsideNote from "@/components/AsideNote.astro";
-import AsideToDo from "@/components/AsideToDo.astro";
 import AsideTip from "@/components/AsideTip.astro";
 import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
@@ -17,11 +15,10 @@ import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import SimulatorFrame from "@/components/SimulatorFrame.astro";
 import WikiCard from "@/components/WikiCard.astro";
-import turingImg from "@/assets/wiki/turing.jpg";
-import turingMachineImg from "@/assets/wiki/turing-machine.png";
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 
 import HistoryTimeline from "@/components/HistoryTimeline.astro";
-import { Badge } from '@astrojs/starlight/components';
 
 
 <HistoryTimeline currentStep="L4" lang="it" />

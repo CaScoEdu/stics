@@ -17,6 +17,9 @@ import Search from "@astrojs/starlight/components/Search.astro";
 import lightLogo from "@/assets/light-logo.svg";
 import darkLogo from "@/assets/dark-logo.svg";
 import DemoLogo from "@/components/DemoLogo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
 
 ## How Content Is Organized
 
@@ -54,6 +57,25 @@ The **top panel** contains:
 
 <Card title="The Center Panel" icon="document">
 This is the **main panel** displaying the **content of the selected page** (text, code, diagrams, simulations, and any embedded quizzes).
+
+A typical center panel is organized as follows:
+- a **Main Title** indicating the page topic
+- an **Introduction** with:
+  <ExpectedResults>
+  - a list of the key concepts you will learn
+  </ExpectedResults>
+  <Prerequisites>
+  - a list of prerequisites you should know before starting the page
+  </Prerequisites>
+- an **Explanation** of the topic
+- a **Summary** with
+  <KeyConcepts>
+  - a list of the key concepts you learned
+  </KeyConcepts>
+- a **Knowledge Check** section containing one or more quizzes
+  - quiz 1
+  - quiz 2
+  - ...
 </Card>
 <CardGrid columns="2" gap="1rem">
 
@@ -72,41 +94,6 @@ In this panel, you can:
 </Card>
 
 </CardGrid>
-
-#### Expanding the Center Panel
-When **diagrams are hard to read** in the center panel, you can **hide the right panel** to **expand the center panel**. Sometimes you will see this hint:
-
-<TocAsideHint />
-
-##### Example Diagram
-Just to try out the **center panel expansion** effect:
-
-<Mermaid chart={`
-sequenceDiagram
-actor User
-participant HTML as index.html / DOM
-participant JS as script.js
-participant CSS as style.css
-
-alt Dropdown Selection
-    User->>HTML: Selects option in <select> (onchange)
-    HTML->>JS: Calls highlightBuildingFromMenu()
-else Direct Map Selection
-    User->>HTML: Clicks SVG building (onclick)
-    HTML->>JS: Calls selectFromMap(buildingId)
-    JS->>HTML: Updates <select> value
-end
-
-JS->>JS: clearPreviousSelection()
-JS->>HTML: document.getElementById(selectedId)
-HTML-->>JS: Returns SVG building element
-JS->>CSS: Adds .active class
-CSS-->>User: Displays highlighted building (yellow border and glow)
-`} />
-
-<TocAsideHint variant="restore" />
-
----
 
 ## <IconInline icon="approve-check" /> Knowledge Check
 

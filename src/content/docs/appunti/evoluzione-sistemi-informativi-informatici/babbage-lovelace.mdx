@@ -5,8 +5,9 @@ sidebar:
   order: 3
 ---
 
-import { Card } from "@astrojs/starlight/components";
-import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import analiticalEngine from "@/assets/wiki/analytical-engine.jpg";
+import babbageImg from "@/assets/wiki/babbage.jpg";
+import lovelaceImg from "@/assets/wiki/lovelace.jpg";
 import AsideNote from "@/components/AsideNote.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
 import ExpectedResults from "@/components/ExpectedResults.astro";
@@ -14,12 +15,10 @@ import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import WikiCard from "@/components/WikiCard.astro";
-import babbageImg from "@/assets/wiki/babbage.jpg";
-import lovelaceImg from "@/assets/wiki/lovelace.jpg";
-import analiticalEngine from "@/assets/wiki/analytical-engine.jpg";
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 
 import HistoryTimeline from "@/components/HistoryTimeline.astro";
-import { Badge } from '@astrojs/starlight/components';
 
 <HistoryTimeline currentStep="L3" lang="it" />
 

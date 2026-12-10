@@ -16,6 +16,9 @@ import DefaultLanguageSelect from '@astrojs/starlight/components/LanguageSelect.
 import TocToggle from '@/components/TocToggle.astro';
 import Search from "@astrojs/starlight/components/Search.astro";
 import DemoLogo from "@/components/DemoLogo.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
 
 ## Come sono organizzati i contenuti
 
@@ -53,6 +56,25 @@ Il **pannello superiore** contiene:
 
 <Card title="Il pannello centrale" icon="document">
 È il **pannello principale** che mostra il **contenuto della pagina selezionata** (testo, codice, diagrammi, simulazioni ed eventuali quiz integrati).
+
+Il pannello centrale è tipicamente strutturato con:
+- un **Titolo principale** che indica l'argomento della pagina
+- una **Introduzione** con:
+    <ExpectedResults>
+    - elenco dei concetti chiave che imparerai
+    </ExpectedResults>
+    <Prerequisites>
+    - elenco dei prerequisiti che dovresti conoscere prima di affrontare la pagina
+    </Prerequisites>
+- l'**Esposizione** dell'argomento
+- un **Riepilogo** con
+    <KeyConcepts>
+    - elenco dei concetti iniziali appresi
+    </KeyConcepts>
+- una sezione di **Verifica dell'Apprendimento** contenente uno o più quiz
+    - quiz 1
+    - quiz 2
+    - ...
 </Card>
 <CardGrid columns="2" gap="1rem">
 
@@ -71,40 +93,6 @@ In questo pannello puoi:
 
 </CardGrid>
 
-#### Espandere il pannello centrale
-Quando i **diagrammi risultano difficili da leggere** nel pannello centrale, puoi **nascondere il pannello destro** per **espandere il pannello centrale**. A volte vedrai questo suggerimento:
-
-<TocAsideHint />
-
-##### Diagramma di esempio
-Giusto per provare l'effetto di **espansione del pannello centrale**:
-
-<Mermaid chart={`
-sequenceDiagram
-actor Utente
-participant HTML as index.html / DOM
-participant JS as script.js
-participant CSS as style.css
-
-alt Selezione da menu a tendina
-    Utente->>HTML: Seleziona opzione in <select> (onchange)
-    HTML->>JS: Chiama highlightBuildingFromMenu()
-else Selezione diretta sulla mappa
-    Utente->>HTML: Clicca edificio SVG (onclick)
-    HTML->>JS: Chiama selectFromMap(buildingId)
-    JS->>HTML: Aggiorna valore di <select>
-end
-
-JS->>JS: clearPreviousSelection()
-JS->>HTML: document.getElementById(selectedId)
-HTML-->>JS: Restituisce elemento edificio SVG
-JS->>CSS: Aggiunge classe .active
-CSS-->>Utente: Mostra edificio evidenziato (bordo giallo e bagliore)
-`} />
-
-<TocAsideHint variant="restore" />
-
----
 
 ## <IconInline icon="approve-check" /> Verifica delle conoscenze
 
