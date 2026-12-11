@@ -1,0 +1,221 @@
+---
+title: "🧩📍 07. Trasformazione della Mappa in PWA"
+description: "Progetto Mappa Interattiva Campus - Lezione 7: aggiunta di manifest.webmanifest, icone e Service Worker con cache per rendere la mappa installabile e utilizzabile offline."
+
+---
+
+import {
+    FileTree,
+    Steps
+} from "@astrojs/starlight/components";
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import KeyConcepts from "@/components/KeyConcepts.astro";
+
+Nella lezione precedente abbiamo pubblicato online la **Mappa Interattiva** su **GitHub Pages**.
+In questa lezione trasformiamo l'applicazione web in una **Progressive Web App (PWA)** installabile su smartphone e computer e consultabile anche offline, applicando quanto visto nella lezione [Trasformazione di un sito web in PWA](/esercitazioni/web-lab/trasformazione-sito-pwa/).
+
+## Creazione del Branch di Lavoro `lezione-7`
+
+Prima di aggiungere il manifest, le icone e il Service Worker, creiamo un branch dedicato per isolare le modifiche di questa lezione:
+
+<Steps>
+1. Apri il pannello **Source Control** in VS Code (`Ctrl + Shift + G`).
+2. Clicca sul nome del branch corrente (`lezione-6`) e seleziona **Crea un nuovo branch...** (`Create new branch...`).
+3. Digita `lezione-7` e premi **Invio**.
+</Steps>
+
+## <IconInline icon="seti:folder" /> Aggiornamento della Struttura del Progetto
+
+Ai file già presenti nel repository aggiungiamo `manifest.webmanifest`, `sw.js` e la sottocartella `icons/` con le icone generate tramite [favicon.io](https://favicon.io/):
+
+<FileTree>
+- mappa-interattiva/
+  - **index.html** Collega il manifest e il meta tag `theme-color`
+  - **style.css** Stili dell'interfaccia e della serpentina animata
+  - **script.js** Logica della mappa e registrazione di `sw.js`
+  - **dijkstra.js** Algoritmo per il calcolo del percorso minimo
+  - **mappa.svg** Pianta vettoriale del campus
+  - **locali.json** Elenco dei locali e dei dipartimenti
+  - **grafo.json** Grafo pesato dei percorsi del campus
+  - **manifest.webmanifest** Metadati della PWA, icone e `display: "standalone"`
+  - **sw.js** Service Worker per la cache delle risorse e l'uso offline
+  - **icons/**
+    - **android-chrome-192x192.png** Icona 192x192 pixel
+    - **android-chrome-512x512.png** Icona 512x512 pixel
+</FileTree>
+
+## Realizzazione della PWA
+
+Seguendo il procedimento della lezione generale [Trasformazione di un sito web in PWA](/esercitazioni/web-lab/trasformazione-sito-pwa/), adatta i file specifici del progetto **Mappa Interattiva**:
+
+<Steps>
+1. **Genera le icone**: usa [favicon.io](https://favicon.io/) (ad esempio con un'emoji a tema mappa/campus o con una sigla) e copia `android-chrome-192x192.png` e `android-chrome-512x512.png` nella cartella `icons/`.
+
+2. **Aggiorna `index.html`**: inserisci nel tag `<head>` il collegamento al manifest e il colore del tema:
+    ```html title="index.html"
+    <meta name="theme-color" content="#0284c7">
+    <link rel="manifest" href="./manifest.webmanifest">
+    ```
+
+3. **Crea `manifest.webmanifest`**: definisci nome, percorsi relativi (`./`) e icone della mappa:
+    ```json title="manifest.webmanifest"
+    {
+      "name": "Mappa Interattiva Campus",
+      "short_name": "Mappa Campus",
+      "description": "Navigazione interattiva e calcolo percorsi minimi tra i locali del campus",
+      "start_url": "./",
+      "scope": "./",
+      "display": "standalone",
+      "background_color": "#f8fafc",
+      "theme_color": "#0284c7",
+      "icons": [
+        {
+          "src": "./icons/android-chrome-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "./icons/android-chrome-512x512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    }
+    ```
+
+4. **Crea `sw.js`**: includi in `ASSETS_TO_CACHE` tutti i file necessari al funzionamento offline della mappa, compresi `mappa.svg`, `locali.json`, `grafo.json` e `dijkstra.js`:
+    ```javascript title="sw.js"
+    const CACHE_NAME = 'mappa-campus-v1';
+    const ASSETS_TO_CACHE = [
+      './',
+      './index.html',
+      './style.css',
+      './script.js',
+      './dijkstra.js',
+      './mappa.svg',
+      './locali.json',
+      './grafo.json',
+      './manifest.webmanifest',
+      './icons/android-chrome-192x192.png',
+      './icons/android-chrome-512x512.png'
+    ];
+
+    self.addEventListener('install', (event) => {
+      event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.addAll(ASSETS_TO_CACHE);
+        await self.skipWaiting();
+      })());
+    });
+
+    self.addEventListener('activate', (event) => {
+      event.waitUntil((async () => {
+        const chiavi = await caches.keys();
+        await Promise.all(
+          chiavi
+            .filter((chiave) => chiave !== CACHE_NAME)
+            .map((chiave) => caches.delete(chiave))
+        );
+        await self.clients.claim();
+      })());
+    });
+
+    self.addEventListener('fetch', (event) => {
+      if (event.request.method !== 'GET') {
+        return;
+      }
+
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const rispostaInCache = await cache.match(event.request);
+        if (rispostaInCache) {
+          return rispostaInCache;
+        }
+
+        try {
+          const rispostaRete = await fetch(event.request);
+          if (rispostaRete.ok) {
+            cache.put(event.request, rispostaRete.clone());
+          }
+          return rispostaRete;
+        } catch (errore) {
+          return cache.match('./index.html');
+        }
+      })());
+    });
+    ```
+
+5. **Registra il Service Worker in `script.js`**: aggiungi in fondo a `script.js` la registrazione di `./sw.js`:
+    ```javascript title="script.js"
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        } catch (errore) {
+          console.error('Registrazione Service Worker fallita:', errore);
+        }
+      });
+    }
+    ```
+</Steps>
+
+<AsideTip title="Collegamento con la lezione generale">
+Per rivedere i diagrammi del ciclo di vita del Service Worker o i dettagli sui campi del manifest, consulta la lezione [Trasformazione di un sito web in PWA](/esercitazioni/web-lab/trasformazione-sito-pwa/).
+</AsideTip>
+
+## Pubblicazione e Collaudo PWA
+
+<Steps>
+1. **Commit e sincronizzazione**: in **Source Control** (`Ctrl + Shift + G`), verifica che tutti i file nuovi e modificati siano inclusi, crea il commit `"Completata Lezione 7: Trasformazione della Mappa in PWA"` e clicca su **Sync Changes** (o **Push**).
+2. **Verifica su GitHub Pages**: apri l'URL pubblico `https://<utente>.github.io/<nome-repo>/` in una finestra in incognito e premi `F12`.
+3. **Controllo pannello Application**: verifica che **Manifest** non segnali errori, che `sw.js` sia attivo (`activated and is running`) e che in **Cache Storage** siano presenti anche `mappa.svg`, `locali.json` e `grafo.json`.
+4. **Test offline e installazione**: attiva l'opzione **Offline** negli Strumenti per sviluppatori, ricarica la pagina e calcola un percorso tra due locali; quindi prova a installare l'app sul dispositivo.
+</Steps>
+
+<AsideCaution title="Tutti i file JSON e SVG devono essere in cache">
+Perché la mappa funzioni offline, non basta mettere in cache `index.html`, `style.css` e gli script JS: anche `mappa.svg`, `locali.json` e `grafo.json` vengono caricati tramite `fetch()` e devono essere presenti in `ASSETS_TO_CACHE` con il nome esatto (rispettando maiuscole e minuscole).
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **`manifest.webmanifest`**: permette di installare la Mappa Interattiva come applicazione `standalone` con nome e icone dedicate.
+- **Pre-caching completo**: includere `mappa.svg`, `locali.json`, `grafo.json` e `dijkstra.js` in `ASSETS_TO_CACHE` garantisce il calcolo dei percorsi anche senza connessione.
+- **Aggiornamento cache**: ogni modifica futura alla pianta o ai percorsi richiede l'incremento di `CACHE_NAME` in `sw.js`.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-mappa-pwa-assets">
+Perché nella PWA della Mappa Interattiva è indispensabile includere anche `mappa.svg`, `locali.json` e `grafo.json` dentro `ASSETS_TO_CACHE` in `sw.js`?
+
+- [ ] Perché altrimenti il manifest non viene riconosciuto dal browser.
+- [x] Perché sono file caricati dinamicamente tramite `fetch()` e senza di essi la mappa e il calcolo di Dijkstra non funzionerebbero offline.
+  > Esatto: tutte le risorse richieste dall'applicazione per disegnare la pianta e calcolare il percorso devono essere disponibili nella Cache Storage.
+- [ ] Perché sostituiscono `index.html` come pagina iniziale.
+</Quiz>
+
+<Quiz id="quiz-mappa-pwa-aggiornamento">
+Cosa devi fare in `sw.js` se aggiorni `locali.json` o `grafo.json` e vuoi che gli utenti ricevano la nuova versione nella PWA?
+
+- [ ] Eliminare il file `manifest.webmanifest` dal repository.
+- [x] Incrementare il valore di `CACHE_NAME` (ad esempio da `mappa-campus-v1` a `mappa-campus-v2`) prima di fare commit e push.
+  > Esatto: cambiare il nome della cache permette al nuovo Service Worker di scaricare i file aggiornati ed eliminare la cache precedente durante `activate`.
+- [ ] Rinominare `index.html` in `mappa.html`.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />

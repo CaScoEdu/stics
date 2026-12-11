@@ -1,0 +1,94 @@
+---
+title: "🧩📍 06. Pubblicazione della Mappa su GitHub Pages"
+description: "Progetto Mappa Interattiva Campus - Lezione 6: pubblicazione online del progetto su GitHub Pages, verifica dei percorsi relativi e collaudo in incognito."
+
+---
+
+import {
+    Steps
+} from "@astrojs/starlight/components";
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import KeyConcepts from "@/components/KeyConcepts.astro";
+
+Nella lezione precedente abbiamo completato il calcolo del percorso minimo con Dijkstra e l'animazione della serpentina sulla mappa.
+In questa lezione pubblichiamo online il progetto **Mappa Interattiva** su **GitHub Pages**, seguendo il flusso già visto nella lezione dedicata alla pubblicazione di un sito statico .
+
+## Creazione del Branch di Lavoro `lezione-6`
+
+Prima di procedere con la pubblicazione e gli eventuali aggiustamenti per l'ambiente online, creiamo un branch dedicato:
+
+<Steps>
+1. Apri il pannello **Source Control** in VS Code (`Ctrl + Shift + G`) .
+2. Clicca sul nome del branch corrente (`lezione-5`) e seleziona **Crea un nuovo branch...** (`Create new branch...`) .
+3. Digita `lezione-6` e premi **Invio** .
+</Steps>
+
+## Pubblicazione su GitHub Pages
+
+Il progetto è un sito statico composto da `index.html`, `style.css`, `script.js`, `dijkstra.js`, `mappa.svg`, `locali.json` e `grafo.json` : non richiede un server backend, quindi può essere ospitato direttamente su **GitHub Pages** .
+
+<Steps>
+1. **Allinea il repository e fai il commit**: verifica in **Source Control** che tutti i file del progetto siano aggiornati e salvati, inserisci il messaggio di commit (ad esempio `"Lezione 6: pubblicazione Mappa Interattiva su GitHub Pages"`) e fai **Commit** .
+2. **Sincronizza su GitHub**: clicca su **Sync Changes** (o **Publish Branch** / **Push**) per inviare il lavoro sul repository remoto pubblico su **GitHub** .
+3. **Attiva GitHub Pages**: vai su **Settings -> Pages** del repository su GitHub, in **Build and deployment -> Source** seleziona **Deploy from a branch**, scegli il branch e la cartella `/ (root)`, quindi salva .
+4. **Apri l'indirizzo pubblico**: attendi il completamento della pubblicazione (controllando eventualmente la scheda **Actions**) e visita `https://<utente>.github.io/<nome-repo>/` .
+</Steps>
+
+<AsideTip title="Collegamento con la lezione generale">
+Se hai bisogno di rivedere i dettagli su come inizializzare il repository, creare il repository pubblico o aggiornare il sito dopo una modifica, fai riferimento alla lezione [Pubblicazione di un sito su GitHub Pages](/esercitazioni/web-lab/pubblicazione-github-pages/).
+</AsideTip>
+
+## Collaudo Online e Attenzioni per la Mappa
+
+Una volta che il sito è raggiungibile all'URL di **GitHub Pages**, esegui questi controlli rapidi :
+
+- **Navigazione in incognito**: apri l'URL pubblico in una finestra in incognito per evitare dati in cache e verificare che `mappa.svg`, `locali.json` e `grafo.json` vengano caricati senza errori nella console del browser (`F12`) .
+- **Selezione e percorso**: prova a selezionare partenza e destinazione (sia dai menu sia cliccando direttamente sulla mappa) e verifica che compaia la serpentina animata .
+
+<AsideCaution title="Percorsi relativi e nomi file case-sensitive">
+Poiché il sito viene pubblicato in una sottopagina (`https://<utente>.github.io/<nome-repo>/`), assicurati che i riferimenti a `style.css`, `script.js`, `dijkstra.js`, `mappa.svg`, `locali.json` e `grafo.json` usino **percorsi relativi** coerenti e rispettino esattamente **maiuscole e minuscole** (i server di pubblicazione sono *case-sensitive*, a differenza di Windows) .
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Pubblicazione statica**: il progetto della mappa usa solo risorse client-side e può essere servito su **GitHub Pages** tramite HTTPS .
+- **Risorse esterne**: oltre a HTML, CSS e JS, la mappa carica `mappa.svg`, `locali.json` e `grafo.json` .
+- **Verifica online**: il test in incognito e la console del browser (`F12`) aiutano a individuare subito eventuali errori `404` o percorsi errati .
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro 
+resetLabel="Reimposta tutte le risposte"
+textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e rimangono memorizzate tra una visita e l'altra"
+/>
+
+<Quiz id="quiz-mappa-ghpages-risorse">
+Quali risorse del progetto Mappa Interattiva vengono caricate dal browser oltre ai file HTML, CSS e JavaScript principali?
+
+- [ ] Un database SQL remoto e uno script PHP.
+- [x] `mappa.svg`, `locali.json` e `grafo.json` .
+  > Esatto: la mappa, l'elenco dei locali e il grafo dei percorsi sono file statici caricati dal client .
+- [ ] Solo un file `.zip` contenente l'intero repository.
+</Quiz>
+
+<Quiz id="quiz-mappa-ghpages-controllo">
+Perché è utile controllare la console del browser (`F12`) e testare in incognito dopo la pubblicazione su GitHub Pages?
+
+- [ ] Per modificare direttamente i file su GitHub senza fare commit.
+- [x] Per verificare che non ci siano errori di caricamento sui file (come `locali.json`, `grafo.json` o `mappa.svg`) dovuti a percorsi o maiuscole/minuscole errate .
+  > Esatto: controllare console e navigazione in incognito permette di verificare subito il comportamento reale del sito pubblicato .
+- [ ] Per disattivare la serpentina CSS su tutti i dispositivi.
+</Quiz>
+
+<QuizResults 
+titleLabel="Il tuo punteggio"
+progressLabel="Avanzamento Quiz"
+answeredLabel="risposte alle domande"
+correctLabel="risposte corrette"
+resetLabel="Reimposta tutte le risposte"
+ />
