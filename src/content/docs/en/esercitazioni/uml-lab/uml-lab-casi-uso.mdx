@@ -46,7 +46,7 @@ A **Use Case Diagram** describes **what** the system must do from the perspectiv
 - **Actors (`Student`, `Teacher`, `Librarian`)**: external roles outside the system (people, other systems, or devices) that initiate or receive interactions. They are placed **outside** the system boundary.
 - **System boundary (`subgraph`)**: defines the perimeter of the application to be built (`School Library Management System`) and contains the use cases inside it.
 - **Use cases (`(["..."])`)**: meaningful functionalities or goals offered by the system to an actor (e.g., *Browse catalog and search resources*, *Record loan*).
-- **Associations (`-->`)**: connect actors to the use cases they participate in.
+- **Associations (`---`)**: connect actors to the use cases they participate in.
 - **Relationships between use cases (`<<include>>` and `<<extend>>`)**:
   - **`<<include>>`**: indicates a **mandatory** sub-functionality that is always executed whenever the main use case runs (e.g., requesting/recording a loan **includes** checking copy availability).
   - **`<<extend>>`**: indicates an **optional or conditional** behavior that can extend a base use case only under certain circumstances (e.g., reporting an overdue item / sending a reminder **extends** recording a return).
@@ -93,13 +93,13 @@ Here is the **complete diagram** we aim to build for the **School Library Manage
         UC6(["Report overdue / send reminder"])
     end
 
-    Student --> UC1
-    Student --> UC2
-    Teacher --> UC1
-    Teacher --> UC2
-    Librarian --> UC1
-    Librarian --> UC3
-    Librarian --> UC4
+    Student --- UC1
+    Student --- UC2
+    Teacher --- UC1
+    Teacher --- UC2
+    Librarian --- UC1
+    Librarian --- UC3
+    Librarian --- UC4
 
     UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
     UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC5
@@ -167,10 +167,10 @@ In this exercise, we update the two Markdown files already present in the reposi
             {{TO DO: add UC4, UC5, and UC6}}
         end
 
-        Student --> UC1
-        Student --> UC2
-        Teacher --> UC1
-        Teacher --> UC2
+        Student --- UC1
+        Student --- UC2
+        Teacher --- UC1
+        Teacher --- UC2
         {{TO DO: connect Librarian to UC1, UC3, and UC4}}
 
         UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5

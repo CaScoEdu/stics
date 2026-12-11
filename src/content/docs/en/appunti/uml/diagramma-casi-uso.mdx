@@ -62,7 +62,7 @@ flowchart TD
         U1(["View Availability"])
     end
 
-    Student --> U1
+    Student --- U1
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -84,8 +84,8 @@ flowchart TD
         U2(["Request a Booking"])
     end
 
-    Teacher --> U1
-    Teacher --> U2
+    Teacher --- U1
+    Teacher --- U2
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -107,7 +107,7 @@ flowchart TD
         U3(["Check Availability and Constraints"])
     end
 
-    Teacher --> U2
+    Teacher --- U2
     U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
@@ -130,7 +130,7 @@ flowchart TD
         U4(["Approve or Reject Request"])
     end
 
-    LabManager --> U4
+    LabManager --- U4
     U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
@@ -155,10 +155,10 @@ flowchart TD
         U4(["Approve or Reject Request"])
     end
 
-    Teacher --> U1
-    Teacher --> U2
-    OfficeStaff --> U1
-    OfficeStaff --> U4
+    Teacher --- U1
+    Teacher --- U2
+    OfficeStaff --- U1
+    OfficeStaff --- U4
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -183,9 +183,9 @@ flowchart TD
         U4(["Approve or Reject Request"])
     end
 
-    User --> U1
-    User --> U2
-    Manager --> U4
+    User --- U1
+    User --- U2
+    Manager --- U4
     U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
     U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
 

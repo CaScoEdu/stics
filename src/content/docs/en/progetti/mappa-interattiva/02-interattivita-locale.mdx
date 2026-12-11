@@ -54,8 +54,8 @@ subgraph System ["Interactive Campus Map (Lesson 2)"]
     U3(["View Highlighted Building"])
 end
 
-User --> U1
-User --> U2
+User --- U1
+User --- U2
 U1 -.->|"&lt;&lt;include&gt;&gt;"| U3
 U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
 

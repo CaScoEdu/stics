@@ -60,9 +60,9 @@ The Use Case Diagram describes what transforming a simple website into a **PWA**
         U2 -.-> U3
     end
 
-    Utente --> U1
-    Utente --> U2
-    SW --> U3
+    Utente --- U1
+    Utente --- U2
+    SW --- U3
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -307,13 +307,18 @@ button:hover {
 
 <TabItem label="app.js" icon="seti:javascript">
 ```javascript
+const statoRete = document.getElementById('statoRete');
+const btnAzione = document.getElementById('btnAzione');
+
 function aggiornaStatoConnessione() {
+    if (!statoRete) return;
     statoRete.textContent = navigator.onLine
         ? 'Connection active (online)'
         : 'Offline mode (resources served from cache)';
 }
 
-btnAzione.addEventListener('click', () => {
+btnAzione?.addEventListener('click', () => {
+    if (!statoRete) return;
     statoRete.textContent = 'Action completed successfully in the PWA!';
 });
 

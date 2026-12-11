@@ -64,9 +64,9 @@ per poi caricarli dinamicamente nel browser sfruttando le API asincrone di JavaS
         U4(["Visualizzare gli Edifici Evidenziati"])
     end
 
-    Utente --> U1
-    Utente --> U2
-    Utente --> U3
+    Utente --- U1
+    Utente --- U2
+    Utente --- U3
     U2 -.->|"&lt;&lt;include&gt;&gt;"| U4
     U3 -.->|"&lt;&lt;include&gt;&gt;"| U4
 

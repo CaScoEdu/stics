@@ -62,7 +62,7 @@ flowchart TD
         U1(["Consultare Disponibilità"])
     end
 
-    Studente --> U1
+    Studente --- U1
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -84,8 +84,8 @@ flowchart TD
         U2(["Richiedere Prenotazione"])
     end
 
-    Docente --> U1
-    Docente --> U2
+    Docente --- U1
+    Docente --- U2
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -107,7 +107,7 @@ flowchart TD
         U3(["Verificare Disponibilità e Vincoli"])
     end
 
-    Docente --> U2
+    Docente --- U2
     U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
@@ -130,7 +130,7 @@ flowchart TD
         U4(["Approvare o Rifiutare Richiesta"])
     end
 
-    Responsabile --> U4
+    Responsabile --- U4
     U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
@@ -155,10 +155,10 @@ flowchart TD
         U4(["Approvare o Rifiutare Richiesta"])
     end
 
-    Docente --> U1
-    Docente --> U2
-    Segreteria --> U1
-    Segreteria --> U4
+    Docente --- U1
+    Docente --- U2
+    Segreteria --- U1
+    Segreteria --- U4
 
     classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
     classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
@@ -183,9 +183,9 @@ flowchart TD
         U4(["Approvare o Rifiutare Richiesta"])
     end
 
-    Utente --> U1
-    Utente --> U2
-    Responsabile --> U4
+    Utente --- U1
+    Utente --- U2
+    Responsabile --- U4
     U2 -.->|"&lt;&lt;include&gt;&gt;"| U3
     U4 -.->|"&lt;&lt;extend&gt;&gt;"| U2
 

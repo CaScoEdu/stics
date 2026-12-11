@@ -93,13 +93,13 @@ Ecco il **diagramma completo** a cui dobbiamo arrivare per il caso di studio **G
         UC6(["Segnalare ritardo / sollecito"])
     end
 
-    Studente --> UC1
-    Studente --> UC2
-    Docente --> UC1
-    Docente --> UC2
-    Biblio --> UC1
-    Biblio --> UC3
-    Biblio --> UC4
+    Studente --- UC1
+    Studente --- UC2
+    Docente --- UC1
+    Docente --- UC2
+    Biblio --- UC1
+    Biblio --- UC3
+    Biblio --- UC4
 
     UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5
     UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC5
@@ -167,10 +167,10 @@ In questa esercitazione aggiorniamo i due file Markdown già presenti nel reposi
             {{DA COMPLETARE: aggiungi UC4, UC5 e UC6}}
         end
 
-        Studente --> UC1
-        Studente --> UC2
-        Docente --> UC1
-        Docente --> UC2
+        Studente --- UC1
+        Studente --- UC2
+        Docente --- UC1
+        Docente --- UC2
         {{DA COMPLETARE: collega Biblio a UC1, UC3 e UC4}}
 
         UC2 -.->|"&lt;&lt;include&gt;&gt;"| UC5

@@ -1,0 +1,396 @@
+---
+title: 💻🌐 Arrow Functions in JavaScript
+description: "Introduction to arrow functions in JavaScript: compact syntax, implicit return, use as callbacks (events, arrays, fetch), and a hands-on exercise."
+sidebar:
+    order: 15
+---
+
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideToDo from "@/components/AsideToDo.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import TocAsideHint from '@/components/TocAsideHint.astro';
+import Tools from "@/components/Tools.astro";
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+Learn to read and write **arrow functions** in **JavaScript** (`=>`), the compact syntax used in DOM events, array methods, and asynchronous operations.
+
+## Introduction
+
+<ExpectedResults>
+- recognize the syntax of **arrow functions** (`() => {}`) and compare it with traditional functions (`function`);
+- correctly apply shorthand forms (a single parameter without parentheses and an implicit `return` on one line);
+- use arrow functions as **callbacks** in event listeners (`addEventListener`) and array methods (`forEach`, `map`, `filter`);
+- build and test a small interactive page locally with **Live Server**, checking the output in the browser and console.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- know how to declare variables with `const` and `let` in JavaScript
+- know traditional functions (`function name(parameters) { ... }`) and the `return` statement
+- know how to select DOM elements with `document.getElementById()` and handle events with `addEventListener()`
+- know how to launch a web page in **Visual Studio Code** with **Live Server**
+</Prerequisites>
+
+## Use Case Diagram
+
+The Use Case Diagram summarizes the main uses of **arrow functions** in front-end development:
+- the developer uses the `=>` syntax to make short functions, event callbacks, and transformations of data lists more readable;
+- the user interacts with the page by triggering functions connected to buttons and filters.
+
+<Mermaid chart={`
+  flowchart LR
+    Developer(["👨‍💻 Developer"])
+    User(["🌐 User"])
+
+    subgraph System ["Using Arrow Functions in JS"]
+        U1(["Define short functions with => syntax"])
+        U2(["Handle DOM events with callbacks"])
+        U3(["Process arrays with map and filter"])
+        U4(["Interact with buttons and filters"])
+        U1 --> U2
+        U1 --> U3
+    end
+
+    Developer --- U1
+    User --- U4
+
+    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
+
+    class Developer,User actor;
+    class U1,U2,U3,U4 usecase;
+`} />
+
+## <IconInline icon="seti:folder" /> Project File Structure
+
+Prepare a folder for the hands-on exercise with the three base files:
+
+<FileTree>
+- arrow-functions-exercise/
+  - **index.html** Page structure with buttons and results area
+  - **style.css** Card and list element styles
+  - **app.js** Examples and exercises using arrow functions
+</FileTree>
+
+## Sequence Diagram
+
+- Purpose: Shows what happens when the user clicks a button connected to an *arrow function* used as an `addEventListener` callback.
+
+- Reading note: Time flows vertically from top to bottom.
+
+<TocAsideHint />
+
+<Mermaid chart={`
+sequenceDiagram
+actor User
+participant DOM as HTML Page (Button)
+participant JS as Script (app.js)
+participant Arrow as Arrow Function (=>)
+
+JS->>DOM: Register listener with btn.addEventListener('click', () => ...)
+User->>DOM: Click the button
+DOM->>Arrow: Invoke the callback associated with the event
+Arrow->>Arrow: Process data (e.g. filter / map)
+Arrow-->>DOM: Update the content visible in the DOM
+DOM-->>User: Display the updated result
+`} />
+
+<TocAsideHint variant="restore" />
+
+The **Sequence Diagram** highlights the role of a **callback**:
+- the arrow function is not executed immediately where it is written; it is passed as an argument to `addEventListener`;
+- the browser invokes it automatically when the `click` event occurs.
+
+## Component Diagram
+
+Let's see how **arrow functions** fit into the structure of an interactive web page:
+
+<Mermaid chart={`
+  flowchart TD
+    subgraph Browser ["Browser Environment"]
+        HTML["HTML Page\n(index.html)"]
+        CSS["Stylesheet\n(style.css)"]
+        JS["Application Logic\n(app.js)"]
+        EVENT["DOM Events\n(addEventListener)"]
+        ARRAY["Array Methods\n(forEach, map, filter)"]
+    end
+
+    HTML --> JS
+    CSS --> HTML
+    JS -->|"Pass () => { ... }"| EVENT
+    JS -->|"Pass item => ..."| ARRAY
+`} />
+
+In practice, **arrow functions** (`=>`) are a syntax introduced in **ECMAScript 6 (ES6)** for writing anonymous function expressions more concisely than the `function` keyword.
+
+## Deployment Diagram
+
+Let's see where the exercise files are developed and run in a local environment:
+
+<Mermaid chart={`
+  flowchart LR
+    subgraph DevHost ["Developer PC (VS Code)"]
+        WS["arrow-functions-exercise Folder"]
+        LS["Live Server Extension\n(http://127.0.0.1:5500)"]
+    end
+
+    subgraph UserHost ["Web Browser"]
+        UA["JavaScript Engine (V8 / SpiderMonkey)\n+ DevTools Console (F12)"]
+    end
+
+    WS --> LS
+    LS -->|"HTTP GET (HTML, CSS, JS)"| UA
+`} />
+
+In this diagram, **Live Server** serves the local files to the browser, which compiles and executes the ES6 JavaScript code while displaying the HTML interface and any **Console** messages (`F12`).
+
+## From Traditional Functions to Arrow Functions
+
+Before writing the complete exercise code, compare the traditional syntax with the different forms of an **arrow function**:
+
+```javascript
+// 1. Traditional function
+function traditionalSum(a, b) {
+    return a + b;
+}
+
+// 2. Arrow function with a block body and explicit return
+const blockSum = (a, b) => {
+    return a + b;
+};
+
+// 3. Compact arrow function with implicit return (a single expression)
+const compactSum = (a, b) => a + b;
+
+// 4. A single parameter: parentheses are optional
+const double = n => n * 2;
+
+// 5. No parameters: parentheses are required
+const greet = () => 'Hello from the ES6 world!';
+```
+
+## Coding
+
+We will build a small application that manages a list of school grades using arrow functions to calculate, filter, and display the results:
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrow Functions Exercise</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card">
+        <h1>Arrow Functions Lab</h1>
+        <p id="info-grades">Initial grades: 5, 7, 8, 4, 9, 6</p>
+
+        <div class="actions">
+            <button id="btn-passing" type="button">Show passing grades (&ge; 6)</button>
+            <button id="btn-bonus" type="button">Add +1 bonus</button>
+            <button id="btn-reset" type="button">Reset</button>
+        </div>
+
+        <p id="result" class="result-box">Select an operation to see the result.</p>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+```
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+```
+.card {
+max-width: 560px;
+margin: 0 auto;
+padding: 1.5rem;
+background: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.actions {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin: 1rem 0;
+}
+
+button {
+padding: 0.6rem 0.95rem;
+border: 0;
+border-radius: 8px;
+background: #2563eb;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+}
+
+button:hover {
+background: #1d4ed8;
+}
+
+.result-box {
+padding: 0.85rem 1rem;
+border-radius: 8px;
+background: #eff6ff;
+color: #1e3a8a;
+font-weight: 500;
+}
+
+```
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+```javascript
+const grades = [5, 7, 8, 4, 9, 6];
+
+const btnPassing = document.getElementById('btn-passing');
+const btnBonus = document.getElementById('btn-bonus');
+const btnReset = document.getElementById('btn-reset');
+const result = document.getElementById('result');
+
+// Arrow function with implicit return to format an array
+const formatList = list => list.join(' - ');
+
+// Arrow function with a block to calculate the average
+const calculateAverage = list => {
+    let sum = 0;
+    list.forEach(grade => {
+        sum += grade;
+    });
+    return (sum / list.length).toFixed(2);
+};
+
+// Click callback: filter grades >= 6
+btnPassing.addEventListener('click', () => {
+    const passing = grades.filter(grade => grade >= 6);
+    result.textContent = `Passing grades: ${formatList(passing)} (average: ${calculateAverage(passing)})`;
+});
+
+// Click callback: transform each grade by adding 1 (maximum 10)
+btnBonus.addEventListener('click', () => {
+    const withBonus = grades.map(grade => Math.min(grade + 1, 10));
+    result.textContent = `Grades with bonus: ${formatList(withBonus)} (average: ${calculateAverage(withBonus)})`;
+});
+
+// Click callback: restore the initial message
+btnReset.addEventListener('click', () => {
+    result.textContent = `Original list: ${formatList(grades)} (average: ${calculateAverage(grades)})`;
+});
+
+```
+</TabItem>
+</Tabs>
+
+### How the project files work
+
+* **`index.html`**: defines the `.card`, shows the initial grades, contains three buttons (`#btn-passing`, `#btn-bonus`, `#btn-reset`), and includes the `#result` area where the outcome is printed.
+* **`style.css`**: centers the card on a light background, arranges the buttons in a flexible row (`display: flex`), and highlights the `.result-box`.
+* **`app.js`**: combines several forms of arrow functions:
+* `list => list.join(' - ')` uses an implicit `return` with one parameter;
+* `list => { ... }` uses a block with multiple statements and an explicit `return`;
+* `grade => grade >= 6` and `grade => Math.min(grade + 1, 10)` are passed as callbacks to `.filter()` and `.map()`;
+* `() => { ... }` handles button `click` events.
+
+
+
+## Guided Lab Walkthrough
+
+<Steps>
+1. ### Create the folder and three files in Visual Studio Code:
+    - Create the `arrow-functions-exercise` folder and add `index.html`, `style.css`, and `app.js`.
+    - Copy the starter code from the tabs above and save all files (`Ctrl+S`).
+
+2. ### Start the project with Live Server:
+    - Right-click `index.html` and select **Open with Live Server**.
+    - Click the three buttons and verify that the results area updates without console errors (`F12`).
+
+3. ### Complete the independent extension:
+    <AsideToDo title="Challenge: Add failing grades">
+    - In `index.html`, add a fourth button with `id="btn-failing"` (`Show failing grades (< 6)`).
+    - In `app.js`, connect the button using `addEventListener('click', () => { ... })` and filter the `grades` array with `grades.filter(grade => grade < 6)` to show how many grades are failing and which ones they are.
+    </AsideToDo>
+</Steps>
+
+## Testing the Code
+
+<AsideTip title="Testing tips">
+- Open the **Developer Tools** (`F12` -> **Console** tab) and try entering a few interactive arrow functions directly, for example `[2, 4, 6].map(x => x * 10)`.
+- Check that the **Console** tab does not show `SyntaxError` (often caused by missing parentheses or braces) or `TypeError` (related to an HTML `id` written differently in `getElementById`).
+</AsideTip>
+
+<AsideCaution title="Watch out for braces and implicit return">
+Reference: [`Arrow function expressions (MDN)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions).
+A common mistake is writing `grades.filter(g => { g >= 6 })` and forgetting `return`: because braces `{ ... }` are present, JavaScript interprets the body as a block and returns `undefined` (which is false). Write `g => g >= 6` (without braces) or `g => { return g >= 6; }`.
+</AsideCaution>
+
+## Summary
+
+<KeyConcepts>
+- **Arrow function (`=>`)**: compact ES6 syntax for defining anonymous functions or assigning them to constants (`const fn = ...`).
+- **Parameter parentheses**: optional with a single simple parameter (`x => x * 2`), required with zero parameters (`() => ...`) or with two or more parameters (`(a, b) => a + b`).
+- **Implicit return**: available only when the body consists of a single expression without braces `{ ... }`.
+- **Callback**: arrow functions are especially well suited as arguments for `addEventListener()`, `forEach()`, `map()`, and `filter()`.
+</KeyConcepts>
+
+## Learning Check
+
+<QuizIntro 
+resetLabel="Reset all answers"
+textLabel="Answers to quizzes on this page are saved in your browser's local storage and remain stored between visits"
+/>
+
+<Quiz id="quiz-arrow-implicit-return">
+Which of the following arrow functions correctly returns twice the number `n`?
+
+- [ ] `const double = n => { n * 2 };`
+- [x] `const double = n => n * 2;`
+    > Correct: without braces, the single expression `n * 2` is returned automatically (implicit return). With braces, `return n * 2;` is required.
+- [ ] `const double = => n * 2;`
+</Quiz>
+
+<Quiz id="quiz-arrow-parameters">
+When are parentheses around an arrow function's parameters required?
+
+- [ ] Always, even when there is a simple single parameter such as `x`.
+- [x] When the function has no parameters (`() => ...`) or has two or more parameters (`(a, b) => ...`).
+    > Correct: parentheses can be omitted only when there is a single simple parameter.
+- [ ] Never; in JavaScript ES6, parentheses are not used with arrow functions.
+</Quiz>
+
+<Quiz id="quiz-arrow-filter-bug">
+Why does `const passing = grades.filter(g => { g >= 6 });` return an empty array `[]`?
+
+- [ ] Because `.filter()` does not accept arrow functions as arguments.
+- [x] Because braces `{ ... }` disable the implicit `return`, and without an explicit `return` the function returns `undefined`.
+    > Correct: to make the filter work, write `g => g >= 6` or `g => { return g >= 6; }`.
+- [ ] Because `>=` is not a valid operator inside an arrow function.
+</Quiz>
+
+<QuizResults 
+titleLabel="Your score"
+progressLabel="Quiz progress"
+answeredLabel="questions answered"
+correctLabel="correct answers"
+resetLabel="Reset all answers"
+ />
+
