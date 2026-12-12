@@ -1,0 +1,361 @@
+---
+title: 💻🌐 Array (Liste) e Metodi in JavaScript
+description: "Esercitazione pratica sugli array in JavaScript: creazione, accesso tramite indice, proprietà length e metodi principali per leggere, aggiungere, rimuovere e trasformare elenchi."
+sidebar:
+    order: 5
+---
+
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+Impara a rappresentare elenchi ordinati con gli **array** in **JavaScript**, a usare l'indice (a partire da `0`) e `length`, e ad applicare i metodi più utili per aggiornare e mostrare una lista nel **DOM**.
+
+## Introduzione
+
+<ExpectedResults>
+- crei e leggi un array usando le parentesi quadre `[...]` e l'indice posizionale (partendo da `0`), controllando la lunghezza con `.length`;
+- usi metodi come `.push()`, `.pop()`, `.includes()` e `.forEach()` per modificare un elenco o generare voci nella lista HTML (`#lista-tappe`);
+- distingui i metodi che modificano l'array sul posto da quelli che ispezionano o scorrono gli elementi senza alterarne l'ordine;
+- mantieni allineato lo stato dei dati (l'array delle tappe) con ciò che appare all'utente nella scheda.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- aver completato le esercitazioni su **HTML**, **CSS**, **`const` / `let` / scope** e **funzioni tradizionali**
+- saper aprire la scheda **Console** negli strumenti per sviluppatori (`F12`)
+</Prerequisites>
+
+<AsideNote title="Dall'elenco statico in HTML ai dati in JavaScript">
+Nella scheda abbiamo già un elenco `#lista-tappe`. Usando un **array** in JavaScript (ad esempio `const tappe = [...]`), possiamo aggiungere una nuova tappa, controllare se è già presente o rigenerare la lista nel **DOM** a partire dai dati, evitando di duplicare le stesse voci a mano nell'HTML.
+</AsideNote>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Riprendi la cartella dell'esercitazione precedente e aggiorna `app.js` per gestire l'elenco delle tappe tramite un array:
+
+<FileTree>
+- esercitazione-05-array-metodi/
+  - **index.html** Pagina HTML con `#lista-tappe`, pulsanti e `#stato-pagina`
+  - **style.css** Foglio di stile con classi di stato già pronte
+  - **app.js** Gestione dell'array delle tappe e rendering nel DOM
+</FileTree>
+
+## Codifica
+
+Aggiorna `index.html` con nuovo titolo, sottotitolo e contenitore dinamico per `#lista-tappe`, verifica che `style.css` sia invariato e scrivi la logica con l'array in `app.js`[cite: 11, 12].
+
+Nei tab di `index.html` le modifiche rispetto alla lezione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere)[cite: 11, 12]:
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+```diff lang="html"
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Esercitazione Funzioni Tradizionali — Lab Web</title>
++    <title>Esercitazione Array e Metodi — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+-            <p id="sottotitolo">Funzioni tradizionali e linee guida sui nomi.</p>
++            <p id="sottotitolo">Array, indici e metodi per gestire elenchi.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+-            <ul id="lista-tappe">
+-                <li>Preparare la struttura HTML</li>
+-                <li>Aggiungere il foglio di stile CSS</li>
+-                <li>Collegare la logica in JavaScript</li>
+-            </ul>
++            <!-- Popolata dinamicamente da app.js tramite renderizzaListaTappe() -->
++            <ul id="lista-tappe"></ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+
+```css
+body {
+margin: 0;
+padding: 1.5rem;
+font-family: system-ui, -apple-system, sans-serif;
+background-color: #f1f5f9;
+color: #0f172a;
+}
+
+.scheda {
+max-width: 560px;
+margin: 0 auto;
+padding: 1.5rem;
+background-color: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.comandi {
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
+margin: 1rem 0;
+}
+
+button {
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background-color: #2563eb;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #1d4ed8;
+}
+
+.box-stato {
+margin: 0;
+padding: 0.85rem 1rem;
+border-left: 4px solid #2563eb;
+border-radius: 8px;
+background-color: #eff6ff;
+color: #1e3a8a;
+font-weight: 500;
+}
+
+.box-stato--ok {
+border-left-color: #16a34a;
+background-color: #f0fdf4;
+color: #166534;
+}
+
+.box-stato--avviso {
+border-left-color: #d97706;
+background-color: #fffbeb;
+color: #92400e;
+}
+
+```
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+```javascript
+const btnConferma = document.getElementById('btn-conferma');
+const btnAzzera = document.getElementById('btn-azzera');
+const boxStato = document.getElementById('stato-pagina');
+const elementoListaTappe = document.getElementById('lista-tappe');
+
+const tappeIniziali = [
+    'Preparare la struttura HTML',
+    'Aggiungere il foglio di stile CSS',
+    'Collegare la logica in JavaScript'
+];
+
+let tappeCompletate = 0;
+
+function renderizzaListaTappe(elencoTappe) {
+    elementoListaTappe.textContent = '';
+
+    elencoTappe.forEach(function (tappa, indice) {
+        const lineItem = document.createElement('li');
+        lineItem.textContent = `${indice + 1}. ${tappa}`;
+        elementoListaTappe.appendChild(lineItem);
+    });
+}
+
+function aggiungiTappaSeNuova(elencoTappe, nuovaTappa) {
+    if (elencoTappe.includes(nuovaTappa)) {
+        aggiornaRiquadroStato(`Attenzione: "${nuovaTappa}" è già presente.`, 'box-stato--avviso');
+        return false;
+    }
+
+    elencoTappe.push(nuovaTappa);
+    renderizzaListaTappe(elencoTappe);
+    aggiornaRiquadroStato(`Aggiunta tappa "${nuovaTappa}" (totale: ${elencoTappe.length}).`, 'box-stato--ok');
+    return true;
+}
+
+function rimuoviUltimaTappa(elencoTappe) {
+    if (elencoTappe.length === 0) {
+        aggiornaRiquadroStato('Nessuna tappa da rimuovere.', 'box-stato--avviso');
+        return undefined;
+    }
+
+    const rimossa = elencoTappe.pop();
+    renderizzaListaTappe(elencoTappe);
+    aggiornaRiquadroStato(`Rimossa "${rimossa}" (restanti: ${elencoTappe.length}).`, 'box-stato--avviso');
+    return rimossa;
+}
+
+function formattaMessaggioStato(completate, totale) {
+    return `Stato: ${completate} su ${totale} tappe completate.`;
+}
+
+function aggiornaRiquadroStato(messaggio, classeVariante) {
+    boxStato.textContent = messaggio;
+    boxStato.classList.remove('box-stato--ok', 'box-stato--avviso');
+
+    if (classeVariante) {
+        boxStato.classList.add(classeVariante);
+    }
+}
+
+function mostraStatoAttuale() {
+    const testo = formattaMessaggioStato(tappeCompletate, tappeIniziali.length);
+
+    if (tappeCompletate === tappeIniziali.length) {
+        aggiornaRiquadroStato(`${testo} Tutte le tappe sono pronte.`, 'box-stato--ok');
+    } else if (tappeCompletate > 0) {
+        aggiornaRiquadroStato(`${testo} In corso...`, 'box-stato--avviso');
+    } else {
+        aggiornaRiquadroStato(`${testo} In attesa di un'azione.`, '');
+    }
+}
+
+renderizzaListaTappe(tappeIniziali);
+mostraStatoAttuale();
+
+```
+</TabItem>
+</Tabs>
+<AsideNote title="Rinforzo: template literal e interpolazione con ${...}">
+In `app.js` continuiamo a usare i **template literal** (stringhe delimitate dai backtick `` `...` ``) per costruire messaggi dinamici senza concatenare pezzi con `+`. All'interno dei backtick, ogni espressione tra `${...}` viene valutata e inserita al volo nel testo: ad esempio `` `${indice + 1}. ${tappa}` `` compone il numero d'ordine e il titolo della voce di lista, mentre `` `Aggiunta tappa "${nuovaTappa}" (totale: ${elencoTappe.length}).` `` inserisce sia il nome della tappa appena aggiunta sia la nuova lunghezza dell'array[cite: 6].
+</AsideNote>
+
+<AsideNote title="Prima comparsa di una funzione anonima">
+Dentro `elencoTappe.forEach(function (tappa, indice) { ... })` vedi per la prima volta una **funzione anonima**: non ha un nome dopo `function`, perché viene scritta sul posto e passata direttamente a `.forEach()` per essere eseguita su ogni elemento dell'array.
+</AsideNote>
+
+### Metodi principali degli array da conoscere
+
+* Indice da `0` e `.length` : il primo elemento di un array si trova all'indice `0` (`tappeIniziali[0]`), mentre `.length` restituisce il numero totale di elementi (che è sempre `1` in più rispetto all'ultimo indice valido).
+* **`.push(elemento)`**: aggiunge uno o più elementi in fondo all'array e restituisce la nuova lunghezza; modifica l'array originale.
+* **`.pop()`**: rimuove e restituisce l'ultimo elemento dell'array (oppure `undefined` se è vuoto); accorcia l'array originale.
+* **`.includes(valore)`**: restituisce `true` se il valore è presente nell'array e `false` in caso contrario, utile per evitare duplicati.
+* **`.forEach(function (elemento, indice) { ... })`**: esegue una funzione per ogni elemento dell'array in ordine, permettendo di leggere valore e posizione.
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Aggiorna `app.js` e osserva la lista generata da JS:
+    - Salva `app.js` nella cartella `esercitazione-05-array-metodi` e apri `index.html` con **Live Server**.
+    - Verifica che `#lista-tappe` mostri le 3 voci numerate generate a partire dall'array `tappeIniziali`.
+
+2. ### Prova i metodi dell'array direttamente nella Console (`F12`):
+    - Apri la scheda **Console** (`F12`) e digita `tappeIniziali[0]` e `tappeIniziali.length` premendo `Invio`.
+    - Prova `aggiungiTappaSeNuova(tappeIniziali, 'Testare con gli studenti');` e osserva sia la nuova voce nella lista sia il riquadro `#stato-pagina`.
+    - Ripeti lo stesso comando una seconda volta per vedere come `.includes()` intercetta il duplicato, poi prova `rimuoviUltimaTappa(tappeIniziali);`.
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: cerca e conta le tappe con un metodo d'array">
+    - Scrivi una funzione tradizionale `contaTappeConParola(elencoTappe, parola)` che scorra `elencoTappe` con `.forEach()` e restituisca quante voci contengono `parola` (puoi usare `.includes(parola)` anche sulla singola stringa).
+    - Provala in **Console** cercando ad esempio `'CSS'` o `'HTML'`.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se provi a leggere `tappeIniziali[tappeIniziali.length]`, otterrai `undefined` (non un errore bloccante), perché gli indici partono da `0` e arrivano a `length - 1`.
+- I pulsanti non reagiscono ancora ai clic perché gli eventi verranno collegati nella prossima esercitazione: per testare ora l'array e lo stato usa la **Console** (`F12`).
+</AsideTip>
+
+<AsideCaution title="Attenzione a non duplicare i nodi nel DOM">
+In `renderizzaListaTappe(elencoTappe)` svuotiamo prima `elementoListaTappe.textContent = '';` prima di ricreare gli `<li>` con `.forEach()`: senza azzerare prima il contenitore, ogni aggiornamento aggiungerebbe una copia doppia di tutte le tappe precedenti.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Array e indicizzazione**: contenitori ordinati di valori accessibili tramite indice numerico (da `0` a `length - 1`).
+- **Metodi di modifica e verifica**: `.push()` inserisce in coda, `.pop()` estrae l'ultimo elemento, `.includes()` verifica la presenza di un valore.
+- **Iterazione con `.forEach()`**: consente di scorrere ogni elemento e costruire in modo pulito i nodi `<li>` dentro `#lista-tappe`.
+- **Sincronia tra dati e interfaccia**: aggiornare l'array e poi richiamare la funzione di rendering mantiene coerenti dati, lista HTML e riquadro di stato.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-array-indice-length">
+Dato l'array `const colori = ['blu', 'verde', 'ambra'];`, quale espressione restituisce l'ultimo elemento dell'array senza dover conoscere a priori quanti elementi contiene?
+
+- [ ] `colori[colori.length]`, perché la proprietà `length` coincide sempre con l'indice dell'ultimo elemento inserito.
+- [x] `colori[colori.length - 1]`, perché gli indici iniziano da `0` e l'ultimo elemento si trova una posizione prima di `length`.
+  > Corretto: con 3 elementi gli indici validi sono `0`, `1` e `2`, mentre `length` vale `3`, quindi `length - 1` punta all'ultimo elemento.
+- [ ] `colori.length(-1)`, perché `length` è un metodo che accetta un indice negativo per contare a ritroso dalla fine.
+</Quiz>
+
+<Quiz id="quiz-array-pop-includes">
+Qual è il comportamento del metodo `.pop()` su un array non vuoto come `const tappe = ['A', 'B', 'C'];`?
+
+- [ ] Restituisce un nuovo array contenente solo l'ultimo elemento `'C'` lasciando invariato l'array originale con tre elementi.
+- [ ] Rimuove il primo elemento `'A'` per liberare la posizione iniziale dell'array e restituisce la nuova lunghezza.
+- [x] Rimuove l'ultimo elemento `'C'` modificando l'array originale e restituisce proprio il valore rimosso (`'C'`).
+  > Corretto: `.pop()` estrae e restituisce l'ultimo elemento dell'array e riduce di `1` la sua lunghezza.
+</Quiz>
+
+<Quiz id="quiz-array-foreach-dom">
+Perché in `renderizzaListaTappe(elencoTappe)` si imposta `elementoListaTappe.textContent = '';` prima di eseguire `elencoTappe.forEach(...)`?
+
+- [ ] Perché il metodo `.forEach()` fallisce con un errore se l'elemento `<ul>` contiene già dei figli `<li>` creati in precedenza.
+- [x] Perché evita di accumulare vecchie voci duplicate quando la lista viene ridisegnata dopo un'aggiunta o una rimozione.
+  > Corretto: ripulire `elementoListaTappe` prima del `.forEach()` garantisce che la lista rifletta esattamente lo stato attuale dell'array.
+- [ ] Perché impostare `textContent = ''` converte automaticamente l'array in una stringa separata da virgole all'interno del `<ul>`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

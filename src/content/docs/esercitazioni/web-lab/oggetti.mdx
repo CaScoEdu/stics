@@ -1,0 +1,418 @@
+---
+title: 💻🌐 Oggetti in JavaScript e Stato Strutturato
+description: "Esercitazione pratica sugli oggetti in JavaScript: proprieta, accesso con punto e parentesi quadre, array di oggetti e aggiornamento della scheda nel DOM."
+sidebar:
+    order: 7
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Organizza i dati della scheda con gli **oggetti** in **JavaScript** (`{ chiave: valore }`) per rappresentare in modo ordinato proprietà e stati di ciascuna tappa, mantenendo coerenti dati e **DOM**.
+
+## Introduzione
+
+<ExpectedResults>
+- crei e leggi oggetti letterali in **JavaScript** usando la notazione a punto (`oggetto.proprieta`) e le parentesi quadre (`oggetto[chiave]`);
+- combini **array** e **oggetti** per modellare ogni tappa con titolo e stato di completamento;
+- aggiorni una proprietà di un oggetto e ridisegni lista e riquadro `#stato-pagina` senza perdere coerenza;
+- applichi il `camelCase` anche ai nomi delle proprietà degli oggetti.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- aver completato le esercitazioni precedenti fino ad `addEventListener` e funzioni di callback
+- saper aprire la scheda **Console** negli strumenti per sviluppatori (`F12`)
+</Prerequisites>
+
+<AsideNote title="Perché passare dalle sole stringhe agli oggetti?">
+Finora ogni tappa era una semplice stringa di testo e il conteggio era un numero separato (`tappeCompletate`). Con un **oggetto** come `{ titolo: 'Collegare la logica in JavaScript', completata: false }` ogni tappa porta con sé le proprie informazioni in modo chiaro e leggibile.
+</AsideNote>
+
+<AsideNote title="In realtà avevi già usato oggetti nelle lezioni precedenti">
+Anche se è la prima volta che scrivi un oggetto letterale con le parentesi graffe (`{ ... }`), hai già usato oggetti in **JavaScript** fin dall'inizio: gli elementi del **DOM** restituiti da `document.getElementById(...)` (come `elementoListaTappe` e `boxStato`) sono oggetti con proprietà e metodi (come `textContent`, `classList` e `addEventListener`), così come `console` (con `console.log(...)`) e `document`. La novità di questa esercitazione è creare e modellare i tuoi oggetti per rappresentare i dati della scheda.
+</AsideNote>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Crea la cartella della nuova esercitazione e aggiorna `app.js` per gestire un array di oggetti tappa:
+
+<FileTree>
+- esercitazione-07-oggetti-stato/
+  - **index.html** Pagina HTML con pulsanti, lista tappe e riquadro di stato
+  - **style.css** Foglio di stile con classi di stato già pronte
+  - **app.js** Modello dati basato su oggetti e callback collegate ai pulsanti
+</FileTree>
+
+## Codifica
+
+Aggiorna `index.html` con nuovo titolo e sottotitolo, verifica che `style.css` sia invariato e aggiorna `app.js` sostituendo l'array di stringhe e il contatore separato con l'array di oggetti `tappeProgetto`[cite: 13, 14].
+
+Nei tab di `index.html` e `app.js` le modifiche rispetto alla lezione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere)[cite: 13, 14]:
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+
+```diff lang="html"
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Esercitazione addEventListener e Callback — Lab Web</title>
++    <title>Esercitazione Oggetti e Stato — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+-            <p id="sottotitolo">Eventi nel DOM e funzioni di callback.</p>
++            <p id="sottotitolo">Oggetti in JavaScript e stato della scheda.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+            <!-- Popolata dinamicamente da app.js tramite renderizzaListaTappe() -->
+            <ul id="lista-tappe"></ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+
+```css
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 1.5rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.scheda {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.comandi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1rem 0;
+}
+
+button {
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+.box-stato {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    background-color: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+
+.box-stato--ok {
+    border-left-color: #16a34a;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.box-stato--avviso {
+    border-left-color: #d97706;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+```
+
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+
+```diff lang="javascript"
+const btnConferma = document.getElementById('btn-conferma');
+const btnAzzera = document.getElementById('btn-azzera');
+const boxStato = document.getElementById('stato-pagina');
+const elementoListaTappe = document.getElementById('lista-tappe');
+
+-const tappeIniziali = [
+-    'Preparare la struttura HTML',
+-    'Aggiungere il foglio di stile CSS',
+-    'Collegare la logica in JavaScript'
+-];
+-
+-let tappeCompletate = 0;
++const tappeProgetto = [
++    { id: 'html', titolo: 'Preparare la struttura HTML', completata: false },
++    { id: 'css', titolo: 'Aggiungere il foglio di stile CSS', completata: false },
++    { id: 'js', titolo: 'Collegare la logica in JavaScript', completata: false }
++];
++
++function contaTappeCompletate(elencoTappe) {
++    let conteggio = 0;
++
++    elencoTappe.forEach(function (tappa) {
++        if (tappa.completata) {
++            conteggio += 1;
++        }
++    });
++
++    return conteggio;
++}
+
+function renderizzaListaTappe(elencoTappe) {
+    elementoListaTappe.textContent = '';
+
+    elencoTappe.forEach(function (tappa, indice) {
+        const lineItem = document.createElement('li');
+-        const spunta = indice < tappeCompletate ? '✔ ' : '☐ ';
+-        lineItem.textContent = `${spunta}${indice + 1}. ${tappa}`;
++        const spunta = tappa.completata ? '✔ ' : '☐ ';
++        lineItem.textContent = `${spunta}${indice + 1}. ${tappa.titolo}`;
+        elementoListaTappe.appendChild(lineItem);
+    });
+}
+-
+-function aggiungiTappaSeNuova(elencoTappe, nuovaTappa) {
+-    if (elencoTappe.includes(nuovaTappa)) {
+-        aggiornaRiquadroStato(`Attenzione: "${nuovaTappa}" è già presente.`, 'box-stato--avviso');
+-        return false;
+-    }
+-
+-    elencoTappe.push(nuovaTappa);
+-    renderizzaListaTappe(elencoTappe);
+-    aggiornaRiquadroStato(`Aggiunta tappa "${nuovaTappa}" (totale: ${elencoTappe.length}).`, 'box-stato--ok');
+-    return true;
+-}
+-
+-function rimuoviUltimaTappa(elencoTappe) {
+-    if (elencoTappe.length === 0) {
+-        aggiornaRiquadroStato('Nessuna tappa da rimuovere.', 'box-stato--avviso');
+-        return undefined;
+-    }
+-
+-    const rimossa = elencoTappe.pop();
+-    renderizzaListaTappe(elencoTappe);
+-    aggiornaRiquadroStato(`Rimossa "${rimossa}" (restanti: ${elencoTappe.length}).`, 'box-stato--avviso');
+-    return rimossa;
+-}
+
+function formattaMessaggioStato(completate, totale) {
+    return `Stato: ${completate} su ${totale} tappe completate.`;
+}
+
+function aggiornaRiquadroStato(messaggio, classeVariante) {
+    boxStato.textContent = messaggio;
+    boxStato.classList.remove('box-stato--ok', 'box-stato--avviso');
+
+    if (classeVariante) {
+        boxStato.classList.add(classeVariante);
+    }
+}
+
+function mostraStatoAttuale() {
+-    const testo = formattaMessaggioStato(tappeCompletate, tappeIniziali.length);
++    const totale = tappeProgetto.length;
++    const completate = contaTappeCompletate(tappeProgetto);
++    const testo = formattaMessaggioStato(completate, totale);
+
+-    if (tappeCompletate === tappeIniziali.length) {
++    if (totale > 0 && completate === totale) {
+        aggiornaRiquadroStato(`${testo} Tutte le tappe sono pronte.`, 'box-stato--ok');
+-    } else if (tappeCompletate > 0) {
++    } else if (completate > 0) {
+        aggiornaRiquadroStato(`${testo} In corso...`, 'box-stato--avviso');
+    } else {
+        aggiornaRiquadroStato(`${testo} In attesa di un'azione.`, '');
+    }
+}
+
+function gestisciConfermaTappa() {
+-    if (tappeCompletate < tappeIniziali.length) {
+-        tappeCompletate += 1;
+-        renderizzaListaTappe(tappeIniziali);
++    const prossimaTappa = tappeProgetto.find(function (tappa) {
++        return !tappa.completata;
++    });
++
++    if (prossimaTappa) {
++        prossimaTappa.completata = true;
++        renderizzaListaTappe(tappeProgetto);
+        mostraStatoAttuale();
+-        console.log('Tappa confermata. Totale completate:', tappeCompletate);
++        console.log('Tappa completata:', prossimaTappa.titolo);
+    } else {
+        aggiornaRiquadroStato('Tutte le tappe risultano già completate.', 'box-stato--ok');
+    }
+}
+
+function gestisciAzzeramentoStato() {
+-    tappeCompletate = 0;
+-    renderizzaListaTappe(tappeIniziali);
++    tappeProgetto.forEach(function (tappa) {
++        tappa.completata = false;
++    });
++
++    renderizzaListaTappe(tappeProgetto);
+    mostraStatoAttuale();
+-    console.log('Stato azzerato.');
++    console.log('Stato delle tappe azzerato.');
+}
+
+btnConferma.addEventListener('click', gestisciConfermaTappa);
+btnAzzera.addEventListener('click', gestisciAzzeramentoStato);
+
+-renderizzaListaTappe(tappeIniziali);
++renderizzaListaTappe(tappeProgetto);
+mostraStatoAttuale();
+
+
+```
+</TabItem>
+</Tabs>
+
+<AsideTip title="Crei con { ... : ... , ... } e leggi con il punto">
+Con le parentesi graffe e la sintassi `{ chiave: valore, ... }` (ad esempio `{ id: 'html', titolo: 'Preparare la struttura HTML', completata: false }`) **creiamo** un oggetto e definiamo i suoi attributi (proprietà). Subito dopo, con la **notazione a punto** (`tappa.titolo`, `tappa.completata`) **richiamiamo e usiamo** quegli attributi per leggere o aggiornare il valore collegato a ciascuna tappa.
+</AsideTip>
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Aggiorna `app.js` con l'array di oggetti `tappeProgetto`:
+    - Salva `app.js` nella cartella `esercitazione-07-oggetti-stato` e apri `index.html` con **Live Server**.
+    - Verifica che all'avvio compaiano le 3 tappe non completate (`☐`) e il messaggio `Stato: 0 su 3 tappe completate. In attesa di un'azione.`.
+
+2. ### Testa proprietà e metodi in Console (`F12`) e sui pulsanti:
+    - Apri la **Console** (`F12`), digita `tappeProgetto[0]` e osserva le sue proprietà (`id`, `titolo`, `completata`).
+    - Fai clic su **Conferma tappa** e verifica che la prima tappa non ancora completata passi a `completata: true` e mostri la spunta `✔`.
+    - Fai clic su **Azzera stato** e controlla che tutte le proprietà `completata` tornino a `false` insieme a lista e riquadro `#stato-pagina`.
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: aggiungi una proprietà e leggila con le parentesi quadre">
+    - Aggiungi a ciascun oggetto dentro `tappeProgetto` una proprietà `area` (ad esempio `'struttura'`, `'stile'`, `'logica'`).
+    - Scrivi una funzione tradizionale `leggiProprietaTappa(tappa, nomeProprieta)` che restituisca `tappa[nomeProprieta]` e provala in **Console** (`F12`) passando `'titolo'` o `'area'`.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Usa la notazione a punto (`tappa.completata`) quando conosci il nome esatto della proprietà, e le parentesi quadre (`tappa[chiave]`) quando il nome della proprietà è contenuto in una variabile o in una stringa dinamica.
+- Se cliccando su **Conferma tappa** non avanza l'indice, controlla che dentro `gestisciConfermaTappa` venga aggiornata `prossimaTappa.completata = true` prima di richiamare `renderizzaListaTappe` e `mostraStatoAttuale`.
+</AsideTip>
+
+<AsideCaution title="Attenzione a una singola fonte di verità per lo stato">
+In questa esercitazione il numero di tappe completate viene calcolato da `contaTappeCompletate(tappeProgetto)` a partire dalla proprietà `completata` di ogni oggetto: evita di tenere un contatore separato non sincronizzato, altrimenti potresti avere valori incoerenti tra lista e riquadro di stato.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Oggetti in JavaScript (`{ ... }`)**: raggruppano coppie `chiave: valore` per descrivere entità strutturate come ciascuna tappa del progetto.
+- **Notazione a punto e parentesi quadre**: `oggetto.proprieta` accede a una chiave nota, mentre `oggetto[chiave]` permette di leggere o impostare proprietà tramite una variabile.
+- **Array di oggetti**: combinare array e oggetti consente di modellare collezioni ordinate di elementi ciascuno con il proprio stato.
+- **Aggiornamento coerente del DOM**: modificare le proprietà degli oggetti e poi ridisegnare `elementoListaTappe` e `#stato-pagina` mantiene sincronizzati dati e interfaccia.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-oggetti-proprieta-accesso">
+Dato l'oggetto `const tappa = { titolo: 'Collegare la logica in JavaScript', completata: false };`, quale espressione permette di leggere il valore usando una variabile `const campo = 'titolo';`?
+
+- [ ] `tappa.campo`, perché il punto cerca sempre il valore contenuto dentro la variabile `campo` anziché la parola letterale `campo`.
+- [x] `tappa[campo]`, perché le parentesi quadre valutano l'espressione dentro la variabile `campo` e accedono alla proprietà `'titolo'`.
+  > Corretto: con le parentesi quadre `tappa[campo]` viene letta la variabile `campo` (`'titolo'`) e restituita la proprietà corrispondente.
+- [ ] `tappa->campo`, perché in **JavaScript** si usa l'operatore freccia per leggere una proprietà indicata da una variabile.
+</Quiz>
+
+<Quiz id="quiz-oggetti-stato-conferma">
+In questa esercitazione, cosa fa la funzione `gestisciConfermaTappa()` quando clicchi su **Conferma tappa**?
+
+- [ ] Svuota l'array `tappeProgetto` con `.pop()` e sostituisce tutti gli oggetti con una singola stringa di riepilogo nel DOM.
+- [ ] Modifica direttamente il foglio `style.css` aggiungendo una nuova regola per ogni tappa senza toccare le proprietà degli oggetti.
+- [x] Individua la prima tappa con `completata` impostata a `false`, la segna come `completata = true` e aggiorna lista e riquadro di stato.
+  > Corretto: `gestisciConfermaTappa()` aggiorna lo stato della prossima tappa non ancora completata e ridisegna l'interfaccia.
+</Quiz>
+
+<Quiz id="quiz-oggetti-coerenza-dati">
+Perché raggruppare `id`, `titolo` e `completata` in un oggetto per ogni tappa è più ordinato rispetto a gestire array separati per ogni informazione?
+
+- [ ] Perché in **JavaScript** non è possibile creare più di un array nello stesso file `app.js` quando si manipola il **DOM**.
+- [x] Perché tiene insieme tutte le informazioni relative a una singola tappa nello stesso posto, riducendo il rischio di disallineamenti.
+  > Corretto: avere ogni tappa modellata come oggetto mantiene titolo e stato di completamento associati allo stesso elemento logico.
+- [ ] Perché gli oggetti aggiornano automaticamente la pagina HTML senza bisogno di richiamare funzioni di rendering sul **DOM**.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

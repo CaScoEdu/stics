@@ -57,24 +57,36 @@ Riprendi la cartella dell'esercitazione CSS e aggiungi il file `app.js`:
 
 ## Codifica
 
-Nel tab `app.js` trovi sia un piccolo blocco di verifica sullo **scope** (visibilità) sia l'avvio della gestione dello **stato** della scheda con `const` e `let`:
+Aggiorna `index.html` con il nuovo titolo e sottotitolo, verifica che `style.css` sia invariato e crea `app.js` con la verifica sullo **scope** e l'inizializzazione dello **stato** della scheda. 
+
+Nel tab di `index.html` le modifiche rispetto all'esercitazione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere):
+
+Aggiungi il nuovo file `app.js`.
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
 
 <Tabs>
 <TabItem label="index.html" icon="seti:html">
-```html
+
+```diff lang="html"
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esercitazione const, let e Scope — Lab Web</title>
+-    <title>Esercitazione CSS — Lab Web</title>
++    <title>Esercitazione const, let e Scope — Lab Web</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="scheda">
         <header>
             <h1>Scheda di Avvio Lab Web</h1>
-            <p id="sottotitolo">Esercitazione su costanti, variabili e visibilità.</p>
+-            <p id="sottotitolo">Struttura HTML con foglio di stile CSS collegato.</p>
++            <p id="sottotitolo">Esercitazione su costanti, variabili e visibilità.</p>
         </header>
 
         <section aria-labelledby="titolo-tappe">
@@ -98,7 +110,7 @@ Nel tab `app.js` trovi sia un piccolo blocco di verifica sullo **scope** (visibi
         </section>
     </main>
 
-    <script src="app.js"></script>
++    <script src="app.js"></script>
 </body>
 </html>
 
@@ -244,6 +256,10 @@ console.log('Inizializzazione completata:', { tappeCompletate, statoCorrente });
 </figure>
 
 ## Svolgimento Guidato in Laboratorio
+<AsideNote title="Cosa aspettarsi al primo collegamento di JavaScript">
+    In questa esercitazione i pulsanti **Conferma tappa** e **Azzera stato** **non reagiscono ancora ai clic**: non abbiamo ancora scritto il codice per ascoltare gli eventi.
+    Tuttavia JavaScript è già attivo all'avvio della pagina: puoi già osservare il risultato tramite il **messaggio di stato in fondo alla scheda** (`#stato-pagina`) e controllando costanti, variabili e log direttamente nella **Console** (`F12`).
+</AsideNote>
 
 <Steps>
 1. ### Crea `app.js` e verifica la Console:
@@ -259,6 +275,7 @@ console.log('Inizializzazione completata:', { tappeCompletate, statoCorrente });
         3. Scrivi l'istruzione (ad esempio `const totaleTappe = 3; totaleTappe = 4;`) e premi `Invio` per eseguirla subito.
         4. Usa `Maiusc+Invio` per andare a capo senza eseguire e la freccia **Su (`↑`)** per richiamare i comandi precedenti.
     </AsideTip>
+
 3. ### Completa l'estensione autonoma:
     <AsideToDo title="Sfida: aggiorna contatore e stato iniziale">
     - In `app.js`, definisci `const totaleTappe = 3;` e aggiorna `tappeCompletate` (con `let`) e `statoCorrente` (con `let`) in modo che il riquadro `#stato-pagina` mostri chiaramente quante tappe risultano completate su `totaleTappe`.
@@ -268,8 +285,8 @@ console.log('Inizializzazione completata:', { tappeCompletate, statoCorrente });
 </Steps>
 
 ## Test del codice
-
 <AsideTip title="Controlli rapidi in laboratorio">
+- **I pulsanti non fanno nulla al clic**: è del tutto normale in questa fase. Per verificare che `app.js` stia lavorando, guarda il testo in `#stato-pagina` in fondo alla scheda e ispeziona `const` e `let` tramite `console.log(...)` o digitando il nome della variabile nella **Console** (`F12`).
 - Se una variabile non viene trovata fuori da un `if` o da un blocco `{ ... }`, controlla dove è stata dichiarata con `const` o `let`: lo scope a blocco vale solo all'interno delle graffe in cui nasce.
 - Se `document.getElementById(...)` restituisce `null`, verifica che il nome passato tra apici corrisponda esattamente all'attributo `id` nell'HTML (anche per maiuscole, minuscole e trattini).
 </AsideTip>

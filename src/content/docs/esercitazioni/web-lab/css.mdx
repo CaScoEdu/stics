@@ -86,24 +86,32 @@ Riprendi la cartella dell'esercitazione precedente e aggiungi il file `style.css
 
 ## Codifica
 
-Aggiorna `index.html` affinché includa il collegamento a `style.css` dentro `<head>`, e scrivi le regole di stile in `style.css`:
+Riprendi `index.html` dalla prima esercitazione aggiornando titolo, collegamento a `style.css` e sottotitolo, e scrivi le regole di stile in `style.css`. Nel tab di `index.html` le modifiche rispetto all'esercitazione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere):
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
 
 <Tabs>
 <TabItem label="index.html" icon="seti:html">
-```html
+
+```diff lang="html"
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esercitazione CSS — Lab Web</title>
-    <link rel="stylesheet" href="style.css">
+-    <title>Esercitazione HTML — Lab Web</title>
++    <title>Esercitazione CSS — Lab Web</title>
++    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="scheda">
         <header>
             <h1>Scheda di Avvio Lab Web</h1>
-            <p id="sottotitolo">Struttura HTML con foglio di stile CSS collegato.</p>
+-            <p id="sottotitolo">Struttura HTML pronta per stile e interattività.</p>
++            <p id="sottotitolo">Struttura HTML con foglio di stile CSS collegato.</p>
         </header>
 
         <section aria-labelledby="titolo-tappe">
@@ -127,10 +135,8 @@ Aggiorna `index.html` affinché includa il collegamento a `style.css` dentro `<h
         </section>
     </main>
 
-    <script src="app.js"></script>
 </body>
 </html>
-
 ```
 </TabItem>
 <TabItem label="style.css" icon="seti:css">

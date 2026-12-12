@@ -1,0 +1,462 @@
+---
+title: 💻🌐 Form, Input e Aggiunta Dinamica delle Tappe
+description: "Esercitazione sui form HTML e l'evento submit in JavaScript: leggere input, usare event.preventDefault(), validare con .trim() e aggiungere nuove tappe."
+sidebar:
+    order: 9
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Collega un **form** **HTML** all'evento `submit` in **JavaScript** per leggere il testo inserito dall'utente, impedire il ricaricamento predefinito della pagina con `event.preventDefault()` e aggiungere nuove tappe all'array `tappeProgetto`.
+
+## Introduzione
+
+<ExpectedResults>
+- colleghi un ascoltatore all'evento `submit` di un elemento `<form>` e blocchi il ricaricamento automatico della pagina con `event.preventDefault()`;
+- leggi il valore di un campo `<input>` tramite `.value`, rimuovi gli spazi superflui con `.trim()` e gestisci il caso di campo vuoto;
+- crei un nuovo oggetto tappa con `id`, `titolo` e `completata: false`, lo aggiungi a `tappeProgetto` e ridisegni lista e riquadro `#stato-pagina`;
+- svuoti e rimetti a fuoco il campo di input dopo l'inserimento per rendere rapido il lavoro in laboratorio.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- aver completato le esercitazioni su oggetti, `addEventListener`, callback e metodi espressivi degli array
+- saper ispezionare elementi e messaggi nella scheda **Console** (`F12`)
+</Prerequisites>
+
+<AsideNote title="Perché usare l'evento submit sul form anziché il solo click sul pulsante?">
+Ascoltare l'evento `submit` sul `<form>` intercetta sia il clic sul pulsante di invio (`type="submit"`) sia la pressione del tasto `Invio` dentro il campo di testo, rendendo l'interazione più naturale e accessibile.
+</AsideNote>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Crea la cartella della nuova esercitazione con i tre file di base:
+
+<FileTree>
+- esercitazione-09-form-nuove-tappe/
+  - **index.html** Scheda con form per aggiungere una nuova tappa, lista e riquadro di stato
+  - **style.css** Stili per il form, il campo di testo, i pulsanti e gli stati
+  - **app.js** Gestione di submit, validazione con .trim() e aggiornamento di tappeProgetto
+</FileTree>
+
+## Codifica
+
+Aggiorna `index.html` con nuovo titolo, sottotitolo, form di inserimento e pulsanti di comando, verifica che `style.css` sia invariato e aggiorna `app.js` per gestire l'evento `submit`, validare il titolo con `.trim()` e aggiungere nuove tappe a `tappeProgetto`.
+
+Nei tab di `index.html` e `app.js` le modifiche rispetto alla lezione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere)[cite: 17, 18]:
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+
+```diff lang="html"
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Esercitazione Arrow Functions e Tappe — Lab Web</title>
++    <title>Esercitazione Form e Nuove Tappe — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+-            <p id="sottotitolo">Arrow function e metodi espressivi sulle tappe.</p>
++            <p id="sottotitolo">Form HTML, evento submit e aggiunta dinamica delle tappe.</p>
+        </header>
+
++        <section aria-labelledby="titolo-nuova-tappa">
++            <h2 id="titolo-nuova-tappa">Nuova tappa</h2>
++            <form id="form-nuova-tappa" class="modulo-tappa">
++                <label for="input-titolo-tappa" class="etichetta-campo">
++                    Titolo della tappa
++                </label>
++                <div class="riga-inserimento">
++                    <input
++                        id="input-titolo-tappa"
++                        name="titoloTappa"
++                        type="text"
++                        placeholder="Es. Verificare il layout su schermo ridotto"
++                        autocomplete="off"
++                    >
++                    <button id="btn-aggiungi" type="submit">Aggiungi tappa</button>
++                </div>
++            </form>
++        </section>
++
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe del progetto</h2>
+            <!-- Popolata dinamicamente da app.js tramite renderizzaListaTappe() -->
+            <ul id="lista-tappe"></ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+-                <button id="btn-conferma" type="button">Conferma prossima tappa</button>
+-                <button id="btn-solo-completate" type="button">Mostra completate</button>
+-                <button id="btn-tutte-tappe" type="button">Mostra tutte</button>
++                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+
+```css
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 1.5rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.scheda {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.modulo-tappa {
+    margin: 0.75rem 0 1.25rem;
+}
+
+.etichetta-campo {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.riga-inserimento {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+input[type="text"] {
+    flex: 1 1 260px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: #0f172a;
+}
+
+input[type="text"]:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+    border-color: #2563eb;
+}
+
+.comandi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+button {
+    padding: 0.6rem 0.95rem;
+    border: 0;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+.box-stato {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    background-color: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+
+.box-stato--ok {
+    border-left-color: #16a34a;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.box-stato--avviso {
+    border-left-color: #d97706;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+```
+
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+
+```diff lang="javascript"
++const moduloNuovaTappa = document.getElementById('form-nuova-tappa');
++const campoTitoloTappa = document.getElementById('input-titolo-tappa');
+const btnConferma = document.getElementById('btn-conferma');
+-const btnSoloCompletate = document.getElementById('btn-solo-completate');
+-const btnTutteTappe = document.getElementById('btn-tutte-tappe');
+const btnAzzera = document.getElementById('btn-azzera');
+const boxStato = document.getElementById('stato-pagina');
+const elementoListaTappe = document.getElementById('lista-tappe');
+
+const tappeProgetto = [
+-    { id: 'html', titolo: 'Preparare la struttura HTML', completata: false },
+-    { id: 'css', titolo: 'Aggiungere il foglio di stile CSS', completata: false },
+-    { id: 'js', titolo: 'Collegare la logica in JavaScript', completata: false }
++    { id: 'tappa-1', titolo: 'Preparare la struttura HTML', completata: false },
++    { id: 'tappa-2', titolo: 'Aggiungere il foglio di stile CSS', completata: false },
++    { id: 'tappa-3', titolo: 'Collegare la logica in JavaScript', completata: false }
+];
+
+-const filtraTappeCompletate = elencoTappe => elencoTappe.filter(tappa => tappa.completata);
++const contaTappeCompletate = elencoTappe => elencoTappe.filter(tappa => tappa.completata).length;
+
+const creaEtichetteTappe = elencoTappe => elencoTappe.map((tappa, indice) => {
+    const iconaStato = tappa.completata ? '✔ ' : '☐ ';
+    return `${iconaStato}${indice + 1}. ${tappa.titolo}`;
+});
+
+const renderizzaListaTappe = elencoTappe => {
+    elementoListaTappe.textContent = '';
+    const etichette = creaEtichetteTappe(elencoTappe);
+
+    etichette.forEach(testoVoce => {
+-        const voceLi = document.createElement('li');
+-        voceLi.textContent = testoVoce;
+-        elementoListaTappe.appendChild(voceLi);
++        const lineItem = document.createElement('li');
++        lineItem.textContent = testoVoce;
++        elementoListaTappe.appendChild(lineItem);
+    });
+};
+
+const aggiornaRiquadroStato = (messaggio, classeVariante) => {
+    boxStato.textContent = messaggio;
+    boxStato.classList.remove('box-stato--ok', 'box-stato--avviso');
+
+    if (classeVariante) {
+        boxStato.classList.add(classeVariante);
+    }
+};
+
+const mostraStatoAttuale = () => {
+    const totale = tappeProgetto.length;
+-    const completate = filtraTappeCompletate(tappeProgetto).length;
++    const completate = contaTappeCompletate(tappeProgetto);
+    const riepilogo = `Stato: ${completate} su ${totale} tappe completate.`;
+
+    if (totale > 0 && completate === totale) {
+        aggiornaRiquadroStato(`${riepilogo} Tutte le tappe sono pronte.`, 'box-stato--ok');
+-    } else if (tappeProgetto.some(tappa => tappa.completata)) {
++    } else if (completate > 0) {
+        aggiornaRiquadroStato(`${riepilogo} In corso...`, 'box-stato--avviso');
+    } else {
+        aggiornaRiquadroStato(`${riepilogo} In attesa di un'azione.`, '');
+    }
+};
++
++const creaIdentificativoTappa = numeroProgressivo => `tappa-${numeroProgressivo}`;
++
++moduloNuovaTappa.addEventListener('submit', evento => {
++    evento.preventDefault();
++
++    const titoloPulito = campoTitoloTappa.value.trim();
++
++    if (!titoloPulito) {
++        aggiornaRiquadroStato(
++            'Inserisci un titolo valido prima di aggiungere una tappa.',
++            'box-stato--avviso'
++        );
++        campoTitoloTappa.focus();
++        return;
++    }
++
++    const nuovaTappa = {
++        id: creaIdentificativoTappa(tappeProgetto.length + 1),
++        titolo: titoloPulito,
++        completata: false
++    };
++
++    tappeProgetto.push(nuovaTappa);
++    campoTitoloTappa.value = '';
++    campoTitoloTappa.focus();
++
++    renderizzaListaTappe(tappeProgetto);
++    mostraStatoAttuale();
++    console.log('Nuova tappa aggiunta:', nuovaTappa);
++});
+
+btnConferma.addEventListener('click', () => {
+    const prossimaTappa = tappeProgetto.find(tappa => !tappa.completata);
+
+    if (prossimaTappa) {
+        prossimaTappa.completata = true;
+        renderizzaListaTappe(tappeProgetto);
+        mostraStatoAttuale();
+        console.log('Tappa confermata:', prossimaTappa.titolo);
+    } else {
+        aggiornaRiquadroStato('Tutte le tappe risultano già completate.', 'box-stato--ok');
+    }
+});
+-
+-btnSoloCompletate.addEventListener('click', () => {
+-    const completate = filtraTappeCompletate(tappeProgetto);
+-    renderizzaListaTappe(completate);
+-    aggiornaRiquadroStato(
+-        `Filtro attivo: visualizzate ${completate.length} tappe completate.`,
+-        'box-stato--avviso'
+-    );
+-});
+-
+-btnTutteTappe.addEventListener('click', () => {
+-    renderizzaListaTappe(tappeProgetto);
+-    mostraStatoAttuale();
+-});
+
+btnAzzera.addEventListener('click', () => {
+    tappeProgetto.forEach(tappa => {
+        tappa.completata = false;
+    });
+
+    renderizzaListaTappe(tappeProgetto);
+    mostraStatoAttuale();
+    console.log('Stato delle tappe azzerato.');
+});
+
+renderizzaListaTappe(tappeProgetto);
+mostraStatoAttuale();
+
+```
+
+</TabItem>
+</Tabs>
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Prepara i file e avvia Live Server:
+    - Crea la cartella `esercitazione-09-form-nuove-tappe` con `index.html`, `style.css` e `app.js` e apri `index.html` con **Live Server**.
+    - Verifica che all'avvio compaiano le 3 tappe iniziali, il form `Nuova tappa` e il riquadro `#stato-pagina` su `Stato: 0 su 3 tappe completate. In attesa di un'azione.`.
+
+2. ### Testa invio da form, validazione e Console (`F12`):
+    - Prova a inviare il form lasciando il campo vuoto o inserendo solo spazi (`"   "`): verifica che `.trim()` impedisca l'aggiunta di una tappa vuota, aggiorni `#stato-pagina` con un avviso e riporti il focus su `campoTitoloTappa`.
+    - Inserisci una nuova tappa (sia cliccando su `Aggiungi tappa` sia premendo `Invio`), controlla che il totale in `#stato-pagina` passi da `3` a `4` e ispeziona l'oggetto loggato in **Console** (`F12`).
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: avviso per titoli troppo corti">
+    - Impedisci l'aggiunta di una tappa se `titoloPulito.length < 4` oltre al caso di stringa vuota.
+    - Mostra in `#stato-pagina` un messaggio chiaro che indichi di scrivere almeno 4 caratteri e mantieni il focus sul campo di input.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se inviando il form la pagina si ricarica e perdi le tappe aggiunte in memoria, controlla che la prima riga della callback sul `submit` sia `evento.preventDefault();`.
+- Ricorda che `.trim()` non modifica la stringa originale ma restituisce una nuova stringa senza spazi all'inizio o alla fine: assegnala a una costante come `titoloPulito` prima di controllare se è vuota.
+</AsideTip>
+
+<AsideCaution title="Attenzione a usare submit sul form e non solo click sul pulsante">
+Collegare il listener all'evento `submit` di `moduloNuovaTappa` intercetta l'invio sia tramite clic sul pulsante `type="submit"` sia tramite tasto `Invio` da tastiera, garantendo un unico punto di validazione per i dati del form.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Evento `submit` e `event.preventDefault()`**: intercetta l'invio del form e blocca il comportamento predefinito del browser di ricaricare la pagina, permettendo di gestire i dati in **JavaScript**.
+- **Lettura e pulizia con `.value` e `.trim()`**: legge il testo inserito dall'utente e rimuove gli spazi superflui agli estremi prima di validare il campo.
+- **Aggiunta allo stato e sincronizzazione del DOM**: crea un nuovo oggetto tappa con `completata: false`, lo aggiunge a `tappeProgetto` con `.push()` e richiama `renderizzaListaTappe` e `mostraStatoAttuale`.
+- **Usabilità del campo di input**: svuotare `campoTitoloTappa.value` e richiamare `.focus()` rende veloce l'inserimento di più tappe consecutive in laboratorio.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-form-prevent-default">
+A cosa serve `evento.preventDefault()` all'interno del listener collegato all'evento `submit` di un form?
+
+- [ ] Svuota automaticamente il valore di tutti i campi `<input>` e ripristina le classi CSS del riquadro di stato.
+- [x] Impedisce al browser di eseguire l'invio predefinito del form con ricaricamento della pagina, lasciando la gestione a **JavaScript**.
+  > Corretto: `evento.preventDefault()` blocca il comportamento predefinito del submit così i dati restano in memoria e aggiornano la pagina in modo dinamico.
+- [ ] Disabilita il tasto `Invio` sulla tastiera obligando l'utente a cliccare sempre con il mouse sul pulsante.
+</Quiz>
+
+<Quiz id="quiz-input-trim-validazione">
+Perché nell'esercitazione usiamo `campoTitoloTappa.value.trim()` prima di verificare se il titolo è vuoto?
+
+- [ ] Perché `.trim()` converte automaticamente la stringa in un numero progressivo per generare l'id della tappa.
+- [ ] Perché il browser non permette di leggere la proprietà `.value` di un campo di testo se non viene prima applicato `.trim()`.
+- [x] Perché elimina eventuali spazi vuoti all'inizio e alla fine del testo, evitando di creare tappe con titoli composti solo da spazi.
+  > Corretto: con `"   ".trim()` si ottiene `""` (stringa vuota), che viene bloccata dal controllo `!titoloPulito`.
+</Quiz>
+
+<Quiz id="quiz-aggiunta-nuova-tappa-stato">
+Quando viene aggiunta una nuova tappa valida tramite il form, perché il totale mostrato in `#stato-pagina` passa da `0 su 3` a `0 su 4`?
+
+- [ ] Perché `mostraStatoAttuale()` legge il totale direttamente dal numero di pulsanti presenti dentro `.comandi`.
+- [x] Perché la nuova tappa viene aggiunta a `tappeProgetto` e `mostraStatoAttuale()` calcola il totale a partire da `tappeProgetto.length`.
+  > Corretto: aggiornare l'array `tappeProgetto` e ridisegnare lista e stato mantiene il totale coerente con il numero effettivo di tappe.
+- [ ] Perché ogni volta che si invia un form il browser aggiunge automaticamente una tappa extra all'inizio dell'array.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

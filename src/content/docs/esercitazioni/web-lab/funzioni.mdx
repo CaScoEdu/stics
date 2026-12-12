@@ -1,0 +1,332 @@
+---
+title: 💻🌐 Funzioni Tradizionali e Linee Guida sui Nomi
+description: "Esercitazione pratica sulle funzioni tradizionali in JavaScript (dichiarazione, parametri, return) e sulle convenzioni per nominare funzioni, variabili e costanti."
+sidebar:
+    order: 4
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Impara a raggruppare la logica in **funzioni tradizionali** (`function nomeFunzione(...) { ... }`) in **JavaScript** e ad applicare linee guida chiare per i nomi, così il codice diventa leggibile, riutilizzabile e facile da aggiornare.
+
+## Introduzione
+
+<ExpectedResults>
+- scrivi e richiami funzioni tradizionali con parametri e valori di ritorno (`return`);
+- separi il calcolo dello stato dall'aggiornamento visivo del **DOM** usando funzioni dedicate;
+- applichi linee guida coerenti sui nomi delle funzioni (verbo + complemento in `camelCase`) e delle variabili/costanti;
+- eviti duplicazioni di codice quando aggiorni gli **stati dell'interfaccia**.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- aver completato le esercitazioni su **HTML**, **CSS** e **`const` / `let` / scope**
+- saper aprire la scheda **Console** negli strumenti per sviluppatori (`F12`)
+</Prerequisites>
+
+<AsideNote title="Perché usare funzioni invece di ripetere istruzioni?">
+Finora hai scritto istruzioni in sequenza per inizializzare lo stato e scrivere in `#stato-pagina`. Quando vorrai aggiornare l'interfaccia in più punti (per esempio all'avvio, quando si completa una tappa o quando si azzera), avere una funzione dedicata evita di copiare e incollare gli stessi `textContent` e le stesse classi CSS (`box-stato--ok`, `box-stato--avviso`).
+</AsideNote>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Riprendi la cartella dell'esercitazione precedente e aggiorna `app.js` per organizzare la logica in funzioni:
+
+<FileTree>
+- esercitazione-04-funzioni-nomi/
+  - **index.html** Pagina HTML con pulsanti e riquadro di stato
+  - **style.css** Foglio di stile con classi di stato già pronte
+  - **app.js** Funzioni tradizionali per calcolare e mostrare lo stato
+</FileTree>
+
+## Codifica
+
+Aggiorna `index.html` con nuovo titolo e sottotitolo, verifica che `style.css` sia invariato e aggiorna `app.js` suddividendo i compiti in funzioni tradizionali con nomi espressivi (una calcola o formatta il messaggio, l'altra aggiorna il DOM).
+
+Nei tab di `index.html` e `app.js` le modifiche rispetto alla lezione precedente sono mostrate in formato `diff` (in rosso le righe con `-` da rimuovere, in verde quelle con `+` da aggiungere):
+
+```diff lang="html"
+-<title>Titolo precedente</title>
++<title>Nuovo titolo</title>
+```
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+```diff lang="html"
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Esercitazione const, let e Scope — Lab Web</title>
++    <title>Esercitazione Funzioni Tradizionali — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+-            <p id="sottotitolo">Esercitazione su costanti, variabili e visibilità.</p>
++            <p id="sottotitolo">Funzioni tradizionali e linee guida sui nomi.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+            <ul id="lista-tappe">
+                <li>Preparare la struttura HTML</li>
+                <li>Aggiungere il foglio di stile CSS</li>
+                <li>Collegare la logica in JavaScript</li>
+            </ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+</TabItem>
+
+<TabItem label="style.css" icon="seti:css">
+```css
+
+body {
+margin: 0;
+padding: 1.5rem;
+font-family: system-ui, -apple-system, sans-serif;
+background-color: #f1f5f9;
+color: #0f172a;
+}
+
+.scheda {
+max-width: 560px;
+margin: 0 auto;
+padding: 1.5rem;
+background-color: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.comandi {
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
+margin: 1rem 0;
+}
+
+button {
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background-color: #2563eb;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #1d4ed8;
+}
+
+.box-stato {
+margin: 0;
+padding: 0.85rem 1rem;
+border-left: 4px solid #2563eb;
+border-radius: 8px;
+background-color: #eff6ff;
+color: #1e3a8a;
+font-weight: 500;
+}
+
+.box-stato--ok {
+border-left-color: #16a34a;
+background-color: #f0fdf4;
+color: #166534;
+}
+
+.box-stato--avviso {
+border-left-color: #d97706;
+background-color: #fffbeb;
+color: #92400e;
+}
+
+```
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+
+```diff lang="javascript"
+const btnConferma = document.getElementById('btn-conferma');
+const btnAzzera = document.getElementById('btn-azzera');
+const boxStato = document.getElementById('stato-pagina');
+
+-// Stato variabile dell'esercizio: cambia nel tempo -> let
++const totaleTappe = 3;
+let tappeCompletate = 0;
+-let statoCorrente = 'in attesa di un\'azione';
+-
+-// Esempio di visibilità a blocco ({ ... })
+-const abilitaControlloScope = true;
+-
+-if (abilitaControlloScope) {
+-    const messaggioInterno = 'Visibile solo dentro questo blocco if';
+-    let contatoreLocale = 1;
+-    console.log('Dentro il blocco:', messaggioInterno, contatoreLocale);
+-}
+-
+-// Se provi a decommentare la riga seguente, vedrai un ReferenceError in Console:
+-// console.log(messaggioInterno);
+-
+-// Aggiornamento iniziale del testo di stato usando let e const
+-const prefissoStato = 'Stato';
+-boxStato.textContent = `${prefissoStato}: ${statoCorrente} (tappe completate: ${tappeCompletate}).`;
+-console.log('Inizializzazione completata:', { tappeCompletate, statoCorrente });
++
++function formattaMessaggioStato(completate, totale) {
++    return `Stato: ${completate} su ${totale} tappe completate.`;
++}
++
++function aggiornaRiquadroStato(messaggio, classeVariante) {
++    boxStato.textContent = messaggio;
++    boxStato.classList.remove('box-stato--ok', 'box-stato--avviso');
++
++    if (classeVariante) {
++        boxStato.classList.add(classeVariante);
++    }
++}
++
++function mostraStatoAttuale() {
++    const testo = formattaMessaggioStato(tappeCompletate, totaleTappe);
++
++    if (tappeCompletate === totaleTappe) {
++        aggiornaRiquadroStato(`${testo} Tutte le tappe sono pronte.`, 'box-stato--ok');
++    } else if (tappeCompletate > 0) {
++        aggiornaRiquadroStato(`${testo} In corso...`, 'box-stato--avviso');
++    } else {
++        aggiornaRiquadroStato(`${testo} In attesa di un'azione.`, '');
++    }
++}
++
++mostraStatoAttuale();
+
+```
+</TabItem>
+</Tabs>
+<AsideNote title="Cos'è un template literal e a cosa serve ${...}">
+Un **template literal** è una stringa delimitata dai caratteri backtick (`` `...` ``) anziché dalle virgolette singole (`'...'`) o doppie (`"..."`). A differenza delle stringhe normali, permette di andare a capo liberamente su più righe e di inserire valori dinamici direttamente nel testo tramite la sintassi `${...}`. Nell'esempio `` `Stato: ${completate} su ${totale} tappe completate.` ``, `${completate}` e `${totale}` vengono valutati e sostituiti con i rispettivi valori al momento in cui la funzione viene eseguita, evitando lunghe concatenazioni con `+`.
+</AsideNote>
+
+
+### Linee guida sui nomi (funzioni, parametri e variabili)
+
+* **Verbo + oggetto in `camelCase` per le funzioni**: una funzione esegue un'azione o calcola un valore, quindi conviene iniziare con un verbo chiaro (`formattaMessaggioStato`, `aggiornaRiquadroStato`, `mostraStatoAttuale`, `calcolaPercentuale`). Evita nomi generici come `faiTutto`, `gestisci` senza contesto o `fn1`.
+* **Parametri chiari e locali alla funzione**: i nomi tra parentesi (`completate`, `totale`, `messaggio`, `classeVariante`) sono variabili locali della funzione; sceglili in modo che chi legge la firma capisca subito cosa aspettarsi.
+* **Differenza tra costanti/dati e funzioni**: i dati o riferimenti al DOM usano sostantivi/sintagmi nominali (`totaleTappe`, `tappeCompletate`, `boxStato`), mentre le funzioni esprimono ciò che fanno.
+* **Una responsabilità principale per funzione**: formattare una stringa (`formattaMessaggioStato`) è diverso da modificare il DOM (`aggiornaRiquadroStato`); tenerle separate facilita i test e le modifiche future.
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Aggiorna `app.js` e osserva lo stato iniziale:
+    - Apri `app.js` nella cartella `esercitazione-04-funzioni-nomi`, incolla il codice con le funzioni `formattaMessaggioStato`, `aggiornaRiquadroStato` e `mostraStatoAttuale`, poi salva (`Ctrl+S`).
+    - Apri `index.html` con **Live Server** e guarda `#stato-pagina`: all'avvio compare `Stato: 0 su 3 tappe completate. In attesa di un'azione.`.
+
+2. ### Testa le funzioni direttamente nella Console (`F12`):
+    - Apri la scheda **Console** (`F12`), fai clic sul prompt `>` e prova a riassegnare `tappeCompletate = 1;` seguita da `mostraStatoAttuale();` premendo `Invio`.
+    - Osserva sia il testo aggiornato nel DOM sia il cambio di classe/stile in `#stato-pagina` (stato di avviso). Poi prova `tappeCompletate = 3; mostraStatoAttuale();` per vedere lo stato di completamento.
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: nuova funzione con nome in camelCase">
+    - Scrivi una funzione tradizionale `calcolaTappeRimanenti(completate, totale)` che restituisca quante tappe mancano (`totale - completate`).
+    - Aggiorna `formattaMessaggioStato` oppure `mostraStatoAttuale` affinché il messaggio indichi anche quante tappe mancano, mantenendo nomi chiari e coerenti in `camelCase`.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se `mostraStatoAttuale()` non aggiorna la pagina, controlla di aver scritto `return` dentro `formattaMessaggioStato(...)`: senza `return`, la funzione restituisce `undefined`.
+- I pulsanti non reagiscono ancora ai clic perché non abbiamo ancora collegato gli eventi: per testare i diversi stati in questa fase usa la **Console** (`F12`) modificando `tappeCompletate` e richiamando `mostraStatoAttuale()`.
+</AsideTip>
+
+<AsideCaution title="Attenzione a effetti collaterali e nomi poco chiari">
+Evita di modificare variabili esterne (`tappeCompletate`) dentro funzioni pensate solo per formattare un testo: far fare a una funzione un calcolo o una formattazione chiara e restituire il risultato (`return`) rende il codice molto più semplice da leggere e controllare.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Funzioni tradizionali (`function ...`)**: permettono di raggruppare istruzioni riusabili, accettare parametri in ingresso e restituire un valore con `return`.
+- **Separazione dei compiti**: distinguere il calcolo/formattazione del messaggio dall'aggiornamento del DOM e delle classi di stato mantiene il codice ordinato.
+- **Linee guida sui nomi**: usa `camelCase` e nomi descrittivi (verbo + complemento per le funzioni, come `aggiornaRiquadroStato`; sostantivi/sintagmi nominali per dati e riferimenti, come `tappeCompletate`).
+- **Verifica graduale**: testare le funzioni in **Console** (`F12`) prima di collegare i clic aiuta a individuare subito refusi o valori `undefined`.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-funzione-return">
+Cosa succede se scrivi una funzione come `formattaMessaggioStato(completate, totale)` ma dimentichi la parola chiave `return` prima della stringa formattata?
+
+- [ ] Il browser segnala un `SyntaxError` all'avvio dello script perché ogni funzione deve contenere obbligatoriamente almeno un `return`.
+- [x] La funzione termina restituendo `undefined`, così il testo mostrato nel DOM conterrà `undefined` al posto del messaggio atteso.
+  > Corretto: senza un'istruzione `return`, una funzione in JavaScript restituisce `undefined` al chiamante.
+- [ ] JavaScript copia automaticamente l'ultima espressione valutata dentro la variabile `boxStato` senza bisogno di richiamare altre funzioni.
+</Quiz>
+
+<Quiz id="quiz-nomi-funzioni">
+Quale nome di funzione rispetta meglio le linee guida sui nomi in `camelCase` per una funzione che aggiorna il testo e la classe visiva del riquadro di stato?
+
+- [ ] `stato_ok_1`
+- [ ] `variabileStatoAggiornata`
+- [x] `aggiornaRiquadroStato`
+  > Corretto: inizia con un verbo (`aggiorna`), prosegue con l'oggetto dell'azione (`RiquadroStato`) ed è scritto in `camelCase` chiaro e leggibile.
+</Quiz>
+
+<Quiz id="quiz-parametri-scope">
+Qual è la visibilità dei parametri dichiarati tra parentesi nella firma `function calcolaTappeRimanenti(completate, totale)`?
+
+- [ ] Sono visibili e modificabili in tutto il file `app.js` anche dopo la chiusura della funzione, proprio come le variabili globali.
+- [ ] Sono accessibili soltanto all'interno della **Console** (`F12`) del browser e non possono essere letti dalle istruzioni dentro la funzione.
+- [x] Sono variabili locali alla funzione e sono accessibili soltanto all'interno del suo blocco `{ ... }` delimitato dalle parentesi graffe.
+  > Corretto: i parametri di una funzione si comportano come variabili locali valide all'interno del corpo della funzione stessa.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

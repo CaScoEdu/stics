@@ -59,7 +59,6 @@ Scrivi in `index.html` una pagina con un'intestazione, un elenco di attività o 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Esercitazione HTML — Lab Web</title>
-    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="scheda">
@@ -89,7 +88,6 @@ Scrivi in `index.html` una pagina con un'intestazione, un elenco di attività o 
         </section>
     </main>
 
-    <script src="app.js"></script>
 </body>
 </html>
 
@@ -130,7 +128,6 @@ Scrivi in `index.html` una pagina con un'intestazione, un elenco di attività o 
 
 <AsideTip title="Controlli rapidi in laboratorio">
 - Se clicchi i pulsanti ora non succede ancora nulla visivamente: è normale, perché `app.js` non è ancora stato creato.
-- **Errori `404` e MIME type in Console (`F12`)**: in questo primo esercizio è **normale** vedere messaggi in rosso come `Failed to load resource: the server responded with a status of 404 (Not Found)` oppure `Refused to apply style/script ... because its MIME type ('text/html') is not a supported/executable MIME type` per `style.css`, `app.js` o `favicon.ico`[cite: 9]. Succede perché `index.html` li richiama già, ma i file non esistono ancora: quando il server risponde `404` con una pagina HTML, il browser blocca l'applicazione di stile o script[cite: 9]. Spariranno man mano che creerai i file nelle esercitazioni successive.
 - Controlla comunque in **Elements / Inspector** (`F12`) che i tag HTML siano ben annidati e non ci siano refusi negli attributi `id`.
 </AsideTip>
 
