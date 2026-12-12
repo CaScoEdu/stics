@@ -1,0 +1,330 @@
+---
+title: 💻🌐 Costanti const, Variabili let, Nomi e Scope
+description: "Esercitazione pratica su const e let in JavaScript: convenzioni di denominazione, mutabilità vs riassegnazione e visibilità (scope) a blocco e di funzione."
+sidebar:
+    order: 3
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Impara a dichiarare e nominare correttamente costanti e variabili con `const` e `let` in **JavaScript**, e a capire dove sono visibili nel codice per evitare errori in laboratorio.
+
+## Introduzione
+
+<ExpectedResults>
+- scegli tra `const` e `let` a seconda che un riferimento cambi o debba essere riassegnato;
+- applichi convenzioni chiare per i nomi (es. `camelCase` e nomi descrittivi legati al dominio e all'interfaccia);
+- distingui la **visibilità a blocco** (`{ ... }`) da quella più ampia e prevedi cosa succede quando provi a leggere una variabile fuori dal suo blocco;
+- colleghi i primi riferimenti agli elementi del DOM e aggiorni lo stato testuale della scheda.
+</ExpectedResults>
+
+<Tools html css js vscode />
+
+<Prerequisites>
+- aver completato le esercitazioni brevi su **HTML** e **CSS** (`index.html` e `style.css`)
+- saper aprire gli **Strumenti per sviluppatori** (`F12`) e leggere la scheda **Console**
+</Prerequisites>
+
+<AsideNote title="Promemoria su DOM e stati dell'interfaccia">
+Nel **DOM** ogni elemento HTML (`#btn-conferma`, `#btn-azzera`, `#stato-pagina`, ecc.) è un oggetto accessibile tramite `document.getElementById(...)`. Salvare questi riferimenti in costanti (`const`) all'inizio dello script evita di cercarli ogni volta e rende più leggibile l'aggiornamento degli **stati dell'interfaccia** (messaggio di attesa, conferma, avviso).
+</AsideNote>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Riprendi la cartella dell'esercitazione CSS e aggiungi il file `app.js`:
+
+<FileTree>
+- esercitazione-03-const-let-scope/
+  - **index.html** Pagina con pulsanti e riquadro di stato
+  - **style.css** Foglio di stile con classi di stato già pronte
+  - **app.js** Esempi ed esercizio su const, let, nomi e scope
+</FileTree>
+
+## Codifica
+
+Nel tab `app.js` trovi sia un piccolo blocco di verifica sullo **scope** (visibilità) sia l'avvio della gestione dello **stato** della scheda con `const` e `let`:
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esercitazione const, let e Scope — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+            <p id="sottotitolo">Esercitazione su costanti, variabili e visibilità.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+            <ul id="lista-tappe">
+                <li>Preparare la struttura HTML</li>
+                <li>Aggiungere il foglio di stile CSS</li>
+                <li>Collegare la logica in JavaScript</li>
+            </ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+</TabItem>
+<TabItem label="style.css" icon="seti:css">
+
+```css
+body {
+margin: 0;
+padding: 1.5rem;
+font-family: system-ui, -apple-system, sans-serif;
+background-color: #f1f5f9;
+color: #0f172a;
+}
+
+.scheda {
+max-width: 560px;
+margin: 0 auto;
+padding: 1.5rem;
+background-color: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.comandi {
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
+margin: 1rem 0;
+}
+
+button {
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background-color: #2563eb;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #1d4ed8;
+}
+
+.box-stato {
+margin: 0;
+padding: 0.85rem 1rem;
+border-left: 4px solid #2563eb;
+border-radius: 8px;
+background-color: #eff6ff;
+color: #1e3a8a;
+font-weight: 500;
+}
+
+.box-stato--ok {
+border-left-color: #16a34a;
+background-color: #f0fdf4;
+color: #166534;
+}
+
+.box-stato--avviso {
+border-left-color: #d97706;
+background-color: #fffbeb;
+color: #92400e;
+}
+
+```
+</TabItem>
+
+<TabItem label="app.js" icon="seti:javascript">
+```javascript
+// Riferimenti agli elementi del DOM: non cambiano durante la vita della pagina -> const
+const btnConferma = document.getElementById('btn-conferma');
+const btnAzzera = document.getElementById('btn-azzera');
+const boxStato = document.getElementById('stato-pagina');
+
+// Stato variabile dell'esercizio: cambia nel tempo -> let
+let tappeCompletate = 0;
+let statoCorrente = 'in attesa di un\'azione';
+
+// Esempio di visibilità a blocco ({ ... })
+const abilitaControlloScope = true;
+
+if (abilitaControlloScope) {
+    const messaggioInterno = 'Visibile solo dentro questo blocco if';
+    let contatoreLocale = 1;
+    console.log('Dentro il blocco:', messaggioInterno, contatoreLocale);
+}
+
+// Se provi a decommentare la riga seguente, vedrai un ReferenceError in Console:
+// console.log(messaggioInterno);
+
+// Aggiornamento iniziale del testo di stato usando let e const
+const prefissoStato = 'Stato';
+boxStato.textContent = `${prefissoStato}: ${statoCorrente} (tappe completate: ${tappeCompletate}).`;
+console.log('Inizializzazione completata:', { tappeCompletate, statoCorrente });
+
+```
+</TabItem>
+</Tabs>
+
+
+### Convenzioni sui nomi e regole pratiche
+
+* **Usa `const` come scelta predefinita**: usalo per riferimenti a elementi del DOM, configurazioni o valori che non vengono riassegnati con `=`.
+* **Usa `let` solo quando serve riassegnare**: ad esempio un contatore (`tappeCompletate`) o una stringa di stato (`statoCorrente`) che cambia valore nel tempo.
+* **Nomi chiari e in `camelCase**`: evita nomi vaghi come `x`, `dato`, `robba` o `temp` quando il significato è chiaro; preferisci nomi leggibili come `tappeCompletate`, `boxStato` o `statoCorrente`.
+* **Scope a blocco (`{ ... }`)**: una variabile dichiarata con `const` o `let` dentro un blocco (`if`, `for`, `{ ... }`) esiste solo dentro quel blocco. Se serve fuori, va dichiarata nel blocco esterno che contiene entrambe le parti.
+
+<figure style="margin: 1.5rem 0; text-align: center;">
+  <svg
+    viewBox="0 0 640 250"
+    role="img"
+    aria-labelledby="camelcase-title camelcase-desc"
+    style="max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 0 auto;"
+  >
+    <title id="camelcase-title">Schema della convenzione camelCase</title>
+    <desc id="camelcase-desc">
+      Esempio visivo della convenzione camelCase sul nome tappeCompletate: prima parola minuscola (tappe) e parola successiva con lettera iniziale maiuscola (Completate), senza spazi o trattini.
+    </desc>
+    <rect x="16" y="14" width="608" height="222" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+    <text x="36" y="42" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Convenzione camelCase ("gobbe di cammello")</text>
+
+    <rect x="32" y="66" width="150" height="68" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+    <text x="107" y="108" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#1e40af">tappe</text>
+    <text x="107" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e3a8a">1ª parola: minuscola</text>
+
+    <rect x="198" y="66" width="224" height="68" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+    <text x="214" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#b45309">C</text>
+    <text x="230" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="700" fill="#0f172a">ompletate</text>
+    <text x="310" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#92400e">Parole seguenti: maiuscola iniziale</text>
+
+    <rect x="438" y="66" width="170" height="68" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+    <text x="523" y="106" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#166534">tappeCompletate</text>
+    <text x="523" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#166534">Risultato unito</text>
+
+    <text x="320" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#334155">
+      Evita spazi ("tappe completate") e trattini ("tappe-completate" non valido come nome di variabile JS)
+    </text>
+  </svg>
+</figure>
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Crea `app.js` e verifica la Console:
+    - Nella cartella `esercitazione-03-const-let-scope` crea il file `app.js`, incolla il codice e salva (`Ctrl+S`).
+    - Apri `index.html` con **Live Server** e controlla la scheda **Console** (`F12`): dovresti vedere il messaggio dentro il blocco `if` e l'inizializzazione completata.
+
+2. ### Metti alla prova lo scope a blocco e `const`:
+    - Decommenta temporaneamente `console.log(messaggioInterno);`, salva e osserva il `ReferenceError` in **Console** (`F12`), poi ricommenta la riga per ripristinare l'esecuzione.
+    - Prova a scrivere in **Console** `totaleTappe = 4;` (dopo aver dichiarato `const totaleTappe = 3;`) e verifica il `TypeError` legato alla riassegnazione di una costante.
+    <AsideTip title="Come scrivere ed eseguire codice nella Console (F12)">
+        1. Premi `F12` (oppure `Ctrl+Maiusc+I`) e apri la scheda **Console**.
+        2. Fai clic sulla riga con il simbolo `>` in fondo al pannello.
+        3. Scrivi l'istruzione (ad esempio `const totaleTappe = 3; totaleTappe = 4;`) e premi `Invio` per eseguirla subito.
+        4. Usa `Maiusc+Invio` per andare a capo senza eseguire e la freccia **Su (`↑`)** per richiamare i comandi precedenti.
+    </AsideTip>
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: aggiorna contatore e stato iniziale">
+    - In `app.js`, definisci `const totaleTappe = 3;` e aggiorna `tappeCompletate` (con `let`) e `statoCorrente` (con `let`) in modo che il riquadro `#stato-pagina` mostri chiaramente quante tappe risultano completate su `totaleTappe`.
+    - Controlla che i nomi scelti seguano il `camelCase` e descrivano con precisione il loro ruolo.
+    </AsideToDo>
+    
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se una variabile non viene trovata fuori da un `if` o da un blocco `{ ... }`, controlla dove è stata dichiarata con `const` o `let`: lo scope a blocco vale solo all'interno delle graffe in cui nasce.
+- Se `document.getElementById(...)` restituisce `null`, verifica che il nome passato tra apici corrisponda esattamente all'attributo `id` nell'HTML (anche per maiuscole, minuscole e trattini).
+</AsideTip>
+
+<AsideCaution title="Attenzione a riassegnazioni accidentali e nomi ambigui">
+Preferire `const` per tutto ciò che non viene riassegnato con `=` riduce il rischio di sovrascrivere per errore riferimenti o valori fissi; usare nomi chiari in `camelCase` evita confusione quando il codice cresce.
+</AsideCaution>
+
+## Riepilogo
+
+<KeyConcepts>
+- **`const` vs `let`**: `const` per riferimenti o valori che non vengono riassegnati con `=`; `let` per valori che cambiano nel tempo.
+- **Convenzioni di denominazione**: `camelCase` (prima parola minuscola, parole seguenti con iniziale maiuscola, senza spazi né trattini) e nomi descrittivi legati al significato del dato.
+- **Scope di blocco**: `let` e `const` sono visibili solo all'interno del blocco `{ ... }` in cui vengono dichiarati.
+- **Stato dell'interfaccia**: tenere traccia in variabili/costanti dello stato (`tappeCompletate`, `statoCorrente`) aiuta a preparare aggiornamenti ordinati del DOM.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-const-vs-let">
+Quando è più appropriato dichiarare una variabile con `let` invece che con `const`?
+
+- [ ] Quando il valore salvato è una stringa di testo o un riferimento a un elemento HTML recuperato tramite `document.getElementById()`.
+- [ ] Quando vuoi impedire qualsiasi modifica del codice all'interno della funzione o del blocco in cui la variabile viene definita.
+- [x] Quando il valore della variabile dovrà essere riassegnato più volte nel corso dell'esecuzione, come un contatore o lo stato corrente.
+  > Corretto: `let` serve quando il valore deve essere riassegnato (`=`), mentre `const` va preferito quando non viene riassegnato.
+</Quiz>
+
+<Quiz id="quiz-block-scope">
+Cosa succede se dichiari `let esito = 'OK'` dentro un blocco `if (...) { ... }` e provi a leggerla con `console.log(esito)` subito dopo la graffa di chiusura `}`?
+
+- [ ] Viene stampato il valore `'OK'`, perché in JavaScript le variabili dichiarate con `let` sono sempre visibili in tutto il file `app.js`.
+- [x] Si verifica un `ReferenceError`, perché `let` ha visibilità limitata al blocco `{ ... }` in cui è stato dichiarato.
+  > Corretto: lo scope di `let` è a blocco, quindi fuori da `{ ... }` la variabile non è accessibile.
+- [ ] Viene stampato `undefined` senza alcun errore, perché il blocco `if` viene ripulito automaticamente al termine della condizione.
+</Quiz>
+
+<Quiz id="quiz-naming-conventions">
+Quale tra questi nomi rispetta meglio le buone pratiche di denominazione in JavaScript per un contatore di errori?
+
+- [ ] `err_1_xyz`
+- [x] `numeroErrori`
+  > Corretto: `numeroErrori` usa `camelCase` ed è chiaro e descrittivo senza ricorrere ad abbreviazioni opache o caratteri non necessari.
+- [ ] `x`
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

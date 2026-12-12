@@ -2,6 +2,7 @@
 interface Props {
   title?: string;
   message?: string;
+  rotateMessage?: string;
   hideLabel?: string;
   showLabel?: string;
   /** 'hint' (default): sempre visibile per nascondere/mostrare.
@@ -27,6 +28,9 @@ const {
     : isEn
       ? "Maybe this part below is easier to read with more horizontal space. You can hide the right sidebar while studying it and reopen it afterwards."
       : "Forse questa parte qui sotto si legge meglio con più spazio orizzontale. Puoi chiudere il pannello di destra mentre lo studi e riaprirlo dopo.",
+  rotateMessage = isEn
+    ? "On smaller screens, rotating your device 90° to landscape mode gives diagrams and code much more horizontal room."
+    : "Suggerimento: sugli schermi piccoli, ruota il dispositivo di 90° in orizzontale per avere più spazio per diagrammi e codice.",
   hideLabel = isEn ? "Hide right sidebar →" : "Nascondi pannello destro →",
   showLabel = isEn ? "Show right sidebar →" : "Mostra pannello destro →",
 } = Astro.props;
@@ -37,11 +41,12 @@ const {
     <p class="toc-aside-title">
       {variant === "restore" ? "🚨" : "⚠️"} {title}
     </p>
-    <p class="toc-aside-text">{message}</p>
+    <p class="toc-aside-text toc-text-desktop">{message}</p>
+    <p class="toc-aside-text toc-text-compact">{rotateMessage}</p>
   </div>
   <button
     type="button"
-    class="toc-aside-btn"
+    class="toc-aside-btn toc-btn-desktop"
     data-toc-aside-toggle
     data-hide-label={hideLabel}
     data-show-label={showLabel}
@@ -145,6 +150,31 @@ const {
   :global(html:not([data-toc-hidden="true"]))
     .toc-aside-hint[data-toc-variant="restore"] {
     display: none;
+  }
+
+  /* Su schermi sotto i 72rem il pannello destro non è una sidebar fissa:
+     nascondiamo il pulsante toggle e mostriamo il suggerimento di rotazione */
+  .toc-text-compact {
+    display: none;
+  }
+
+  @media (max-width: 71.999rem) {
+    .toc-aside-btn,
+    .toc-btn-desktop {
+      display: none !important;
+    }
+
+    .toc-aside-hint[data-toc-variant="restore"] {
+      display: none !important;
+    }
+
+    .toc-text-desktop {
+      display: none;
+    }
+
+    .toc-text-compact {
+      display: block;
+    }
   }
 
   .toc-aside-body {

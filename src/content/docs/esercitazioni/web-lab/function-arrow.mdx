@@ -43,36 +43,6 @@ Impara a leggere e scrivere le **funzioni freccia** (*arrow functions*) in **Jav
 - saper avviare una pagina web in **Visual Studio Code** tramite **Live Server**
 </Prerequisites>
 
-## Diagramma dei Casi d'Uso
-
-Il Diagramma dei Casi d'Uso sintetizza gli impieghi principali delle **arrow function** nello sviluppo front-end:
-- lo sviluppatore utilizza la sintassi `=>` per rendere più leggibili le funzioni brevi, le *callback* degli eventi e le trasformazioni su elenchi di dati,
-- mentre l'utente interagisce con la pagina attivando le funzioni collegate ai pulsanti e ai filtri.
-
-<Mermaid chart={`
-  flowchart LR
-    Sviluppatore(["👨‍💻 Sviluppatore"])
-    Utente(["🌐 Utente"])
-
-    subgraph Sistema ["Utilizzo delle Arrow Functions in JS"]
-        U1(["Definire funzioni brevi con sintassi =>"])
-        U2(["Gestire eventi del DOM con callback"])
-        U3(["Elaborare array con map e filter"])
-        U4(["Interagire con pulsanti e filtri"])
-        U1 --> U2
-        U1 --> U3
-    end
-
-    Sviluppatore --- U1
-    Utente --- U4
-
-    classDef actor fill:#1e3a8a,stroke:#3b82f6,color:#fff,stroke-width:2px;
-    classDef usecase fill:#2563eb,stroke:#1d4ed8,color:#fff,stroke-width:2px;
-
-    class Sviluppatore,Utente actor;
-    class U1,U2,U3,U4 usecase;
-`} />
-
 ## <IconInline icon="seti:folder" /> Struttura dei file del progetto
 
 Prepara una cartella per l'esercitazione pratica con i tre file di base:
@@ -83,78 +53,6 @@ Prepara una cartella per l'esercitazione pratica con i tre file di base:
   - **style.css** Stile della scheda e degli elementi della lista
   - **app.js** Esempi ed esercizi con funzioni freccia
 </FileTree>
-
-## Diagramma di Sequenza
-
-- A cosa serve: Mostra cosa accade quando l'utente clicca un pulsante collegato a una *arrow function* come *callback* di `addEventListener`.
-
-- Nota di lettura: Il tempo scorre verticalmente dall'alto verso il basso.
-
-<TocAsideHint />
-
-<Mermaid chart={`
-sequenceDiagram
-actor Utente
-participant DOM as Pagina HTML (Pulsante)
-participant JS as Script (app.js)
-participant Arrow as Arrow Function (=>)
-
-JS->>DOM: Registra listener con btn.addEventListener('click', () => ...)
-Utente->>DOM: Clicca sul pulsante
-DOM->>Arrow: Invoca la callback associata all'evento
-Arrow->>Arrow: Elabora i dati (es. filter / map)
-Arrow-->>DOM: Aggiorna il contenuto visibile nel DOM
-DOM-->>Utente: Mostra il risultato aggiornato
-`} />
-
-<TocAsideHint variant="restore" />
-
-Il **Diagramma di Sequenza** mette in evidenza il ruolo di **callback**:
-- la funzione freccia non viene eseguita subito alla riga in cui è scritta, ma viene passata come argomento a `addEventListener`;
-- il browser la invoca automaticamente nel momento in cui si verifica l'evento `click`.
-
-## Diagramma dei Componenti
-
-Vediamo come si inseriscono le **arrow function** all'interno della struttura di una pagina web interattiva:
-
-<Mermaid chart={`
-  flowchart TD
-    subgraph Browser ["Ambiente Browser"]
-        HTML["Pagina HTML\n(index.html)"]
-        CSS["Foglio di Stile\n(style.css)"]
-        JS["Logica Applicativa\n(app.js)"]
-        EVENT["Eventi DOM\n(addEventListener)"]
-        ARRAY["Metodi Array\n(forEach, map, filter)"]
-    end
-
-    HTML --> JS
-    CSS --> HTML
-    JS -->|"Passa () => { ... }"| EVENT
-    JS -->|"Passa item => ..."| ARRAY
-`} />
-
-In pratica, le **arrow function** (`=>`) sono una sintassi introdotta con **ECMAScript 6 (ES6)** per scrivere espressioni di funzione anonime in modo più conciso rispetto alla parola chiave `function`.
-
-## Diagramma di Deployment
-
-Vediamo dove vengono sviluppati ed eseguiti i file dell'esercitazione in ambiente locale:
-
-<Mermaid chart={`
-  flowchart LR
-    subgraph DevHost ["PC Sviluppatore (VS Code)"]
-        WS["Cartella esercitazione-arrow-functions"]
-        LS["Estensione Live Server\n(http://127.0.0.1:5500)"]
-    end
-
-    subgraph UserHost ["Browser Web"]
-        UA["Motore JavaScript (V8 / SpiderMonkey)\n+ Console DevTools (F12)"]
-    end
-
-    WS --> LS
-    LS -->|"HTTP GET (HTML, CSS, JS)"| UA
-`} />
-
-In questo schema, **Live Server** serve i file locali al browser, che compila ed esegue il codice JavaScript ES6 mostrando sia l'interfaccia HTML sia eventuali messaggi in **Console** (`F12`).
 
 ## Dalla Funzione Tradizionale alla Funzione Freccia
 
@@ -183,8 +81,7 @@ const saluta = () => 'Ciao dal mondo ES6!';
 
 ## Codifica
 
-Realizziamo una piccola applicazione che gestisce un elenco di voti scolastici usando le funzioni freccia per calcolare, filtrare e mostrare i risultati:
-
+Partiamo da una versione completa con funzioni tradizionali (function) e poi trasformiamo i vari punti passo dopo passo in arrow function.
 <Tabs>
 <TabItem label="index.html" icon="seti:html">
 ```html
@@ -217,7 +114,7 @@ Realizziamo una piccola applicazione che gestisce un elenco di voti scolastici u
 </TabItem>
 
 <TabItem label="style.css" icon="seti:css">
-```
+```css
 .card {
 max-width: 560px;
 margin: 0 auto;
@@ -259,7 +156,7 @@ font-weight: 500;
 ```
 </TabItem>
 
-<TabItem label="app.js" icon="seti:javascript">
+<TabItem label="app.js (base con function)" icon="seti:javascript">
 ```javascript
 const voti = [5, 7, 8, 4, 9, 6];
 
@@ -268,38 +165,136 @@ const btnBonus = document.getElementById('btn-bonus');
 const btnReset = document.getElementById('btn-reset');
 const risultato = document.getElementById('risultato');
 
-// Arrow function con return implicito per formattare un array
-const formattaElenco = elenco => elenco.join(' - ');
+// Funzione tradizionale per formattare un array
+function formattaElenco(elenco) {
+    return elenco.join(' - ');
+}
 
-// Arrow function con blocco per calcolare la media
-const calcolaMedia = elenco => {
+// Funzione tradizionale per calcolare la media
+function calcolaMedia(elenco) {
     let somma = 0;
-    elenco.forEach(voto => {
+    elenco.forEach(function (voto) {
         somma += voto;
     });
     return (somma / elenco.length).toFixed(2);
-};
+}
 
-// Callback sul click: filtra i voti >= 6
-btnSufficienti.addEventListener('click', () => {
-    const sufficienti = voti.filter(voto => voto >= 6);
+// Callback sul click con function: filtra i voti >= 6
+btnSufficienti.addEventListener('click', function () {
+    const sufficienti = voti.filter(function (voto) {
+        return voto >= 6;
+    });
     risultato.textContent = `Voti sufficienti: ${formattaElenco(sufficienti)} (media: ${calcolaMedia(sufficienti)})`;
 });
 
-// Callback sul click: trasforma ogni voto aggiungendo 1 (massimo 10)
-btnBonus.addEventListener('click', () => {
-    const conBonus = voti.map(voto => Math.min(voto + 1, 10));
+// Callback sul click con function: trasforma ogni voto aggiungendo 1 (massimo 10)
+btnBonus.addEventListener('click', function () {
+    const conBonus = voti.map(function (voto) {
+        return Math.min(voto + 1, 10);
+    });
     risultato.textContent = `Voti con bonus: ${formattaElenco(conBonus)} (media: ${calcolaMedia(conBonus)})`;
 });
 
-// Callback sul click: ripristina il messaggio iniziale
-btnReset.addEventListener('click', () => {
+// Callback sul click con function: ripristina il messaggio iniziale
+btnReset.addEventListener('click', function () {
     risultato.textContent = `Elenco originale: ${formattaElenco(voti)} (media: ${calcolaMedia(voti)})`;
 });
 
 ```
 </TabItem>
 </Tabs>
+
+### Trasformazione Passo-Passo in Arrow Function
+
+Segui questi quattro passaggi per convertire `app.js` dalla sintassi tradizionale (`function`) alle **arrow function** (`=>`):
+
+<Steps>
+1. **Funzioni di utilità (`formattaElenco` e `calcolaMedia`):**
+    `formattaElenco` ha una sola espressione e può usare il `return` implicito; `calcolaMedia` mantiene il blocco `{ ... }` perché dichiara `somma` e calcola il risultato finale.
+
+    ```diff lang="javascript"
+    -// Funzione tradizionale per formattare un array
+    -function formattaElenco(elenco) {
+    -    return elenco.join(' - ');
+    -}
+    +// Arrow function con return implicito per formattare un array
+    +const formattaElenco = elenco => elenco.join(' - ');
+    
+    -// Funzione tradizionale per calcolare la media
+    -function calcolaMedia(elenco) {
+    +// Arrow function con blocco per calcolare la media
+    +const calcolaMedia = elenco => {
+        let somma = 0;
+        elenco.forEach(function (voto) {
+            somma += voto;
+        });
+        return (somma / elenco.length).toFixed(2);
+    -}
+    +};
+
+    ```
+
+2. **Callback dentro `forEach` e `filter`:**
+    In `.forEach()` e `.filter()` la funzione anonima con `function (voto)` diventa una callback compatta `voto => ...` (senza graffe quando c'è una singola condizione).
+
+    ```diff lang="javascript"
+        let somma = 0;
+    -    elenco.forEach(function (voto) {
+    +    elenco.forEach(voto => {
+            somma += voto;
+        });
+        return (somma / elenco.length).toFixed(2);
+    };
+    
+    // Callback sul click con function: filtra i voti >= 6
+    btnSufficienti.addEventListener('click', function () {
+    -    const sufficienti = voti.filter(function (voto) {
+    -        return voto >= 6;
+    -    });
+    +    const sufficienti = voti.filter(voto => voto >= 6);
+        risultato.textContent = `Voti sufficienti: ${formattaElenco(sufficienti)} (media: ${calcolaMedia(sufficienti)})`;
+    });
+
+    ```
+
+3. **Callback dentro `map`:**
+    Anche in `.map()` la funzione di trasformazione su ogni singolo elemento si riduce a `voto => Math.min(voto + 1, 10)` con `return` implicito.
+
+    ```diff lang="javascript"
+    // Callback sul click con function: trasforma ogni voto aggiungendo 1 (massimo 10)
+    btnBonus.addEventListener('click', function () {
+    -    const conBonus = voti.map(function (voto) {
+    -        return Math.min(voto + 1, 10);
+    -    });
+    +    const conBonus = voti.map(voto => Math.min(voto + 1, 10));
+        risultato.textContent = `Voti con bonus: ${formattaElenco(conBonus)} (media: ${calcolaMedia(conBonus)})`;
+    });
+
+    ```
+
+4. **Listener di `addEventListener`:**
+    Infine, i gestori dell'evento `click` sui tre pulsanti passano da `function () { ... }` a `() => { ... }` (con parentesi tonde vuote perché l'evento non viene usato come parametro).
+
+    ```diff lang="javascript"
+    -btnSufficienti.addEventListener('click', function () {
+    +btnSufficienti.addEventListener('click', () => {
+        const sufficienti = voti.filter(voto => voto >= 6);
+        risultato.textContent = `Voti sufficienti: ${formattaElenco(sufficienti)} (media: ${calcolaMedia(sufficienti)})`;
+    });
+    
+    -btnBonus.addEventListener('click', function () {
+    +btnBonus.addEventListener('click', () => {
+        const conBonus = voti.map(voto => Math.min(voto + 1, 10));
+        risultato.textContent = `Voti con bonus: ${formattaElenco(conBonus)} (media: ${calcolaMedia(conBonus)})`;
+    });
+    
+    -btnReset.addEventListener('click', function () {
+    +btnReset.addEventListener('click', () => {
+        risultato.textContent = `Elenco originale: ${formattaElenco(voti)} (media: ${calcolaMedia(voti)})`;
+    });
+
+    ```
+</Steps>
 
 ### Come funzionano i file del progetto
 

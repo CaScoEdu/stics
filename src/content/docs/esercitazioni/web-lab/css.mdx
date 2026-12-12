@@ -1,0 +1,286 @@
+---
+title: 💻🌐 Stilizzare una Pagina Web con CSS
+description: "Breve esercitazione pratica su CSS per il Lab Web: selettori, box model, layout flessibile con flexbox, stati interattivi e classi per gli stati dell'interfaccia."
+sidebar:
+    order: 2
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Impara a dare forma, spazio e leggibilità alla pagina **HTML** usando **CSS**, impostando una scheda centrata, pulsanti curati e classi pronte per rappresentare gli stati dell'interfaccia.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui i selettori di base (`elemento`, `.classe`, `#id`) e sai quando usare ciascuno;
+- applichi il **box model** (`margin`, `padding`, `border`, `border-radius`) e organizzi i pulsanti con `display: flex` e `gap`;
+- usi pseudo-classi come `:hover` per dare un riscontro visivo immediato all'utente;
+- prepari classi dedicate (ad esempio per stati di avviso o esito positivo) che in seguito JavaScript potrà applicare o rimuovere facilmente.
+</ExpectedResults>
+
+<Tools html css vscode />
+
+<Prerequisites>
+- aver completato la prima esercitazione sulla struttura **HTML** (`index.html`)
+- saper avviare la pagina in **Visual Studio Code** con **Live Server** e aprire gli strumenti sviluppatore (`F12`)
+</Prerequisites>
+
+<AsideNote title="CSS e DOM: come si collegano">
+Quando il browser legge `index.html`, costruisce l'albero del **DOM** e applica le regole di `style.css` ai nodi che corrispondono ai selettori. In futuro, **JavaScript** non riscriverà il CSS a mano per ogni proprietà: userà soprattutto le classi (come `.box-stato--ok` o `.box-stato--avviso`) per cambiare in modo pulito lo stato visivo della pagina.
+</AsideNote>
+
+## Il CSS Box Model
+
+In CSS ogni elemento della pagina è racchiuso in una scatola rettangolare composta da quattro livelli concentrici, dall'interno verso l'esterno: **Content**, **Padding**, **Border** e **Margin**.
+
+<figure style="margin: 1.5rem 0; text-align: center;">
+  <svg
+    viewBox="0 0 640 370"
+    role="img"
+    aria-labelledby="box-model-title box-model-desc"
+    style="max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 0 auto;"
+  >
+    <title id="box-model-title">Schema del CSS Box Model</title>
+    <desc id="box-model-desc">
+      Rettangoli concentrici dall'esterno verso l'interno: Margin, Border, Padding e Content, con indicazione della larghezza inclusiva di border-box.
+    </desc>
+    <rect x="20" y="16" width="600" height="304" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" />
+    <text x="36" y="40" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#92400e">MARGIN (spazio esterno tra un elemento e gli altri)</text>
+    <rect x="64" y="56" width="512" height="232" rx="10" fill="#fde68a" stroke="#b45309" stroke-width="3" />
+    <text x="80" y="80" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#78350f">BORDER (cornice / bordo visibile dell'elemento)</text>
+    <rect x="108" y="96" width="424" height="160" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+    <text x="124" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e40af">PADDING (spazio interno tra bordo e contenuto)</text>
+    <rect x="156" y="138" width="328" height="86" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+    <text x="320" y="174" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f172a">CONTENT</text>
+    <text x="320" y="198" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#334155">Testo, immagini o elementi figli</text>
+    <line x1="64" y1="342" x2="576" y2="342" stroke="currentColor" stroke-width="2" />
+    <line x1="64" y1="334" x2="64" y2="350" stroke="currentColor" stroke-width="2" />
+    <line x1="576" y1="334" x2="576" y2="350" stroke="currentColor" stroke-width="2" />
+    <text x="320" y="362" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="currentColor">width / max-width con box-sizing: border-box (include Content + Padding + Border)</text>
+  </svg>
+</figure>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Riprendi la cartella dell'esercitazione precedente e aggiungi il file `style.css`:
+
+<FileTree>
+- esercitazione-02-css/
+  - **index.html** Struttura HTML della scheda e dei pulsanti
+  - **style.css** Foglio di stile per layout, pulsanti e riquadro di stato
+</FileTree>
+
+## Codifica
+
+Aggiorna `index.html` affinché includa il collegamento a `style.css` dentro `<head>`, e scrivi le regole di stile in `style.css`:
+
+<Tabs>
+<TabItem label="index.html" icon="seti:html">
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esercitazione CSS — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+            <p id="sottotitolo">Struttura HTML con foglio di stile CSS collegato.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+            <ul id="lista-tappe">
+                <li>Preparare la struttura HTML</li>
+                <li>Aggiungere il foglio di stile CSS</li>
+                <li>Collegare la logica in JavaScript</li>
+            </ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+</TabItem>
+<TabItem label="style.css" icon="seti:css">
+```css
+
+body {
+margin: 0;
+padding: 1.5rem;
+font-family: system-ui, -apple-system, sans-serif;
+background-color: #f1f5f9;
+color: #0f172a;
+}
+
+.scheda {
+max-width: 560px;
+margin: 0 auto;
+padding: 1.5rem;
+background-color: #ffffff;
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.comandi {
+display: flex;
+flex-wrap: wrap;
+gap: 0.6rem;
+margin: 1rem 0;
+}
+
+button {
+padding: 0.6rem 1rem;
+border: 0;
+border-radius: 8px;
+background-color: #2563eb;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #1d4ed8;
+}
+
+.box-stato {
+margin: 0;
+padding: 0.85rem 1rem;
+border-left: 4px solid #2563eb;
+border-radius: 8px;
+background-color: #eff6ff;
+color: #1e3a8a;
+font-weight: 500;
+}
+
+.box-stato--ok {
+border-left-color: #16a34a;
+background-color: #f0fdf4;
+color: #166534;
+}
+
+.box-stato--avviso {
+border-left-color: #d97706;
+background-color: #fffbeb;
+color: #92400e;
+}
+
+```
+</TabItem>
+
+</Tabs>
+
+### Punti chiave del codice
+
+* **`box-sizing: border-box`**: fa sì che `padding` e `border` rientrino nella larghezza (`width` / `max-width`) calcolata dell'elemento, evitando sfasamenti imprevisti del layout.
+* **`.scheda` centrata**: `max-width: 560px` limita la larghezza sugli schermi grandi, mentre `margin: 0 auto` la centra orizzontalmente.
+* **`.comandi` con `display: flex` e `gap`**: allinea i pulsanti su una riga, li manda a capo automaticamente quando lo spazio si riduce (`flex-wrap: wrap`) e mantiene una spaziatura uniforme (`gap`).
+* **`button:hover`**: cambia il colore di sfondo quando il cursore passa sopra il pulsante, segnalando che è interattivo.
+* **Classi di stato (`.box-stato--ok`, `.box-stato--avviso`)**: definiscono varianti visive pronte per essere attivate in futuro dal codice JavaScript a seconda dello stato dell'applicazione.
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Crea `style.css` e verifica il collegamento:
+    - Nella cartella dell'esercizio crea `style.css`, incolla le regole e salva (`Ctrl+S`).
+    - Apri `index.html` con **Live Server** e osserva la differenza rispetto alla pagina HTML grezza.
+
+2. ### Ispeziona box model e stili applicati:
+    - Apri gli strumenti sviluppatore (`F12`), seleziona l'elemento `.scheda` e guarda **padding**, **border** e **margin** nel pannello degli stili/layout.
+    - Passa il mouse sui pulsanti per verificare l'effetto `:hover`.
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: prova gli stati visivi e aggiungi una variante">
+    - Prova temporaneamente in `index.html` ad aggiungere la classe `box-stato--ok` o `box-stato--avviso` accanto a `box-stato` su `#stato-pagina`, salvando per vedere come cambia l'aspetto.
+    - Aggiungi in `style.css` una classe `.box-stato--errore` (ad esempio con tonalità rosse) e un secondo stile per un pulsante secondario con classe `.btn-secondario`.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se `style.css` non sembra avere effetto, controlla che il nome del file corrisponda esattamente a `href="style.css"` e che sia nella stessa cartella di `index.html`.
+- In **Console** (`F12`) potresti continuare a vedere l'errore `404` relativo a `app.js` (e all'eventuale `favicon.ico`) finché non creerai `app.js` nella prossima esercitazione: è ancora normale e previsto.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Selettori CSS**: i selettori di tag (`button`) si applicano a tutti gli elementi di quel tipo, mentre le classi (`.scheda`, `.box-stato`) permettono di stilizzare gruppi mirati e riutilizzabili.
+- **Box model e `box-sizing: border-box`**: margini esterni (`margin`), bordi (`border`) e riempimento interno (`padding`) determinano ingombro e spaziatura di ogni elemento.
+- **Flexbox (`display: flex`, `gap`, `flex-wrap`)**: soluzione semplice e reattiva per disporre pulsanti o barre di controllo su schermi di diverse larghezze.
+- **Stati tramite classi**: preparare classi dedicate per gli stati dell'interfaccia mantiene pulita la separazione tra aspetto visivo (CSS) e comportamento (JavaScript).
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-css-box-sizing">
+A cosa serve impostare `box-sizing: border-box` all'inizio del foglio di stile?
+
+- [ ] A impedire che il testo dentro i contenitori vada a capo quando la finestra del browser viene ristretta su schermi piccoli o tablet.
+- [x] A far includere `padding` e `border` nel calcolo della larghezza (`width` o `max-width`) dell'elemento, evitando che cresca oltre il previsto.
+  > Corretto: con `border-box` la larghezza impostata include anche bordi e padding interni.
+- [ ] A collegare automaticamente il file CSS a tutti gli elementi `id` presenti nel documento HTML senza bisogno di selettori.
+</Quiz>
+
+<Quiz id="quiz-css-flex-gap">
+Quale combinazione di proprietà CSS permette di allineare i pulsanti, lasciare spazio tra loro e farli andare a capo sugli schermi stretti?
+
+- [ ] Usare `display: inline` sul contenitore `.comandi` insieme a `text-align: center` per distanziare automaticamente i pulsanti.
+- [ ] Impostare `position: fixed` su ogni `<button>` così il browser calcola in autonomia la distanza tra un pulsante e l'altro.
+- [x] Usare `display: flex`, `flex-wrap: wrap` e `gap` sul contenitore `.comandi`.
+  > Corretto: `display: flex` attiva il layout flessibile, `flex-wrap: wrap` consente l'andata a capo e `gap` imposta la spaziatura tra gli elementi.
+</Quiz>
+
+<Quiz id="quiz-css-stati-classi">
+Perché è utile predisporre classi come `.box-stato--ok` e `.box-stato--avviso` già nel CSS?
+
+- [ ] Perché il browser non può applicare colori di sfondo o bordi a un `<p>` se l'elemento non ha almeno due classi CSS assegnate.
+- [x] Perché permettono in seguito a JavaScript di cambiare l'aspetto in base allo stato dell'interfaccia aggiungendo o rimuovendo una classe.
+  > Corretto: gestire gli stati tramite classi mantiene il codice più ordinato e leggibile quando interverrà JavaScript.
+- [ ] Perché in CSS le pseudo-classi come `:hover` funzionano solo se l'elemento ha una classe con doppio trattino `--`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

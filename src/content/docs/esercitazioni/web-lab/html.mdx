@@ -1,0 +1,177 @@
+---
+title: 💻🌐 Struttura di una Pagina Web con HTML
+description: "Breve esercitazione pratica su HTML per preparare le pagine interattive del Lab Web: struttura del documento, elementi semantici, id, pulsanti e collegamento a JavaScript."
+sidebar:
+    order: 1
+---
+
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import AsideTip from '@/components/AsideTip.astro';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideToDo from '@/components/AsideToDo.astro';
+import IconInline from "@/components/IconInline.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+Impara a costruire una pagina **HTML** pulita e ben organizzata, pronta per essere stilizzata con **CSS** e resa interattiva con **JavaScript**.
+
+## Introduzione
+
+<ExpectedResults>
+- riconosci la struttura di base di un documento HTML (`<!DOCTYPE html>`, `<html>`, `<head>`, `<body>`);
+- organizzi i contenuti usando tag semantici (`<main>`, `<header>`, `<section>`, `<h1>`, `<p>`, `<ul>`);
+- prepari elementi interattivi e aree di output con attributi `id` chiari per poterli selezionare in seguito da JavaScript;
+- colleghi correttamente un foglio di stile esterno (`style.css`) e uno script (`app.js`).
+</ExpectedResults>
+
+<Tools html vscode />
+
+<Prerequisites>
+- saper creare cartelle e file in **Visual Studio Code**
+- saper aprire una pagina HTML nel browser tramite **Live Server**
+</Prerequisites>
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+Crea una cartella dedicata a questo primo esercizio con un singolo file `index.html`:
+
+<FileTree>
+- esercitazione-01-html/
+  - **index.html** Pagina di prova con struttura semantica, pulsanti e area di stato
+</FileTree>
+
+## Codifica
+
+Scrivi in `index.html` una pagina con un'intestazione, un elenco di attività o argomenti, un paio di pulsanti di controllo e un riquadro dedicato allo stato/risultato:
+
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esercitazione HTML — Lab Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="scheda">
+        <header>
+            <h1>Scheda di Avvio Lab Web</h1>
+            <p id="sottotitolo">Struttura HTML pronta per stile e interattività.</p>
+        </header>
+
+        <section aria-labelledby="titolo-tappe">
+            <h2 id="titolo-tappe">Tappe iniziali</h2>
+            <ul id="lista-tappe">
+                <li>Preparare la struttura HTML</li>
+                <li>Aggiungere il foglio di stile CSS</li>
+                <li>Collegare la logica in JavaScript</li>
+            </ul>
+        </section>
+
+        <section aria-label="Azioni e stato">
+            <div class="comandi">
+                <button id="btn-conferma" type="button">Conferma tappa</button>
+                <button id="btn-azzera" type="button">Azzera stato</button>
+            </div>
+
+            <p id="stato-pagina" class="box-stato" role="status">
+                Stato: in attesa di un'azione.
+            </p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+```
+
+### Punti chiave del codice
+
+* **`<!DOCTYPE html>` e `<html lang="it">**`: indicano al browser che si tratta di un documento HTML5 in lingua italiana.
+* **`<meta charset="UTF-8">` e `<meta name="viewport" ...>**`: garantiscono la corretta visualizzazione dei caratteri accentati/simboli e l'adattamento agli schermi di varie dimensioni (inclusi smartphone e tablet).
+* **Tag semantici (`<main>`, `<header>`, `<section>`)**: danno significato alla struttura della pagina, migliorando leggibilità e accessibilità.
+* **Attributi `id` e `type="button"**`: ogni elemento che in futuro verrà aggiornato o ascoltato da JavaScript ha un `id` univoco (`#sottotitolo`, `#lista-tappe`, `#btn-conferma`, `#stato-pagina`), mentre i pulsanti usano `type="button"` per evitare invii accidentali di form.
+* **`<link rel="stylesheet" href="style.css">` e `<script src="app.js"></script>**`: collegano stile e script; inserire `<script>` in fondo al `<body>` fa sì che gli elementi HTML esistano già quando lo script viene eseguito.
+
+## Svolgimento Guidato in Laboratorio
+
+<Steps>
+1. ### Crea il file e aprilo con Live Server:
+    - Crea la cartella `esercitazione-01-html` e al suo interno il file `index.html`.
+    - Incolla il codice sopra, salva (`Ctrl+S`) e avvia **Live Server**.
+
+2. ### Osserva la pagina senza CSS e senza JS:
+    - Nota come il browser applichi comunque una formattazione di default (dimensioni diverse per `<h1>`, `<h2>`, `<p>`, elenchi puntati in `<ul>` e pulsanti cliccabili).
+    - Apri gli **Strumenti per sviluppatori** (`F12` -> scheda **Elements** / **Inspector**) per ispezionare l'albero DOM generato.
+        ## Cos'è il DOM?
+        <AsideNote title="Che cos'è il DOM (Document Object Model)">
+        Il **DOM** (*Document Object Model*) è la rappresentazione a struttura ad albero che il browser crea in memoria a partire dal file **HTML** caricato.
+        Ogni tag (`<main>`, `<h1>`, `<button>`, `<p>`, ecc.) diventa un **nodo** / oggetto manipolabile: il **CSS** usa questa struttura per applicare gli stili e, nelle prossime esercitazioni, **JavaScript** la userà per leggere testi, reagire ai clic e aggiornare la pagina in tempo reale.
+        </AsideNote>
+
+3. ### Completa l'estensione autonoma:
+    <AsideToDo title="Sfida: personalizza la scheda HTML">
+    - Cambia il testo di `<h1>` e aggiungi una quarta voce `<li>` dentro `#lista-tappe`.
+    - Aggiungi un terzo pulsante `<button id="btn-avviso" type="button">Mostra avviso</button>` accanto agli altri due.
+    </AsideToDo>
+</Steps>
+
+## Test del codice
+
+<AsideTip title="Controlli rapidi in laboratorio">
+- Se clicchi i pulsanti ora non succede ancora nulla visivamente: è normale, perché `app.js` non è ancora stato creato.
+- **Errori `404` e MIME type in Console (`F12`)**: in questo primo esercizio è **normale** vedere messaggi in rosso come `Failed to load resource: the server responded with a status of 404 (Not Found)` oppure `Refused to apply style/script ... because its MIME type ('text/html') is not a supported/executable MIME type` per `style.css`, `app.js` o `favicon.ico`[cite: 9]. Succede perché `index.html` li richiama già, ma i file non esistono ancora: quando il server risponde `404` con una pagina HTML, il browser blocca l'applicazione di stile o script[cite: 9]. Spariranno man mano che creerai i file nelle esercitazioni successive.
+- Controlla comunque in **Elements / Inspector** (`F12`) che i tag HTML siano ben annidati e non ci siano refusi negli attributi `id`.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Scheletro HTML**: `<!DOCTYPE html>`, `<head>` per i metadati e `<body>` per il contenuto visibile.
+- **Semantica e accessibilità**: `<main>`, `<header>`, `<section>` e intestazioni gerarchiche (`<h1>`, `<h2>`) strutturano la pagina in modo chiaro.
+- **Ganci per CSS e JS**: le classi (`class`) servono soprattutto per gli stili riutilizzabili, mentre gli `id` identificano in modo univoco elementi specifici della pagina.
+- **Ordine di caricamento**: mettere `<script src="app.js"></script>` alla fine del `<body>` permette a JavaScript di trovare subito gli elementi del DOM.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-html-button-type">
+Perché sui pulsanti interattivi che verranno gestiti da JavaScript conviene impostare `type="button"`?
+
+- [ ] Perché altrimenti il pulsante non è visibile su schermi piccoli.
+- [x] Perché evita comportamenti predefiniti indesiderati (come l'invio/ricaricamento di un form) quando si clicca.
+  > Corretto: `type="button"` definisce un pulsante generico controllato tramite script.
+- [ ] Perché `id` funziona solo con `type="button"`.
+</Quiz>
+
+<Quiz id="quiz-html-script-body">
+Perché `<script src="app.js"></script>` viene inserito in fondo al `<body>`?
+
+- [ ] Perché il browser ignora i tag `<script>` messi dentro `<head>`.
+- [x] Perché così gli elementi HTML della pagina sono già stati creati quando lo script inizia a cercarli.
+  > Corretto: in questo modo `document.getElementById(...)` trova gli elementi già presenti nel DOM.
+- [ ] Perché serve a caricare i file CSS più velocemente.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

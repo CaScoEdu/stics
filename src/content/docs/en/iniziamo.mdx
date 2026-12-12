@@ -1,10 +1,11 @@
 ---
-title: 🗺️ Get Started
+title: 🗺️ Getting Started
 icon: rocket
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
 import TocAsideHint from "@/components/TocAsideHint.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import { Card, CardGrid, Icon } from "@astrojs/starlight/components";
@@ -14,86 +15,85 @@ import DefaultThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
 import DefaultLanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
 import TocToggle from '@/components/TocToggle.astro';
 import Search from "@astrojs/starlight/components/Search.astro";
-import lightLogo from "@/assets/light-logo.svg";
-import darkLogo from "@/assets/dark-logo.svg";
 import DemoLogo from "@/components/DemoLogo.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
 import ExpectedResults from "@/components/ExpectedResults.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
-import KeyConcepts from "@/components/KeyConcepts.astro";
 
-## How Content Is Organized
+## How content is organized
 
 On **STICS**, the main navigation is organized around three core sections:
 
-- **📝 Notes:** concise lessons, diagrams, and deeper theory insights.
-- **💻 Exercises:** hands-on lab activities to practice step by step.
-- **🧩 Projects:** multi-step builds to complete over time.
+- **📝 Notes:** concise lessons, diagrams, and theoretical insights.
+- **💻 Exercises:** hands-on lab activities to complete step by step.
+- **🧩 Projects:** multi-stage builds to develop over time.
 
-**Quizzes** do not have their own separate section or folder: they are embedded directly inside pages so you can check your understanding right away. Whenever a page includes a quiz, you can also track your progress from the right panel.
+**Quizzes** do not have a separate section or folder: they are built directly into the pages so you can immediately check your understanding. Whenever a page includes a quiz, you can track your progress in the dedicated indicator (for example, in the top bar on smaller screens or in the right sidebar on larger screens).
 
 ---
 
-## The Four Interface Panels
+## The interface and its panels
 
 <AsideNote>
-The screen is divided into **four panels**:
-- <IconInline icon="up-arrow" /> the **Top Panel**
-- <IconInline icon="left-arrow" /> the **Left Panel**
-- <IconInline icon="document" /> the **Center Panel**
-- <IconInline icon="right-arrow" /> the **Right Panel**
+On larger screens, the interface displays **four main areas**, while on smaller screens (such as smartphones) navigation collapses to leave more room for content:
+- <IconInline icon="up-arrow" /> the **Top panel** (on smaller screens it groups the logo, search, and hamburger menu)
+- <IconInline icon="left-arrow" /> the **Left sidebar** (on smaller screens it opens via the hamburger button)
+- <IconInline icon="document" /> the **Center panel**
+- <IconInline icon="right-arrow" /> the **Right sidebar** (on smaller screens the page outline opens by tapping **On this page**, while extra controls/panels are accessible from the hamburger menu)
 </AsideNote>
 
-<Card title="The Top Panel" icon="up-arrow">
-The **top panel** contains:
-- the logo <span style="display: inline-flex; align-items: center; vertical-align: middle;"><DemoLogo href="../" /></span> for returning to the home page
-- the <span style="display: inline-flex; align-items: center; vertical-align: middle; max-width: 11rem;"><Search /></span> box for searching across pages
-- links to external channels:
+<Card title="The top panel" icon="up-arrow">
+The **top panel** includes:
+- the logo <span style="display: inline-flex; align-items: center; vertical-align: middle;"><DemoLogo href="../" /></span> to return to the home page
+- the <span style="display: inline-flex; align-items: center; vertical-align: middle; max-width: 11rem;"><Search /></span> box (or the search icon on smaller screens) to search across pages
+- on smaller screens, the **hamburger** button (`☰`) to open the navigation and compact panels, and the **On this page** bar to view the page outline and quiz progress
+- on larger screens, links to external channels:
   - <a href="https://www.linkedin.com/in/carloscocco/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle;"><IconInline icon="linkedin" /> LinkedIn</a>
   - <a href="https://github.com/CaScoEdu/stics" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle;"><IconInline icon="github" /> GitHub</a>
-- the <span style="display: inline-flex; align-items: center; vertical-align: middle;"><TocToggle /></span> button for **hiding or showing the right panel**: 
+- on larger screens, the <span style="display: inline-flex; align-items: center; vertical-align: middle;"><TocToggle /></span> button to **hide or show the right sidebar**
 - the **theme** selector: <span style="display: inline-flex; align-items: center; vertical-align: middle; max-height: 2rem; overflow: hidden;"><DefaultThemeSelect /></span>
 - the **language** selector: <span style="display: inline-flex; align-items: center; vertical-align: middle; max-height: 2rem; overflow: hidden;"><DefaultLanguageSelect /></span>
 </Card>
 
-<Card title="The Center Panel" icon="document">
+<Card title="The center panel" icon="document">
 This is the **main panel** displaying the **content of the selected page** (text, code, diagrams, simulations, and any embedded quizzes).
 
-A typical center panel is organized as follows:
-- a **Main Title** indicating the page topic
+The center panel is typically structured with:
+- a **Main title** introducing the page topic
 - an **Introduction** with:
-  <ExpectedResults>
-  - a list of the key concepts you will learn
-  </ExpectedResults>
-  <Prerequisites>
-  - a list of prerequisites you should know before starting the page
-  </Prerequisites>
-- an **Explanation** of the topic
-- a **Summary** with
-  <KeyConcepts>
-  - a list of the key concepts you learned
-  </KeyConcepts>
+    <ExpectedResults>
+    - list of key concepts you will learn
+    </ExpectedResults>
+    <Prerequisites>
+    - list of prerequisites you should know before starting the page
+    </Prerequisites>
+- the **Topic explanation**
+- a **Summary** with:
+    <KeyConcepts>
+    - list of key takeaways learned
+    </KeyConcepts>
 - a **Knowledge Check** section containing one or more quizzes
-  - quiz 1
-  - quiz 2
-  - ...
+    - quiz 1
+    - quiz 2
+    - ...
 </Card>
 <CardGrid columns="2" gap="1rem">
 
-<Card title="The Left Panel" icon="left-arrow">
-    In this panel, you can **select the page** you want to read:
+<Card title="The left sidebar" icon="left-arrow">
+In this panel you can **select the page** you want to read (on smaller screens it opens by tapping the **hamburger** button in the top-right corner):
 - choose a section (**Notes**, **Exercises**, or **Projects**)
 - choose a topic
 - choose the page to open
 </Card>
 
-<Card title="The Right Panel" icon="right-arrow">
-
-In this panel, you can:
-- track your **quiz progress** (if the page includes a quiz)
-- follow your **progress on the current page** and **jump to a section**
+<Card title="The right sidebar" icon="right-arrow">
+Allows you to **track your progress through the page and quizzes** (if the page includes a quiz) and **jump to a section**:
+- on smaller screens, the page outline opens by tapping **On this page**, while other controls/panels can be reached from the **hamburger** button;
+- on larger screens, it appears as a dedicated side column and can be hidden to give more horizontal space to the center content (whereas on smaller screens, rotating your device to landscape mode helps you read diagrams and code more comfortably).
 </Card>
 
 </CardGrid>
+
 
 ## <IconInline icon="approve-check" /> Knowledge Check
 
@@ -103,25 +103,25 @@ In this panel, you can:
 />
 
 <Quiz id="quiz-sidebar-nav">
-What is the main purpose of the left panel?
+What is the main purpose of the left sidebar?
 
 - [ ] Show your progress on the current page.
 - [x] Let you select the page you want to open.
-  > Correct: the left panel is used to navigate across sections, topics, and pages.
-- [ ] Change the site theme.
+  > Correct: the left sidebar is used to navigate across sections, topics, and pages (on smaller screens it opens via the hamburger button).
+- [ ] Switch the site's color theme.
 </Quiz>
 
 <Quiz id="quiz-top-panel-language">
-Which option is available in the top panel?
+Which option is available in the top bar / panel?
 
-- [ ] Jump to a section on the page.
-- [ ] View the content of the selected page.
+- [ ] Jump to a section of the page.
+- [ ] Display the selected page's content.
 - [x] Switch the language between Italian and English.
-  > Correct: the top panel includes a language selector.
+  > Correct: the language selector lets you choose the site language.
 </Quiz>
 
 <Quiz id="quiz-theme">
-Which themes can you select in the top panel?
+Which themes can you select?
 
 - [ ] Blue or green.
 - [x] Light or dark.
@@ -130,44 +130,44 @@ Which themes can you select in the top panel?
 </Quiz>
 
 <Quiz id="quiz-language">
-Which languages can you select in the top panel?
+Which languages can you select?
 
 - [ ] French or German.
 - [ ] Light or dark.
 - [x] Italian or English.
-  > Correct: the language selector lets you switch between Italian and English.
+  > Correct: the language selector lets you choose between Italian and English.
 </Quiz>
 
 <Quiz id="quiz-center-panel">
 What is the role of the center panel?
 
 - [x] Display the content of the selected page.
-  > Correct: the center panel is the main area dedicated to page content.
-- [ ] Display social links.
-- [ ] Select a heading from the table of contents.
+  > Correct: the center panel is the main area dedicated to the page content.
+- [ ] Display links to social channels.
+- [ ] Select a heading from the page outline.
 </Quiz>
 
 <Quiz id="quiz-right-panel">
-What can you do in the right panel?
+What can you do in the page outline / right sidebar?
 
 - [ ] Change the site language.
-- [x] Check your progress on the page and jump to a section.
-  > Correct: the right panel shows your progress and lets you jump to a heading.
+- [x] Track your progress on the page and jump to a section.
+  > Correct: it lets you track your progress and quickly jump to a section (on smaller screens by tapping "On this page").
 - [ ] Choose which page to open in the center panel.
 </Quiz>
 
 <Quiz id="quiz-expand-center">
-Why might hiding the right panel be useful?
+On larger screens, why can it be useful to hide the right sidebar (whereas on smaller screens rotating your device to landscape mode helps)?
 
-- [ ] To view social links.
+- [ ] To display social links.
 - [x] To widen the center panel and read diagrams more easily.
-  > Correct: hiding the right panel lets the center panel expand.
-- [ ] To automatically switch the page language.
+  > Correct: hiding the right sidebar on larger screens allows the center panel to expand; on smaller screens, rotating to landscape mode gives extra horizontal width.
+- [ ] To automatically translate the page.
 </Quiz>
 
 <QuizResults
   titleLabel="Your score"
-  progressLabel="Quiz Progress"
+  progressLabel="Quiz progress"
   answeredLabel="questions answered"
   correctLabel="correct answers"
   resetLabel="Reset all answers"
@@ -177,10 +177,10 @@ Why might hiding the right panel be useful?
 
 ## <IconInline icon="left-arrow" /> Previous / Next <IconInline icon="right-arrow" />
 
-At the bottom of the page, you can move forward or back to the previous page by clicking the **Next** <IconInline icon="right-arrow" /> and <IconInline icon="left-arrow" /> **Previous** cards.
+At the bottom of the page, you can move forward or go back to the previous page by clicking the **Next** <IconInline icon="right-arrow" /> and <IconInline icon="left-arrow" /> **Previous** cards.
 
 ---
 
-## <IconInline icon="rocket" /> Ready to take the first step?
+## <IconInline icon="rocket" /> Ready for the first step?
 
-The next page already kicks off the first module: **🗺️🕰️ Apertura**, covering the evolution of **information systems** and **computing systems** (from manual archives and mechanical calculation to Turing, Von Neumann, Unix/C, networks, the Web, and the Cloud).
+The next page is already the beginning of the first module: **🗺️🕰️ Opening**, dedicated to the evolution of **information systems** and **computer systems** (from manual archives and mechanical calculation up to Turing, Von Neumann, Unix/C, networks, the Web, and the Cloud).
