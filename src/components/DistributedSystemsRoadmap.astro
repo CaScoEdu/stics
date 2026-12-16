@@ -1,0 +1,250 @@
+---
+import { Card } from '@astrojs/starlight/components';
+
+interface Props {
+  currentStep?: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7";
+  lang?: "it" | "en";
+  open?: boolean;
+}
+
+const { currentStep = "L1", lang = "it", open = false } = Astro.props;
+
+interface Milestone {
+  id: string;
+  text: string;
+}
+
+interface LessonGroup {
+  id: string;
+  title: string;
+  milestones: Milestone[];
+}
+
+const ROADMAP: Record<"it" | "en", LessonGroup[]> = {
+  it: [
+    {
+      id: "L1",
+      title: "1. Dalle prime connessioni a TCP/IP",
+      milestones: [
+        { id: "M1A", text: "Anni '50–'60 — Mainframe, terminali remoti, fine anni '60 ARPANET e commutazione di pacchetto" },
+        { id: "M1B", text: "Anni '70–1983 — Stack TCP/IP, Internet, ISO/OSI, TCP vs UDP e protocolli pre-Web" },
+        { id: "M1C", text: "Socket (UDP unico vs TCP welcome/dedicato), C, ridondanza, fault tolerance, scalabilità e sicurezza" },
+      ],
+    },
+    {
+      id: "L2",
+      title: "2. RPC e RMI",
+      milestones: [
+        { id: "M2A", text: "1984 / Anni '80 — Chiamate procedurali remote (RPC) e fine anni '90 RMI in Java" },
+        { id: "M2B", text: "IDL (Interface Definition Language), stub/skeleton, serializzazione, C e Java" },
+        { id: "M2C", text: "Trasparenza, interoperabilità e limiti della fault tolerance in rete" },
+      ],
+    },
+    {
+      id: "L3",
+      title: "3. SOA",
+      milestones: [
+        { id: "M3A", text: "Primi anni 2000 — Architettura orientata ai servizi, contratti, riuso e disaccoppiamento" },
+        { id: "M3B", text: "Integrazione di sistemi eterogenei e focus enterprise (Java)" },
+        { id: "M3C", text: "Interoperabilità, scalabilità organizzativa e fault tolerance" },
+      ],
+    },
+    {
+      id: "L4",
+      title: "4. WWW",
+      milestones: [
+        { id: "M4A", text: "1989–1991 — Nascita del World Wide Web: HTTP, HTML e URL/URI" },
+        { id: "M4B", text: "DNS, HTTPS/TLS, JavaScript sul client/browser e risorse web" },
+        { id: "M4C", text: "Trasparenza di accesso/posizione, scalabilità e sicurezza del canale" },
+      ],
+    },
+    {
+      id: "L5",
+      title: "5. Web Service SOAP",
+      milestones: [
+        { id: "M5A", text: "Fine anni '90–2000 — Messaggi XML, busta SOAP e WSDL" },
+        { id: "M5B", text: "Trasporto su HTTP/HTTPS, standard formali e ecosistema Java enterprise" },
+        { id: "M5C", text: "Interoperabilità formale, sicurezza e trade-off di verbosità" },
+      ],
+    },
+    {
+      id: "L6",
+      title: "6. Web Service REST",
+      milestones: [
+        { id: "M6A", text: "2000 (Fielding) — Stile REST: risorse, URI, metodi HTTP, codici di stato, JSON e statelessness" },
+        { id: "M6B", text: "Progettazione risorse/URI da scenario e server in Node.js e FastAPI (anche in lab)" },
+        { id: "M6C", text: "Scalabilità, cache, interoperabilità leggera e trasparenza uniforme" },
+      ],
+    },
+    {
+      id: "L7",
+      title: "7. WebSocket",
+      milestones: [
+        { id: "M7A", text: "2011 (RFC 6455) — Handshake HTTP (Upgrade), connessione TCP persistente full-duplex e frame real-time" },
+        { id: "M7B", text: "Applicazioni in tempo reale con JavaScript (client/server) e Java" },
+        { id: "M7C", text: "Scalabilità delle connessioni attive, fault tolerance e sicurezza (wss://)" },
+      ],
+    },
+  ],
+  en: [
+    {
+      id: "L1",
+      title: "1. From Early Connections to TCP/IP",
+      milestones: [
+        { id: "M1A", text: "1950s–1960s — Mainframes, remote terminals, late 1960s ARPANET & packet switching" },
+        { id: "M1B", text: "1970s–1983 — TCP/IP stack, Internet, ISO/OSI, TCP vs UDP & pre-Web protocols" },
+        { id: "M1C", text: "Sockets (single UDP vs TCP welcome/dedicated), C, redundancy, fault tolerance, scalability & security" },
+      ],
+    },
+    {
+      id: "L2",
+      title: "2. RPC and RMI",
+      milestones: [
+        { id: "M2A", text: "1984 / 1980s — Remote Procedure Calls (RPC) & late 1990s Java RMI" },
+        { id: "M2B", text: "IDL (Interface Definition Language), stubs/skeletons, serialization, C & Java" },
+        { id: "M2C", text: "Transparency, interoperability & network fault tolerance trade-offs" },
+      ],
+    },
+    {
+      id: "L3",
+      title: "3. SOA",
+      milestones: [
+        { id: "M3A", text: "Early 2000s — Service-Oriented Architecture, contracts, reuse & decoupling" },
+        { id: "M3B", text: "Integrating heterogeneous systems & enterprise focus (Java)" },
+        { id: "M3C", text: "Interoperability, organizational scalability & fault tolerance" },
+      ],
+    },
+    {
+      id: "L4",
+      title: "4. WWW",
+      milestones: [
+        { id: "M4A", text: "1989–1991 — Birth of the World Wide Web: HTTP, HTML & URLs/URIs" },
+        { id: "M4B", text: "DNS, HTTPS/TLS, client/browser JavaScript & web resources" },
+        { id: "M4C", text: "Access/location transparency, scalability & channel security" },
+      ],
+    },
+    {
+      id: "L5",
+      title: "5. SOAP Web Services",
+      milestones: [
+        { id: "M5A", text: "Late 1990s–2000 — XML payloads, SOAP envelope & WSDL" },
+        { id: "M5B", text: "HTTP/HTTPS transport, formal standards & Java enterprise ecosystem" },
+        { id: "M5C", text: "Formal interoperability, security & verbosity trade-offs" },
+      ],
+    },
+    {
+      id: "L6",
+      title: "6. REST Web Services",
+      milestones: [
+        { id: "M6A", text: "2000 (Fielding) — REST style: resources, URIs, HTTP methods, status codes, JSON & statelessness" },
+        { id: "M6B", text: "Designing resources/URIs from scenarios & servers in Node.js and FastAPI (lab)" },
+        { id: "M6C", text: "Scalability, caching, lightweight interoperability & uniform transparency" },
+      ],
+    },
+    {
+      id: "L7",
+      title: "7. WebSocket",
+      milestones: [
+        { id: "M7A", text: "2011 (RFC 6455) — HTTP Upgrade handshake, persistent full-duplex TCP connection & real-time frames" },
+        { id: "M7B", text: "Real-time applications with JavaScript (client/server) & Java" },
+        { id: "M7C", text: "Connection scalability, fault tolerance & security (wss://)" },
+      ],
+    },
+  ],
+};
+
+const UI = {
+  it: {
+    title: "Mappa del percorso",
+    summary: "tappe e temi dell'evoluzione dei sistemi distribuiti",
+    hereBadge: "📍 SIAMO QUI — ",
+  },
+  en: {
+    title: "Course Roadmap",
+    summary: "Milestones & Topics in Distributed Systems Evolution",
+    hereBadge: "📍 YOU ARE HERE — ",
+  },
+};
+
+const groups = ROADMAP[lang] ?? ROADMAP.it;
+const tr = UI[lang] ?? UI.it;
+const currentIndex = groups.findIndex((g) => g.id === currentStep);
+
+const lines: string[] = [
+  "flowchart TD",
+  "    classDef passata fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px,color:#334155,rx:6,ry:6",
+  "    classDef corrente fill:#fef08a,stroke:#ca8a04,stroke-width:2.5px,color:#713f12,rx:6,ry:6",
+  "    classDef futura fill:#ffffff,stroke:#cbd5e1,stroke-width:1px,stroke-dasharray:4 4,color:#64748b,rx:6,ry:6",
+];
+
+const allMilestoneIds: string[] = [];
+
+groups.forEach((group, gIdx) => {
+  const isCurrent = gIdx === currentIndex;
+  const isPast = currentIndex !== -1 && gIdx < currentIndex;
+  const nodeClass = isCurrent ? "corrente" : isPast ? "passata" : "futura";
+  const sgTitle = isCurrent ? `${tr.hereBadge}${group.title}` : group.title;
+
+  lines.push(`    subgraph ${group.id} ["${sgTitle}"]`);
+  lines.push("      direction TB");
+
+  group.milestones.forEach((m) => {
+    lines.push(`      ${m.id}["${m.text}"]:::${nodeClass}`);
+    allMilestoneIds.push(m.id);
+  });
+
+  lines.push("    end");
+
+  if (isCurrent) {
+    lines.push(`    style ${group.id} fill:#fefce8,stroke:#eab308,stroke-width:2px`);
+  } else if (isPast) {
+    lines.push(`    style ${group.id} fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px`);
+  } else {
+    lines.push(`    style ${group.id} fill:transparent,stroke:#e2e8f0,stroke-width:1px,stroke-dasharray:4 4`);
+  }
+});
+
+for (let i = 0; i < allMilestoneIds.length - 1; i++) {
+  lines.push(`    ${allMilestoneIds[i]} --> ${allMilestoneIds[i + 1]}`);
+}
+
+const mermaidChart = lines.join("\n");
+---
+<Card title={tr.title} icon="clock">
+<details class="dist-roadmap-box" open={open}>
+  <summary>{tr.summary}</summary>
+  <div class="dist-roadmap-body">
+    <pre class="mermaid">{mermaidChart}</pre>
+  </div>
+</details>
+</Card>
+
+<style>
+  .dist-roadmap-box {
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.65rem;
+    background: var(--sl-color-bg-nav);
+    padding: 0.65rem 0.9rem;
+  }
+
+  .dist-roadmap-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .dist-roadmap-body {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+  }
+
+  .dist-roadmap-body :global(.mermaid) {
+    display: flex;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    margin: 0;
+    transform: translateY(-4px);
+  }
+</style>

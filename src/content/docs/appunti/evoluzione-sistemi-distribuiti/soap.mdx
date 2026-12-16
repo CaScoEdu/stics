@@ -1,0 +1,144 @@
+---
+title: "🧾 SOAP e Web Services formali"
+description: "Come funzionano i Web Services basati su SOAP, WSDL e XML: busta e corpo del messaggio, contratto formale, legame con SOA e compromessi di complessità."
+sidebar:
+  order: 5
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<DistributedSystemsRoadmap currentStep="L5" />
+
+Come realizzare **SOA** tramite **Web Services** formali basati su **XML**, **WSDL** e **SOAP**: struttura dei messaggi, ruolo del contratto e compromessi tra rigore *enterprise* e peso/complessità.
+
+<Card>
+I **Web Services** basati su **SOAP** espongono funzionalità in rete tramite messaggi **XML** strutturati e contratti formali (spesso descritti con **WSDL**), permettendo l'integrazione tra sistemi anche su trasporti diversi come **HTTP**.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere come **SOAP** concretizzi l'approccio **SOA** attraverso messaggi **XML** standardizzati.
+- Riconoscere i ruoli di **WSDL** (contratto/interfaccia del servizio), **SOAP** (formato del messaggio) e trasporto (spesso **HTTP**).
+- Valutare punti di forza (rigore formale, standardizzazione *enterprise*) e limiti (verbosità, complessità di configurazione e parsing).
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere i principi di **SOA** (servizi, contratti, disaccoppiamento, integrazione di sistemi eterogenei).
+- Avere familiarità con **HTTP** e con la struttura gerarchica dei documenti **XML**.
+</Prerequisites>
+
+<AsideNote title="Richiamo su XML">
+**XML** (*eXtensible Markup Language*) è un formato testuale basato su **tag** personalizzabili che descrivono il significato dei dati in modo gerarchico e leggibile. È molto chiaro e flessibile, ma richiede di ripetere tag di apertura e chiusura (e spesso intestazioni o spazi dei nomi), rendendo il messaggio più lungo rispetto a formati più compatti:
+
+```xml
+<studente id="42">
+  <nome>Giulia</nome>
+  <classe>5A</classe>
+</studente>
+```
+</AsideNote>
+
+## Anatomia di un Web Service SOAP
+
+Nel modello dei **Web Services** tradizionali, il servizio dichiara cosa sa fare e quali messaggi si aspetta tramite un documento descrittivo (**WSDL**), mentre lo scambio effettivo avviene tramite **buste SOAP** codificate in **XML**.
+
+* **Busta e corpo SOAP (`Envelope`, `Header`, `Body`):** il messaggio è racchiuso in una busta **XML** che può contenere intestazioni opzionali (ad esempio per informazioni di controllo o sicurezza) e il corpo con i dati dell'operazione richiesta o della risposta.
+* **Contratto formale (WSDL):** descrive operazioni, parametri, tipi di dato e punto di accesso del servizio, facilitando la generazione automatica di *client* e *server stub* anche tra ambienti diversi.
+* **Indipendenza parziale dal trasporto:** pur viaggiando molto spesso su **HTTP**, **SOAP** è pensato come protocollo di messaggistica strutturata che non si affida solo ai verbi o ai codici di stato HTTP per esprimere l'operazione.
+
+<Mermaid chart={`
+sequenceDiagram
+  autonumber
+  participant C as Client Applicativo
+  participant S as Web Service (SOAP / WSDL)
+
+  C->>S: Richiesta HTTP POST + Busta SOAP (XML)
+  S-->>C: Risposta HTTP 200 + Busta SOAP (XML / Fault)
+`} />
+
+<AsideNote title="Cos'è la risposta HTTP 200 (OK)?">
+Il codice di stato **200 OK** indica che la richiesta **HTTP** inviata dal client è stata ricevuta, compresa ed elaborata con successo dal server. Nel corpo della risposta viene di solito restituito il risultato richiesto (ad esempio una pagina HTML, un payload XML o l'esito di un'operazione).
+</AsideNote>
+
+<AsideNote title="Non solo HTTP, ma spesso su HTTP">
+Sebbene **SOAP** possa appoggiarsi anche ad altri meccanismi di trasporto, nella pratica viene spesso veicolato tramite **HTTP** (tipicamente con richieste `POST`), incapsulando l'operazione e i parametri dentro il payload **XML** anziché legarli direttamente all'URI e ai metodi HTTP.
+</AsideNote>
+
+## Vantaggi e limiti nell'integrazione enterprise
+
+Questo approccio ha avuto grande diffusione in ambito aziendale perché offriva un modello formale e uniforme prima che si affermassero soluzioni più leggere:
+
+* **Formalizzazione e interoperabilità tra piattaforme:** contratti espliciti e messaggi **XML** standardizzati hanno aiutato sistemi diversi a scambiarsi dati strutturati con regole chiare.
+* **Peso dei messaggi e complessità:** le buste **XML** risultano piuttosto **verbosie** rispetto a formati compatti, aumentando la banda occupata e il costo di serializzazione/parsing, oltre a richiedere strumenti e configurazioni spesso impegnativi.
+* **Spinta verso alternative più agili:** proprio la complessità e il sovraccarico di molte implementazioni SOAP/XML hanno favorito, nelle applicazioni Web e mobili più recenti, la diffusione di stili più snelli come **REST** su **HTTP** con **JSON**.
+
+| Aspetto | Caratteristica principale | Impatto pratico |
+| :--- | :--- | :--- |
+| **Formato messaggi** | **XML** strutturato (busta SOAP) | Chiarezza formale, ma maggiore verbosità |
+| **Contratto** | Descrizione formale (es. **WSDL**) | Specifica dettagliata, ma configurazione più rigida |
+| **Uso tipico** | Integrazione *enterprise* e sistemi strutturati | Affidabile su processi formali, meno agile per API leggere |
+
+<AsideNote title="SOAP e caratteristiche dei sistemi distribuiti">
+Guardando **SOAP** con la lente dei sistemi distribuiti:
+* **Interoperabilità:** è uno dei suoi punti di forza storici, grazie a contratti formali e messaggi XML standardizzati tra piattaforme diverse.
+* **Sicurezza e gestione nell'Header:** la struttura a busta permette di inserire nell'`Header` informazioni di controllo o sicurezza legate al messaggio stesso, oltre al trasporto.
+* **Trasparenza e scalabilità:** il contratto astrae l'implementazione, ma la verbosità XML e la complessità di elaborazione richiedono attenzione quando crescono volume dei dati e latenza.
+</AsideNote>
+
+<AsideTip title="Perché confrontare SOAP e REST">
+Conoscere **SOAP** aiuta a capire perché il Web non sia nato subito con API JSON: prima di puntare sulla leggerezza di **REST**, il mondo *enterprise* ha cercato di standardizzare l'integrazione tramite contratti formali e buste XML.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- I **Web Services** basati su **SOAP** usano messaggi **XML** strutturati e contratti formali (come **WSDL**) per realizzare **SOA** tra sistemi diversi.
+- Offrono rigore e standardizzazione in ambito *enterprise*, ma pagano un prezzo in termini di **verbosità**, peso dei messaggi e complessità operativa.
+- I loro limiti pratici nelle applicazioni Web moderne hanno spinto verso modelli più leggeri come **REST**.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-soap-xml-wsdl">
+Qual è il ruolo tipico di **SOAP** e **WSDL** nei Web Services formali?
+
+- [x] **SOAP** definisce il formato del messaggio strutturato in **XML**, mentre **WSDL** descrive il contratto del servizio (operazioni, messaggi e modalità di accesso).
+  > Esatto: WSDL specifica l'interfaccia del servizio e SOAP incapsula i messaggi scambiati.
+- [ ] **SOAP** sostituisce il protocollo IP e **WSDL** compila il codice HTML nel browser.
+- [ ] **WSDL** è un formato binario compresso pensato solo per comunicazioni in tempo reale via socket.
+</Quiz>
+
+<Quiz id="quiz-limiti-soap">
+Quale limite ha contribuito a far preferire approcci più leggeri in molti scenari Web e mobili?
+
+- [ ] L'impossibilità di usare XML per rappresentare dati strutturati.
+- [x] La maggiore verbosità delle buste **XML** e la complessità di configurazione e gestione rispetto a soluzioni più snelle come **REST** con **JSON**.
+  > Esatto: il peso dei messaggi e la rigidità/complessità delle specifiche hanno favorito modelli più leggeri per molti casi d'uso.
+- [ ] Il fatto che SOAP funzioni solo su un singolo computer senza rete.
+</Quiz>
+
+<Quiz id="quiz-completa-soap">
+Lo standard di messaggistica basato su **XML** usato nei Web Services tradizionali è noto come [[SOAP]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

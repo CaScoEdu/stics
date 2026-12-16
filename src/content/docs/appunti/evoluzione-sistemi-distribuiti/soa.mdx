@@ -1,0 +1,144 @@
+---
+title: "🧩 Architetture Orientate ai Servizi: SOA"
+description: "Service-Oriented Architecture (SOA): servizi, contratti, disaccoppiamento e riuso, integrazione di sistemi eterogenei, focus enterprise con Java, interoperabilità, scalabilità organizzativa e fault tolerance."
+sidebar:
+  order: 3
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<DistributedSystemsRoadmap currentStep="L3" />
+
+Dal singolo oggetto o procedura remota a un sistema composto da **servizi** autonomi e ben definiti: come funziona **SOA**, cosa significa progettare tramite **contratti**, come favorisce il **disaccoppiamento**, il **riuso** e l'**integrazione di sistemi eterogenei** in ambito *enterprise* (spesso con **Java**), e quali implicazioni ha su **interoperabilità**, **scalabilità organizzativa** e **fault tolerance**.
+
+<Card>
+**SOA (*Service-Oriented Architecture*)** è uno stile architetturale in cui le funzionalità applicative vengono esposte come **servizi** autonomi, riusabili e accessibili tramite **contratti** espliciti, permettendo a sistemi diversi di collaborare con un basso accoppiamento.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Spiegare cosa sia un **servizio** in **SOA** e perché il **contratto** sia centrale per separare interfaccia e implementazione.
+- Comprendere il ruolo di **disaccoppiamento**, **riuso** e **integrazione di sistemi eterogenei** nelle architetture *enterprise*.
+- Collocare **SOA** nel contesto *enterprise* (con forte presenza di **Java**) rispetto ai socket e a **RPC / RMI**.
+- Valutare **interoperabilità**, **scalabilità organizzativa** e **fault tolerance** nei sistemi basati su servizi.
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere le basi della comunicazione in rete e il limite dei socket grezzi per applicazioni complesse.
+- Avere familiarità con **RPC** e **RMI** (separazione tra interfaccia e implementazione, scambio di messaggi o dati strutturati in rete).
+- Conoscere i concetti fondamentali della programmazione orientata agli oggetti e di **Java** in ambito applicativo.
+</Prerequisites>
+
+## Dai moduli ai servizi: contratti, disaccoppiamento e riuso
+
+Quando un'azienda o un sistema complesso cresce, far dialogare applicazioni nate in momenti diversi — magari con linguaggi, database o piattaforme differenti — diventa difficile se ogni collegamento è rigido e punto-punto.
+
+**SOA** affronta questo problema organizzando le funzionalità in **servizi** ben delimitati (ad esempio: *verifica disponibilità*, *calcolo preventivo*, *gestione anagrafica*), ciascuno esposto attraverso un **contratto** che dichiara *cosa* il servizio offre, *quali* messaggi accetta e *quali* risposte o errori può restituire, senza costringere chi lo invoca a dipendere dalla sua implementazione interna.
+
+<Mermaid chart={`
+flowchart LR
+  C1["Applicazione Client A"] --> BUS["Livello di integrazione / scambio messaggi"]
+  C2["Applicazione Client B"] --> BUS
+  BUS --> S1["Servizio Ordini\n(Contratto definito)"]
+  BUS --> S2["Servizio Pagamenti\n(Contratto definito)"]
+  S1 --> DB1[("Sistema / DB Legacy")]
+  S2 --> DB2[("Applicazione Java Enterprise")]
+`} />
+
+### Pilastri di SOA
+
+* **Contratto di servizio:** definisce in modo esplicito operazioni, formati dei messaggi e regole d'uso. Finché il contratto resta stabile, il servizio può evolvere internamente senza rompere i client che lo utilizzano.
+* **Disaccoppiamento (*loose coupling*):** i componenti comunicano tramite messaggi e contratti standardizzati, riducendo le dipendenze dirette su linguaggi, posizioni fisiche o dettagli interni dell'altro sistema.
+* **Riuso:** una funzionalità ben incapsulata come servizio può essere invocata da più applicazioni o processi aziendali diversi, evitando di riscrivere la stessa logica più volte.
+
+<AsideNote title="Contratto non significa implementazione">
+In **SOA**, un client interagisce con il **contratto** del servizio, non con la classe o il codice interno che esegue l'operazione. Questo permette di sostituire o aggiornare l'implementazione di un servizio a patto di rispettare il contratto concordato.
+</AsideNote>
+
+## Integrazione di sistemi eterogenei e focus enterprise (Java)
+
+**SOA è solo uno stile architetturale** (un modo di organizzare il sistema in servizi autonomi con contratti espliciti), non un linguaggio o una tecnologia specifica. I **Web Service** (che vedremo più avanti) sono uno dei modi più noti per concretizzarla, ma **prima** della loro diffusione in ambito *enterprise* esistevano già diverse soluzioni per far dialogare componenti distribuiti, con un ruolo forte dell'ecosistema **Java**.
+
+* **Cosa ha funzionato:** tecnologie come **Java RMI** (molto comoda in ambienti omogenei Java), **CORBA** (pensata per l'interoperabilità tra linguaggi diversi tramite IDL) o piattaforme *enterprise* Java come **EJB** e **JMS** hanno offerto basi solide per componenti distribuiti, transazioni e messaggistica interna.
+* **Quali limiti sono emersi:** spesso richiedevano configurazioni complesse o legavano troppo le parti a uno specifico *middleware* o linguaggio. L'uso di **Web Service** e standard Web aperti ha reso più agevole l'integrazione tra **sistemi eterogenei**, pur portando con sé nuovi compromessi (come messaggi più pesanti o maggiore latenza rispetto a chiamate dirette).
+
+| Aspetto | Soluzioni / middleware precedenti (es. RMI, CORBA, EJB/JMS) | Architettura SOA con Web Service / standard aperti |
+| :--- | :--- | :--- |
+| **Legame tecnologico** | Spesso più vicino a un linguaggio o *middleware* (es. Java) | Più aperto e trasversale a piattaforme e linguaggi diversi |
+| **Punto di forza** | Integrazione interna, transazioni e prestazioni dirette | Facilità di far dialogare **sistemi eterogenei** tramite contratti e standard |
+| **Limite principale** | Complessità d'uso o minor apertura cross-platform | Maggior peso/latenza dei messaggi rispetto a chiamate dirette |
+
+<AsideTip title="SOA come stile, non come prodotto">
+Ricorda sempre la distinzione: **SOA** è lo *stile architetturale* (servizi, contratti, disaccoppiamento, riuso), mentre **RMI, CORBA, EJB, JMS o Web Service** sono gli strumenti concreti con cui si realizzano i collegamenti.
+</AsideTip>
+
+## Interoperabilità, scalabilità organizzativa e fault tolerance
+
+Adottare **SOA** non riguarda solo il codice, ma anche il modo in cui il sistema cresce e resiste ai guasti nel tempo:
+
+* **Interoperabilità:** basarsi su contratti chiari e scambio di messaggi facilita la comunicazione tra sistemi costruiti su piattaforme o linguaggi differenti, riducendo l'effetto "gabbia tecnologica".
+* **Scalabilità organizzativa:** dividere un sistema in servizi autonomi con contratti definiti consente a team diversi di lavorare in parallelo su parti distinte del sistema, evolvendo o aggiungendo servizi senza dover coordinare ogni volta l'intera applicazione monolitica.
+* **Fault tolerance:** se un servizio è lento o temporaneamente non disponibile, un'architettura orientata ai servizi permette di isolare meglio il problema rispetto a un blocco totale dell'intero sistema, purché i chiamanti gestiscano *timeout*, errori e indisponibilità dei singoli servizi. Un disaccoppiamento eccessivo o una rete di servizi troppo frammentata può però aumentare latenza e complessità operativa.
+
+## Riepilogo
+
+<KeyConcepts>
+- **SOA** organizza le funzionalità in **servizi** autonomi e riusabili, esposti tramite **contratti** formali.
+- Il **disaccoppiamento** e il **riuso** permettono di integrare **sistemi eterogenei** (con forte presenza **Java** in ambito *enterprise*) senza legare rigidamente client e implementazione.
+- **Interoperabilità**, **scalabilità organizzativa** e **fault tolerance** migliorano quando i contratti sono chiari e i guasti dei singoli servizi vengono gestiti, a fronte di una maggiore complessità di coordinamento e rete.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-ruolo-contratto-soa">
+In **SOA**, qual è il ruolo principale del **contratto** di un servizio?
+
+- [x] Definire in modo esplicito interfaccia, operazioni e formati dei messaggi scambiati, favorendo il disaccoppiamento tra chi usa il servizio e la sua implementazione interna.
+  > Esatto: il contratto funge da accordo stabile che separa ciò che il servizio offre da come è realizzato.
+- [ ] Copiare l'intero database del servizio sul computer del client prima di ogni chiamata.
+- [ ] Impedire a più applicazioni di riutilizzare la stessa funzionalità.
+</Quiz>
+
+<Quiz id="quiz-soa-eterogeneita">
+Perché **SOA** è particolarmente rilevante nei contesti *enterprise* (spesso con **Java**)?
+
+- [ ] Perché elimina del tutto la rete e fa eseguire tutti i programmi su un unico processore.
+- [x] Perché aiuta a integrare **sistemi eterogenei** e favorisce il **riuso** e la **scalabilità organizzativa** tramite servizi disaccoppiati e contratti.
+  > Esatto: in ambito enterprise convivono sistemi e tecnologie diverse che devono collaborare in modo ordinato e riusabile.
+- [ ] Perché consente di scrivere programmi senza alcuna definizione di interfacce o messaggi.
+</Quiz>
+
+<Quiz id="quiz-soa-scalabilita-fault">
+Quale vantaggio porta la suddivisione in servizi in termini di **scalabilità organizzativa** e **fault tolerance**?
+
+- [x] Permette a team diversi di evolvere servizi in modo più indipendente e di circoscrivere meglio l'impatto quando un singolo servizio è lento o non disponibile, fermo restando la gestione di errori e latenza.
+  > Esatto: servizi ben delimitati riducono l'accoppiamento organizzativo e aiutano a isolare i guasti, pur richiedendo attenzione a rete e timeout.
+- [ ] Rende impossibile qualsiasi errore di rete o indisponibilità di un servizio.
+- [ ] Elimina la necessità di gestire timeout o errori quando un servizio remoto non risponde.
+</Quiz>
+
+<Quiz id="quiz-completa-soa">
+L'architettura orientata ai servizi che espone funzionalità riusabili tramite contratti per favorire disaccoppiamento e integrazione è nota come [[SOA]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

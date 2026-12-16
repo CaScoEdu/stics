@@ -1,0 +1,145 @@
+---
+title: "🌐 Il World Wide Web: HTTP, HTML, URI/URL e DNS"
+description: "Come funziona il Web: modello richiesta-risposta, identificazione delle risorse con URI/URL, risoluzione dei nomi tramite DNS, HTTP e HTML, e il passaggio verso una comunicazione nativa sul Web."
+sidebar:
+  order: 4
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<DistributedSystemsRoadmap currentStep="L4" />
+
+Dal singolo oggetto o servizio aziendale a un ecosistema globale accessibile tramite indirizzi leggibili e protocolli standard: come il **Web** unisce **DNS**, **URI/URL**, **HTTP** e **HTML** nel modello **richiesta-risposta** e apre la strada a una comunicazione nativa sul Web.
+
+<Card>
+Il **World Wide Web** è un sistema distribuito ipertestuale e applicativo basato su risorse identificate da **URI/URL**, nomi risolti tramite **DNS**, scambio di messaggi tramite **HTTP** e rappresentazione/struttura dei contenuti (come **HTML**).
+</Card>
+
+<AsideNote title="Differenza tra URI e URL">
+Un **URI** (*Uniform Resource Identifier*) è l'identificativo generale che individua una risorsa (può identificarla per nome, per posizione o per un altro schema, senza necessariamente dire come raggiungerla). Un **URL** (*Uniform Resource Locator*) è un **tipo particolare di URI** che specifica anche **come localizzare e raggiungere** la risorsa tramite un meccanismo/protocollo di accesso (come `https://www.stics.it/lezioni/04-www`). In sintesi: *ogni URL è un URI, ma non tutti gli URI sono URL*.
+</AsideNote>
+
+## Introduzione
+
+<ExpectedResults>
+- Spiegare il modello **richiesta-risposta** del **Web** e il ruolo di **DNS**, **URI/URL**, **HTTP** e **HTML**.
+- Distinguere tra identificazione di una risorsa (**URI/URL**), risoluzione del nome in indirizzo (**DNS**), trasporto applicativo (**HTTP**) e formato del contenuto (**HTML**).
+- Comprendere perché il **Web** ha favorito una comunicazione più aperta e standardizzata rispetto a protocolli o middleware chiusi.
+- Cogliere i limiti del modello richiesta-risposta classico (ad esempio la natura stateless di HTTP e l'assenza di spinta nativa dal server senza meccanismi aggiuntivi).
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere i fondamenti di **TCP/IP** e la comunicazione client-server su rete.
+- Avere un quadro generale dell'evoluzione da **RPC/RMI** verso **SOA** e sistemi distribuiti eterogenei.
+</Prerequisites>
+
+## Identificazione delle risorse, DNS e modello richiesta-risposta
+
+Quando digiti un indirizzo nel browser o invochi una risorsa in rete, entrano in gioco più componenti coordinati:
+
+1. **URI / URL:** identifica in modo univoco una risorsa (documento, dato, endpoint) e, nel caso di un **URL**, indica anche come raggiungerla (schema come `http`/`https`, host, percorso, eventuale query).
+2. **DNS (*Domain Name System*):** traduce un nome di dominio leggibile (come `www.esempio.it`) nell'indirizzo **IP** necessario per instradare i pacchetti in rete.
+3. **HTTP (*HyperText Transfer Protocol*):** è il protocollo applicativo alla base del modello **richiesta-risposta** sul Web. Il client invia una richiesta (con un metodo come `GET` o `POST`, intestazioni ed eventuale corpo) e il server restituisce una risposta (con un codice di stato come `200`, `404` o `500`, intestazioni e contenuto).
+4. **HTML (*HyperText Markup Language*):** definisce la struttura ipertestuale e il contenuto delle pagine Web, permettendo di collegare risorse tra loro tramite collegamenti (*link*).
+
+<Mermaid chart={`
+sequenceDiagram
+  autonumber
+  participant C as Client (Browser / App)
+  participant D as Resolver / DNS
+  participant S as Server Web
+
+  C->>D: Risolve nome host (es. esempio.it)
+  D-->>C: Restituisce indirizzo IP
+  C->>S: Richiesta HTTP (es. GET /risorsa)
+  S-->>C: Risposta HTTP (codice stato + HTML / dati)
+`} />
+
+<AsideNote title="HTTP è stateless di base">
+Ogni singola richiesta **HTTP** viene gestita dal server in modo indipendente dalle precedenti (*stateless*). Quando un'applicazione ha bisogno di mantenere uno stato applicativo o una sessione tra più richieste, lo gestisce a livello applicativo (ad esempio tramite token, intestazioni o cookie).
+</AsideNote>
+
+## Verso una comunicazione nativa sul Web
+
+L'affermazione del **Web** non ha riguardato solo la lettura di pagine **HTML** da parte di un utente umano: **HTTP** e gli indirizzi **URI/URL** si sono rivelati un'infrastruttura di comunicazione universale, leggibile e ben supportata attraverso reti, firewall e piattaforme diverse.
+
+* **Standardizzazione e apertura:** invece di richiedere *stub* o *middleware* legati a un singolo linguaggio, molte interazioni possono viaggiare su **HTTP** usando formati di dati strutturati e leggeri (non solo **HTML**, ma anche dati testuali/JSON o payload applicativi).
+* **Base per architetture moderne:** usare il **Web** come strato di trasporto applicativo ha reso più semplice esporre servizi e API su rete, preparando il terreno ai modelli REST/Web API e, più in generale, a sistemi distribuiti nativi sul Web.
+* **Limiti del modello richiesta-risposta puro:** il ciclo *richiesta-risposta* nasce per far partire l'iniziativa dal client; quando servono aggiornamenti continui in tempo reale o comunicazioni bidirezionali persistenti, il modello HTTP classico va affiancato o superato da altre tecniche (che vedremo nelle lezioni successive).
+    <AsideTip title="Richiesta-risposta vs. full-duplex (TCP / UDP)">
+    A livello di trasporto, protocolli come **TCP** e **UDP** supportano la comunicazione bidirezionale (**full-duplex**): i due estremi possono inviare e ricevere dati in entrambi i sensi in modo asincrono. 
+    Il modello **HTTP classico** a *richiesta-risposta*, invece, scandisce l'interazione in modo sincrono, a turni alternati (prima la richiesta del client, poi la risposta del server), comportandosi in modo simile a un scambio **half-duplex** sul piano applicativo. Quando servono canali bidirezionali aperti e continui, si usano estensioni o protocolli dedicati (come i *WebSocket* che vedremo in una prossima lezione).
+    </AsideTip>
+
+| Componente / Concetto | Ruolo principale | Esempio concreto |
+| :--- | :--- | :--- |
+| **URI / URL** | Identifica e localizza una risorsa | `https://www.stics.it/lezioni/04-www` |
+| **DNS** | Associa nomi di dominio a indirizzi IP | Risoluzione di `www.stics.it` verso l'IP del server |
+| **HTTP** | Regola lo scambio **richiesta-risposta** | `GET`, `POST`, codici `200 OK` / `404 Not Found` |
+| **HTML** | Struttura documenti ipertestuali e link | Tag, titoli, elenchi e collegamenti tra pagine |
+
+<AsideTip title="Non confondere trasporto Web e contenuto">
+Il browser usa **HTTP** per trasportare la richiesta e la risposta, **DNS** per trovare l'host, **URL** per individuare la risorsa e **HTML** per strutturare il documento: separare questi quattro ruoli evita molti errori quando si passa dalle pagine statiche alle applicazioni Web e alle API.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- Il **Web** si basa sul modello **richiesta-risposta** di **HTTP**, sull'identificazione tramite **URI/URL**, sulla risoluzione dei nomi con **DNS** e sulla struttura ipertestuale con **HTML**.
+- **HTTP** è *stateless* per natura e parte dall'iniziativa del client, mentre stato applicativo e interazioni più dinamiche si costruiscono sopra questa base.
+- L'uso di **HTTP** e **URI/URL** ha favorito una comunicazione aperta e trasversale alle piattaforme, aprendo la strada a sistemi distribuiti nativi sul Web.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-ruoli-dns-url-http">
+Quale abbinamento descrive correttamente i ruoli di **DNS**, **URL** e **HTTP**?
+
+- [x] **URL** identifica/localizza la risorsa, **DNS** traduce il nome di dominio in indirizzo IP, **HTTP** gestisce lo scambio richiesta-risposta.
+  > Esatto: ciascun componente svolge una funzione distinta ma complementare nel ciclo di accesso a una risorsa Web.
+- [ ] **DNS** formatta il documento in HTML, **URL** gestisce i codici di stato HTTP, **HTTP** assegna gli indirizzi IP alle schede di rete.
+- [ ] **HTTP** traduce i nomi di dominio in IP, mentre **DNS** sostituisce completamente il protocollo TCP.
+</Quiz>
+
+<Quiz id="quiz-http-stateless">
+Cosa significa che **HTTP** è un protocollo *stateless* nella sua logica di base?
+
+- [ ] Che il server non può mai inviare una risposta senza prima aver salvato l'intero file sul disco del client.
+- [x] Che ogni richiesta viene trattata in modo indipendente senza che il protocollo mantenga automaticamente uno stato di sessione tra richieste successive.
+  > Esatto: la gestione di sessioni o stati applicativi tra più richieste richiede meccanismi applicativi dedicati.
+- [ ] Che HTTP funziona solo con pagine HTML statiche e non può trasportare altri tipi di contenuto.
+</Quiz>
+
+<Quiz id="quiz-comunicazione-nativa-web">
+Perché il **Web** è stato un passaggio chiave verso una comunicazione più aperta e nativa sul Web?
+
+- [ ] Perché ha eliminato la necessità di indirizzare le risorse e ha reso tutti i server identici tra loro.
+- [x] Perché ha diffuso convenzioni e protocolli standard (come **HTTP** e **URI/URL**) utilizzabili in modo uniforme tra sistemi diversi, oltre il semplice documento statico.
+  > Esatto: l'adozione di standard comuni ha ridotto le barriere tra piattaforme e ha facilitato l'evoluzione verso applicazioni e servizi basati sul Web.
+- [ ] Perché impedisce qualsiasi comunicazione che non usi esclusivamente il linguaggio HTML.
+</Quiz>
+
+<Quiz id="quiz-completa-http">
+Il protocollo applicativo alla base del modello richiesta-risposta del Web è [[HTTP]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

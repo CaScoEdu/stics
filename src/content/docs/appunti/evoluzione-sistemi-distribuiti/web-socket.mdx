@@ -1,0 +1,177 @@
+---
+title: "🔄 WebSocket: comunicazione bidirezionale e in tempo reale"
+description: "Superare il ciclo richiesta-risposta di HTTP: dai precursori (polling, long polling, Comet) ai WebSocket, handshake di upgrade, canale persistente full-duplex, casi d'uso e compromessi."
+sidebar:
+  order: 8
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+
+<DistributedSystemsRoadmap currentStep="L7" />
+
+Come superare i limiti del modello **HTTP** *richiesta-risposta* quando servono aggiornamenti immediati e scambi continui tra client e server: dai precursori sul Web (**polling**, **long polling**, **Comet**) fino all'*handshake* e al funzionamento dei **WebSocket**.
+
+<Card>
+**WebSocket** è un protocollo che instaura una connessione **persistente** e **bidirezionale full-duplex** su una singola connessione TCP (spesso avviata tramite un *handshake* su **HTTP**), permettendo a client e server di inviarsi messaggi in tempo reale in entrambi i sensi senza ripetere continue richieste HTTP o ricorrere a soluzioni di ripiego come *polling* e *Comet*.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Comprendere perché il modello **HTTP** *richiesta-risposta* mostra limiti negli scenari in tempo reale o con flussi continui dal server.
+- Riconoscere i principali precursori sul Web (**polling**, **long polling** e **Comet**) e capire quali problemi cercavano di risolvere.
+- Spiegare il funzionamento di base di **WebSocket**: *handshake* iniziale con *upgrade* del protocollo e canale persistente **full-duplex**.
+- Individuare casi d'uso tipici e compromessi rispetto a **HTTP/REST** in vista del glossario finale.
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere il modello **HTTP** *richiesta-risposta* e la differenza tra canali *half-duplex* applicativi e **full-duplex** a livello di trasporto (**TCP/UDP**).
+- Avere chiari i concetti di **API Web / REST** e i loro ambiti d'uso più naturali.
+</Prerequisites>
+
+## I precursori sul Web: polling, long polling e Comet
+
+Con **HTTP/REST**, l'iniziativa spetta di norma al client: se sul server accade qualcosa di nuovo (un messaggio in chat, un dato aggiornato, una notifica), il client non viene avvisato "da solo" a meno che non apra o mantenga una forma di attesa. Prima dell'affermazione dei **WebSocket**, gli sviluppatori hanno adottato alcune tecniche per aggirare il vincolo del *richiesta-risposta*:
+
+* **Polling (short polling):** il client invia richieste **HTTP** a intervalli regolari (es. ogni 2 secondi) chiedendo *"ci sono novità?"*. È semplice da implementare, ma se non ci sono eventi genera traffico e carico inutile; se l'intervallo è lungo, aumenta la latenza.
+* **Long polling:** il client invia una richiesta **HTTP**, ma il server la tiene "appesa" finché non ha un nuovo dato da inviare (oppure finché non scade un *timeout*). Appena arriva una risposta o scade il tempo, il client apre subito una nuova richiesta. Riduce le risposte vuote rispetto al *polling* classico, ma resta legato a cicli di richieste/risposte ripetuti e alla gestione di molte connessioni aperte.
+* **Comet:** termine ombrello usato soprattutto negli anni 2000 per indicare tecniche basate su **HTTP** che consentono al server di spingere dati verso il browser senza una nuova richiesta esplicita per ogni evento (ad esempio tramite connessioni HTTP mantenute aperte a lungo o *streaming* su HTTP). Ha aperto la strada alle applicazioni Web interattive, ma comportava complessità su proxy, *timeout*, gestione degli errori e *overhead* del protocollo HTTP.
+
+<Mermaid chart={`
+flowchart TD
+  P["Polling periodico<br/>Richieste ripetute a intervalli fissi"] --> LP["Long Polling<br/>Connessione trattenuta fino a evento o timeout"]
+  LP --> C["Comet / HTTP Streaming<br/>Push su connessioni HTTP tenute aperte"]
+  C --> WS["WebSocket<br/>Canale persistente bidirezionale full-duplex"]
+`} />
+
+<AsideNote title="Perché si è sentito il bisogno di WebSocket?">
+**Polling**, **long polling** e **Comet** sono soluzioni costruite *sopra* il paradigma **HTTP** pensato per scambi *richiesta-risposta*. Funzionano in molti casi, ma portano con sé *overhead* di intestazioni HTTP, complessità nella gestione di connessioni pendenti o *timeout* intermedi e non offrono un canale nativo, simmetrico e bidirezionale come **WebSocket**.
+</AsideNote>
+
+## Dal richiesta-risposta al canale bidirezionale persistente
+
+Con **WebSocket**, il percorso cambia marcia rispetto ai tentativi precedenti su HTTP:
+
+1. **Handshake iniziale:** il client avvia una connessione (tipicamente su **HTTP/HTTPS**) chiedendo l'*upgrade* al protocollo **WebSocket** (`ws://` o `wss://`).
+2. **Accordo e passaggio di protocollo:** se il server accetta, la connessione passa da **HTTP** a **WebSocket** restando aperta sulla stessa connessione sottostante.
+3. **Scambio bidirezionale continuo:** una volta aperto il canale, sia il client sia il server possono inviare messaggi in qualsiasi momento, in modo **full-duplex** e con un *overhead* di intestazioni molto ridotto rispetto a tante richieste HTTP separate.
+
+<Mermaid chart={`
+sequenceDiagram
+  autonumber
+  participant C as Client (Browser / App)
+  participant S as Server WebSocket
+
+  C->>S: Richiesta HTTP + Upgrade: websocket
+  S-->>C: 101 Switching Protocols
+  Note over C,S: Canale persistente full-duplex aperto
+  C->>S: Messaggio client (es. evento / testo)
+  S-->>C: Push immediato dal server (aggiornamento live)
+  S-->>C: Altro messaggio dal server senza richiesta
+`} />
+
+<AsideNote title="HTTP per avviare, WebSocket per dialogare in continuo">
+È utile non confondere i due piani: il **WebSocket** sfrutta spesso l'infrastruttura e l'*handshake* iniziale di **HTTP** per negoziare il passaggio di protocollo (`101 Switching Protocols`), ma una volta stabilita la connessione non usa più il ciclo *richiesta-risposta* di HTTP per ogni singolo messaggio.
+</AsideNote>
+
+<AsideNote title="Stesso livello di trasporto TCP, ma non è TCP">
+**WebSocket** e **HTTP** condividono lo stesso livello di trasporto (**TCP**, che fornisce un flusso ordinato e affidabile di byte), ma **WebSocket** resta un protocollo a **livello applicativo**, non un protocollo di trasporto. Anche **HTTP** (con connessioni persistenti *keep-alive*) può riutilizzare una connessione **TCP** già aperta, ma con **WebSocket** l'*upgrade* (`101 Switching Protocols`) fa evolvere quel canale da scambio *richiesta-risposta* HTTP a flusso bidirezionale persistente di messaggi WebSocket.
+
+<Mermaid chart={`
+flowchart TD
+  subgraph App["Livello Applicativo"]
+    direction LR
+    HTTP["HTTP<br/>(handshake e REST)"]
+    WS["WebSocket<br/>(messaggi bidirezionali)"]
+  end
+
+  subgraph Trasporto["Livello di Trasporto"]
+    TCP["Connessione TCP<br/>(flusso affidabile sottostante)"]
+  end
+
+  HTTP -.->|"1. Upgrade (101)"| WS
+  HTTP --> TCP
+  WS --> TCP
+`} />
+</AsideNote>
+
+## Casi d'uso, vantaggi e compromessi
+
+Adottare **WebSocket** non significa sostituire **HTTP/REST** ovunque, ma affiancarlo quando la natura dell'interazione lo richiede:
+
+* **Quando è particolarmente adatto:** chat e messaggistica in tempo reale, lavagne o documenti collaborativi, monitoraggio e telemetria (*dashboard* che si aggiornano all'istante), notifiche *push* a bassa latenza o giochi multiplayer.
+* **Vantaggi principali:** **bassa latenza** (niente *overhead* di nuove intestazioni HTTP per ogni evento), **iniziativa bidirezionale** (anche il server può inviare dati appena accadono) e maggiore efficienza rispetto a *polling* continui o ripieghi complessi su HTTP.
+* **Compromessi da considerare:** la connessione resta **aperta e con stato (stateful)** sul server durante la sessione attiva, il che richiede attenzione alla gestione delle disconnessioni/riconnessioni, al numero di connessioni simultanee e alla gestione del carico quando crescono i client e i nodi del sistema.
+
+| Aspetto | API REST su HTTP | Precursori su HTTP (Polling / Long Polling / Comet) | Canale WebSocket |
+| :--- | :--- | :--- | :--- |
+| **Modello di scambio** | *Richiesta-risposta* (iniziativa del client) | Adattamenti sopra **HTTP** (richieste ripetute o attese prolungate) | **Bidirezionale full-duplex** (client e server inviano liberamente) |
+| **Durata della connessione** | Spesso breve o gestita per singola richiesta | Ripetuta o tenuta in attesa fino a evento/*timeout* | **Persistente** per la durata della sessione attiva |
+| **Stato sulla connessione** | Orientato alla *statelessness* tra richieste | Variabile (spesso connessioni pendenti o sessioni attive) | Connessione aperta con **stato** della sessione attiva |
+| **Scenario ideale** | Operazioni su risorse, CRUD, API standard su richiesta | Ripieghi storici o casi limitati dove non serve un canale nativo | Aggiornamenti *real-time*, chat, eventi continui, bassa latenza |
+
+<AsideTip title="REST e WebSocket insieme nello stesso sistema">
+In molti sistemi distribuiti reali **REST** e **WebSocket** convivono: si usa **REST** (su **HTTP**) per autenticazione, caricamento iniziale di dati o operazioni CRUD strutturate, e **WebSocket** per ricevere aggiornamenti in tempo reale o scambiare eventi continui a bassa latenza.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- Prima di **WebSocket**, tecniche come **polling**, **long polling** e **Comet** hanno cercato di ottenere aggiornamenti frequenti o *push* restando nel perimetro **HTTP**, con limiti legati a *overhead*, *timeout* e complessità.
+- **WebSocket** consente comunicazioni **bidirezionali persistenti** e **full-duplex** a bassa latenza, avviate tipicamente con un *handshake* su **HTTP** e il passaggio a `101 Switching Protocols`.
+- Restano da gestire gli aspetti pratici di una connessione aperta e *stateful* (riconnessioni, carico simultaneo e coordinamento tra più nodi), mentre le definizioni formali di riferimento confluiranno nel **glossario** finale.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-precursori-websocket">
+Quale limite accomuna tecniche come **polling**, **long polling** e **Comet** rispetto a **WebSocket**?
+
+- [ ] Non funzionano su reti TCP/IP e richiedono sempre un collegamento seriale diretto.
+- [x] Sono soluzioni costruite attorno al modello **HTTP** per aggirare il ciclo *richiesta-risposta*, con maggiore *overhead* o complessità rispetto a un canale **WebSocket** nativo, persistente e **full-duplex**.
+  > Esatto: *polling*, *long polling* e *Comet* nascono per adattare HTTP a scenari dinamici prima di avere un protocollo dedicato come WebSocket.
+- [ ] Impediscono al client di ricevere qualsiasi dato dal server.
+</Quiz>
+
+<Quiz id="quiz-websocket-bidirezionale">
+Qual è la differenza principale tra il modello **HTTP** *richiesta-risposta* classico e una connessione **WebSocket**?
+
+- [ ] **WebSocket** funziona solo per scaricare file statici e non può inviare dati dal client al server.
+- [x] **WebSocket** stabilisce un canale **persistente e bidirezionale full-duplex** in cui sia il client sia il server possono inviare messaggi in tempo reale senza attendere ogni volta una nuova richiesta HTTP.
+  > Esatto: una volta completato l'handshake, entrambi i lati possono trasmettere eventi in modo continuo e a bassa latenza.
+- [ ] **WebSocket** elimina il protocollo TCP e trasmette dati solo tramite posta elettronica.
+</Quiz>
+
+<Quiz id="quiz-websocket-handshake-casi">
+In quale fase avviene il passaggio da **HTTP** a **WebSocket** e in quale scenario è particolarmente indicato?
+
+- [ ] Avviene dopo ogni singolo messaggio e serve soprattutto per pagine statiche senza aggiornamenti.
+- [x] Avviene tramite l'*handshake* iniziale di *upgrade* (`101 Switching Protocols`) ed è particolarmente indicato per chat, aggiornamenti *live* o scambi continui a bassa latenza.
+  > Esatto: l'handshake negozia il passaggio di protocollo e apre un canale adatto a eventi in tempo reale.
+- [ ] Avviene solo quando il server va in errore `500 Internal Server Error`.
+</Quiz>
+
+<Quiz id="quiz-completa-websocket">
+Il protocollo che abilita canali persistenti, bidirezionali e **full-duplex** in tempo reale sul Web è [[WebSocket]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

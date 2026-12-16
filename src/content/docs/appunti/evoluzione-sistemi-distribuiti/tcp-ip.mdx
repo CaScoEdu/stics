@@ -1,0 +1,235 @@
+---
+title: "🔌 Dalle Prime Connessioni a TCP/IP e alle Basi dei Sistemi Distribuiti"
+description: "Dai terminali remoti degli anni '50 ad ARPANET e Internet: ISO/OSI, stack TCP/IP, TCP vs UDP, socket (componente e deployment), protocolli pre-Web, linguaggio C e prime proprietà dei sistemi distribuiti."
+sidebar:
+  order: 1
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+
+<DistributedSystemsRoadmap currentStep="L1"/>
+
+Dalle prime connessioni tra terminali e mainframe degli anni '50, passando per **ARPANET** e **Internet**, fino al confronto tra **ISO/OSI** e **stack TCP/IP**, al funzionamento dei **socket** su **UDP** e **TCP**, alle applicazioni pre-Web, al linguaggio **C** e alle prime proprietà dei **sistemi distribuiti**.
+
+<Card>
+Un **sistema distribuito** è un insieme di componenti autonomi (processi o nodi) in esecuzione su calcolatori distinti, privi di una memoria condivisa globale e di un orologio unico comune, che si coordinano scambiandosi messaggi attraverso una rete per apparire all'utente come un unico sistema coerente.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Definire con precisione cosa sia un **sistema distribuito** e in cosa differisca da un sistema centralizzato.
+- Ricostruire l'evoluzione storica dai terminali remoti degli anni '50–'60 alla commutazione di pacchetto di **ARPANET** e alla nascita di **Internet**.
+- Confrontare il modello concettuale **ISO/OSI** (7 livelli) con lo **stack TCP/IP** e distinguere i compiti di **IP**, **TCP** e **UDP**.
+- Comprendere la nozione di **socket** e la differenza operativa tra server **UDP** (socket unico) e server **TCP** (*welcome socket* e *socket dedicato*), leggendo diagrammi di componente e di deployment.
+- Riconoscere i principali protocolli e servizi nati su **TCP** e **UDP** prima del Web, il ruolo del linguaggio **C** e le prime proprietà dei sistemi distribuiti (**ridondanza**, **fault tolerance**, **scalabilità**, **sicurezza**).
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere la struttura di un calcolatore (CPU, memoria centrale, I/O) e il funzionamento base dei processi.
+- Avere familiarità con i concetti fondamentali di rete (host, router, indirizzamento, client e server).
+</Prerequisites>
+
+## Il contesto e il problema da risolvere
+
+Negli anni '50 e '60 i calcolatori elettronici (*mainframe*) erano macchine enormi, costosissime e installate in poche sale dedicate. Per permettere a più utenti di usarle anche a distanza, si collegavano **terminali remoti** (spesso *dumb terminal*, semplici tastiere e schermi/stampanti privi di propria capacità di elaborazione) tramite linee seriali o telefoniche in *time-sharing*.
+
+Con la diffusione dei minicomputer, delle workstation e delle prime reti locali negli anni '70 e '80, l'elaborazione non resta più chiusa dentro un solo calcolatore: più macchine autonome devono collaborare e scambiarsi dati su reti fisicamente e tecnologicamente diverse.
+
+<AsideNote title="Il problema da risolvere">
+Come far cooperare calcolatori autonomi e distanti su reti eterogenee, garantendo che i dati arrivino integri e nell'ordine corretto anche se un collegamento o un nodo intermedio subisce un guasto?
+</AsideNote>
+
+## Dalle linee dedicate ad ARPANET e Internet
+
+L'evoluzione delle reti di calcolatori segna il passaggio progressivo dal calcolo centralizzato ai **sistemi distribuiti**:
+
+* **Mainframe e terminali remoti (anni '50–'60):** il calcolo avviene tutto al centro; la comunicazione usa spesso collegamenti punto-punto o commutazione di circuito, in cui una linea resta impegnata per l'intera durata della sessione.
+* **Commutazione di pacchetto e ARPANET (fine anni '60):** invece di riservare un canale fisico esclusivo, i messaggi vengono suddivisi in piccoli **pacchetti** indipendenti, ciascuno dotato di indirizzo di destinazione. **ARPANET** dimostra che una rete a commutazione di pacchetto usa meglio le linee disponibili e può instradare i pacchetti su percorsi alternativi se un nodo cade.
+* **Internet (*internetworking*, anni '70–'80):** Internet non nasce come una singola rete uniforme, ma come una **rete di reti** (*network of networks*). Grazie alla suite **TCP/IP**, reti locali (come Ethernet), reti geografiche e collegamenti diversi possono dialogare tra loro parlando un linguaggio comune.
+
+<Mermaid chart={`
+flowchart TD
+  M["Anni '50-'60: Mainframe & Terminali remoti"] --> A["Fine anni '60: ARPANET (commutazione di pacchetto)"]
+  A --> I["Anni '70-'80: Internet (rete di reti con TCP/IP)"]
+  I --> D["Sistemi distribuiti moderni"]
+`} />
+
+## Modello ISO/OSI e stack TCP/IP
+
+Per progettare e analizzare la comunicazione in rete si usano due riferimenti complementari:
+
+* **Modello ISO/OSI (7 livelli):** modello teorico e standardizzato di riferimento che scompone la comunicazione in sette strati (*Fisico*, *Collegamento / Data Link*, *Rete*, *Trasporto*, *Sessione*, *Presentazione*, *Applicazione*). Ogni livello offre servizi al livello superiore e nasconde i dettagli implementativi dei livelli inferiori.
+* **Stack TCP/IP:** architettura pratica e operativa su cui si regge Internet, solitamente rappresentata in **4 strati** (oppure 5 distinguendo Fisico e Link). È più compatta rispetto a ISO/OSI perché accorpa nel livello *Applicazione* molte funzioni che OSI separa tra Sessione, Presentazione e Applicazione.
+
+| Area funzionale | Modello ISO/OSI (7 livelli) | Stack TCP/IP (4 livelli) | Protocolli / Tecnologie tipiche |
+| :--- | :--- | :--- | :--- |
+| **Interazione con i programmi** | 7. Applicazione<br/>6. Presentazione<br/>5. Sessione | **Applicazione** | DNS, FTP, SMTP, SSH, HTTP, RPC, WebSocket |
+| **Comunicazione tra processi** | 4. Trasporto | **Trasporto** | **TCP**, **UDP** |
+| **Instradamento tra reti** | 3. Rete | **Internet** | **IP** (IPv4 / IPv6), ICMP |
+| **Trasmissione sul mezzo fisico** | 2. Collegamento (Data Link)<br/>1. Fisico | **Accesso alla rete** | Ethernet, Wi-Fi, driver di scheda e segnali |
+
+<AsideNote title="Modello concettuale vs. architettura reale">
+**ISO/OSI** è una bussola concettuale preziosa per studiare e diagnosticare le reti (*layering* ed incapsulamento); **TCP/IP** è l'architettura realmente implementata nei sistemi operativi e su Internet.
+</AsideNote>
+
+## IP, TCP e UDP: indirizzamento e trasporto
+
+Nel cuore dello stack TCP/IP collaborano tre protocolli fondamentali:
+
+* **IP (*Internet Protocol* — livello Internet):** assegna un indirizzo logico a ogni interfaccia di rete e instrada i pacchetti (*datagram*) attraverso i router da una rete all'altra. IP offre un servizio ***best-effort*** (*senza connessione* e *inaffidabile*): i pacchetti possono arrivare fuori ordine, duplicati oppure andare persi.
+* **TCP (*Transmission Control Protocol* — livello Trasporto):** opera sopra IP per offrire un canale **orientato alla connessione**, **affidabile** e **ordinato** tra due processi (identificati da indirizzo IP e numero di **porta**). Usa apertura a tre vie (*three-way handshake*), numeri di sequenza, riscontri (*ACK*), ritrasmissioni in caso di perdita, controllo di flusso e controllo di congestione.
+* **UDP (*User Datagram Protocol* — livello Trasporto):** protocollo di trasporto **senza connessione** e leggero. Invia singoli datagrammi con minimo *overhead*, senza instaurare una sessione e senza ritrasmettere automaticamente i pacchetti persi: è ideale quando conta ridurre la latenza o gestire scambi brevi e veloci.
+
+| Caratteristica | TCP | UDP |
+| :--- | :--- | :--- |
+| **Connessione** | Orientato alla connessione (*handshake* iniziale) | Senza connessione (*connectionless*) |
+| **Affidabilità e ordine** | Garantiti (riscontri, ritrasmissione, riordino) | Non garantiti dal livello di trasporto |
+| **Overhead e latenza** | Maggiori (controlli di flusso, congestione e stato) | Minimi (intestazione ridotta, invio immediato) |
+| **Casi d'uso tipici** | Trasferimento file, posta elettronica, terminale remoto sicuro, Web | Risoluzione nomi (DNS), configurazione rete (DHCP), streaming/voce real-time |
+
+## Socket, UDP e TCP sul server: architettura e deployment
+
+Un **socket** è l'**astrazione software (*endpoint* di comunicazione)** esposta dal sistema operativo tramite le API di rete (come i *Berkeley sockets*): funge da interfaccia tra un processo in *user space* e lo stack di rete nel kernel per inviare o ricevere dati secondo un protocollo di trasporto (**TCP** o **UDP**) associato a un indirizzo locale (indirizzo IP e numero di porta).
+
+### Differenza operativa sul server: UDP vs. TCP
+
+* **Server UDP (socket unico condiviso):** poiché **UDP** è *connectionless* (senza connessione), il server apre in genere **un singolo socket** legato alla propria porta di ascolto. Ogni datagramma ricevuto porta con sé indirizzo IP e porta del mittente: il server legge il pacchetto, lo elabora e invia la risposta all'indirizzo/porta di provenienza usando lo stesso socket, senza creare una connessione dedicata per ciascun client.
+* **Server TCP (*welcome socket* e *socket dedicato*):** poiché **TCP** è orientato alla connessione, il server crea innanzitutto un **socket di ascolto / benvenuto** (*welcome/listening socket*, tramite `socket`, `bind`, `listen`) sulla porta pubblica del servizio. Quando un client completa la connessione (`connect`), la `accept()` estrae la connessione e crea un **socket dedicato** (*connected/accepted socket*) per quella specifica sessione TCP (individuata dalla quadrupla `(IP server, porta server, IP client, porta client)`), lasciando libero il *welcome socket* di accettare nuove richieste.
+
+| Aspetto sul server | Server UDP | Server TCP |
+| :--- | :--- | :--- |
+| **Numero di socket tipici** | **Un socket principale** condiviso per tutti i client | **Un *welcome socket*** in ascolto + **un *socket dedicato*** per ogni client connesso |
+| **Gestione del mittente** | Ricavata dai metadati di ciascun datagramma ricevuto | Associata al *socket dedicato* legato a quella connessione TCP |
+| **Implicazione su scalabilità e stato** | Nessuno stato di connessione nel kernel per client; l'applicazione gestisce eventuali perdite/riordino | Stato di connessione per ciascun socket dedicato; richiede gestione di più client concorrenti |
+
+### Diagramma di componente: socket UDP vs. welcome socket e socket dedicati TCP
+
+<Mermaid chart={`
+flowchart LR
+  C1["Client A"] <-. "datagrammi" .-> U_SOCK
+  C2["Client B"] <-. "datagrammi" .-> U_SOCK
+
+  subgraph S_UDP["Server UDP (socket unico)"]
+    U_SOCK["Socket UDP unico (:porta)"] --- U_APP["Processo Server UDP"]
+  end
+
+  C3["Client A"] -- "connect()" --> W_SOCK
+  C3["Client A"] <--> |"flusso dati"| D1["Socket Dedicato A"]
+
+  C4["Client B"] -- "connect()" --> W_SOCK
+  C4["Client B"] <--> |"flusso dati"| D2["Socket Dedicato B"]
+
+  subgraph S_TCP["Server TCP (welcome + dedicati)"]
+    W_SOCK["Welcome Socket (:porta)"] -- "accept() crea" --> D1
+    W_SOCK -- "accept() crea" --> D2
+    D1 --- T_APP["Processo / Worker Server TCP"]
+    D2 --- T_APP
+    W_SOCK --- T_APP
+  end
+`} />
+
+
+<AsideNote title="Collegamento con il C e con la scalabilità">
+Nel linguaggio **C**, questa distinzione è immediata: nel server TCP la `accept()` restituisce un **nuovo descrittore di socket** distinto da quello passato a `listen()`, mentre nel server UDP un singolo socket gestisce `recvfrom()` e `sendto()` verso indirizzi differenti. Sul piano dei **sistemi distribuiti**, capire come vengono allocati i socket (e come il server gestisce più client simultanei) è il primo passo concreto per ragionare su **scalabilità** e **fault tolerance** quando cresce il numero di connessioni o un client cade improvvisamente.
+</AsideNote>
+
+## Applicazioni e protocolli su TCP e UDP prima del Web
+
+Prima che il World Wide Web diventasse l'interfaccia universale di Internet, su **TCP** e **UDP** erano già attivi servizi distribuiti fondamentali che costituiscono tuttora l'ossatura della rete:
+
+* **Su TCP (dove servono integrità e sequenza):**
+  * **FTP (*File Transfer Protocol*):** trasferimento di file tra client e server.
+  * **SMTP, POP3 e IMAP:** invio e ricezione della posta elettronica tra server di posta e client.
+  * **Telnet e SSH (*Secure Shell*):** accesso remoto a terminali di sistemi distanti. Il passaggio da **Telnet** (dati e password trasmessi in chiaro) a **SSH** (canale cifrato e autenticato) mostra concretamente l'evoluzione della **sicurezza** nei sistemi distribuiti.
+* **Su UDP (dove contano velocità e leggerezza):**
+  * **DNS (*Domain Name System*):** traduce nomi di dominio leggibili dall'uomo (es. `www.esempio.it`) negli indirizzi IP corrispondenti; usa tipicamente UDP sulla porta 53 per query rapide e passa a TCP per risposte molto grandi o trasferimenti di zona.
+  * **DHCP (*Dynamic Host Configuration Protocol*):** assegna automaticamente indirizzo IP, maschera di sottorete, gateway e DNS agli host che si collegano alla rete.
+
+<AsideTip title="Perché il linguaggio C è così importante a questo livello?">
+Gli stack di rete dei sistemi operativi (come Linux e Windows) e le interfacce di programmazione di base verso **TCP** e **UDP** — i cosiddetti **socket** (come i *Berkeley sockets*) — sono stati progettati e implementati principalmente in **C**. Usare il **C** permette di controllare direttamente buffer di memoria, strutture di indirizzamento, porte e chiamate di sistema (*system call* come `socket()`, `bind()`, `listen()`, `accept()`, `connect()`, `send()`, `recv()`, `sendto()`, `recvfrom()`), rendendo evidente cosa accade sotto il cofano prima di passare ad astrazioni di livello più alto.
+</AsideTip>
+
+## Prime caratteristiche chiave dei sistemi distribuiti
+
+Fin da queste prime architetture emergono quattro proprietà fondamentali che accompagneranno tutto lo studio dei sistemi distribuiti:
+
+* **Ridondanza:** presenza di risorse, collegamenti o nodi aggiuntivi rispetto al minimo indispensabile (ad esempio più percorsi possibili tra router in una rete a commutazione di pacchetto).
+* **Fault tolerance (tolleranza ai guasti):** capacità di un sistema di continuare a funzionare correttamente — eventualmente con prestazioni ridotte — anche in presenza di guasti parziali di nodi o collegamenti. *Esempi:* il reinstradamento dei pacchetti su Internet e la ritrasmissione dei segmenti persi in **TCP**.
+* **Scalabilità:** capacità del sistema di gestire un aumento significativo del numero di utenti, nodi o richieste senza degradare in modo inaccettabile le prestazioni e senza richiedere una riprogettazione radicale. Passare da un unico mainframe centrale a reti interconnesse di macchine autonome è un primo passo verso la scalabilità geografica e di carico.
+* **Sicurezza:** insieme delle misure volte a proteggere il sistema e i dati scambiati in rete sotto il profilo di **riservatezza** (cifratura), **integrità** (dati non alterati), **autenticazione** (verifica dell'identità) e **autorizzazione**. Il passaggio da protocolli in chiaro (come Telnet) a protocolli cifrati (come SSH) ne è un esempio diretto.
+
+## Riepilogo
+
+<KeyConcepts>
+- Un **sistema distribuito** coordina nodi autonomi senza memoria condivisa attraverso lo scambio di messaggi in rete.
+- **ARPANET** ha dimostrato i vantaggi della commutazione di pacchetto; **Internet** ha realizzato l'interconnessione di reti eterogenee tramite **TCP/IP**.
+- **ISO/OSI** (7 livelli) è il modello concettuale di riferimento; lo **stack TCP/IP** è l'architettura operativa di Internet.
+- **IP** instrada i pacchetti (*best-effort*), **TCP** garantisce trasporto affidabile e ordinato, **UDP** privilegia leggerezza e bassa latenza.
+- Un **socket** è l'astrazione *endpoint* tra processo e stack di rete: sul server **UDP** si usa spesso un unico socket condiviso, mentre su **TCP** si affiancano un *welcome socket* di ascolto e *socket dedicati* per ogni connessione attiva.
+- Già prima del Web, su TCP e UDP operavano servizi essenziali (**FTP**, **SMTP**, **SSH**, **DNS**, **DHCP**), spesso sviluppati e gestiti tramite **socket** in linguaggio **C**.
+- **Ridondanza**, **fault tolerance**, **scalabilità** e **sicurezza** sono proprietà cardine per valutare qualunque architettura distribuita.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-def-sistema-distribuito">
+Quale affermazione descrive correttamente un **sistema distribuito**?
+
+- [ ] Un singolo calcolatore con più programmi che accedono direttamente alla stessa memoria RAM locale.
+- [x] Un insieme di nodi autonomi su calcolatori distinti, privi di memoria condivisa globale, che si coordinano tramite messaggi in rete per apparire come un sistema coerente.
+  > Esatto: l'autonomia dei nodi e la comunicazione via messaggi in rete senza memoria condivisa sono i tratti distintivi di un sistema distribuito.
+- [ ] Una rete in cui esiste sempre un unico server centrale senza alcun collegamento alternativo tra i nodi.
+</Quiz>
+
+<Quiz id="quiz-socket-tcp-udp">
+Sul lato server, qual è la differenza tipica nella gestione dei **socket** tra **UDP** e **TCP**?
+
+- [x] **UDP** usa tipicamente un unico socket condiviso per ricevere/inviare datagrammi verso più client; **TCP** usa un *welcome socket* in ascolto e crea un *socket dedicato* per ciascuna connessione accettata.
+  > Esatto: la natura connectionless di UDP consente un singolo socket sul server, mentre TCP mantiene connessioni distinte tramite socket dedicati.
+- [ ] **TCP** usa un solo socket per tutti i client senza mai creare socket dedicati, mentre **UDP** apre una connessione TCP per ogni pacchetto.
+- [ ] I socket esistono solo in Java e non sono usati in **C** né nei sistemi operativi.
+</Quiz>
+
+<Quiz id="quiz-tcp-udp-applicazioni">
+Quale abbinamento tra protocollo di trasporto e servizio applicativo pre-Web è corretto?
+
+- [ ] **UDP** per **SSH**, perché le sessioni amministrative remote non hanno bisogno di ordine né integrità dei comandi.
+- [x] **TCP** per **FTP** e **SMTP** (che richiedono integrità e sequenza) e **UDP** per **DHCP** e query rapide **DNS** (che privilegiano leggerezza e bassa latenza).
+  > Esatto: TCP garantisce consegna affidabile e ordinata, mentre UDP riduce l'overhead per scambi brevi e veloci.
+- [ ] **IP** per la cifratura delle password in **Telnet**, rendendo inutile l'introduzione di **SSH**.
+</Quiz>
+
+<Quiz id="quiz-ridondanza-fault-tolerance">
+Qual è la differenza tra **ridondanza** e **fault tolerance** in un sistema distribuito?
+
+- [x] La **ridondanza** è la disponibilità di risorse o percorsi aggiuntivi; la **fault tolerance** è la capacità del sistema di continuare a funzionare correttamente nonostante un guasto.
+  > Esatto: la ridondanza è uno strumento strutturale, mentre la fault tolerance è la proprietà comportamentale del sistema di reggere ai guasti.
+- [ ] Sono sinonimi esatti e indicano esclusivamente il numero di utenti contemporanei supportati da un server.
+- [ ] La **fault tolerance** impedisce qualsiasi guasto hardware, mentre la **ridondanza** serve solo a comprimere i file.
+</Quiz>
+
+<Quiz id="quiz-completa-osi-livelli">
+Il modello concettuale di riferimento **ISO/OSI** suddivide l'architettura di rete in [[7]] livelli, mentre lo stack **TCP/IP** classico viene schematizzato in 4 strati operativi.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

@@ -74,6 +74,14 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
+              label: '🕸️ Evoluzione dei Sistemi Distribuiti',
+              collapsed: true,
+              translations: {
+                en: '🕸️ Evolution of Distributed Systems',
+              },
+              items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-distribuiti' } }],
+            },
+            {
               label: '📊 UML',
               collapsed: true,
               items: [{ autogenerate: { directory: 'appunti/uml' } }],

@@ -1,0 +1,144 @@
+---
+title: "⚡ Architetture REST e API Web"
+description: "Principi di REST sul Web: risorse e URI, metodi HTTP, statelessness, codici di stato, formato JSON, gestione del carico e limiti rispetto ai WebSocket."
+sidebar:
+  order: 6
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<DistributedSystemsRoadmap currentStep="L6" />
+
+Dalle buste **XML** e dai contratti formali di **SOAP** a un approccio che sfrutta direttamente le regole del **Web** (**URI**, **metodi HTTP** e **codici di stato**) insieme a formati leggeri come **JSON** per costruire **API Web** agili e interoperabili.
+
+<Card>
+**REST** (*Representational State Transfer*) è uno stile architetturale per sistemi distribuiti su **HTTP** che modella il dominio come **risorse** identificate da **URI**, su cui si operano azioni tramite i **metodi HTTP** scambiando rappresentazioni (spesso in **JSON**).
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Spiegare i concetti chiave di **REST**: **risorse**, **URI**, **metodi HTTP**, **codici di stato** e **statelessness**.
+- Comprendere perché **JSON** è diventato il formato più comune nelle **API Web** moderne.
+- Mettere a confronto **REST** con **SOAP**, collegando la **statelessness** alla gestione del carico e individuando i limiti del modello **HTTP** *richiesta-risposta* rispetto ai **WebSocket**.
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere **HTTP**, **URI/URL** e il modello *richiesta-risposta* (Lezione 4).
+- Avere un quadro dei Web Services formali (**SOAP/XML**) e dei loro compromessi (Lezione 5).
+</Prerequisites>
+
+
+## Risorse, URI, metodi HTTP e JSON
+
+In un'architettura **RESTful**, l'attenzione si sposta dall'invocazione di "procedure remote" alla manipolazione di **risorse** (ad esempio uno studente, un corso, un ordine o una prenotazione) attraverso l'interfaccia uniforme di **HTTP**:
+
+* **Risorse e URI:** ogni risorsa è identificata da un **URI** chiaro e coerente (es. `/api/corsi` per la collezione, `/api/corsi/5` per una risorsa specifica).
+* **Metodi HTTP:** l'azione da eseguire è espressa dal verbo **HTTP** (`GET` per leggere, `POST` per creare, `PUT` o `PATCH` per aggiornare, `DELETE` per eliminare), mentre i **codici di stato** (`200`, `201`, `204`, `400`, `404`, `500`) comunicano l'esito in modo standardizzato.
+* **Statelessness:** ogni richiesta contiene le informazioni necessarie a elaborarla, senza che il server dipenda da uno stato di sessione implicito tra una chiamata e la successiva.
+* **Rappresentazioni in JSON:** le risorse vengono scambiate tramite rappresentazioni testuali strutturate, quasi sempre in **JSON** per la sua compattezza, leggibilità e facilità d'uso in JavaScript, frontend Web, app mobile e backend.
+
+<Mermaid chart={`
+sequenceDiagram
+  autonumber
+  participant Client as Client (Web / Mobile / Servizio)
+  participant Server as API REST (HTTP + JSON)
+
+  Client->>Server: GET /api/corsi/5
+  Server-->>Client: 200 OK + Payload JSON
+  Client->>Server: POST /api/corsi + Payload JSON
+  Server-->>Client: 201 Created + Payload JSON
+`} />
+
+<AsideNote title="REST non è un protocollo, ma uno stile">
+Come **SOA**, anche **REST** è uno **stile architetturale** basato su principi e convenzioni (risorse indirizzabili tramite **URI**, uso coerente dei metodi e dei codici di stato **HTTP**, **statelessness**, cacheabilità). Un servizio che usa **HTTP** e **JSON** senza seguire in modo coerente questi vincoli viene spesso definito *REST-like* o *API Web* generica.
+</AsideNote>
+
+<AsideNote title="Perché si chiama Representational State Transfer?">
+Il nome **REST** (*Representational State Transfer*, traducibile come *"trasferimento di rappresentazioni di stato"*) sembra ostico, ma descrive un'idea concreta: il server custodisce lo **stato** delle sue risorse (es. i dati di un corso o di una prenotazione) e, quando il client interagisce tramite **HTTP**, non gli passa la "memoria interna" o l'oggetto in memoria del server, ma gli invia una **rappresentazione** di quello stato (spesso in **JSON**). Il client può così leggere o proporre un nuovo stato della risorsa attraverso richieste **HTTP** indipendenti.
+</AsideNote>
+
+## Confronto con SOAP, gestione del carico e limiti sul Web
+
+Portare le API su **HTTP** e **JSON** ha reso l'integrazione tra sistemi eterogenei molto più rapida rispetto a soluzioni più pesanti e formali, pur lasciando aperti alcuni snodi architetturali:
+
+* **Semplicità e interoperabilità:** quasi ogni linguaggio e piattaforma gestisce agevolmente richieste **HTTP** e dati **JSON**, riducendo la complessità rispetto a buste **XML** e contratti formali come **WSDL/SOAP**.
+* **Statelessness e crescita del traffico:** quando le richieste sono *stateless* sul server, è più lineare affiancare più istanze o nodi quando cresce il carico, perché ogni nodo può servire qualsiasi richiesta senza dover recuperare in memoria uno stato di sessione legato a una singola connessione precedente.
+* **Limiti del richiesta-risposta puro:** il ciclo **HTTP** *richiesta-risposta* nasce con iniziativa del client. Quando servono aggiornamenti continui in tempo reale o canali bidirezionali persistenti a bassa latenza, il modello **HTTP** classico mostra i suoi limiti e apre la strada ai **WebSocket**.
+
+| Aspetto | Web Services SOAP/XML | API REST su HTTP/JSON |
+| :--- | :--- | :--- |
+| **Focus principale** | Messaggi e contratti formali (**WSDL** / **SOAP**) | **Risorse** (**URI**), verbi/stati **HTTP** e **JSON** |
+| **Formato dati tipico** | **XML** (buste strutturate, spesso più verbosie) | **JSON** (compatto, leggibile, nativo nel Web) |
+| **Stato della sessione** | Spesso gestito tramite estensioni/intestazioni o stato applicativo | Orientato alla **statelessness** tra le richieste |
+| **Adattabilità real-time** | Non pensato per canali bidirezionali persistenti | Limitato dal ciclo *richiesta-risposta* HTTP senza estensioni |
+
+<AsideNote title="Statelessness e crescita del carico">
+Quando il numero di richieste cresce, la **statelessness** evita che il server debba trattenere uno stato di sessione legato alla singola interazione precedente: ogni richiesta porta con sé ciò che serve per essere elaborata, rendendo più lineare affiancare più istanze o nodi quando serve reggere più traffico. La definizione formale di **scalabilità** la raccoglieremo nel **glossario** finale.
+</AsideNote>
+
+<AsideTip title="Dal modello REST alla pratica e al tempo reale">
+Le **API REST** su **HTTP** sono ideali per operazioni su risorse su richiesta del client: prima di passare ai canali bidirezionali in tempo reale dei **WebSocket**, vale la pena consolidare su **REST** la corrispondenza con **CRUD**, i **codici di stato**, la sintassi **JSON** e la progettazione degli **endpoint** nella pagina di approfondimento.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- **REST** modella il dominio come **risorse** identificate da **URI**, azioni espresse dai **metodi HTTP**, **codici di stato** e interazione *stateless*.
+- **JSON** si è imposto nelle **API Web** moderne per leggerezza, leggibilità e facilità di scambio dati tra client e server eterogenei.
+- L'assenza di stato di sessione sul server facilita la gestione di carichi crescenti, mentre il modello **HTTP** *richiesta-risposta* mostra i suoi limiti quando servono flussi continui e bidirezionali in tempo reale.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-metodi-http-rest">
+In un'API **REST**, quale combinazione rappresenta correttamente lettura e creazione di una risorsa?
+
+- [x] `GET` su un **URI** per leggere una risorsa o una collezione, e `POST` (tipicamente con payload **JSON**) per crearne una nuova.
+  > Esatto: i metodi HTTP assegnano una semantica chiara alle operazioni sulle risorse.
+- [ ] `DELETE` per leggere e `GET` per cancellare definitivamente i dati sul server.
+- [ ] Solo richieste `POST` senza alcun uso di URI o codici di stato HTTP.
+</Quiz>
+
+<Quiz id="quiz-stateless-carico">
+In che modo la **statelessness** aiuta quando un servizio **REST** deve gestire un numero crescente di richieste?
+
+- [ ] Perché elimina del tutto la necessità di una rete tra client e server.
+- [x] Perché ogni richiesta è autosufficiente rispetto a uno stato di sessione sul server, rendendo più semplice distribuire le richieste su più istanze o nodi.
+  > Esatto: non dipendere da uno stato di sessione locale facilita l'aggiunta di più server/istanze per reggere il traffico.
+- [ ] Perché obbliga a inviare tutti i dati in formato XML.
+</Quiz>
+
+<Quiz id="quiz-limiti-rest-websocket">
+Quale limite del modello **HTTP/REST** classico emerge quando si passa a scenari in tempo reale?
+
+- [ ] L'impossibilità di usare indirizzi URI o codici di stato come `200 OK`.
+- [x] La dipendenza dal ciclo *richiesta-risposta* HTTP, meno adatto a comunicazioni bidirezionali persistenti e aggiornamenti continui in tempo reale.
+  > Esatto: per canali bidirezionali aperti e continui si passa a tecnologie dedicate come i WebSocket.
+- [ ] Il fatto che JSON non possa essere letto dai browser moderni.
+</Quiz>
+
+<Quiz id="quiz-completa-rest">
+Lo stile architetturale basato su risorse, **URI**, metodi e codici di stato **HTTP** è noto come [[REST]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

@@ -1,0 +1,271 @@
+---
+title: "📞 Chiamate Remote: RPC e RMI"
+description: "Dalle chiamate procedurali remote (RPC) a Remote Method Invocation (RMI): IDL, stub e skeleton, marshalling vs. serializzazione di oggetti, C e Java, trasparenza, interoperabilità e fault tolerance."
+sidebar:
+  order: 2
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+<DistributedSystemsRoadmap currentStep="L2" />
+
+Passare dai socket grezzi a un'astrazione più vicina al linguaggio di programmazione: come funzionano **RPC** e **RMI**, qual è il ruolo di **IDL**, **stub/skeleton**, **marshalling** e **serializzazione degli oggetti**, come si collocano **C** e **Java** e quali limiti emergono su **trasparenza** e **fault tolerance**.
+
+<Card>
+**RPC (*Remote Procedure Call*)** e **RMI (*Remote Method Invocation*)** sono meccanismi di comunicazione nei sistemi distribuiti che permettono a un programma su un nodo di invocare una procedura o un metodo su un altro nodo con una sintassi simile a una chiamata locale, nascondendo — almeno in parte — lo scambio di messaggi in rete.
+</Card>
+
+## Introduzione
+
+<ExpectedResults>
+- Distinguere una chiamata locale da una **RPC** o **RMI** e comprendere perché non possono essere identiche nella semantica e nei guasti.
+- Spiegare il ruolo di **IDL (*Interface Definition Language*)**, **stub** e **skeleton**, distinguendo tra **marshalling/unmarshalling** dei parametri e **serializzazione/deserializzazione** degli oggetti.
+- Confrontare l'approccio procedurale (**RPC**, storicamente legato a sistemi in **C**) con l'approccio orientato agli oggetti (**RMI**, tipico di **Java**).
+- Valutare **trasparenza**, **interoperabilità** e **fault tolerance** (inclusi i problemi di rete parziale e semantica di esecuzione) in RPC e RMI.
+</ExpectedResults>
+
+<Prerequisites>
+- Conoscere i concetti base di **TCP/IP** e **socket** (endpoint, porte, scambio di messaggi in rete).
+- Avere familiarità con funzioni/procedure in **C** e con classi, interfacce ed eccezioni in **Java**.
+</Prerequisites>
+
+## Dal socket alla chiamata remota
+
+Nella prima pagina abbiamo visto come un processo comunichi con un altro tramite **socket** e protocolli di trasporto (**TCP** o **UDP**). Programmare direttamente con i socket è potente e trasparente rispetto alla rete, ma impone allo sviluppatore di occuparsi manualmente di formattare i messaggi, convertire i tipi di dato, gestire il protocollo applicativo e interpretare le risposte.
+
+**RPC** nasce per alzare il livello di astrazione: invece di pensare in termini di *"invia questo buffer di byte al socket X e attendi una risposta"*, il programmatore invoca una funzione come se fosse disponibile localmente, mentre un livello intermedio (*middleware* / runtime) traduce la chiamata in messaggi di rete.
+
+
+<svg viewBox="0 0 1220 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema del flusso di una chiamata RPC tra Client e Server" style={{ width: '100%', height: 'auto', maxWidth: '1220px', display: 'block', margin: '1.5rem auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+  <defs>
+    <style>{`
+      .rpc-title { font-size: 18px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+      .rpc-center-label { font-size: 15.5px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+      .rpc-sub-label { font-size: 12.5px; fill: #475569; text-anchor: middle; }
+      .rpc-side-label { font-size: 13.5px; fill: #334155; }
+      .rpc-side-label-bold { font-size: 15px; font-weight: 700; fill: #1e293b; }
+      .rpc-box { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; rx: 8; ry: 8; }
+      .rpc-box-text { font-size: 13.5px; font-weight: 500; fill: #0f172a; text-anchor: middle; }
+      .rpc-group-dashed { fill: none; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 6 5; rx: 12; ry: 12; }
+      .rpc-flow-line { fill: none; stroke: #c83232; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+      .rpc-arrow-head { fill: #c83232; }
+    `}</style>
+  </defs>
+
+  <rect x="4" y="4" width="1212" height="532" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1.5" />
+
+  <rect x="34" y="158" width="302" height="106" className="rpc-group-dashed" />
+  <rect x="34" y="336" width="302" height="106" className="rpc-group-dashed" />
+
+  <rect x="884" y="158" width="302" height="162" className="rpc-group-dashed" />
+  <rect x="884" y="336" width="302" height="106" className="rpc-group-dashed" />
+
+  <line x1="262" y1="120" x2="262" y2="173" className="rpc-flow-line" />
+  <polygon points="262,182 256,170 268,170" className="rpc-arrow-head" />
+
+  <line x1="262" y1="240" x2="262" y2="351" className="rpc-flow-line" />
+  <polygon points="262,360 256,348 268,348" className="rpc-arrow-head" />
+
+  <polyline points="262,418 262,468 958,468 958,427" className="rpc-flow-line" />
+  <polygon points="958,418 952,430 964,430" className="rpc-arrow-head" />
+
+  <line x1="958" y1="360" x2="958" y2="319" className="rpc-flow-line" />
+  <polygon points="958,310 952,322 964,322" className="rpc-arrow-head" />
+
+  <line x1="958" y1="258" x2="958" y2="249" className="rpc-flow-line" />
+  <polygon points="958,240 952,251 964,251" className="rpc-arrow-head" />
+
+  <polyline points="958,182 958,92 969,92" className="rpc-flow-line" />
+  <polygon points="978,92 966,86 966,98" className="rpc-arrow-head" />
+
+  <polyline points="1102,92 1122,92 1122,173" className="rpc-flow-line" />
+  <polygon points="1122,182 1116,170 1128,170" className="rpc-arrow-head" />
+
+  <line x1="1122" y1="240" x2="1122" y2="351" className="rpc-flow-line" />
+  <polygon points="1122,360 1116,348 1128,348" className="rpc-arrow-head" />
+
+  <polyline points="1122,418 1122,500 98,500 98,427" className="rpc-flow-line" />
+  <polygon points="98,418 92,430 104,430" className="rpc-arrow-head" />
+
+  <line x1="98" y1="360" x2="98" y2="249" className="rpc-flow-line" />
+  <polygon points="98,240 92,252 104,252" className="rpc-arrow-head" />
+
+  <line x1="98" y1="182" x2="98" y2="129" className="rpc-flow-line" />
+  <polygon points="98,120 92,132 104,132" className="rpc-arrow-head" />
+
+  <rect x="46" y="64" width="104" height="56" className="rpc-box" />
+  <rect x="210" y="64" width="104" height="56" className="rpc-box" />
+  <rect x="46" y="182" width="114" height="58" className="rpc-box" />
+  <rect x="200" y="182" width="114" height="58" className="rpc-box" />
+  <rect x="46" y="360" width="104" height="58" className="rpc-box" />
+  <rect x="210" y="360" width="104" height="58" className="rpc-box" />
+
+  <rect x="978" y="64" width="124" height="56" className="rpc-box" />
+  <rect x="898" y="182" width="116" height="58" className="rpc-box" />
+  <rect x="1066" y="182" width="110" height="58" className="rpc-box" />
+  <rect x="904" y="258" width="108" height="52" className="rpc-box" />
+  <rect x="906" y="360" width="104" height="58" className="rpc-box" />
+  <rect x="1070" y="360" width="104" height="58" className="rpc-box" />
+
+  <text x="185" y="38" className="rpc-title">Computer Client</text>
+  <text x="1035" y="38" className="rpc-title">Computer Server</text>
+
+  <text x="610" y="88" className="rpc-center-label">Procedura</text>
+  <text x="610" y="108" className="rpc-center-label">del servizio</text>
+
+  <text x="354" y="196" className="rpc-side-label-bold" textAnchor="start">Client stub</text>
+  <text x="354" y="216" className="rpc-side-label" textAnchor="start">(Proxy)</text>
+
+  <text x="864" y="196" className="rpc-side-label-bold" textAnchor="end">Skeleton</text>
+  <text x="864" y="216" className="rpc-side-label" textAnchor="end">(Server stub /</text>
+  <text x="864" y="234" className="rpc-side-label" textAnchor="end">Dispatcher)</text>
+
+  <text x="610" y="380" className="rpc-center-label">Modulo di</text>
+  <text x="610" y="400" className="rpc-center-label">comunicazione</text>
+  <text x="610" y="420" className="rpc-sub-label">(Rete / Trasporto)</text>
+
+  <text x="98" y="88" className="rpc-box-text">Ritorno</text>
+  <text x="98" y="106" className="rpc-box-text">locale</text>
+
+  <text x="262" y="88" className="rpc-box-text">Chiamata</text>
+  <text x="262" y="106" className="rpc-box-text">locale</text>
+
+  <text x="103" y="207" className="rpc-box-text">Unmarshalling</text>
+  <text x="103" y="225" className="rpc-box-text">risultati</text>
+
+  <text x="257" y="207" className="rpc-box-text">Marshalling</text>
+  <text x="257" y="225" className="rpc-box-text">parametri</text>
+
+  <text x="98" y="385" className="rpc-box-text">Ricezione</text>
+  <text x="98" y="403" className="rpc-box-text">risposta</text>
+
+  <text x="262" y="385" className="rpc-box-text">Invio</text>
+  <text x="262" y="403" className="rpc-box-text">richiesta</text>
+
+  <text x="1040" y="88" className="rpc-box-text">Esecuzione</text>
+  <text x="1040" y="106" className="rpc-box-text">procedura</text>
+
+  <text x="956" y="207" className="rpc-box-text">Unmarshalling</text>
+  <text x="956" y="225" className="rpc-box-text">parametri</text>
+
+  <text x="1121" y="207" className="rpc-box-text">Marshalling</text>
+  <text x="1121" y="225" className="rpc-box-text">risultati</text>
+
+  <text x="958" y="281" className="rpc-box-text">Seleziona</text>
+  <text x="958" y="298" className="rpc-box-text">procedura</text>
+
+  <text x="958" y="385" className="rpc-box-text">Ricezione</text>
+  <text x="958" y="403" className="rpc-box-text">richiesta</text>
+
+  <text x="1122" y="385" className="rpc-box-text">Invio</text>
+  <text x="1122" y="403" className="rpc-box-text">risposta</text>
+</svg>
+
+### Componenti chiave del meccanismo
+
+* **IDL (*Interface Definition Language*):** linguaggio neutro (o contratto formale d'interfaccia) con cui si descrivono le firme delle procedure/metodi remoti, i parametri e i tipi di ritorno indipendentemente dai dettagli di rete.
+* **Stub (lato client) e Skeleton (lato server):** lo *stub* (o *proxy*) riceve la chiamata locale del client, impacchetta i parametri e invia la richiesta; lo *skeleton* (o *dispatcher*) sul server riceve il messaggio, spacchetta i parametri e invoca l'implementazione reale, per poi instradare indietro il risultato o l'eccezione.
+* **Marshalling / Unmarshalling (parametri procedurali):** in **RPC** (spesso in **C** o con **IDL**), indica la conversione dei **parametri di una procedura** (tipi primitivi, `struct`, array, buffer) dalla rappresentazione in memoria locale a un formato lineare trasmissibile in rete (*marshalling*) e la loro ricostruzione sul nodo ricevente (*unmarshalling*), gestendo anche differenze architetturali come l'*endianness*.
+* **Serializzazione / Deserializzazione (oggetti):** nella programmazione orientata agli oggetti (come in **Java RMI**), indica la trasformazione dello **stato di un oggetto** (valori dei campi/attributi, informazioni sul tipo e grafo dei riferimenti ad altri oggetti) in una sequenza lineare di byte o formato strutturato da trasmettere in rete o salvare, per poi ricostruire un oggetto equivalente a destinazione (*deserializzazione*).
+
+<AsideNote title="Perché non esiste 'trasparenza totale' verso la rete?">
+In un sistema distribuito i nodi non condividono memoria e la rete può subire ritardi, perdite o cadute parziali. Una chiamata remota non è mai identica a una chiamata locale: possono verificarsi **timeout**, **errori di rete** o **guasti del server** che non esistono nell'esecuzione in un singolo processo locale.
+</AsideNote>
+
+## RPC e RMI: procedure vs. oggetti, C vs. Java
+
+Sebbene condividano l'idea di invocazione remota, **RPC** e **RMI** nascono in contesti e paradigmi differenti:
+
+* **RPC (*Remote Procedure Call* — anni '80):** orientato a **procedure/funzioni** autonome e a strutture dati. Storicamente legato a sistemi Unix/POSIX e al linguaggio **C** (ad esempio *Sun RPC / ONC RPC* o *DCE/RPC*), dove il client invoca direttamente una funzione remota passandole parametri, mentre il contratto è tipicamente espresso tramite un **IDL** dedicato da cui vengono generati stub e skeleton per il *marshalling*.
+* **RMI (*Remote Method Invocation* — fine anni '90):** orientato a **oggetti** e **metodi** (in particolare in **Java RMI**). Il client ottiene un riferimento a un oggetto remoto (spesso tramite un registro/servizio di nomi, come *RMI Registry*) e invoca metodi definiti in un'interfaccia condivisa (`Remote`), scambiando dati tramite oggetti **serializzabili** (`Serializable`).
+
+| Aspetto | RPC (es. C / RPC classico) | RMI (es. Java RMI) |
+| :--- | :--- | :--- |
+| **Unità di invocazione** | Funzione / procedura | Metodo di un oggetto remoto |
+| **Paradigma di riferimento** | Procedurale / strutturato (**C**) | Orientato agli oggetti (**Java**) |
+| **Definizione del contratto** | File **IDL** dedicato e compilatore di stub/skeleton | Interfacce **Java** (`extends Remote`) e runtime JVM |
+| **Trasformazione dei dati in rete** | **Marshalling / unmarshalling** dei parametri della procedura | **Serializzazione / deserializzazione** degli oggetti passati per valore e riferimenti remoti |
+| **Eterogeneità / interoperabilità** | Possibile tramite IDL e formati neutri, ma spesso legata a specifiche piattaforme/ABI | Molto fluida all'interno dell'ecosistema **Java**; più rigida verso linguaggi non-JVM senza bridge/protocolli standard |
+
+<AsideTip title="Collegamento con C e Java nel percorso">
+Il **C** aiuta a comprendere cosa accade vicino al sistema operativo, ai buffer e al *marshalling* dei dati quando si costruiscono comunicazioni di rete; **Java** (con **RMI** e poi con i sistemi enterprise) mostra come l'astrazione si sposti verso interfacce, oggetti serializzabili, eccezioni remote e runtime gestito.
+</AsideTip>
+
+## Trasparenza, interoperabilità e fault tolerance in RPC/RMI
+
+Analizzando **RPC** e **RMI** come architetture di sistemi distribuiti emergono subito tre snodi critici:
+
+* **Trasparenza (di accesso e di posizione):** l'obiettivo è far sembrare l'invocazione remota simile a una chiamata locale, nascondendo dove si trova il server e come avviene il trasporto. Tuttavia, nascondere del tutto la rete può diventare pericoloso se il programmatore ignora latenza e guasti.
+* **Interoperabilità:** la capacità di far dialogare componenti scritti in linguaggi diversi o su macchine diverse. Un **IDL** ben definito aiuta a separare l'interfaccia dall'implementazione, ma in tecnologie fortemente legate a un runtime (come **Java RMI** tra JVM) l'interoperabilità cross-language resta limitata rispetto a standard più aperti che vedremo nelle lezioni successive.
+* **Fault tolerance e timeout:** se la risposta non arriva entro un *timeout*, il client non può sapere da solo se la richiesta si è persa, se il server è in difficoltà o se la risposta è andata perduta dopo l'esecuzione. Ripetere automaticamente la chiamata senza cautela può creare problemi se l'operazione non è sicura da ripetere (come un addebito o una registrazione), perciò la gestione degli errori e dei tentativi va progettata con attenzione.
+## Riepilogo
+
+<KeyConcepts>
+- **RPC** e **RMI** alzano l'astrazione rispetto ai socket permettendo chiamate a procedure o metodi remoti tramite **stub** e **skeleton**.
+- **IDL** descrive formalmente l'interfaccia; il **marshalling** impacchetta i parametri procedurali, mentre la **serializzazione** trasforma lo stato e i riferimenti di un oggetto in un flusso trasmissibile (ricostruito tramite **deserializzazione**).
+- **RPC** è storicamente legato a funzioni e **C**, mentre **RMI** è orientato a oggetti, interfacce e **Java**.
+- La **trasparenza** verso la rete non è mai assoluta: **latenza**, **guasti parziali** e **semantiche di esecuzione** (*at-most-once*, *at-least-once*, *exactly-once*) incidono direttamente su **fault tolerance** e **interoperabilità**.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-ruolo-stub-skeleton">
+Qual è il ruolo dello **stub** lato client e dello **skeleton** lato server in una chiamata RPC/RMI?
+
+- [x] Lo **stub** impacchetta i parametri e invia la richiesta in rete per conto del client; lo **skeleton** riceve la richiesta, spacchetta i parametri e invoca la procedura/metodo reale sul server.
+  > Esatto: stub e skeleton nascondono la gestione diretta del messaggio di rete dietro un'interfaccia simile a una chiamata locale.
+- [ ] Lo **stub** esegue la logica applicativa sul database e lo **skeleton** visualizza l'interfaccia grafica nel browser.
+- [ ] Servono solo a cifrare i pacchetti IP al livello di rete.
+</Quiz>
+
+<Quiz id="quiz-serializzazione-oggetti">
+A cosa si riferisce in senso proprio la **serializzazione** (ad esempio in **Java RMI**)?
+
+- [x] Alla trasformazione dello stato di un oggetto (campi, tipo e grafo di riferimenti) in una sequenza lineare di byte o formato strutturato per trasmetterlo o salvarlo, ricostruendolo poi tramite deserializzazione.
+  > Esatto: la serializzazione riguarda la rappresentazione lineare dello stato degli oggetti, mentre nella programmazione procedurale si parla più spesso di marshalling dei parametri.
+- [ ] Alla chiusura automatica di tutte le porte TCP del firewall dopo ogni chiamata.
+- [ ] Alla compilazione di un file C direttamente in codice macchina ARM senza collegamenti di rete.
+</Quiz>
+
+<Quiz id="quiz-rpc-vs-rmi">
+Qual è una differenza caratteristica tra **RPC** e **RMI**?
+
+- [ ] **RPC** opera solo su oggetti Java serializzabili, mentre **RMI** è nato solo per funzioni in linguaggio C.
+- [x] **RPC** è storicamente orientato a procedure/funzioni (spesso con **C** e **IDL**), mentre **RMI** è orientato a oggetti e metodi remoti (emblematico in **Java**).
+  > Esatto: RPC nasce per invocare procedure remote, mentre RMI estende il modello a oggetti e riferimenti remoti.
+- [ ] In **RMI** non esiste mai alcun rischio di errore di rete rispetto a una chiamata locale.
+</Quiz>
+
+<Quiz id="quiz-timeout-semantica">
+Se in una chiamata RPC/RMI scade il *timeout* senza ricevere risposta, quale problema di **fault tolerance** si presenta?
+
+- [x] Il client non può distinguere a priori tra perdita del messaggio, lentezza/guasto del server o perdita della risposta dopo un'esecuzione già avvenuta, rendendo cruciale la semantica (es. *at-most-once* o *at-least-once*).
+  > Esatto: in assenza di certezza sull'esito remoto, ripetere un'operazione non idempotente può causare effetti duplicati.
+- [ ] Il sistema operativo riavvia automaticamente il client e cancella tutti i dati su disco.
+- [ ] Significa che il protocollo TCP ha eliminato la scheda di rete del server.
+</Quiz>
+
+<Quiz id="quiz-completa-idl">
+Il linguaggio formale con cui si descrivono interfacce, procedure/metodi e tipi di dati indipendentemente dall'implementazione è noto come [[IDL]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

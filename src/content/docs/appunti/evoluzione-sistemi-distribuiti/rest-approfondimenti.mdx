@@ -1,0 +1,254 @@
+---
+title: "🛠️ Approfondimenti REST: CRUD, codici HTTP, JSON e progettazione degli endpoint"
+description: "Guida pratica per la classe quinta: corrispondenza tra metodi HTTP e CRUD, principali codici di stato HTTP, struttura di JSON, progettazione degli endpoint e mini-esercizi."
+sidebar:
+  order: 7
+---
+
+import { Card } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+
+Dalle idee generali di **REST** alla pratica di laboratorio: come mappare le operazioni sulle risorse con i metodi **HTTP**, scegliere i codici di stato corretti, scrivere dati in **JSON** e progettare **endpoint** puliti ed esercitabili.
+
+<Card>
+In una **API RESTful** ben progettata, la **risorsa** è al centro dell'URL/URI, il **metodo HTTP** esprime l'operazione (**CRUD**), il **codice di stato HTTP** comunica l'esito e il **JSON** trasporta i dati strutturati.
+</Card>
+
+## Obiettivi di approfondimento
+
+<ExpectedResults>
+- Collegare in modo chiaro i metodi **HTTP** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) alle operazioni **CRUD** (*Create, Read, Update, Delete*).
+- Riconoscere e usare correttamente i principali **codici di stato HTTP** (`2xx`, `4xx`, `5xx`).
+- Richiamare il significato di **JSON** (*JavaScript Object Notation*), la sua struttura sintattica e leggerlo/scriverlo in esempi concreti.
+- Progettare **endpoint** coerenti per risorse e collezioni e risolvere brevi esercizi guidati.
+</ExpectedResults>
+
+<Prerequisites>
+- Aver affrontato il modello **richiesta-risposta** di **HTTP** e la differenza tra **URI** e **URL**.
+- Conoscere i concetti base di **REST** (risorse, metodi HTTP, *statelessness*).
+</Prerequisites>
+
+## Metodi HTTP e corrispondenza con CRUD
+
+In informatica, **CRUD** è l'acronimo di **Create, Read, Update, Delete** (le quattro operazioni fondamentali su dati o risorse). In un'API **REST**, queste operazioni si mappano sui metodi **HTTP** in modo naturale:
+
+| Operazione CRUD | Metodo HTTP tipico | Significato sulla risorsa | Esempio di endpoint |
+| :--- | :--- | :--- | :--- |
+| **Create** | `POST` | Crea una nuova risorsa (spesso dentro una collezione) | `POST /api/studenti` |
+| **Read** | `GET` | Legge una collezione o una singola risorsa senza modificarla | `GET /api/studenti` o `GET /api/studenti/42` |
+| **Update** (totale) | `PUT` | Sostituisce/aggiorna la risorsa con una rappresentazione completa | `PUT /api/studenti/42` |
+| **Update** (parziale) | `PATCH` | Aggiorna solo alcuni campi o attributi della risorsa | `PATCH /api/studenti/42` |
+| **Delete** | `DELETE` | Rimuove una risorsa esistente | `DELETE /api/studenti/42` |
+
+<AsideNote title="GET e DELETE non devono stravolgere i dati come POST">
+Le richieste `GET` servono per leggere e non dovrebbero modificare lo stato del server. Inoltre, in progettazione REST si distingue spesso tra **idempotenza** (ripetere la stessa richiesta più volte produce lo stesso effetto sul sistema, come `GET`, `PUT` o `DELETE` su una risorsa) e creazione di nuove risorse tramite `POST`.
+</AsideNote>
+
+| Metodo HTTP | Payload nella **richiesta** | Payload nella **risposta** | Note pratiche |
+| :--- | :--- | :--- | :--- |
+| `GET` | **No** (di norma assente; i parametri passano nell'URI o in *query string*) | **Quasi sempre sì** (JSON, XML, HTML, testo o altro formato) | Il formato dipende dalla risorsa e da `Content-Type` / `Accept` (es. JSON su API, HTML per pagine, XML o testo). |
+| `POST` | **Quasi sempre sì** (dati della nuova risorsa, spesso in JSON o XML) | **Spesso sì** (risorsa creata, es. con `201 Created`, o esito/messaggio) | A volte la risposta può contenere solo l'intestazione `Location` o un esito sintetico. |
+| `PUT` | **Quasi sempre sì** (rappresentazione completa della risorsa) | **Spesso sì** (risorsa aggiornata, con `200 OK`) oppure **no** (`204 No Content`) | Sostituisce l'intera risorsa indicata dall'ID. |
+| `PATCH` | **Quasi sempre sì** (solo i campi da modificare) | **Spesso sì** (risorsa aggiornata, con `200 OK`) oppure **no** (`204 No Content`) | Utile per aggiornamenti parziali senza riscrivere tutto l'oggetto. |
+| `DELETE` | **Di norma no** (l'ID della risorsa è già nell'URI) | **Spesso no** (`204 No Content`) oppure **sì** (es. `200 OK` con riepilogo/esito) | Se la risorsa non esiste, è comune rispondere `404 Not Found`. |
+<AsideNote title="Obbligatorio o per convenzione?">
+A livello di specifiche HTTP e REST, il corpo di una richiesta o di una risposta non è "magicamente bloccato" dal formato JSON, ma **segue convenzioni molto forti**: nelle richieste `GET` e `DELETE` si evita di inviare un corpo JSON (usando l'URI e i parametri di query), mentre in `POST`, `PUT` e `PATCH` il payload JSON è lo strumento standard per inviare i dati da creare o aggiornare, ricordandosi sempre di impostare l'intestazione `Content-Type: application/json` quando il corpo è JSON.
+</AsideNote>
+
+<AsideNote title="Formati e convenzioni nei payload">
+Una `GET` non è vincolata al solo **JSON**: una pagina può restituire **HTML**, un servizio dati **XML** o **JSON**, e una risorsa semplice anche **testo** (`text/plain`). Sul piano delle convenzioni, nelle richieste `GET` e `DELETE` si evita di inviare un corpo (usando URI e *query string*), mentre in `POST`, `PUT` e `PATCH` il payload trasporta i dati da creare o aggiornare, sempre accompagnato dall'intestazione `Content-Type` coerente con il formato inviato.
+</AsideNote>
+
+## I principali codici di stato HTTP
+
+Ogni risposta **HTTP** include un codice numerico a tre cifre che indica come si è conclusa l'elaborazione della richiesta:
+
+* **`2xx` — Successo:**
+  * `200 OK`: richiesta riuscita; la risposta contiene in genere i dati richiesti o l'esito dell'operazione.
+  * `201 Created`: una nuova risorsa è stata creata con successo (molto comune in risposta a `POST`).
+  * `204 No Content`: operazione completata con successo (ad esempio una `DELETE` o un aggiornamento), senza alcun corpo dati da restituire.
+* **`4xx` — Errore del client:**
+  * `400 Bad Request`: richiesta malformata, sintassi non valida o dati non conformi alle regole attese.
+  * `401 Unauthorized` / `403 Forbidden`: autenticazione mancante/non valida (`401`) oppure accesso negato pur essendo identificati (`403`).
+  * `404 Not Found`: la risorsa o l'endpoint richiesto non esiste.
+* **`5xx` — Errore del server:**
+  * `500 Internal Server Error`: errore inatteso lato server durante l'elaborazione della richiesta.
+  * `503 Service Unavailable`: il server o un servizio dipendente non è temporaneamente disponibile (ad esempio per sovraccarico o manutenzione).
+
+<AsideTip title="Non tutti i 200 sono uguali">
+Restituire sempre `200 OK` anche quando viene creata una nuova risorsa o quando si verifica un errore applicativo è una scorciatoia frequente all'inizio, ma usare `201 Created`, `204 No Content`, `400`, `404` o `500` rende l'API molto più chiara e affidabile per chi la usa.
+</AsideTip>
+
+## Cos'è JSON, come è strutturato e qualche esempio
+
+**JSON** (*JavaScript Object Notation*) è un formato leggero e leggibile per lo scambio di dati strutturati, nato dall'ambito JavaScript ma oggi usato praticamente con qualsiasi linguaggio.
+
+La sua struttura si basa su pochi elementi essenziali:
+* **Oggetti (`{ ... }`):** raccolte di coppie `"chiave": valore`, dove le chiavi sono stringhe tra doppi apici (`"`).
+* **Array (`[ ... ]`):** liste ordinate di valori separati da virgola.
+* **Tipi di valore:** stringhe (tra doppi apici), numeri, booleani (`true` / `false`), array, oggetti annidati e `null`.
+
+### Esempio 1: una singola risorsa (oggetto JSON)
+
+```json
+{
+  "id": 42,
+  "nome": "Giulia",
+  "classe": "5A",
+  "attivo": true,
+  "esami": ["TPSI", "Sistemi e Reti"]
+}
+
+```
+
+### Esempio 2: una collezione di risorse (array di oggetti)
+
+```json
+[
+  {
+    "id": 101,
+    "titolo": "Reti di calcolatori",
+    "crediti": 6,
+    "disponibile": true
+  },
+  {
+    "id": 102,
+    "titolo": "Sistemi distribuiti",
+    "crediti": 8,
+    "disponibile": false
+  }
+]
+
+```
+
+## Progettazione degli endpoint ed esercizi guidati
+
+Un **endpoint** è il punto di accesso (identificato da un percorso **URI** e associato a un **metodo HTTP**) che espone una funzionalità o una risorsa dell'API.
+
+Buone pratiche per progettare gli endpoint:
+
+1. **Usa sostantivi al plurale per le risorse**, non verbi nel percorso: preferisci `/api/corsi` rispetto a `/api/getAllCorsi` o `/api/creaCorso`.
+2. **Mantieni una gerarchia chiara** quando una risorsa appartiene a un'altra: ad esempio `/api/corsi/5/lezioni` per le lezioni del corso `5`.
+3. **Usa i parametri di query (`?`) per filtri, ricerca o ordinamento**, non per identificare la risorsa principale: ad esempio `GET /api/corsi?classe=5A&attivo=true`.
+
+<Mermaid chart={`
+flowchart LR
+  subgraph Collezione["Risorsa: /api/libri"]
+    direction TB
+    B["GET /api/libri ⇒ 200 OK (lista JSON)"]
+    C["POST /api/libri ⇒ 201 Created (nuovo libro)"]
+  end
+
+  subgraph Singola["Risorsa: /api/libri/12"]
+    direction TB
+    E["GET /api/libri/12 ⇒ 200 OK oppure 404 Not Found"]
+    F["PATCH /api/libri/12 ⇒ 200 OK / 204 No Content"]
+    G["DELETE /api/libri/12 ⇒ 204 No Content oppure 404 Not Found"]
+  end
+`} />
+
+### Esercizio 1 — Progetta l'API per una "Biblioteca scolastica"
+
+Immagina di dover progettare gli endpoint REST per gestire i **libri** di una biblioteca scolastica. Per ciascuna richiesta scrivi **metodo HTTP**, **endpoint** e **codice di stato** più adatto:
+
+1. Recuperare l'elenco completo dei libri disponibili.
+2. Registrare un nuovo libro nel catalogo inviando i suoi dati in JSON.
+3. Leggere i dettagli del libro con `id = 15` (e indicare cosa restituire se non esiste).
+4. Aggiornare solo il numero di copie disponibili del libro `15`.
+5. Eliminare dal catalogo il libro `15`.
+
+1. `GET /api/libri` -> `200 OK` (con array JSON dei libri; per filtrare i disponibili si può usare `GET /api/libri?disponibile=true`).
+2. `POST /api/libri` -> `201 Created` (con il JSON del libro creato).
+3. `GET /api/libri/15` -> `200 OK` se trovato, oppure `404 Not Found` se l'ID non esiste.
+4. `PATCH /api/libri/15` -> `200 OK` (con la risorsa aggiornata) oppure `204 No Content`.
+5. `DELETE /api/libri/15` -> `204 No Content` (o `200 OK`) se rimosso, oppure `404 Not Found` se non presente.
+
+### Esercizio 2 — Correggi gli endpoint e la risposta JSON
+
+Un collega ha scritto questi endpoint per un sistema di prenotazione aule:
+
+* `POST /api/prenotaAula` con stato `200 OK`
+* `GET /api/eliminaPrenotazione?id=9`
+* Risposta JSON:
+```json
+{
+  "aula": "Laboratorio Reti",
+  "posti": 24,
+}
+
+```
+
+Individua i tre problemi principali e proponi una versione corretta.
+
+1. **Verbo nel percorso e codice di stato:** meglio usare `POST /api/prenotazioni` e restituire `201 Created` quando la prenotazione viene creata.
+2. **Metodo HTTP per l'eliminazione:** eliminare una risorsa tramite `GET` è una cattiva pratica (una `GET` non dovrebbe modificare/cancellare dati); meglio usare `DELETE /api/prenotazioni/9` (rispondendo con `204 No Content` o `404 Not Found`).
+3. **Virgola finale nel JSON:** dopo `"posti": 24` c'è una virgola superflua (*trailing comma*) che rende il JSON non valido: va rimossa.
+
+## Riepilogo
+
+<KeyConcepts>
+- **CRUD** si abbina ai metodi **HTTP** (`POST`, `GET`, `PUT`/`PATCH`, `DELETE`) per operare su risorse identificate da **URI**, con convenzioni chiare sull'uso del payload in richiesta e in risposta (dove una `GET` può restituire **JSON**, **XML**, **HTML** o testo).
+- I **codici di stato HTTP** (`2xx`, `4xx`, `5xx`) comunicano in modo standardizzato esiti positivi, errori del client o problemi del server.
+- **JSON** (*JavaScript Object Notation*) struttura dati con oggetti `{}` e array `[]` in modo compatto e leggibile, mentre una buona progettazione degli **endpoint** privilegia risorse al plurale e filtri tramite query string.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-crud-http">
+Quale associazione tra operazione **CRUD** e **metodo HTTP** è corretta in una API REST?
+
+- [x] **Create** -> `POST`, **Read** -> `GET`, **Update** -> `PUT` o `PATCH`, **Delete** -> `DELETE`.
+  > Esatto: questa corrispondenza rende esplicita l'azione richiesta sulla risorsa.
+- [ ] **Create** -> `GET`, **Read** -> `DELETE`, **Update** -> `POST`, **Delete** -> `PUT`.
+- [ ] **Create** -> `DELETE`, **Read** -> `POST`, **Update** -> `GET`, **Delete** -> `PATCH`.
+</Quiz>
+
+<Quiz id="quiz-payload-get-post">
+Quale affermazione sul payload nelle richieste e nelle risposte **HTTP** è corretta?
+
+- [ ] Una richiesta `GET` deve sempre inviare un corpo JSON e una risposta `GET` può restituire solo JSON.
+- [x] Una `GET` di norma non invia un corpo nella richiesta e può restituire nella risposta vari formati (come **JSON**, **XML**, **HTML** o testo), mentre `POST`, `PUT` e `PATCH` usano tipicamente un corpo dati (spesso in **JSON**) per creare o aggiornare risorse.
+  > Esatto: i formati dipendono dal contesto e dalle intestazioni (`Content-Type` / `Accept`), mentre `GET` e `DELETE` privilegiano URI e query string per identificare la risorsa.
+- [ ] Una `DELETE` richiede sempre un oggetto JSON obbligatorio nel corpo della richiesta per funzionare.
+</Quiz>
+
+<Quiz id="quiz-codici-stato-rest">
+Quale codice di stato **HTTP** è più appropriato quando il client richiede una risorsa con un ID inesistente, oppure quando una richiesta ha dati malformati?
+
+- [x] `404 Not Found` per una risorsa inesistente e `400 Bad Request` per una richiesta malformata o non valida.
+  > Esatto: entrambi rientrano nella famiglia `4xx` (errori lato client).
+- [ ] `201 Created` per entrambi i casi.
+- [ ] `500 Internal Server Error` per una risorsa inesistente, perché il client non ha trovato l'ID.
+</Quiz>
+
+<Quiz id="quiz-json-struttura">
+Cosa significa l'acronimo **JSON** e quale struttura è sintatticamente valida?
+
+- [x] **JavaScript Object Notation**; un oggetto usa coppie `"chiave": valore` racchiuse in `{}` e senza virgole finali prima di `}` o `]`.
+  > Esatto: doppi apici sulle chiavi/stringhe e assenza di *trailing comma* sono fondamentali in JSON.
+- [ ] **Java Structured Object Network**; usa commenti `//` e singole virgolette obbligatorie per tutte le chiavi.
+- [ ] **JSON** è un protocollo di trasporto alternativo a TCP che funziona solo in un browser.
+</Quiz>
+
+<Quiz id="quiz-completa-crud">
+L'acronimo **CRUD** indica le quattro operazioni fondamentali di creazione, lettura, aggiornamento ed eliminazione, note in inglese come Create, Read, Update e [[Delete]].
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

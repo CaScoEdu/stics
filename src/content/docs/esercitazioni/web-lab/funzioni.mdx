@@ -239,6 +239,14 @@ let tappeCompletate = 0;
 ```
 </TabItem>
 </Tabs>
+<AsideNote title="Come funziona if (classeVariante) nella funzione aggiornaRiquadroStato">
+Prima di tutto, la funzione ripulisce sempre eventuali varianti precedenti con `boxStato.classList.remove('box-stato--ok', 'box-stato--avviso')` e imposta il nuovo testo.
+
+Subito dopo, `if (classeVariante)` controlla se il parametro `classeVariante` ha un valore **truthy** (cioè una stringa non vuota, come `'box-stato--ok'` o `'box-stato--avviso'`) oppure **falsy** (come `''` o `undefined`):
+
+* **Quando `classeVariante` è valorizzata (es. `'box-stato--ok'` o `'box-stato--avviso'`)**: la condizione risulta vera, quindi viene eseguita `boxStato.classList.add(classeVariante)` e il riquadro assume lo stile corrispondente (verde di completamento o ambra di avviso).
+* **Quando `classeVariante` è vuota (`''`) o omessa (`undefined`)**: `''` e `undefined` sono considerati **falsy** in **JavaScript**, quindi il blocco `if` viene saltato e non viene aggiunta alcuna classe extra; il riquadro resta con lo stile base di `.box-stato`.
+</AsideNote>
 <AsideNote title="Cos'è un template literal e a cosa serve ${...}">
 Un **template literal** è una stringa delimitata dai caratteri backtick (`` `...` ``) anziché dalle virgolette singole (`'...'`) o doppie (`"..."`). A differenza delle stringhe normali, permette di andare a capo liberamente su più righe e di inserire valori dinamici direttamente nel testo tramite la sintassi `${...}`. Nell'esempio `` `Stato: ${completate} su ${totale} tappe completate.` ``, `${completate}` e `${totale}` vengono valutati e sostituiti con i rispettivi valori al momento in cui la funzione viene eseguita, evitando lunghe concatenazioni con `+`.
 </AsideNote>
