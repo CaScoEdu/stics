@@ -20,48 +20,59 @@ Questo glossario raccoglie le definizioni operative di riferimento per la classe
 
 ## Fondamenti dei sistemi distribuiti
 
-* **Sistema centralizzato:** architettura in cui elaborazione, logica applicativa e dati risiedono principalmente su un unico nodo o nucleo centrale (o su un insieme strettamente accentrato), a cui i client si collegano per inviare richieste e ricevere risultati. È più semplice da coordinare e controllare in un solo punto, ma presenta un potenziale collo di bottiglia o punto singolo di criticità al crescere del carico o in caso di guasto del nodo centrale.
-* **Sistema distribuito:** insieme di componenti software indipendenti che girano su più nodi connessi in rete, coordinandosi tramite scambio di messaggi per apparire all'utente come un unico sistema coerente.
+* **[Sistema centralizzato](https://it.wikipedia.org/wiki/Calcolo_centralizzato):** architettura in cui elaborazione, logica applicativa e dati risiedono principalmente su un unico nodo o nucleo centrale (o su un insieme strettamente accentrato), a cui i client si collegano per inviare richieste e ricevere risultati. È più semplice da coordinare e controllare in un solo punto, ma presenta un potenziale collo di bottiglia o punto singolo di criticità al crescere del carico o in caso di guasto del nodo centrale.
+    <AsideNote title="Un singolo processo isolato è un sistema centralizzato?">
+    In senso stretto **no**: un processo autonomo (*standalone*) che non interagisce con altri processi o client non è un'architettura **centralizzata**, perché manca proprio la struttura di coordinamento (un "centro" a cui altri componenti o utenti si rivolgono per elaborare richieste o condividere dati). È utile distinguerli:
+    - **Processo locale / autonomo:** gira isolato su una sola macchina, senza interazione con altri processi o nodi.
+    - **Sistema centralizzato:** concentra logica e dati in un unico nodo/nucleo centrale, ma prevede comunque **client o componenti che interagiscono con esso**.
+    - **Sistema distribuito:** distribuisce logica e/o dati su **più nodi indipendenti** che si coordinano tramite rete.
+    </AsideNote>
+* **[Sistema distribuito](https://it.wikipedia.org/wiki/Sistema_distribuito):** insieme di componenti software indipendenti che girano su più nodi connessi in rete, coordinandosi tramite scambio di messaggi per apparire all'utente come un unico sistema coerente.
+    <AsideNote title="Client-server su un solo PC (es. con XAMPP) è un sistema distribuito?">
+    Dal punto di vista architetturale/didattico **no**, è piuttosto una **simulazione o configurazione locale** (*loopback* su `localhost` / `127.0.0.1`) di un modello client-server. Anche se browser, server Web (come Apache/PHP) e database girano come componenti distinti e comunicano via **HTTP**, mancano **nodi fisici separati in rete**:
+    - **Simulazione locale (`localhost`):** client e server risiedono sulla stessa macchina; è ottima per sviluppare e testare in laboratorio, ma non mostra le criticità reali della rete (come guasti parziali tra host diversi o orologi indipendenti) e cade tutta insieme se si spegne il PC.
+    - **Sistema distribuito:** richiede componenti software indipendenti su **più nodi distinti collegati in rete** che si coordinano tramite scambio di messaggi.
+    </AsideNote>
 * **Caratteristiche dei sistemi distribuiti:**
   * **Concorrenza:** più componenti o client operano simultaneamente, richiedendo coordinamento e gestione degli accessi condivisi senza corruzione dei dati.
   * **Assenza di un orologio globale:** ogni nodo ha un proprio clock locale e non esiste un tempo assoluto unico condiviso con precisione istantanea tra tutti i nodi, rendendo delicato ordinare gli eventi in rete.
   * **Guasti indipendenti:** un nodo o un collegamento di rete può guastarsi o rallentare senza che l'intero sistema si fermi subito, ma la rete può perdere, ritardare o riordinare i messaggi (*guasti parziali*).
   * **Trasparenza:** nascondere all'utente o all'applicazione la complessità della distribuzione (ad esempio dove si trova una risorsa, come viene replicata o come avviene la comunicazione).
   * **Apertura e interoperabilità:** capacità di integrare componenti, linguaggi o piattaforme eterogenee tramite interfacce e protocolli standardizzati.
-* **Scalabilità:** capacità di un sistema distribuito di reggere un carico crescente (più utenti, richieste o volumi di dati) mantenendo prestazioni e affidabilità adeguate.
+* **[Scalabilità](https://it.wikipedia.org/wiki/Scalabilit%C3%A0):** capacità di un sistema distribuito di reggere un carico crescente (più utenti, richieste o volumi di dati) mantenendo prestazioni e affidabilità adeguate.
   * **Scalabilità verticale (*scale up*):** potenziare le risorse di un singolo nodo (CPU, RAM, disco o rete) per gestire un carico maggiore.
   * **Scalabilità orizzontale (*scale out*):** aggiungere più nodi o istanze che lavorano insieme per distribuire il carico tra più macchine.
-* **Ridondanza:** duplicazione o affiancamento di componenti, percorsi, nodi o dati (come repliche o istanze aggiuntive) in modo che esistano alternative pronte a subentrare in caso di sovraccarico o guasto.
-* **Fault tolerance (tolleranza ai guasti):** proprietà di un sistema di continuare a funzionare (magari in forma ridotta o degradata, ma senza interrompersi del tutto) anche quando uno o più componenti, nodi o collegamenti vanno in errore; si ottiene tipicamente tramite **ridondanza**, rilevamento dei guasti e meccanismi di recupero.
+* **[Ridondanza](https://it.wikipedia.org/wiki/Ridondanza_(ingegneria):** duplicazione o affiancamento di componenti, percorsi, nodi o dati (come repliche o istanze aggiuntive) in modo che esistano alternative pronte a subentrare in caso di sovraccarico o guasto.
+* **[Fault tolerance](https://it.wikipedia.org/wiki/Tolleranza_ai_guasti) (tolleranza ai guasti):** proprietà di un sistema di continuare a funzionare (magari in forma ridotta o degradata, ma senza interrompersi del tutto) anche quando uno o più componenti, nodi o collegamenti vanno in errore; si ottiene tipicamente tramite **ridondanza**, rilevamento dei guasti e meccanismi di recupero.
 
 ## Architetture e paradigmi
 
-* **SOA (*Service-Oriented Architecture*):** stile architetturale in cui funzionalità applicative sono esposte come servizi riusabili, ben definiti e interoperabili, spesso orchestrati o composti per costruire processi più ampi.
-* **REST (*Representational State Transfer*):** stile architetturale per sistemi distribuiti su **HTTP** che modella il dominio come **risorse** identificate da **URI**, su cui si operano azioni tramite i **metodi HTTP** scambiando rappresentazioni (spesso in **JSON**).
-* **SOAP (*Simple Object Access Protocol*):** protocollo di messaggistica strutturato (tipicamente basato su buste **XML** e spesso accompagnato da contratti formali **WSDL**), pensato per scambi formali e rigorosi tra sistemi.
-* **API Web:** interfaccia di programmazione esposta sul Web (spesso su **HTTP/HTTPS**) che permette a client o altri servizi di interagire con dati e funzionalità di un sistema.
+* **[SOA (*Service-Oriented Architecture*)](https://it.wikipedia.org/wiki/Service-oriented_architecture):** stile architetturale in cui funzionalità applicative sono esposte come servizi riusabili, ben definiti e interoperabili, spesso orchestrati o composti per costruire processi più ampi.
+* **[REST (*Representational State Transfer*)](https://it.wikipedia.org/wiki/Representational_State_Transfer):** stile architetturale per sistemi distribuiti su **HTTP** che modella il dominio come **risorse** identificate da **URI**, su cui si operano azioni tramite i **metodi HTTP** scambiando rappresentazioni (spesso in **JSON**). Una **rappresentazione dello stato** è una descrizione della risorsa in un dato momento (per esempio, i dati di un corso in JSON): il client la riceve o ne invia una versione aggiornata, senza accedere direttamente allo stato interno del server.
+* **[SOAP (*Simple Object Access Protocol*)](https://it.wikipedia.org/wiki/Simple_Object_Access_Protocol):** protocollo di messaggistica strutturato (tipicamente basato su buste **XML** e spesso accompagnato da contratti formali **WSDL**), pensato per scambi formali e rigorosi tra sistemi.
+* **[API Web](https://it.wikipedia.org/wiki/Web_API):** interfaccia di programmazione esposta sul Web (spesso su **HTTP/HTTPS**) che permette a client o altri servizi di interagire con dati e funzionalità di un sistema.
 * **CRUD (*Create, Read, Update, Delete*):** le quattro operazioni fondamentali di gestione dei dati/risorse (creazione, lettura, aggiornamento, eliminazione), mappate in **REST** sui metodi **HTTP** (`POST`, `GET`, `PUT`/`PATCH`, `DELETE`).
 * **Endpoint:** punto di accesso esposto da un servizio o API, individuato da un percorso (**URI**) e associato a uno o più metodi **HTTP** (es. `GET /api/corsi/5`).
 
 ## Protocolli, livelli e modelli di comunicazione
 
-* **Livello applicativo vs. livello di trasporto:** il **livello di trasporto** (come **TCP** o **UDP**) gestisce il trasferimento dei dati tra processi/host sulla rete (es. affidabilità e ordine del flusso in **TCP**); il **livello applicativo** (come **HTTP** o **WebSocket**) definisce il formato e le regole dei messaggi scambiati dalle applicazioni.
-* **HTTP (*Hypertext Transfer Protocol*):** protocollo a livello applicativo basato sul modello **richiesta-risposta**, su cui viaggiano risorse Web e gran parte delle **API REST**.
-* **URI e URL:** l'**URI** (*Uniform Resource Identifier*) identifica in modo univoco una risorsa; l'**URL** (*Uniform Resource Locator*) è un tipo di **URI** che specifica anche come raggiungerla (schema/protocollo come `http://` o `https://`, host, percorso, eventuali parametri).
-* **Full-duplex vs. half-duplex:** una comunicazione **full-duplex** consente la trasmissione simultanea nei due sensi; una **half-duplex** ammette i due sensi ma non contemporaneamente (a livello applicativo, il classico ciclo *richiesta-risposta* HTTP procede a turni iniziati dal client).
-* **WebSocket:** protocollo a livello applicativo che si appoggia a **TCP** (spesso avviato tramite un *handshake* su **HTTP** con *upgrade* a `101 Switching Protocols`) per aprire un canale **persistente**, **bidirezionale** e **full-duplex** in tempo reale.
+* **Livello applicativo vs. livello di trasporto:** il **[livello di trasporto](https://it.wikipedia.org/wiki/Protocollo_di_trasporto)** (come **[TCP](https://it.wikipedia.org/wiki/Transmission_Control_Protocol)** o **[UDP](https://it.wikipedia.org/wiki/User_Datagram_Protocol)**) gestisce il trasferimento dei dati tra processi/host sulla rete (es. affidabilità e ordine del flusso in **TCP**); il **livello applicativo** (come **[HTTP](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol)** o **[WebSocket](https://it.wikipedia.org/wiki/WebSocket)**) definisce il formato e le regole dei messaggi scambiati dalle applicazioni.
+* **[HTTP (*Hypertext Transfer Protocol*)](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol):** protocollo a livello applicativo basato sul modello **richiesta-risposta**, su cui viaggiano risorse Web e gran parte delle **API REST**.
+* **[URI](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier) e [URL](https://it.wikipedia.org/wiki/Uniform_Resource_Locator):** l'**URI** (*Uniform Resource Identifier*) identifica in modo univoco una risorsa; l'**URL** (*Uniform Resource Locator*) è un tipo di **URI** che specifica anche come raggiungerla (schema/protocollo come `http://` o `https://`, host, percorso, eventuali parametri).
+* **[Full-duplex](https://it.wikipedia.org/wiki/Duplex) vs. half-duplex:** una comunicazione **full-duplex** consente la trasmissione simultanea nei due sensi; una **half-duplex** ammette i due sensi ma non contemporaneamente (a livello applicativo, il classico ciclo *richiesta-risposta* HTTP procede a turni iniziati dal client).
+* **[WebSocket](https://it.wikipedia.org/wiki/WebSocket):** protocollo a livello applicativo che si appoggia a **TCP** (spesso avviato tramite un *handshake* su **HTTP** con *upgrade* a `101 Switching Protocols`) per aprire un canale **persistente**, **bidirezionale** e **full-duplex** in tempo reale.
 * **Handshake (di upgrade WebSocket):** fase iniziale di negoziazione tra client e server in cui il client chiede di passare da **HTTP** a **WebSocket** e il server conferma (`101 Switching Protocols`), mantenendo attiva la connessione **TCP** sottostante.
 
 ## Tecniche storiche o di ripiego su HTTP
 
-* **Polling:** tecnica in cui il client interroga ripetutamente il server a intervalli regolari per verificare la presenza di nuovi dati; semplice, ma potenzialmente inefficiente in termini di traffico o latenza.
-* **Long polling:** variante del *polling* in cui il server tiene aperta la richiesta **HTTP** finché non ha un evento da inviare o non scade un *timeout*, dopodiché il client apre una nuova richiesta.
+* **[Polling](https://it.wikipedia.org/wiki/Polling_(informatica)):** tecnica in cui il client interroga ripetutamente il server a intervalli regolari per verificare la presenza di nuovi dati; semplice, ma potenzialmente inefficiente in termini di traffico o latenza.
+* **[Long polling](https://it.wikipedia.org/wiki/Long_polling):** variante del *polling* in cui il server tiene aperta la richiesta **HTTP** finché non ha un evento da inviare o non scade un *timeout*, dopodiché il client apre una nuova richiesta.
 * **Comet:** insieme di tecniche basate su **HTTP** (come connessioni mantenute aperte o *streaming* HTTP) usate per spingere aggiornamenti dal server verso il client prima dell'adozione diffusa dei **WebSocket**.
 
 ## Dati e stato
 
-* **JSON (*JavaScript Object Notation*):** formato testuale leggero e leggibile per lo scambio di dati strutturati, basato su oggetti (`{ "chiave": valore }`), array (`[ ... ]`) e tipi primitivi (stringhe tra doppi apici, numeri, booleani, `null`).
-* **XML (*eXtensible Markup Language*):** linguaggio di marcatura gerarchico basato su tag, molto usato in contesti formali e documentali (come **SOAP** e **WSDL**) per la sua forte strutturazione e validazione tramite schemi.
+* **[JSON (*JavaScript Object Notation*)](https://it.wikipedia.org/wiki/JavaScript_Object_Notation):** formato testuale leggero e leggibile per lo scambio di dati strutturati, basato su oggetti (`{ "chiave": valore }`), array (`[ ... ]`) e tipi primitivi (stringhe tra doppi apici, numeri, booleani, `null`).
+* **[XML (*eXtensible Markup Language*)](https://it.wikipedia.org/wiki/XML):** linguaggio di marcatura gerarchico basato su tag, molto usato in contesti formali e documentali (come **SOAP** e **WSDL**) per la sua forte strutturazione e validazione tramite schemi.
 * **Statelessness (assenza di stato di sessione sul server):** proprietà per cui ogni richiesta contiene le informazioni necessarie alla sua elaborazione, senza che il server dipenda da uno stato di sessione locale legato alla singola interazione precedente.
 * **Stateful (con stato):** caratteristica di un componente o di una connessione che mantiene informazioni di stato tra più interazioni o per tutta la durata di una sessione attiva (come una connessione **WebSocket** aperta).
 

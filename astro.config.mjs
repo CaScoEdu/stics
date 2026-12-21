@@ -105,16 +105,53 @@ export default defineConfig({
           items: [
             {
               label: '💻📊 Lab UML',
+              translations: {
+                'en': '💻📊 UML Lab',
+              },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/uml-lab' } }],
             },
             {
               label: '💻⚙️ Lab Software Engineering',
+              translations: {
+                'en': '💻⚙️ Software Engineering Lab',
+              },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/software-engineering' } }]
             },
             {
+              label: '💻🔀 Lab Programmazione Concorrente',
+              translations: {
+                'en': '💻🔀 Concurrent Programming Lab',
+              },
+              collapsed: true,
+              items: [
+                {
+                  label: '💻🔀 00 Java Base',
+                  collapsed: true,
+                  items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/00-java-base' } }]
+                },
+                {
+                  label: '💻🔀 01 Thread Base',
+                  collapsed: true,
+                  items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/01-thread-base' } }]
+                },
+
+              ]
+            },
+            {
+              label: '💻🧱 Lab Web Base',
+              translations: {
+                'en': '💻🧱 Web Basics Lab',
+              },
+              collapsed: true,
+              items: [{ autogenerate: { directory: 'esercitazioni/web-lab-base' } }],
+            },
+            {
               label: '💻🌐 Lab Web',
+              translations: {
+                'en': '💻🌐 Web Lab',
+              },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab' } }],
             },

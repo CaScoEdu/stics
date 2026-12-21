@@ -14,6 +14,7 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
+import rpcFlow from "@/assets/rpc-flow.svg";
 
 <DistributedSystemsRoadmap currentStep="L2" />
 
@@ -39,142 +40,22 @@ Passare dai socket grezzi a un'astrazione più vicina al linguaggio di programma
 
 ## Dal socket alla chiamata remota
 
-Nella prima pagina abbiamo visto come un processo comunichi con un altro tramite **socket** e protocolli di trasporto (**TCP** o **UDP**). Programmare direttamente con i socket è potente e trasparente rispetto alla rete, ma impone allo sviluppatore di occuparsi manualmente di formattare i messaggi, convertire i tipi di dato, gestire il protocollo applicativo e interpretare le risposte.
+Nella prima pagina abbiamo visto come un processo comunichi con un altro tramite [**socket**](https://it.wikipedia.org/wiki/Socket_(reti)) e protocolli di trasporto ([**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol) o [**UDP**](https://it.wikipedia.org/wiki/User_Datagram_Protocol)). Programmare direttamente con i socket è potente e trasparente rispetto alla rete, ma impone allo sviluppatore di occuparsi manualmente di formattare i messaggi, convertire i tipi di dato, gestire il protocollo applicativo e interpretare le risposte.
 
-**RPC** nasce per alzare il livello di astrazione: invece di pensare in termini di *"invia questo buffer di byte al socket X e attendi una risposta"*, il programmatore invoca una funzione come se fosse disponibile localmente, mentre un livello intermedio (*middleware* / runtime) traduce la chiamata in messaggi di rete.
+[**RPC** (*Remote Procedure Call*)](https://it.wikipedia.org/wiki/Chiamata_di_procedura_remota) nasce per alzare il livello di astrazione: invece di pensare in termini di *"invia questo buffer di byte al socket X e attendi una risposta"*, il programmatore invoca una funzione come se fosse disponibile localmente, mentre un livello intermedio (*middleware* / runtime) traduce la chiamata in messaggi di rete.
 
-
-<svg viewBox="0 0 1220 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema del flusso di una chiamata RPC tra Client e Server" style={{ width: '100%', height: 'auto', maxWidth: '1220px', display: 'block', margin: '1.5rem auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-  <defs>
-    <style>{`
-      .rpc-title { font-size: 18px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
-      .rpc-center-label { font-size: 15.5px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
-      .rpc-sub-label { font-size: 12.5px; fill: #475569; text-anchor: middle; }
-      .rpc-side-label { font-size: 13.5px; fill: #334155; }
-      .rpc-side-label-bold { font-size: 15px; font-weight: 700; fill: #1e293b; }
-      .rpc-box { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; rx: 8; ry: 8; }
-      .rpc-box-text { font-size: 13.5px; font-weight: 500; fill: #0f172a; text-anchor: middle; }
-      .rpc-group-dashed { fill: none; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 6 5; rx: 12; ry: 12; }
-      .rpc-flow-line { fill: none; stroke: #c83232; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
-      .rpc-arrow-head { fill: #c83232; }
-    `}</style>
-  </defs>
-
-  <rect x="4" y="4" width="1212" height="532" rx="14" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1.5" />
-
-  <rect x="34" y="158" width="302" height="106" className="rpc-group-dashed" />
-  <rect x="34" y="336" width="302" height="106" className="rpc-group-dashed" />
-
-  <rect x="884" y="158" width="302" height="162" className="rpc-group-dashed" />
-  <rect x="884" y="336" width="302" height="106" className="rpc-group-dashed" />
-
-  <line x1="262" y1="120" x2="262" y2="173" className="rpc-flow-line" />
-  <polygon points="262,182 256,170 268,170" className="rpc-arrow-head" />
-
-  <line x1="262" y1="240" x2="262" y2="351" className="rpc-flow-line" />
-  <polygon points="262,360 256,348 268,348" className="rpc-arrow-head" />
-
-  <polyline points="262,418 262,468 958,468 958,427" className="rpc-flow-line" />
-  <polygon points="958,418 952,430 964,430" className="rpc-arrow-head" />
-
-  <line x1="958" y1="360" x2="958" y2="319" className="rpc-flow-line" />
-  <polygon points="958,310 952,322 964,322" className="rpc-arrow-head" />
-
-  <line x1="958" y1="258" x2="958" y2="249" className="rpc-flow-line" />
-  <polygon points="958,240 952,251 964,251" className="rpc-arrow-head" />
-
-  <polyline points="958,182 958,92 969,92" className="rpc-flow-line" />
-  <polygon points="978,92 966,86 966,98" className="rpc-arrow-head" />
-
-  <polyline points="1102,92 1122,92 1122,173" className="rpc-flow-line" />
-  <polygon points="1122,182 1116,170 1128,170" className="rpc-arrow-head" />
-
-  <line x1="1122" y1="240" x2="1122" y2="351" className="rpc-flow-line" />
-  <polygon points="1122,360 1116,348 1128,348" className="rpc-arrow-head" />
-
-  <polyline points="1122,418 1122,500 98,500 98,427" className="rpc-flow-line" />
-  <polygon points="98,418 92,430 104,430" className="rpc-arrow-head" />
-
-  <line x1="98" y1="360" x2="98" y2="249" className="rpc-flow-line" />
-  <polygon points="98,240 92,252 104,252" className="rpc-arrow-head" />
-
-  <line x1="98" y1="182" x2="98" y2="129" className="rpc-flow-line" />
-  <polygon points="98,120 92,132 104,132" className="rpc-arrow-head" />
-
-  <rect x="46" y="64" width="104" height="56" className="rpc-box" />
-  <rect x="210" y="64" width="104" height="56" className="rpc-box" />
-  <rect x="46" y="182" width="114" height="58" className="rpc-box" />
-  <rect x="200" y="182" width="114" height="58" className="rpc-box" />
-  <rect x="46" y="360" width="104" height="58" className="rpc-box" />
-  <rect x="210" y="360" width="104" height="58" className="rpc-box" />
-
-  <rect x="978" y="64" width="124" height="56" className="rpc-box" />
-  <rect x="898" y="182" width="116" height="58" className="rpc-box" />
-  <rect x="1066" y="182" width="110" height="58" className="rpc-box" />
-  <rect x="904" y="258" width="108" height="52" className="rpc-box" />
-  <rect x="906" y="360" width="104" height="58" className="rpc-box" />
-  <rect x="1070" y="360" width="104" height="58" className="rpc-box" />
-
-  <text x="185" y="38" className="rpc-title">Computer Client</text>
-  <text x="1035" y="38" className="rpc-title">Computer Server</text>
-
-  <text x="610" y="88" className="rpc-center-label">Procedura</text>
-  <text x="610" y="108" className="rpc-center-label">del servizio</text>
-
-  <text x="354" y="196" className="rpc-side-label-bold" textAnchor="start">Client stub</text>
-  <text x="354" y="216" className="rpc-side-label" textAnchor="start">(Proxy)</text>
-
-  <text x="864" y="196" className="rpc-side-label-bold" textAnchor="end">Skeleton</text>
-  <text x="864" y="216" className="rpc-side-label" textAnchor="end">(Server stub /</text>
-  <text x="864" y="234" className="rpc-side-label" textAnchor="end">Dispatcher)</text>
-
-  <text x="610" y="380" className="rpc-center-label">Modulo di</text>
-  <text x="610" y="400" className="rpc-center-label">comunicazione</text>
-  <text x="610" y="420" className="rpc-sub-label">(Rete / Trasporto)</text>
-
-  <text x="98" y="88" className="rpc-box-text">Ritorno</text>
-  <text x="98" y="106" className="rpc-box-text">locale</text>
-
-  <text x="262" y="88" className="rpc-box-text">Chiamata</text>
-  <text x="262" y="106" className="rpc-box-text">locale</text>
-
-  <text x="103" y="207" className="rpc-box-text">Unmarshalling</text>
-  <text x="103" y="225" className="rpc-box-text">risultati</text>
-
-  <text x="257" y="207" className="rpc-box-text">Marshalling</text>
-  <text x="257" y="225" className="rpc-box-text">parametri</text>
-
-  <text x="98" y="385" className="rpc-box-text">Ricezione</text>
-  <text x="98" y="403" className="rpc-box-text">risposta</text>
-
-  <text x="262" y="385" className="rpc-box-text">Invio</text>
-  <text x="262" y="403" className="rpc-box-text">richiesta</text>
-
-  <text x="1040" y="88" className="rpc-box-text">Esecuzione</text>
-  <text x="1040" y="106" className="rpc-box-text">procedura</text>
-
-  <text x="956" y="207" className="rpc-box-text">Unmarshalling</text>
-  <text x="956" y="225" className="rpc-box-text">parametri</text>
-
-  <text x="1121" y="207" className="rpc-box-text">Marshalling</text>
-  <text x="1121" y="225" className="rpc-box-text">risultati</text>
-
-  <text x="958" y="281" className="rpc-box-text">Seleziona</text>
-  <text x="958" y="298" className="rpc-box-text">procedura</text>
-
-  <text x="958" y="385" className="rpc-box-text">Ricezione</text>
-  <text x="958" y="403" className="rpc-box-text">richiesta</text>
-
-  <text x="1122" y="385" className="rpc-box-text">Invio</text>
-  <text x="1122" y="403" className="rpc-box-text">risposta</text>
-</svg>
+<img
+  src={rpcFlow.src}
+  alt="Schema del flusso di una chiamata RPC tra Client e Server"
+  style={{ width: "100%", height: "auto", maxWidth: "1220px", display: "block", margin: "1.5rem auto" }}
+/>
 
 ### Componenti chiave del meccanismo
 
-* **IDL (*Interface Definition Language*):** linguaggio neutro (o contratto formale d'interfaccia) con cui si descrivono le firme delle procedure/metodi remoti, i parametri e i tipi di ritorno indipendentemente dai dettagli di rete.
+* [**IDL (*Interface Definition Language*)**](https://it.wikipedia.org/wiki/Interface_Description_Language): linguaggio neutro (o contratto formale d'interfaccia) con cui si descrivono le firme delle procedure/metodi remoti, i parametri e i tipi di ritorno indipendentemente dai dettagli di rete.
 * **Stub (lato client) e Skeleton (lato server):** lo *stub* (o *proxy*) riceve la chiamata locale del client, impacchetta i parametri e invia la richiesta; lo *skeleton* (o *dispatcher*) sul server riceve il messaggio, spacchetta i parametri e invoca l'implementazione reale, per poi instradare indietro il risultato o l'eccezione.
-* **Marshalling / Unmarshalling (parametri procedurali):** in **RPC** (spesso in **C** o con **IDL**), indica la conversione dei **parametri di una procedura** (tipi primitivi, `struct`, array, buffer) dalla rappresentazione in memoria locale a un formato lineare trasmissibile in rete (*marshalling*) e la loro ricostruzione sul nodo ricevente (*unmarshalling*), gestendo anche differenze architetturali come l'*endianness*.
-* **Serializzazione / Deserializzazione (oggetti):** nella programmazione orientata agli oggetti (come in **Java RMI**), indica la trasformazione dello **stato di un oggetto** (valori dei campi/attributi, informazioni sul tipo e grafo dei riferimenti ad altri oggetti) in una sequenza lineare di byte o formato strutturato da trasmettere in rete o salvare, per poi ricostruire un oggetto equivalente a destinazione (*deserializzazione*).
+* **Marshalling / Unmarshalling (parametri procedurali):** in **RPC** (spesso in [**C**](https://it.wikipedia.org/wiki/C_(linguaggio)_(linguaggio) ) o con **IDL**), indica la conversione dei **parametri di una procedura** (tipi primitivi, `struct`, array, buffer) dalla rappresentazione in memoria locale a un formato lineare trasmissibile in rete (*marshalling*) e la loro ricostruzione sul nodo ricevente (*unmarshalling*), gestendo anche differenze architetturali come l'[*endianness*](https://it.wikipedia.org/wiki/Ordine_dei_byte).
+* [**Serializzazione / Deserializzazione**](https://it.wikipedia.org/wiki/Serializzazione) (oggetti): nella programmazione orientata agli oggetti (come in **Java RMI**), indica la trasformazione dello **stato di un oggetto** (valori dei campi/attributi, informazioni sul tipo e grafo dei riferimenti ad altri oggetti) in una sequenza lineare di byte o formato strutturato da trasmettere in rete o salvare, per poi ricostruire un oggetto equivalente a destinazione (*deserializzazione*).
 
 <AsideNote title="Perché non esiste 'trasparenza totale' verso la rete?">
 In un sistema distribuito i nodi non condividono memoria e la rete può subire ritardi, perdite o cadute parziali. Una chiamata remota non è mai identica a una chiamata locale: possono verificarsi **timeout**, **errori di rete** o **guasti del server** che non esistono nell'esecuzione in un singolo processo locale.
@@ -185,7 +66,7 @@ In un sistema distribuito i nodi non condividono memoria e la rete può subire r
 Sebbene condividano l'idea di invocazione remota, **RPC** e **RMI** nascono in contesti e paradigmi differenti:
 
 * **RPC (*Remote Procedure Call* — anni '80):** orientato a **procedure/funzioni** autonome e a strutture dati. Storicamente legato a sistemi Unix/POSIX e al linguaggio **C** (ad esempio *Sun RPC / ONC RPC* o *DCE/RPC*), dove il client invoca direttamente una funzione remota passandole parametri, mentre il contratto è tipicamente espresso tramite un **IDL** dedicato da cui vengono generati stub e skeleton per il *marshalling*.
-* **RMI (*Remote Method Invocation* — fine anni '90):** orientato a **oggetti** e **metodi** (in particolare in **Java RMI**). Il client ottiene un riferimento a un oggetto remoto (spesso tramite un registro/servizio di nomi, come *RMI Registry*) e invoca metodi definiti in un'interfaccia condivisa (`Remote`), scambiando dati tramite oggetti **serializzabili** (`Serializable`).
+* [**RMI (*Remote Method Invocation*)**](https://it.wikipedia.org/wiki/Remote_Method_Invocation) (fine anni '90): orientato a **oggetti** e **metodi** (in particolare in [**Java RMI**](https://it.wikipedia.org/wiki/Java). Il client ottiene un riferimento a un oggetto remoto (spesso tramite un registro/servizio di nomi, come *RMI Registry*) e invoca metodi definiti in un'interfaccia condivisa (`Remote`), scambiando dati tramite oggetti **serializzabili** (`Serializable`).
 
 | Aspetto | RPC (es. C / RPC classico) | RMI (es. Java RMI) |
 | :--- | :--- | :--- |
@@ -205,7 +86,7 @@ Analizzando **RPC** e **RMI** come architetture di sistemi distribuiti emergono 
 
 * **Trasparenza (di accesso e di posizione):** l'obiettivo è far sembrare l'invocazione remota simile a una chiamata locale, nascondendo dove si trova il server e come avviene il trasporto. Tuttavia, nascondere del tutto la rete può diventare pericoloso se il programmatore ignora latenza e guasti.
 * **Interoperabilità:** la capacità di far dialogare componenti scritti in linguaggi diversi o su macchine diverse. Un **IDL** ben definito aiuta a separare l'interfaccia dall'implementazione, ma in tecnologie fortemente legate a un runtime (come **Java RMI** tra JVM) l'interoperabilità cross-language resta limitata rispetto a standard più aperti che vedremo nelle lezioni successive.
-* **Fault tolerance e timeout:** se la risposta non arriva entro un *timeout*, il client non può sapere da solo se la richiesta si è persa, se il server è in difficoltà o se la risposta è andata perduta dopo l'esecuzione. Ripetere automaticamente la chiamata senza cautela può creare problemi se l'operazione non è sicura da ripetere (come un addebito o una registrazione), perciò la gestione degli errori e dei tentativi va progettata con attenzione.
+* [**Fault tolerance**](https://it.wikipedia.org/wiki/Tolleranza_ai_guasti) e timeout: se la risposta non arriva entro un *timeout*, il client non può sapere da solo se la richiesta si è persa, se il server è in difficoltà o se la risposta è andata perduta dopo l'esecuzione. Ripetere automaticamente la chiamata senza cautela può creare problemi se l'operazione non è sicura da ripetere (come un addebito o una registrazione), perciò la gestione degli errori e dei tentativi va progettata con attenzione.
 ## Riepilogo
 
 <KeyConcepts>

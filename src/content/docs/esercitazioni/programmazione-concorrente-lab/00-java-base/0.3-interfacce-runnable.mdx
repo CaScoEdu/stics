@@ -1,0 +1,192 @@
+---
+title: 💻🔌 0.3 Interfacce e Runnable (Esecuzione Sincrona)
+description: "Ripasso veloce sulle interfacce in Java con un esempio pratico di Runnable eseguito direttamente tramite task.run()."
+sidebar:
+    order: 3
+---
+
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import Mermaid from '@/components/Mermaid.astro'
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Steps } from '@astrojs/starlight/components';
+
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+Un'**interfaccia** in Java è un **contratto**: elenca quali metodi una classe deve offrire, senza dire *come* vanno implementati. In questa esercitazione presentiamo l'interfaccia `Runnable`, che useremo come base nelle prossime lezioni per costruire e avviare thread veri e propri.
+
+Nella sua forma essenziale, un'interfaccia contiene solo **metodi astratti** (e, all'occorrenza, costanti `static final`). Un **metodo astratto** è dichiarato con la sola firma (tipo di ritorno, nome e parametri) seguita da `;`, senza blocco di codice `{ ... }`: il corpo lo forniranno le classi che implementano l'interfaccia.
+
+## Cosa vogliamo realizzare
+
+Immagina di dover definire un piccolo **compito standardizzato** (ad esempio un'operazione di controllo o un lavoro a passi) separando **ciò che va fatto** da **chi lo esegue**. Prima di far partire più thread in parallelo, vuoi un programma base che:
+
+- dichiari in modo chiaro il comportamento del compito tramite un'interfaccia/contratto;
+- crei un'istanza concreta di quel compito con i propri parametri;
+- lo esegua in modo leggibile e verificabile, così da avere un riferimento sicuro su cui confrontare poi l'avvio concorrente.
+
+Dal punto di vista funzionale il risultato è riuscito se il programma porta a termine il compito previsto con un output coerente e ripetibile, senza dipendere dal numero di thread o da meccanismi di sincronizzazione.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui tra definizione del lavoro (`Runnable`) e modalità di esecuzione;
+- implementi `Runnable` rispettando le convenzioni del corso (`private final`, niente magic number);
+- osservi cosa succede chiamando `task.run()` in modo sincrono sul thread `main`, preparando il passaggio a `new Thread(task).start()`.
+</ExpectedResults>
+
+## L'interfaccia `Runnable`
+
+L'interfaccia standard `Runnable` ha un contratto minimo con un solo metodo:
+
+```java
+public interface Runnable {
+    void run();
+}
+
+```
+
+Chi scrive `implements Runnable` è obbligato dal compilatore a fornire un'implementazione concreta di `public void run()`.
+
+
+## Esempio: eseguire `task.run()` direttamente
+
+Prima di creare thread, verifichiamo che un oggetto `Runnable` è un normale oggetto Java eseguibile anche in modo **sincrono**, partendo proprio dal controllo del compilatore in VS Code.
+
+<Mermaid chart={`
+classDiagram
+    class Runnable {
+        <<interface>>
+        +run() void
+    }
+
+    class ContatoreTask {
+        +run() void
+    }
+
+    class DemoRunnableSincrono {
+        +main(String[] args)$ void
+    }
+
+    Runnable <|.. ContatoreTask : implementa
+    DemoRunnableSincrono ..> ContatoreTask : istanzia
+    DemoRunnableSincrono ..> Runnable : invoca run()
+`} />
+
+<Steps>
+1. **Dichiara la classe con il contratto incompleto:** scrivi `ContatoreTask implements Runnable` lasciando il corpo vuoto. VS Code segnalerà un errore di compilazione perché manca `run()`.
+
+   ```java
+   public class DemoRunnableSincrono {
+
+       static class ContatoreTask implements Runnable {
+           // Errore in VS Code: manca l'implementazione di run()
+       }
+   }
+
+    ```
+
+2. **Applica il Quick Fix in VS Code:** clicca sulla lampadina gialla (o premi `Ctrl + .` / `Cmd + .`) e scegli **Add unimplemented methods**. L'IDE inserirà lo scheletro di `@Override public void run()`.
+3. **Completa attributi, ciclo e chiamata sincrona (`diff`):** aggiungi il campo `private final String nome`, il costruttore, le istruzioni dentro `run()` e la chiamata `task.run()` in `main()`.
+    ```diff
+    public class DemoRunnableSincrono {
+    +    private static final int PASSI_TASK = 3;
+
+        static class ContatoreTask implements Runnable {
+    +        private final String nome;
+    +
+    +        public ContatoreTask(String nome) {
+    +            this.nome = nome;
+    +        }
+    +
+            @Override
+            public void run() {
+                // TODO Auto-generated method stub
+    -            throw new UnsupportedOperationException("Unimplemented method 'run'");
+    +            for (int passo = 1; passo <= PASSI_TASK; passo++) {
+    +                System.out.println("Passo " + passo + " da " + nome
+    +                        + " (thread corrente: " + Thread.currentThread().getName() + ")");
+    +            }
+            }
+        }
+    +
+    +    public static void main(String[] args) {
+    +        Runnable task = new ContatoreTask("Contatore-Demo");
+    +        task.run(); // Chiamata diretta: nessun nuovo thread creato
+    +    }
+    }
+
+    ```
+</Steps>
+
+<AsideNote title="Perché qui c'è una classe annidata?">
+In un progetto reale — e in generale quando studi OOP — separare ogni classe nel proprio file <code>.java</code> resta la regola più pulita. In questi piccoli esercizi di laboratorio (soprattutto su VS Code al volo o su OneCompiler), annidare una classe usata solo qui (come una <code>static nested class</code>) evita di disperdere <code>main</code>, contratto e compito su più schede o <code>package</code>. Quando una classe diventa riutilizzabile tra più esercitazioni, la estrai in un file autonomo.
+</AsideNote>
+
+
+### Cosa fa il codice ottenuto
+
+* **`PASSI_TASK`** centralizza il numero di iterazioni in una costante di classe, evitando numeri fissi dentro il ciclo.
+* **`ContatoreTask`** riceve `nome` nel costruttore e lo salva in un campo `private final`, così l'identità del compito resta immutabile durante l'esecuzione.
+* **`run()`** contiene la logica effettiva: stampa l'avanzamento insieme a `Thread.currentThread().getName()`, così gli studenti possono verificare visivamente su quale thread sta girando il codice.
+* **In `main()`**, la variabile ha tipo `Runnable` (il contratto) ma punta a un'istanza di `ContatoreTask`; chiamando `task.run()` l'esecuzione resta interamente sul thread `main`.
+
+## In chiusura
+
+<AsideNote title="In una frase">
+<strong>Classe</strong>, <strong>oggetto</strong> e <strong>interfaccia</strong>: la classe è il progetto, l’oggetto è l’istanza creata in memoria con <code>new</code>, l’interfaccia (<code>Runnable</code>) definisce il contratto (<code>run()</code>).
+</AsideNote>
+
+In `Runnable task = new ContatoreTask("Contatore-Demo");`, `task` è il riferimento all'istanza creata in memoria.
+
+## Riepilogo
+
+<KeyConcepts>
+- **Contratto minimo**: `Runnable` impone l'implementazione del solo metodo `run()`, lasciando libera la logica interna della classe.
+- **Base per i thread**: definire il lavoro tramite `Runnable` (come `ContatoreTask`) permette di riutilizzare lo stesso compito nelle prossime lezioni quando passerai ai thread.
+- **Sincrono vs concorrente**: chiamare `task.run()` esegue subito in modo sincrono sul thread `main`, senza creare un nuovo thread concorrente.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-03-task-run">
+Cosa succede se esegui `task.run()` su un'istanza di `ContatoreTask` dentro `main()`?
+
+- [ ] Viene creato automaticamente un nuovo thread in background chiamato `ContatoreTask-thread`.
+- [x] Il metodo `run()` viene eseguito in modo sincrono sul thread `main`, senza creare un nuovo thread.
+  > Corretto: chiamare `run()` direttamente è una normale invocazione di metodo, non l'avvio di un thread.
+- [ ] Il codice non compila perché `Runnable` può girare solo dentro `new Thread(...).start()`.
+</Quiz>
+
+<Quiz id="quiz-03-contratto-runnable">
+Perché in Java si dice che un'interfaccia come `Runnable` è un contratto?
+
+- [ ] Perché impedisce alla classe di avere attributi o costruttori.
+- [x] Perché obbliga la classe che la implementa a definire i metodi richiesti (in questo caso `run()`).
+  > Corretto: il compilatore blocca la compilazione se manca l'implementazione prevista dall'interfaccia.
+- [ ] Perché rende automaticamente thread-safe qualsiasi metodo al suo interno.
+</Quiz>
+
+<Quiz id="quiz-03-quick-fix-run">
+Quando dichiari `ContatoreTask implements Runnable` senza implementare `run()`, a cosa serve il Quick Fix dell'IDE?
+
+- [ ] A convertire automaticamente la classe in un `Thread` senza bisogno di `run()`.
+- [x] A generare lo scheletro di `@Override public void run()` rispettando la firma richiesta dall'interfaccia.
+  > Corretto: il Quick Fix ti fa partire dal contratto già corretto così puoi concentrarti sulla logica interna.
+- [ ] A disattivare il controllo dei tipi del compilatore per quel file.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>
+

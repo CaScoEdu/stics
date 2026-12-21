@@ -1,5 +1,6 @@
 ---
 import { Card } from '@astrojs/starlight/components';
+import Mermaid from '@/components/Mermaid.astro';
 
 interface Props {
   currentStep?: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7";
@@ -211,12 +212,12 @@ for (let i = 0; i < allMilestoneIds.length - 1; i++) {
 const mermaidChart = lines.join("\n");
 ---
 <Card title={tr.title} icon="clock">
-<details class="dist-roadmap-box" open={open}>
-  <summary>{tr.summary}</summary>
-  <div class="dist-roadmap-body">
-    <pre class="mermaid">{mermaidChart}</pre>
-  </div>
-</details>
+  <details class="dist-roadmap-box" open={open}>
+    <summary>{tr.summary}</summary>
+    <div class="dist-roadmap-body">
+      <Mermaid chart={mermaidChart} />
+    </div>
+  </details>
 </Card>
 
 <style>

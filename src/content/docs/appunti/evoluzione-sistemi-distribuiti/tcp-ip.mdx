@@ -17,10 +17,10 @@ import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.as
 
 <DistributedSystemsRoadmap currentStep="L1"/>
 
-Dalle prime connessioni tra terminali e mainframe degli anni '50, passando per **ARPANET** e **Internet**, fino al confronto tra **ISO/OSI** e **stack TCP/IP**, al funzionamento dei **socket** su **UDP** e **TCP**, alle applicazioni pre-Web, al linguaggio **C** e alle prime proprietà dei **sistemi distribuiti**.
+Dalle prime connessioni tra terminali e [mainframe](https://it.wikipedia.org/wiki/Mainframe) degli anni '50, passando per [**ARPANET**](https://it.wikipedia.org/wiki/ARPANET) e [**Internet**](https://it.wikipedia.org/wiki/Internet), fino al confronto tra [**ISO/OSI**](https://it.wikipedia.org/wiki/Modello_OSI) e [**stack TCP/IP**](https://it.wikipedia.org/wiki/Suite_di_protocolli_internet), al funzionamento dei [**socket**](https://it.wikipedia.org/wiki/Socket_(reti)) su [**UDP**](https://it.wikipedia.org/wiki/User_Datagram_Protocol) e [**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol), alle applicazioni pre-[Web](https://it.wikipedia.org/wiki/World_Wide_Web), al linguaggio [**C**](https://it.wikipedia.org/wiki/C_(linguaggio)) e alle prime proprietà dei [**sistemi distribuiti**](https://it.wikipedia.org/wiki/Sistema_distribuito).
 
 <Card>
-Un **sistema distribuito** è un insieme di componenti autonomi (processi o nodi) in esecuzione su calcolatori distinti, privi di una memoria condivisa globale e di un orologio unico comune, che si coordinano scambiandosi messaggi attraverso una rete per apparire all'utente come un unico sistema coerente.
+Un [**sistema distribuito**](https://it.wikipedia.org/wiki/Sistema_distribuito) è un insieme di componenti autonomi (processi o nodi) in esecuzione su calcolatori distinti, privi di una memoria condivisa globale e di un orologio unico comune, che si coordinano scambiandosi messaggi attraverso una rete per apparire all'utente come un unico sistema coerente.
 </Card>
 
 ## Introduzione
@@ -34,15 +34,15 @@ Un **sistema distribuito** è un insieme di componenti autonomi (processi o nodi
 </ExpectedResults>
 
 <Prerequisites>
-- Conoscere la struttura di un calcolatore (CPU, memoria centrale, I/O) e il funzionamento base dei processi.
-- Avere familiarità con i concetti fondamentali di rete (host, router, indirizzamento, client e server).
+- Conoscere la struttura di un [calcolatore](https://it.wikipedia.org/wiki/Computer) ([CPU](https://it.wikipedia.org/wiki/Unità_di_elaborazione_centrale), memoria centrale, I/O) e il funzionamento base dei [processi](https://it.wikipedia.org/wiki/Processo_(informatica)).
+- Avere familiarità con i concetti fondamentali di rete ([host](https://it.wikipedia.org/wiki/Host), [router](https://it.wikipedia.org/wiki/Routing), indirizzamento, [client e server](https://it.wikipedia.org/wiki/Client-server)).
 </Prerequisites>
 
 ## Il contesto e il problema da risolvere
 
-Negli anni '50 e '60 i calcolatori elettronici (*mainframe*) erano macchine enormi, costosissime e installate in poche sale dedicate. Per permettere a più utenti di usarle anche a distanza, si collegavano **terminali remoti** (spesso *dumb terminal*, semplici tastiere e schermi/stampanti privi di propria capacità di elaborazione) tramite linee seriali o telefoniche in *time-sharing*.
+Negli anni '50 e '60 i calcolatori elettronici ([mainframe](https://it.wikipedia.org/wiki/Mainframe)) erano macchine enormi, costosissime e installate in poche sale dedicate. Per permettere a più utenti di usarle anche a distanza, si collegavano [**terminali remoti**](https://it.wikipedia.org/wiki/Terminale_(informatica)) (spesso *dumb terminal*, semplici tastiere e schermi/stampanti privi di propria capacità di elaborazione) tramite linee seriali o telefoniche in *time-sharing*.
 
-Con la diffusione dei minicomputer, delle workstation e delle prime reti locali negli anni '70 e '80, l'elaborazione non resta più chiusa dentro un solo calcolatore: più macchine autonome devono collaborare e scambiarsi dati su reti fisicamente e tecnologicamente diverse.
+Con la diffusione dei [minicomputer](https://it.wikipedia.org/wiki/Minicomputer), delle [workstation](https://it.wikipedia.org/wiki/Workstation) e delle prime [reti locali](https://it.wikipedia.org/wiki/Local_area_network) negli anni '70 e '80, l'elaborazione non resta più chiusa dentro un solo calcolatore: più macchine autonome devono collaborare e scambiarsi dati su reti fisicamente e tecnologicamente diverse.
 
 <AsideNote title="Il problema da risolvere">
 Come far cooperare calcolatori autonomi e distanti su reti eterogenee, garantendo che i dati arrivino integri e nell'ordine corretto anche se un collegamento o un nodo intermedio subisce un guasto?
@@ -52,9 +52,9 @@ Come far cooperare calcolatori autonomi e distanti su reti eterogenee, garantend
 
 L'evoluzione delle reti di calcolatori segna il passaggio progressivo dal calcolo centralizzato ai **sistemi distribuiti**:
 
-* **Mainframe e terminali remoti (anni '50–'60):** il calcolo avviene tutto al centro; la comunicazione usa spesso collegamenti punto-punto o commutazione di circuito, in cui una linea resta impegnata per l'intera durata della sessione.
-* **Commutazione di pacchetto e ARPANET (fine anni '60):** invece di riservare un canale fisico esclusivo, i messaggi vengono suddivisi in piccoli **pacchetti** indipendenti, ciascuno dotato di indirizzo di destinazione. **ARPANET** dimostra che una rete a commutazione di pacchetto usa meglio le linee disponibili e può instradare i pacchetti su percorsi alternativi se un nodo cade.
-* **Internet (*internetworking*, anni '70–'80):** Internet non nasce come una singola rete uniforme, ma come una **rete di reti** (*network of networks*). Grazie alla suite **TCP/IP**, reti locali (come Ethernet), reti geografiche e collegamenti diversi possono dialogare tra loro parlando un linguaggio comune.
+* **[Mainframe](https://it.wikipedia.org/wiki/Mainframe) e terminali remoti (anni '50–'60):** il calcolo avviene tutto al centro; la comunicazione usa spesso collegamenti punto-punto o commutazione di circuito, in cui una linea resta impegnata per l'intera durata della sessione.
+* **[Commutazione di pacchetto](https://it.wikipedia.org/wiki/Commutazione_di_pacchetto) e [ARPANET](https://it.wikipedia.org/wiki/ARPANET) (fine anni '60):** invece di riservare un canale fisico esclusivo, i messaggi vengono suddivisi in piccoli **pacchetti** indipendenti, ciascuno dotato di indirizzo di destinazione. **ARPANET** dimostra che una rete a commutazione di pacchetto usa meglio le linee disponibili e può instradare i pacchetti su percorsi alternativi se un nodo cade.
+* **[Internet](https://it.wikipedia.org/wiki/Internet) (*internetworking*, anni '70–'80):** Internet non nasce come una singola rete uniforme, ma come una **[rete di reti](https://it.wikipedia.org/wiki/Internetwork)** (*network of networks*). Grazie alla suite **TCP/IP**, reti locali (come Ethernet), reti geografiche e collegamenti diversi possono dialogare tra loro parlando un linguaggio comune.
 
 <Mermaid chart={`
 flowchart TD
@@ -67,38 +67,38 @@ flowchart TD
 
 Per progettare e analizzare la comunicazione in rete si usano due riferimenti complementari:
 
-* **Modello ISO/OSI (7 livelli):** modello teorico e standardizzato di riferimento che scompone la comunicazione in sette strati (*Fisico*, *Collegamento / Data Link*, *Rete*, *Trasporto*, *Sessione*, *Presentazione*, *Applicazione*). Ogni livello offre servizi al livello superiore e nasconde i dettagli implementativi dei livelli inferiori.
-* **Stack TCP/IP:** architettura pratica e operativa su cui si regge Internet, solitamente rappresentata in **4 strati** (oppure 5 distinguendo Fisico e Link). È più compatta rispetto a ISO/OSI perché accorpa nel livello *Applicazione* molte funzioni che OSI separa tra Sessione, Presentazione e Applicazione.
+* **[Modello ISO/OSI](https://it.wikipedia.org/wiki/Modello_OSI) (7 livelli):** modello teorico e standardizzato di riferimento che scompone la comunicazione in sette strati (*Fisico*, *Collegamento / Data Link*, *Rete*, *Trasporto*, *Sessione*, *Presentazione*, *Applicazione*). Ogni livello offre servizi al livello superiore e nasconde i dettagli implementativi dei livelli inferiori.
+* **[Suite TCP/IP](https://it.wikipedia.org/wiki/Suite_di_protocolli_internet):** architettura pratica e operativa su cui si regge Internet, solitamente rappresentata in **4 strati** (oppure 5 distinguendo Fisico e Link). È più compatta rispetto a ISO/OSI perché accorpa nel livello *Applicazione* molte funzioni che OSI separa tra Sessione, Presentazione e Applicazione.
 
 | Area funzionale | Modello ISO/OSI (7 livelli) | Stack TCP/IP (4 livelli) | Protocolli / Tecnologie tipiche |
 | :--- | :--- | :--- | :--- |
-| **Interazione con i programmi** | 7. Applicazione<br/>6. Presentazione<br/>5. Sessione | **Applicazione** | DNS, FTP, SMTP, SSH, HTTP, RPC, WebSocket |
-| **Comunicazione tra processi** | 4. Trasporto | **Trasporto** | **TCP**, **UDP** |
-| **Instradamento tra reti** | 3. Rete | **Internet** | **IP** (IPv4 / IPv6), ICMP |
-| **Trasmissione sul mezzo fisico** | 2. Collegamento (Data Link)<br/>1. Fisico | **Accesso alla rete** | Ethernet, Wi-Fi, driver di scheda e segnali |
+| **Interazione con i programmi** | 7. Applicazione<br/>6. Presentazione<br/>5. Sessione | **Applicazione** | [DNS](https://it.wikipedia.org/wiki/Domain_Name_System), [FTP](https://it.wikipedia.org/wiki/File_Transfer_Protocol), [SMTP](https://it.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol), [SSH](https://it.wikipedia.org/wiki/Secure_Shell), [HTTP](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol), [RPC](https://it.wikipedia.org/wiki/Remote_procedure_call), [WebSocket](https://it.wikipedia.org/wiki/WebSocket) |
+| **Comunicazione tra processi** | 4. Trasporto | **Trasporto** | [**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol), [**UDP**](https://it.wikipedia.org/wiki/User_Datagram_Protocol) |
+| **Instradamento tra reti** | 3. Rete | **Internet** | [**IP**](https://it.wikipedia.org/wiki/Internet_Protocol) ([IPv4](https://it.wikipedia.org/wiki/IPv4) / [IPv6](https://it.wikipedia.org/wiki/IPv6)), [ICMP](https://it.wikipedia.org/wiki/Internet_Control_Message_Protocol) |
+| **Trasmissione sul mezzo fisico** | 2. Collegamento (Data Link)<br/>1. Fisico | **Accesso alla rete** | [Ethernet](https://it.wikipedia.org/wiki/Ethernet), [Wi-Fi](https://it.wikipedia.org/wiki/Wi-Fi), driver di scheda e segnali |
 
 <AsideNote title="Modello concettuale vs. architettura reale">
-**ISO/OSI** è una bussola concettuale preziosa per studiare e diagnosticare le reti (*layering* ed incapsulamento); **TCP/IP** è l'architettura realmente implementata nei sistemi operativi e su Internet.
+[**ISO/OSI**](https://it.wikipedia.org/wiki/Modello_OSI) è una bussola concettuale preziosa per studiare e diagnosticare le reti (*layering* ed incapsulamento); **TCP/IP** è l'architettura realmente implementata nei sistemi operativi e su Internet.
 </AsideNote>
 
 ## IP, TCP e UDP: indirizzamento e trasporto
 
 Nel cuore dello stack TCP/IP collaborano tre protocolli fondamentali:
 
-* **IP (*Internet Protocol* — livello Internet):** assegna un indirizzo logico a ogni interfaccia di rete e instrada i pacchetti (*datagram*) attraverso i router da una rete all'altra. IP offre un servizio ***best-effort*** (*senza connessione* e *inaffidabile*): i pacchetti possono arrivare fuori ordine, duplicati oppure andare persi.
-* **TCP (*Transmission Control Protocol* — livello Trasporto):** opera sopra IP per offrire un canale **orientato alla connessione**, **affidabile** e **ordinato** tra due processi (identificati da indirizzo IP e numero di **porta**). Usa apertura a tre vie (*three-way handshake*), numeri di sequenza, riscontri (*ACK*), ritrasmissioni in caso di perdita, controllo di flusso e controllo di congestione.
-* **UDP (*User Datagram Protocol* — livello Trasporto):** protocollo di trasporto **senza connessione** e leggero. Invia singoli datagrammi con minimo *overhead*, senza instaurare una sessione e senza ritrasmettere automaticamente i pacchetti persi: è ideale quando conta ridurre la latenza o gestire scambi brevi e veloci.
+* **[IP (*Internet Protocol*)](https://it.wikipedia.org/wiki/Internet_Protocol) — livello Internet:** assegna un indirizzo logico a ogni interfaccia di rete e instrada i pacchetti (*datagram*) attraverso i router da una rete all'altra. IP offre un servizio ***best-effort*** (*senza connessione* e *inaffidabile*): i pacchetti possono arrivare fuori ordine, duplicati oppure andare persi.
+* **[TCP (*Transmission Control Protocol*)](https://it.wikipedia.org/wiki/Transmission_Control_Protocol) — livello Trasporto:** opera sopra IP per offrire un canale **orientato alla connessione**, **affidabile** e **ordinato** tra due processi (identificati da indirizzo IP e numero di **porta**). Usa [apertura a tre vie](https://it.wikipedia.org/wiki/Three-way_handshake) (*three-way handshake*), numeri di sequenza, riscontri (*ACK*), ritrasmissioni in caso di perdita, controllo di flusso e controllo di congestione.
+* **[UDP (*User Datagram Protocol*)](https://it.wikipedia.org/wiki/User_Datagram_Protocol) — livello Trasporto:** protocollo di trasporto **senza connessione** e leggero. Invia singoli datagrammi con minimo *overhead*, senza instaurare una sessione e senza ritrasmettere automaticamente i pacchetti persi: è ideale quando conta ridurre la latenza o gestire scambi brevi e veloci.
 
 | Caratteristica | TCP | UDP |
 | :--- | :--- | :--- |
 | **Connessione** | Orientato alla connessione (*handshake* iniziale) | Senza connessione (*connectionless*) |
 | **Affidabilità e ordine** | Garantiti (riscontri, ritrasmissione, riordino) | Non garantiti dal livello di trasporto |
 | **Overhead e latenza** | Maggiori (controlli di flusso, congestione e stato) | Minimi (intestazione ridotta, invio immediato) |
-| **Casi d'uso tipici** | Trasferimento file, posta elettronica, terminale remoto sicuro, Web | Risoluzione nomi (DNS), configurazione rete (DHCP), streaming/voce real-time |
+| **Casi d'uso tipici** | Trasferimento file, posta elettronica, terminale remoto sicuro, [Web](https://it.wikipedia.org/wiki/World_Wide_Web) | Risoluzione nomi ([DNS](https://it.wikipedia.org/wiki/Domain_Name_System)), configurazione rete ([DHCP](https://it.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol)), [streaming](https://it.wikipedia.org/wiki/Streaming) / [VoIP](https://it.wikipedia.org/wiki/Voice_over_IP) real-time |
 
 ## Socket, UDP e TCP sul server: architettura e deployment
 
-Un **socket** è l'**astrazione software (*endpoint* di comunicazione)** esposta dal sistema operativo tramite le API di rete (come i *Berkeley sockets*): funge da interfaccia tra un processo in *user space* e lo stack di rete nel kernel per inviare o ricevere dati secondo un protocollo di trasporto (**TCP** o **UDP**) associato a un indirizzo locale (indirizzo IP e numero di porta).
+Un [**socket**](https://it.wikipedia.org/wiki/Socket_(reti)) è l'**astrazione software (*endpoint* di comunicazione)** esposta dal sistema operativo tramite le API di rete (come i *Berkeley sockets*): funge da interfaccia tra un processo in *user space* e lo stack di rete nel kernel per inviare o ricevere dati secondo un protocollo di trasporto (**TCP** o **UDP**) associato a un indirizzo locale (indirizzo IP e numero di porta).
 
 ### Differenza operativa sul server: UDP vs. TCP
 
@@ -139,44 +139,44 @@ flowchart LR
 
 
 <AsideNote title="Collegamento con il C e con la scalabilità">
-Nel linguaggio **C**, questa distinzione è immediata: nel server TCP la `accept()` restituisce un **nuovo descrittore di socket** distinto da quello passato a `listen()`, mentre nel server UDP un singolo socket gestisce `recvfrom()` e `sendto()` verso indirizzi differenti. Sul piano dei **sistemi distribuiti**, capire come vengono allocati i socket (e come il server gestisce più client simultanei) è il primo passo concreto per ragionare su **scalabilità** e **fault tolerance** quando cresce il numero di connessioni o un client cade improvvisamente.
+Nel linguaggio [**C**](https://it.wikipedia.org/wiki/C_(linguaggio)), questa distinzione è immediata: nel server TCP la `accept()` restituisce un **nuovo descrittore di socket** distinto da quello passato a `listen()`, mentre nel server UDP un singolo socket gestisce `recvfrom()` e `sendto()` verso indirizzi differenti. Sul piano dei **sistemi distribuiti**, capire come vengono allocati i socket (e come il server gestisce più client simultanei) è il primo passo concreto per ragionare su **scalabilità** e **fault tolerance** quando cresce il numero di connessioni o un client cade improvvisamente.
 </AsideNote>
 
 ## Applicazioni e protocolli su TCP e UDP prima del Web
 
-Prima che il World Wide Web diventasse l'interfaccia universale di Internet, su **TCP** e **UDP** erano già attivi servizi distribuiti fondamentali che costituiscono tuttora l'ossatura della rete:
+Prima che il [World Wide Web](https://it.wikipedia.org/wiki/World_Wide_Web) diventasse l'interfaccia universale di Internet, su **TCP** e **UDP** erano già attivi servizi distribuiti fondamentali che costituiscono tuttora l'ossatura della rete:
 
 * **Su TCP (dove servono integrità e sequenza):**
-  * **FTP (*File Transfer Protocol*):** trasferimento di file tra client e server.
-  * **SMTP, POP3 e IMAP:** invio e ricezione della posta elettronica tra server di posta e client.
-  * **Telnet e SSH (*Secure Shell*):** accesso remoto a terminali di sistemi distanti. Il passaggio da **Telnet** (dati e password trasmessi in chiaro) a **SSH** (canale cifrato e autenticato) mostra concretamente l'evoluzione della **sicurezza** nei sistemi distribuiti.
+  * **[FTP (*File Transfer Protocol*)](https://it.wikipedia.org/wiki/File_Transfer_Protocol):** trasferimento di file tra client e server.
+  * **[SMTP](https://it.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol), [POP3](https://it.wikipedia.org/wiki/Post_Office_Protocol) e [IMAP](https://it.wikipedia.org/wiki/Internet_Message_Access_Protocol):** invio e ricezione della posta elettronica tra server di posta e client.
+  * **[Telnet](https://it.wikipedia.org/wiki/Telnet) e [SSH (*Secure Shell*)](https://it.wikipedia.org/wiki/Secure_Shell):** accesso remoto a terminali di sistemi distanti. Il passaggio da **Telnet** (dati e password trasmessi in chiaro) a **SSH** (canale cifrato e autenticato) mostra concretamente l'evoluzione della **sicurezza** nei sistemi distribuiti.
 * **Su UDP (dove contano velocità e leggerezza):**
-  * **DNS (*Domain Name System*):** traduce nomi di dominio leggibili dall'uomo (es. `www.esempio.it`) negli indirizzi IP corrispondenti; usa tipicamente UDP sulla porta 53 per query rapide e passa a TCP per risposte molto grandi o trasferimenti di zona.
-  * **DHCP (*Dynamic Host Configuration Protocol*):** assegna automaticamente indirizzo IP, maschera di sottorete, gateway e DNS agli host che si collegano alla rete.
+  * **[DNS (*Domain Name System*)](https://it.wikipedia.org/wiki/Domain_Name_System):** traduce nomi di dominio leggibili dall'uomo (es. `www.esempio.it`) negli indirizzi IP corrispondenti; usa tipicamente UDP sulla porta 53 per query rapide e passa a TCP per risposte molto grandi o trasferimenti di zona.
+  * **[DHCP (*Dynamic Host Configuration Protocol*)](https://it.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol):** assegna automaticamente indirizzo IP, maschera di sottorete, gateway e DNS agli host che si collegano alla rete.
 
 <AsideTip title="Perché il linguaggio C è così importante a questo livello?">
-Gli stack di rete dei sistemi operativi (come Linux e Windows) e le interfacce di programmazione di base verso **TCP** e **UDP** — i cosiddetti **socket** (come i *Berkeley sockets*) — sono stati progettati e implementati principalmente in **C**. Usare il **C** permette di controllare direttamente buffer di memoria, strutture di indirizzamento, porte e chiamate di sistema (*system call* come `socket()`, `bind()`, `listen()`, `accept()`, `connect()`, `send()`, `recv()`, `sendto()`, `recvfrom()`), rendendo evidente cosa accade sotto il cofano prima di passare ad astrazioni di livello più alto.
+Gli [stack di rete](https://it.wikipedia.org/wiki/Pila_di_protocolli) dei sistemi operativi (come [Linux](https://it.wikipedia.org/wiki/Linux) e [Windows](https://it.wikipedia.org/wiki/Microsoft_Windows)) e le interfacce di programmazione di base verso **TCP** e **UDP** — i cosiddetti **socket** (come i *Berkeley sockets*) — sono stati progettati e implementati principalmente in **C**. Usare il **C** permette di controllare direttamente buffer di memoria, strutture di indirizzamento, porte e chiamate di sistema (*system call* come `socket()`, `bind()`, `listen()`, `accept()`, `connect()`, `send()`, `recv()`, `sendto()`, `recvfrom()`), rendendo evidente cosa accade sotto il cofano prima di passare ad astrazioni di livello più alto.
 </AsideTip>
 
 ## Prime caratteristiche chiave dei sistemi distribuiti
 
-Fin da queste prime architetture emergono quattro proprietà fondamentali che accompagneranno tutto lo studio dei sistemi distribuiti:
+Fin da queste prime architetture emergono quattro proprietà fondamentali che accompagneranno tutto lo studio dei [sistemi distribuiti](https://it.wikipedia.org/wiki/Sistema_distribuito):
 
-* **Ridondanza:** presenza di risorse, collegamenti o nodi aggiuntivi rispetto al minimo indispensabile (ad esempio più percorsi possibili tra router in una rete a commutazione di pacchetto).
-* **Fault tolerance (tolleranza ai guasti):** capacità di un sistema di continuare a funzionare correttamente — eventualmente con prestazioni ridotte — anche in presenza di guasti parziali di nodi o collegamenti. *Esempi:* il reinstradamento dei pacchetti su Internet e la ritrasmissione dei segmenti persi in **TCP**.
-* **Scalabilità:** capacità del sistema di gestire un aumento significativo del numero di utenti, nodi o richieste senza degradare in modo inaccettabile le prestazioni e senza richiedere una riprogettazione radicale. Passare da un unico mainframe centrale a reti interconnesse di macchine autonome è un primo passo verso la scalabilità geografica e di carico.
-* **Sicurezza:** insieme delle misure volte a proteggere il sistema e i dati scambiati in rete sotto il profilo di **riservatezza** (cifratura), **integrità** (dati non alterati), **autenticazione** (verifica dell'identità) e **autorizzazione**. Il passaggio da protocolli in chiaro (come Telnet) a protocolli cifrati (come SSH) ne è un esempio diretto.
+* **[Ridondanza](https://it.wikipedia.org/wiki/Ridondanza_(ingegneria)):** presenza di risorse, collegamenti o nodi aggiuntivi rispetto al minimo indispensabile (ad esempio più percorsi possibili tra router in una rete a commutazione di pacchetto).
+* **[Fault tolerance](https://it.wikipedia.org/wiki/Tolleranza_ai_guasti) (tolleranza ai guasti):** capacità di un sistema di continuare a funzionare correttamente — eventualmente con prestazioni ridotte — anche in presenza di guasti parziali di nodi o collegamenti. *Esempi:* il reinstradamento dei pacchetti su Internet e la ritrasmissione dei segmenti persi in **TCP**.
+* **[Scalabilità](https://it.wikipedia.org/wiki/Scalabilità):** capacità del sistema di gestire un aumento significativo del numero di utenti, nodi o richieste senza degradare in modo inaccettabile le prestazioni e senza richiedere una riprogettazione radicale. Passare da un unico mainframe centrale a reti interconnesse di macchine autonome è un primo passo verso la scalabilità geografica e di carico.
+* **[Sicurezza](https://it.wikipedia.org/wiki/Sicurezza_informatica):** insieme delle misure volte a proteggere il sistema e i dati scambiati in rete sotto il profilo di **riservatezza** (cifratura), **integrità** (dati non alterati), **autenticazione** (verifica dell'identità) e **autorizzazione**. Il passaggio da protocolli in chiaro (come Telnet) a protocolli cifrati (come SSH) ne è un esempio diretto.
 
 ## Riepilogo
 
 <KeyConcepts>
-- Un **sistema distribuito** coordina nodi autonomi senza memoria condivisa attraverso lo scambio di messaggi in rete.
-- **ARPANET** ha dimostrato i vantaggi della commutazione di pacchetto; **Internet** ha realizzato l'interconnessione di reti eterogenee tramite **TCP/IP**.
-- **ISO/OSI** (7 livelli) è il modello concettuale di riferimento; lo **stack TCP/IP** è l'architettura operativa di Internet.
-- **IP** instrada i pacchetti (*best-effort*), **TCP** garantisce trasporto affidabile e ordinato, **UDP** privilegia leggerezza e bassa latenza.
-- Un **socket** è l'astrazione *endpoint* tra processo e stack di rete: sul server **UDP** si usa spesso un unico socket condiviso, mentre su **TCP** si affiancano un *welcome socket* di ascolto e *socket dedicati* per ogni connessione attiva.
-- Già prima del Web, su TCP e UDP operavano servizi essenziali (**FTP**, **SMTP**, **SSH**, **DNS**, **DHCP**), spesso sviluppati e gestiti tramite **socket** in linguaggio **C**.
-- **Ridondanza**, **fault tolerance**, **scalabilità** e **sicurezza** sono proprietà cardine per valutare qualunque architettura distribuita.
+- Un [**sistema distribuito**](https://it.wikipedia.org/wiki/Sistema_distribuito) coordina nodi autonomi senza memoria condivisa attraverso lo scambio di messaggi in rete.
+- [**ARPANET**](https://it.wikipedia.org/wiki/ARPANET) ha dimostrato i vantaggi della [commutazione di pacchetto](https://it.wikipedia.org/wiki/Commutazione_di_pacchetto); [**Internet**](https://it.wikipedia.org/wiki/Internet) ha realizzato l'interconnessione di reti eterogenee tramite [**TCP/IP**](https://it.wikipedia.org/wiki/Suite_di_protocolli_internet).
+- [**ISO/OSI**](https://it.wikipedia.org/wiki/Modello_OSI) (7 livelli) è il modello concettuale di riferimento; lo [**stack TCP/IP**](https://it.wikipedia.org/wiki/Suite_di_protocolli_internet) è l'architettura operativa di Internet.
+- [**IP**](https://it.wikipedia.org/wiki/Internet_Protocol) instrada i pacchetti (*best-effort*), [**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol) garantisce trasporto affidabile e ordinato, [**UDP**](https://it.wikipedia.org/wiki/User_Datagram_Protocol) privilegia leggerezza e bassa latenza.
+- Un [**socket**](https://it.wikipedia.org/wiki/Socket_(reti)) è l'astrazione *endpoint* tra processo e stack di rete: sul server **UDP** si usa spesso un unico socket condiviso, mentre su **TCP** si affiancano un *welcome socket* di ascolto e *socket dedicati* per ogni connessione attiva.
+- Già prima del [Web](https://it.wikipedia.org/wiki/World_Wide_Web), su [TCP](https://it.wikipedia.org/wiki/Transmission_Control_Protocol) e [UDP](https://it.wikipedia.org/wiki/User_Datagram_Protocol) operavano servizi essenziali ([**FTP**](https://it.wikipedia.org/wiki/File_Transfer_Protocol), [**SMTP**](https://it.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol), [**SSH**](https://it.wikipedia.org/wiki/Secure_Shell), [**DNS**](https://it.wikipedia.org/wiki/Domain_Name_System), [**DHCP**](https://it.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol)), spesso sviluppati e gestiti tramite [**socket**](https://it.wikipedia.org/wiki/Socket_(reti)) in linguaggio [**C**](https://it.wikipedia.org/wiki/C_(linguaggio)).
+- [**Ridondanza**](https://it.wikipedia.org/wiki/Ridondanza_(ingegneria)), [**fault tolerance**](https://it.wikipedia.org/wiki/Tolleranza_ai_guasti), [**scalabilità**](https://it.wikipedia.org/wiki/Scalabilità) e [**sicurezza**](https://it.wikipedia.org/wiki/Sicurezza_informatica) sono proprietà cardine per valutare qualunque architettura distribuita.
 </KeyConcepts>
 
 ## Verifica dell'Apprendimento

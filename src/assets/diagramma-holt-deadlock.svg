@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="holt-title holt-description" style="display: block; width: 100%; max-width: 720px; height: auto; margin: 2rem auto;">
+  <title id="holt-title">Diagramma di Holt del deadlock</title>
+  <desc id="holt-description">La risorsa A è assegnata a P1, che richiede B. B è assegnata a P2, che richiede A. Le richieste e le assegnazioni formano un ciclo di attesa.</desc>
+  <defs>
+    <marker id="holt-assignment-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2457a7" />
+    </marker>
+    <marker id="holt-request-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c0392b" />
+    </marker>
+  </defs>
+
+  <path d="M 402 94 L 518 153" fill="none" stroke="#2457a7" stroke-width="3" marker-end="url(#holt-assignment-arrow)" />
+  <path d="M 518 207 L 402 266" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#holt-request-arrow)" />
+  <path d="M 318 266 L 202 207" fill="none" stroke="#2457a7" stroke-width="3" marker-end="url(#holt-assignment-arrow)" />
+  <path d="M 202 153 L 318 94" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#holt-request-arrow)" />
+
+  <g fill="#172b4d" font-family="Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">
+    <text x="470" y="106">assegnata a</text>
+    <text x="470" y="263" fill="#9c2f25">richiede</text>
+    <text x="250" y="263">assegnata a</text>
+    <text x="250" y="106" fill="#9c2f25">richiede</text>
+  </g>
+
+  <g fill="#e8f1ff" stroke="#2457a7" stroke-width="2">
+    <rect x="310" y="34" width="100" height="72" rx="8" />
+    <rect x="310" y="254" width="100" height="72" rx="8" />
+  </g>
+  <g fill="#fff0d9" stroke="#a65d00" stroke-width="2">
+    <circle cx="565" cy="180" r="50" />
+    <circle cx="155" cy="180" r="50" />
+  </g>
+  <g fill="#172b4d" font-family="Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle">
+    <text x="360" y="64">Risorsa A</text>
+    <text x="360" y="87" font-size="13" font-weight="400">1 istanza</text>
+    <text x="360" y="284">Risorsa B</text>
+    <text x="360" y="307" font-size="13" font-weight="400">1 istanza</text>
+    <text x="565" y="185">Processo P1</text>
+    <text x="155" y="185">Processo P2</text>
+  </g>
+</svg>

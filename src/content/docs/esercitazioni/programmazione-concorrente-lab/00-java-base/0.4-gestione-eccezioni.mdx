@@ -1,0 +1,112 @@
+---
+title: "💻⚠️ 0.4 Gestione delle Eccezioni: try/catch, throw e throws"
+description: 'Distinzione pratica tra try/catch, throw e throws in Java, indispensabile per gestire InterruptedException nei thread.'
+sidebar:
+    order: 4
+---
+
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideNote from '@/components/AsideNote.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import KeyConcepts from '@/components/KeyConcepts.astro';
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+Nei programmi con thread incontrerai spesso eccezioni come `InterruptedException`. Java distingue nettamente tra **lanciare** un errore, **dichiarare** che un metodo può lanciarlo e **gestirlo**.
+
+## Cosa vogliamo realizzare
+
+Immagina un piccolo controllo di configurazione che valida la durata di una pausa prima di usarla: se qualcuno passa un valore negativo a `controllaPausa`, il programma non deve fermarsi con uno schianto non gestito né proseguire fingendo che la pausa sia valida.
+
+Dal punto di vista funzionale vogliamo che:
+- `controllaPausa` segnali in modo esplicito l'input non valido (valore negativo);
+- il chiamante intercetti l'eccezione con `try/catch` e registri un messaggio chiaro di errore o di fallback;
+- il resto del flusso resti leggibile e controllato, così da capire la differenza tra un errore di validazione catturato e un'interruzione durante l'attesa.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui il ruolo di `try/catch`, `throw` e `throws` nella firma e nel corpo di un metodo;
+- capisci la differenza pratica tra eccezioni controllate (*checked*) e non controllate (*unchecked*);
+- prepari la gestione di `InterruptedException` (ad esempio dentro `Thread.sleep(...)` o `Runnable.run()`).
+</ExpectedResults>
+
+## Le parole chiave a confronto
+
+- **`try / catch`:** intercetta e gestisce un'eccezione nel punto in cui si verifica (e, se serve, un blocco `finally` esegue operazioni di pulizia).
+- **`throw` (al singolare):** *lancia effettivamente* un oggetto eccezione dentro il corpo di un metodo.
+- **`throws` (al plurale):** sta nella **firma del metodo** e avvisa chi chiama quel metodo che potrebbe sollevare un'eccezione (in particolare una *checked exception*).
+
+<AsideNote title="Checked vs Unchecked in chiave concorrenza">
+`IllegalArgumentException` è una *unchecked exception* (eredita da `RuntimeException`): il compilatore non ti obbliga a scriverla in `throws`. `InterruptedException`, invece, è una *checked exception*: quando chiami `Thread.sleep(...)`, devi gestirla con `try/catch` (e dentro `Runnable.run()` non puoi aggiungerla a `throws` perché il contratto dell'interfaccia non lo consente).
+</AsideNote>
+
+## Esempio rapido
+
+```java
+public class DemoEccezioni {
+
+    // throws: avvisa il chiamante che questo metodo può lanciare un'eccezione
+    public static void controllaPausa(int ms) throws IllegalArgumentException {
+        if (ms < 0) {
+            // throw: crea e lancia l'errore adesso
+            throw new IllegalArgumentException("La pausa non può essere negativa: " + ms);
+        }
+        System.out.println("Pausa valida: " + ms + " ms");
+    }
+
+    public static void main(String[] args) {
+        try {
+            controllaPausa(-100);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Errore intercettato: " + e.getMessage());
+        }
+    }
+}
+
+```
+
+### Cosa fa l'esempio
+
+* **`controllaPausa(int ms)`** valida l'input e usa `throw` per bloccare subito un valore negativo invece di propagare uno stato incoerente.
+* **`try / catch` in `main()`** impedisce che l'eccezione termini bruscamente il programma e permette di stampare un messaggio leggibile tramite `e.getMessage()`.
+
+## Riepilogo
+
+<KeyConcepts>
+- **Tre ruoli distinti**: `throw` genera l'eccezione, `throws` la dichiara nella firma, `try/catch` la intercetta e gestisce.
+- **Validazione esplicita**: controllare i parametri all'ingresso (come `ms < 0`) rende i bug più facili da individuare.
+- **Pronti per `InterruptedException`**: nei metodi `run()` di `Runnable` dovrai gestire internamente le eccezioni controllate.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-04-throw-vs-throws">
+Qual è la differenza principale tra `throw` e `throws` in Java?
+
+- [ ] `throw` si usa solo con le interfacce, mentre `throws` si usa solo dentro i blocchi `try`.
+- [x] `throw` lancia concretamente un'istanza di eccezione nel corpo del metodo; `throws` dichiara nella firma che il metodo può propagarla.
+  > Corretto: `throw` agisce sull'oggetto eccezione a runtime, `throws` informa il chiamante nella firma.
+- [ ] Non c'è differenza: `throws` è solo il plurale per elencare più `catch`.
+</Quiz>
+
+<Quiz id="quiz-04-interrupted-runnable">
+Perché quando userai `Thread.sleep(...)` dentro `Runnable.run()` non potrai semplicemente aggiungere `throws InterruptedException` alla firma di `run()`?
+
+- [ ] Perché `Thread.sleep()` non può mai lanciare `InterruptedException`.
+- [x] Perché l'interfaccia `Runnable` definisce `void run()` senza `throws`, e l'override non può aggiungere nuove *checked exception*.
+  > Corretto: il contratto di `Runnable` vincola la firma, quindi l'eccezione va gestita dentro `run()`.
+- [ ] Perché `InterruptedException` viene ignorata automaticamente dalla JVM.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

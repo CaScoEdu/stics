@@ -73,6 +73,133 @@ Il codice di stato **200 OK** indica che la richiesta **HTTP** inviata dal clien
 Sebbene **SOAP** possa appoggiarsi anche ad altri meccanismi di trasporto, nella pratica viene spesso veicolato tramite **HTTP** (tipicamente con richieste `POST`), incapsulando l'operazione e i parametri dentro il payload **XML** anziché legarli direttamente all'URI e ai metodi HTTP.
 </AsideNote>
 
+<Card>
+<details>
+<summary><strong>📄 Mostra esempio di WDSL e di richiesta e risposta SOAP (<code>getPrezzo</code>)</strong></summary>
+
+## Esempio semplificato di WSDL
+
+Il file **WSDL** (*Web Services Description Language*) è un documento XML che funge da **contratto formale** del servizio SOAP: descrive quali dati accetta, quali operazioni espone, come vengono impacchettate in SOAP/HTTP e a quale indirizzo (*endpoint*) contattarlo.
+
+Immaginiamo un servizio molto semplice, **`PrezzoService`**, che dato il codice di un prodotto (`codice`) restituisce il suo prezzo (`prezzo`).
+
+```xml title="prezzo.wsdl (versione semplificata)"
+<definitions name="PrezzoService"
+             targetNamespace="[http://esempio.stics.it/prezzi](http://esempio.stics.it/prezzi)"
+             xmlns:tns="[http://esempio.stics.it/prezzi](http://esempio.stics.it/prezzi)"
+             xmlns:soap="[http://schemas.xmlsoap.org/wsdl/soap/](http://schemas.xmlsoap.org/wsdl/soap/)"
+             xmlns:xsd="[http://www.w3.org/2001/XMLSchema](http://www.w3.org/2001/XMLSchema)"
+             xmlns="[http://schemas.xmlsoap.org/wsdl/](http://schemas.xmlsoap.org/wsdl/)">
+
+  <!-- 1. TYPES: definisce i tipi di dato (XML Schema) -->
+  <types>
+    <xsd:schema targetNamespace="[http://esempio.stics.it/prezzi](http://esempio.stics.it/prezzi)">
+      <xsd:element name="GetPrezzoRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="codice" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetPrezzoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="prezzo" type="xsd:decimal" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- 2. MESSAGE: i messaggi astratti in ingresso e uscita -->
+  <message name="GetPrezzoInput">
+    <part name="parameters" element="tns:GetPrezzoRequest" />
+  </message>
+  <message name="GetPrezzoOutput">
+    <part name="parameters" element="tns:GetPrezzoResponse" />
+  </message>
+
+  <!-- 3. PORTTYPE: l'interfaccia (operazioni esposte dal servizio) -->
+  <portType name="PrezzoPortType">
+    <operation name="getPrezzo">
+      <input message="tns:GetPrezzoInput" />
+      <output message="tns:GetPrezzoOutput" />
+    </operation>
+  </portType>
+
+  <!-- 4. BINDING: lega l'interfaccia a SOAP e al trasporto HTTP -->
+  <binding name="PrezzoSoapBinding" type="tns:PrezzoPortType">
+    <soap:binding style="document"
+                  transport="[http://schemas.xmlsoap.org/soap/http](http://schemas.xmlsoap.org/soap/http)" />
+    <operation name="getPrezzo">
+      <soap:operation soapAction="[http://esempio.stics.it/prezzi/getPrezzo](http://esempio.stics.it/prezzi/getPrezzo)" />
+      <input>
+        <soap:body use="literal" />
+      </input>
+      <output>
+        <soap:body use="literal" />
+      </output>
+    </operation>
+  </binding>
+
+  <!-- 5. SERVICE: l'indirizzo reale (endpoint) del servizio -->
+  <service name="PrezzoService">
+    <port name="PrezzoPort" binding="tns:PrezzoSoapBinding">
+      <soap:address location="[https://api.esempio.stics.it/soap/prezzi](https://api.esempio.stics.it/soap/prezzi)" />
+    </port>
+  </service>
+
+</definitions>
+```
+
+### Esempio di richiesta e risposta SOAP (`getPrezzo`)
+
+Una volta letto il **WSDL**, un client sa come costruire la **busta SOAP** (`<soap:Envelope>`) e inviarla tramite una `POST` HTTP all'indirizzo indicato in `<soap:address>`.
+
+#### 1. Richiesta del client (HTTP `POST`)
+
+```http
+POST /soap/prezzi HTTP/1.1
+Host: api.esempio.stics.it
+Content-Type: application/soap+xml; charset=utf-8
+SOAPAction: "[http://esempio.stics.it/prezzi/getPrezzo](http://esempio.stics.it/prezzi/getPrezzo)"
+
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="[http://www.w3.org/2003/05/soap-envelope](http://www.w3.org/2003/05/soap-envelope)"
+               xmlns:prz="[http://esempio.stics.it/prezzi](http://esempio.stics.it/prezzi)">
+  <soap:Header />
+  <soap:Body>
+    <prz:GetPrezzoRequest>
+      <codice>SKU-104</codice>
+    </prz:GetPrezzoRequest>
+  </soap:Body>
+</soap:Envelope>
+
+```
+
+#### 2. Risposta del server (HTTP `200 OK`)
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/soap+xml; charset=utf-8
+
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="[http://www.w3.org/2003/05/soap-envelope](http://www.w3.org/2003/05/soap-envelope)"
+               xmlns:prz="[http://esempio.stics.it/prezzi](http://esempio.stics.it/prezzi)">
+  <soap:Header />
+  <soap:Body>
+    <prz:GetPrezzoResponse>
+      <prezzo>19.90</prezzo>
+    </prz:GetPrezzoResponse>
+  </soap:Body>
+</soap:Envelope>
+
+```
+</details>
+</Card>
+
+
 ## Vantaggi e limiti nell'integrazione enterprise
 
 Questo approccio ha avuto grande diffusione in ambito aziendale perché offriva un modello formale e uniforme prima che si affermassero soluzioni più leggere:

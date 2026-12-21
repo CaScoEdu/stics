@@ -17,6 +17,7 @@ import {
     FileTree,
     Steps,
 } from "@astrojs/starlight/components";
+import mappaCampusBase from "@/assets/mappa-campus-base.svg";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 
 In this lesson, we lay the foundations for our map portal: we create the SVG vector graphic structure within the HTML page and separate visual styles into an external stylesheet (`style.css`).
@@ -68,43 +69,19 @@ class U1 usecase;
 
 The following figure shows the map we will create in SVG format.
 
-<svg
-  viewBox="0 0 800 600"
-  width="100%"
-  height="auto"
-  style={{ border: '2px solid #ccc', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}
->
-  <g id="layer-terreno">
-    <rect x="0" y="0" width="800" height="600" fill="#7ec850" />
-  </g>
-  <g id="layer-percorsi">
-    <rect x="50" y="270" width="700" height="60" fill="#d1d5db" rx="4" />
-    <rect x="180" y="80" width="50" height="440" fill="#d1d5db" rx="4" />
-    <rect x="570" y="80" width="50" height="440" fill="#d1d5db" rx="4" />
-  </g>
-  <g id="layer-edifici">
-    <g id="edificio-uffici">
-      <rect x="70" y="80" width="100" height="140" fill="#1e3a8a" rx="6" />
-      <text x="120" y="150" fontSize="14" fontWeight="bold" fill="#ffffff" dominantBaseline="middle" style={{ textAnchor: 'middle' }}>Offices</text>
-    </g>
-    <g id="edificio-aule">
-      <rect x="70" y="380" width="100" height="140" fill="#2563eb" rx="6" />
-      <text x="120" y="450" fontSize="14" fontWeight="bold" fill="#ffffff" dominantBaseline="middle" style={{ textAnchor: 'middle' }}>Classrooms</text>
-    </g>
-    <g id="edificio-laboratori">
-      <rect x="630" y="80" width="100" height="140" fill="#7c3aed" rx="6" />
-      <text x="680" y="150" fontSize="14" fontWeight="bold" fill="#ffffff" dominantBaseline="middle" style={{ textAnchor: 'middle' }}>Labs</text>
-    </g>
-    <g id="edificio-mensa">
-      <rect x="240" y="180" width="140" height="80" fill="#ea580c" rx="6" />
-      <text x="310" y="220" fontSize="14" fontWeight="bold" fill="#ffffff" dominantBaseline="middle" style={{ textAnchor: 'middle' }}>Cafeteria</text>
-    </g>
-    <g id="edificio-palestra">
-      <rect x="630" y="380" width="100" height="140" fill="#dc2626" rx="6" />
-      <text x="680" y="450" fontSize="14" fontWeight="bold" fill="#ffffff" dominantBaseline="middle" style={{ textAnchor: 'middle' }}>Gym</text>
-    </g>
-  </g>
-</svg>
+<img
+  src={mappaCampusBase.src}
+  alt="Mappa vettoriale del campus con terreno, percorsi ed edifici"
+  style={{
+    display: "block",
+    width: "100%",
+    height: "auto",
+    border: "2px solid #ccc",
+    borderRadius: "8px",
+    boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+    margin: "1.5rem auto",
+  }}
+/>
 
 <AsideNote title="The SVG format">
   [SVG](https://it.wikipedia.org/wiki/Scalable_Vector_Graphics) is entirely vector-based and automatically adapts to the reader's screen size.

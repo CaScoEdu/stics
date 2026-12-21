@@ -20,7 +20,7 @@ import Prerequisites from "@/components/Prerequisites.astro";
 Dal singolo oggetto o procedura remota a un sistema composto da **servizi** autonomi e ben definiti: come funziona **SOA**, cosa significa progettare tramite **contratti**, come favorisce il **disaccoppiamento**, il **riuso** e l'**integrazione di sistemi eterogenei** in ambito *enterprise* (spesso con **Java**), e quali implicazioni ha su **interoperabilità**, **scalabilità organizzativa** e **fault tolerance**.
 
 <Card>
-**SOA (*Service-Oriented Architecture*)** è uno stile architetturale in cui le funzionalità applicative vengono esposte come **servizi** autonomi, riusabili e accessibili tramite **contratti** espliciti, permettendo a sistemi diversi di collaborare con un basso accoppiamento.
+**[SOA (*Service-Oriented Architecture*)](https://it.wikipedia.org/wiki/Architettura_orientata_ai_servizi)** è uno stile architetturale in cui le funzionalità applicative vengono esposte come **servizi** autonomi, riusabili e accessibili tramite **contratti** espliciti, permettendo a sistemi diversi di collaborare con un basso accoppiamento.
 </Card>
 
 ## Introduzione
@@ -68,8 +68,8 @@ In **SOA**, un client interagisce con il **contratto** del servizio, non con la 
 
 **SOA è solo uno stile architetturale** (un modo di organizzare il sistema in servizi autonomi con contratti espliciti), non un linguaggio o una tecnologia specifica. I **Web Service** (che vedremo più avanti) sono uno dei modi più noti per concretizzarla, ma **prima** della loro diffusione in ambito *enterprise* esistevano già diverse soluzioni per far dialogare componenti distribuiti, con un ruolo forte dell'ecosistema **Java**.
 
-* **Cosa ha funzionato:** tecnologie come **Java RMI** (molto comoda in ambienti omogenei Java), **CORBA** (pensata per l'interoperabilità tra linguaggi diversi tramite IDL) o piattaforme *enterprise* Java come **EJB** e **JMS** hanno offerto basi solide per componenti distribuiti, transazioni e messaggistica interna.
-* **Quali limiti sono emersi:** spesso richiedevano configurazioni complesse o legavano troppo le parti a uno specifico *middleware* o linguaggio. L'uso di **Web Service** e standard Web aperti ha reso più agevole l'integrazione tra **sistemi eterogenei**, pur portando con sé nuovi compromessi (come messaggi più pesanti o maggiore latenza rispetto a chiamate dirette).
+* **Cosa ha funzionato:** tecnologie come [**Java RMI**](https://it.wikipedia.org/wiki/Remote_Method_Invocation) (molto comoda in ambienti omogenei Java), [**CORBA**](https://it.wikipedia.org/wiki/Common_Object_Request_Broker_Architecture) (pensata per l'interoperabilità tra linguaggi diversi tramite IDL) o piattaforme *enterprise* Java come [**EJB**](https://it.wikipedia.org/wiki/Enterprise_JavaBeans) e [**JMS**](https://it.wikipedia.org/wiki/Java_Message_Service) hanno offerto basi solide per componenti distribuiti, transazioni e messaggistica interna.
+* **Quali limiti sono emersi:** spesso richiedevano configurazioni complesse o legavano troppo le parti a uno specifico *middleware* o linguaggio. L'uso di [**Web Service**](https://it.wikipedia.org/wiki/Web_service) e standard Web aperti ha reso più agevole l'integrazione tra **sistemi eterogenei**, pur portando con sé nuovi compromessi (come messaggi più pesanti o maggiore latenza rispetto a chiamate dirette).
 
 | Aspetto | Soluzioni / middleware precedenti (es. RMI, CORBA, EJB/JMS) | Architettura SOA con Web Service / standard aperti |
 | :--- | :--- | :--- |
@@ -78,7 +78,7 @@ In **SOA**, un client interagisce con il **contratto** del servizio, non con la 
 | **Limite principale** | Complessità d'uso o minor apertura cross-platform | Maggior peso/latenza dei messaggi rispetto a chiamate dirette |
 
 <AsideTip title="SOA come stile, non come prodotto">
-Ricorda sempre la distinzione: **SOA** è lo *stile architetturale* (servizi, contratti, disaccoppiamento, riuso), mentre **RMI, CORBA, EJB, JMS o Web Service** sono gli strumenti concreti con cui si realizzano i collegamenti.
+Ricorda sempre la distinzione: **SOA** è lo *stile architetturale* (servizi, contratti, disaccoppiamento, riuso), mentre [**RMI**](https://it.wikipedia.org/wiki/Remote_Method_Invocation), [**CORBA**](https://it.wikipedia.org/wiki/Common_Object_Request_Broker_Architecture), [**EJB**](https://it.wikipedia.org/wiki/Enterprise_JavaBeans), [**JMS**](https://it.wikipedia.org/wiki/Java_Message_Service) o [**Web Service**](https://it.wikipedia.org/wiki/Web_service) sono gli strumenti concreti con cui si realizzano i collegamenti.
 </AsideTip>
 
 ## Interoperabilità, scalabilità organizzativa e fault tolerance
@@ -87,7 +87,7 @@ Adottare **SOA** non riguarda solo il codice, ma anche il modo in cui il sistema
 
 * **Interoperabilità:** basarsi su contratti chiari e scambio di messaggi facilita la comunicazione tra sistemi costruiti su piattaforme o linguaggi differenti, riducendo l'effetto "gabbia tecnologica".
 * **Scalabilità organizzativa:** dividere un sistema in servizi autonomi con contratti definiti consente a team diversi di lavorare in parallelo su parti distinte del sistema, evolvendo o aggiungendo servizi senza dover coordinare ogni volta l'intera applicazione monolitica.
-* **Fault tolerance:** se un servizio è lento o temporaneamente non disponibile, un'architettura orientata ai servizi permette di isolare meglio il problema rispetto a un blocco totale dell'intero sistema, purché i chiamanti gestiscano *timeout*, errori e indisponibilità dei singoli servizi. Un disaccoppiamento eccessivo o una rete di servizi troppo frammentata può però aumentare latenza e complessità operativa.
+* [**Fault tolerance**](https://it.wikipedia.org/wiki/Tolleranza_ai_guasti): se un servizio è lento o temporaneamente non disponibile, un'architettura orientata ai servizi permette di isolare meglio il problema rispetto a un blocco totale dell'intero sistema, purché i chiamanti gestiscano *timeout*, errori e indisponibilità dei singoli servizi. Un disaccoppiamento eccessivo o una rete di servizi troppo frammentata può però aumentare latenza e complessità operativa.
 
 ## Riepilogo
 

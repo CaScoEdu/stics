@@ -14,29 +14,29 @@ import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 
-Dalle idee generali di **REST** alla pratica di laboratorio: come mappare le operazioni sulle risorse con i metodi **HTTP**, scegliere i codici di stato corretti, scrivere dati in **JSON** e progettare **endpoint** puliti ed esercitabili.
+Dalle idee generali di [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) alla pratica di laboratorio: come mappare le operazioni sulle risorse con i metodi [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol), scegliere i codici di stato corretti, scrivere dati in [**JSON**](https://it.wikipedia.org/wiki/JavaScript_Object_Notation) e progettare **endpoint** puliti ed esercitabili.
 
 <Card>
-In una **API RESTful** ben progettata, la **risorsa** è al centro dell'URL/URI, il **metodo HTTP** esprime l'operazione (**CRUD**), il **codice di stato HTTP** comunica l'esito e il **JSON** trasporta i dati strutturati.
+In una [**API RESTful**](https://it.wikipedia.org/wiki/Application_programming_interface) ben progettata, la **risorsa** è al centro dell'[URL/URI](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier), il **metodo HTTP** esprime l'operazione ([**CRUD**](https://it.wikipedia.org/wiki/CRUD)), il **codice di stato HTTP** comunica l'esito e il **JSON** trasporta i dati strutturati.
 </Card>
 
 ## Obiettivi di approfondimento
 
 <ExpectedResults>
-- Collegare in modo chiaro i metodi **HTTP** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) alle operazioni **CRUD** (*Create, Read, Update, Delete*).
-- Riconoscere e usare correttamente i principali **codici di stato HTTP** (`2xx`, `4xx`, `5xx`).
-- Richiamare il significato di **JSON** (*JavaScript Object Notation*), la sua struttura sintattica e leggerlo/scriverlo in esempi concreti.
+- Collegare in modo chiaro i metodi [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) alle operazioni [**CRUD**](https://it.wikipedia.org/wiki/CRUD) (*Create, Read, Update, Delete*).
+- Riconoscere e usare correttamente i principali [**codici di stato HTTP**](https://it.wikipedia.org/wiki/Codici_di_stato_HTTP) (`2xx`, `4xx`, `5xx`).
+- Richiamare il significato di [**JSON**](https://it.wikipedia.org/wiki/JavaScript_Object_Notation) (*JavaScript Object Notation*), la sua struttura sintattica e leggerlo/scriverlo in esempi concreti.
 - Progettare **endpoint** coerenti per risorse e collezioni e risolvere brevi esercizi guidati.
 </ExpectedResults>
 
 <Prerequisites>
-- Aver affrontato il modello **richiesta-risposta** di **HTTP** e la differenza tra **URI** e **URL**.
-- Conoscere i concetti base di **REST** (risorse, metodi HTTP, *statelessness*).
+- Aver affrontato il modello [**richiesta-risposta**](https://it.wikipedia.org/wiki/Modello_client-server) di [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) e la differenza tra [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier) e [**URL**](https://it.wikipedia.org/wiki/Uniform_Resource_Locator).
+- Conoscere i concetti base di [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) (risorse, metodi HTTP, *statelessness*).
 </Prerequisites>
 
 ## Metodi HTTP e corrispondenza con CRUD
 
-In informatica, **CRUD** è l'acronimo di **Create, Read, Update, Delete** (le quattro operazioni fondamentali su dati o risorse). In un'API **REST**, queste operazioni si mappano sui metodi **HTTP** in modo naturale:
+In informatica, [**CRUD**](https://it.wikipedia.org/wiki/CRUD) è l'acronimo di **Create, Read, Update, Delete** (le quattro operazioni fondamentali su dati o risorse). In un'API [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer), queste operazioni si mappano sui metodi [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) in modo naturale:
 
 | Operazione CRUD | Metodo HTTP tipico | Significato sulla risorsa | Esempio di endpoint |
 | :--- | :--- | :--- | :--- |
@@ -47,7 +47,7 @@ In informatica, **CRUD** è l'acronimo di **Create, Read, Update, Delete** (le q
 | **Delete** | `DELETE` | Rimuove una risorsa esistente | `DELETE /api/studenti/42` |
 
 <AsideNote title="GET e DELETE non devono stravolgere i dati come POST">
-Le richieste `GET` servono per leggere e non dovrebbero modificare lo stato del server. Inoltre, in progettazione REST si distingue spesso tra **idempotenza** (ripetere la stessa richiesta più volte produce lo stesso effetto sul sistema, come `GET`, `PUT` o `DELETE` su una risorsa) e creazione di nuove risorse tramite `POST`.
+Le richieste `GET` servono per leggere e non dovrebbero modificare lo stato del server. Inoltre, in progettazione [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) si distingue spesso tra [**idempotenza**](https://it.wikipedia.org/wiki/Idempotenza) (ripetere la stessa richiesta più volte produce lo stesso effetto sul sistema, come `GET`, `PUT` o `DELETE` su una risorsa) e creazione di nuove risorse tramite `POST`.
 </AsideNote>
 
 | Metodo HTTP | Payload nella **richiesta** | Payload nella **risposta** | Note pratiche |
@@ -65,9 +65,9 @@ A livello di specifiche HTTP e REST, il corpo di una richiesta o di una risposta
 Una `GET` non è vincolata al solo **JSON**: una pagina può restituire **HTML**, un servizio dati **XML** o **JSON**, e una risorsa semplice anche **testo** (`text/plain`). Sul piano delle convenzioni, nelle richieste `GET` e `DELETE` si evita di inviare un corpo (usando URI e *query string*), mentre in `POST`, `PUT` e `PATCH` il payload trasporta i dati da creare o aggiornare, sempre accompagnato dall'intestazione `Content-Type` coerente con il formato inviato.
 </AsideNote>
 
-## I principali codici di stato HTTP
+## I principali [codici di stato HTTP](https://it.wikipedia.org/wiki/Codici_di_stato_HTTP)
 
-Ogni risposta **HTTP** include un codice numerico a tre cifre che indica come si è conclusa l'elaborazione della richiesta:
+Ogni risposta [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) include un [codice di stato](https://it.wikipedia.org/wiki/Codici_di_stato_HTTP) numerico a tre cifre che indica come si è conclusa l'elaborazione della richiesta:
 
 * **`2xx` — Successo:**
   * `200 OK`: richiesta riuscita; la risposta contiene in genere i dati richiesti o l'esito dell'operazione.
@@ -81,16 +81,18 @@ Ogni risposta **HTTP** include un codice numerico a tre cifre che indica come si
   * `500 Internal Server Error`: errore inatteso lato server durante l'elaborazione della richiesta.
   * `503 Service Unavailable`: il server o un servizio dipendente non è temporaneamente disponibile (ad esempio per sovraccarico o manutenzione).
 
+Per consultare l'elenco completo dei codici di stato HTTP, visita la pagina Wikipedia dedicata agli [HTTP status codes](https://it.wikipedia.org/wiki/Codici_di_stato_HTTP).
+
 <AsideTip title="Non tutti i 200 sono uguali">
 Restituire sempre `200 OK` anche quando viene creata una nuova risorsa o quando si verifica un errore applicativo è una scorciatoia frequente all'inizio, ma usare `201 Created`, `204 No Content`, `400`, `404` o `500` rende l'API molto più chiara e affidabile per chi la usa.
 </AsideTip>
 
-## Cos'è JSON, come è strutturato e qualche esempio
+## Cos'è [JSON](https://it.wikipedia.org/wiki/JavaScript_Object_Notation), come è strutturato e qualche esempio
 
-**JSON** (*JavaScript Object Notation*) è un formato leggero e leggibile per lo scambio di dati strutturati, nato dall'ambito JavaScript ma oggi usato praticamente con qualsiasi linguaggio.
+[**JSON**](https://it.wikipedia.org/wiki/JavaScript_Object_Notation) (*JavaScript Object Notation*) è un formato leggero e leggibile per lo scambio di dati strutturati, nato dall'ambito [JavaScript](https://it.wikipedia.org/wiki/JavaScript) ma oggi usato praticamente con qualsiasi linguaggio.
 
 La sua struttura si basa su pochi elementi essenziali:
-* **Oggetti (`{ ... }`):** raccolte di coppie `"chiave": valore`, dove le chiavi sono stringhe tra doppi apici (`"`).
+* **[Oggetti](https://it.wikipedia.org/wiki/Oggetto_(informatica)) (`{ ... }`):** raccolte di coppie `"chiave": valore`, dove le chiavi sono stringhe tra doppi apici (`"`).
 * **Array (`[ ... ]`):** liste ordinate di valori separati da virgola.
 * **Tipi di valore:** stringhe (tra doppi apici), numeri, booleani (`true` / `false`), array, oggetti annidati e `null`.
 
@@ -129,7 +131,7 @@ La sua struttura si basa su pochi elementi essenziali:
 
 ## Progettazione degli endpoint ed esercizi guidati
 
-Un **endpoint** è il punto di accesso (identificato da un percorso **URI** e associato a un **metodo HTTP**) che espone una funzionalità o una risorsa dell'API.
+Un **endpoint** è il punto di accesso (identificato da un percorso [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier) e associato a un [**metodo HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol)) che espone una funzionalità o una risorsa dell'[API](https://it.wikipedia.org/wiki/Application_programming_interface).
 
 Buone pratiche per progettare gli endpoint:
 
@@ -193,9 +195,9 @@ Individua i tre problemi principali e proponi una versione corretta.
 ## Riepilogo
 
 <KeyConcepts>
-- **CRUD** si abbina ai metodi **HTTP** (`POST`, `GET`, `PUT`/`PATCH`, `DELETE`) per operare su risorse identificate da **URI**, con convenzioni chiare sull'uso del payload in richiesta e in risposta (dove una `GET` può restituire **JSON**, **XML**, **HTML** o testo).
-- I **codici di stato HTTP** (`2xx`, `4xx`, `5xx`) comunicano in modo standardizzato esiti positivi, errori del client o problemi del server.
-- **JSON** (*JavaScript Object Notation*) struttura dati con oggetti `{}` e array `[]` in modo compatto e leggibile, mentre una buona progettazione degli **endpoint** privilegia risorse al plurale e filtri tramite query string.
+- [**CRUD**](https://it.wikipedia.org/wiki/CRUD) si abbina ai metodi [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) (`POST`, `GET`, `PUT`/`PATCH`, `DELETE`) per operare su risorse identificate da [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier), con convenzioni chiare sull'uso del payload in richiesta e in risposta (dove una `GET` può restituire [**JSON**](https://it.wikipedia.org/wiki/JavaScript_Object_Notation), [**XML**](https://it.wikipedia.org/wiki/XML), [**HTML**](https://it.wikipedia.org/wiki/HTML) o testo).
+- I [**codici di stato HTTP**](https://it.wikipedia.org/wiki/Codici_di_stato_HTTP) (`2xx`, `4xx`, `5xx`) comunicano in modo standardizzato esiti positivi, errori del client o problemi del server.
+- [**JSON**](https://it.wikipedia.org/wiki/JavaScript_Object_Notation) (*JavaScript Object Notation*) struttura dati con oggetti `{}` e array `[]` in modo compatto e leggibile, mentre una buona progettazione degli **endpoint** privilegia risorse al plurale e filtri tramite [query string](https://it.wikipedia.org/wiki/Query_string).
 </KeyConcepts>
 
 ## Verifica dell'Apprendimento

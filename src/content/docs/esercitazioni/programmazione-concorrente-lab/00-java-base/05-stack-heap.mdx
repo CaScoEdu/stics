@@ -1,0 +1,128 @@
+---
+title: "💻🧠 0.5 Memoria JVM: Stack, Heap e Riferimenti"
+description: "Distinzione pratica tra stack privato del thread e heap condiviso in Java, per capire subito dove nasce la contesa sullo stato."
+sidebar:
+    order: 5
+---
+
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideNote from '@/components/AsideNote.astro';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+Prima di avviare più thread insieme serve una mappa mentale precisa: in Java **non** basta guardare il nome della variabile per capire se due parti del programma stanno toccando lo stesso dato.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui tra stack (frame, variabili locali, riferimenti) e heap (oggetti creati con `new` e relativi campi);
+- capisci perché due riferimenti in due metodi o thread diversi possono puntare allo stesso oggetto;
+- prevedi quando un'operazione resta isolata e quando invece si crea uno stato condiviso potenzialmente in contesa.
+</ExpectedResults>
+
+## Stack vs Heap in una frase
+
+- **Stack (uno per thread):** ospita i *frame* delle chiamate a metodo, le variabili primitive locali e i **riferimenti** (indirizzi logici) agli oggetti. Quando un metodo termina, il suo frame sparisce.
+- **Heap (condiviso nel processo JVM):** ospita gli oggetti creati con `new` (istanze di classi, array, campi mutabili). Sopravvive alla singola chiamata finché restano riferimenti raggiungibili.
+
+<Mermaid chart={`
+flowchart LR
+    subgraph Stack_Main["Stack thread main"]
+        R1["taskA (riferimento)"]
+    end
+    subgraph Stack_Worker["Stack thread Worker"]
+        R2["aliasTask (riferimento)"]
+    end
+    subgraph Heap["Heap condiviso"]
+        OBJ["Oggetto WorkerTask #1\n(campi / stato)"]
+    end
+    R1 --> OBJ
+    R2 --> OBJ
+`} />
+
+## Esempio: due `new` vs due riferimenti allo stesso oggetto
+
+```java
+public class DemoMemoria {
+
+    static class Contatore {
+        int valore = 0;
+    }
+
+    public static void main(String[] args) {
+        final Contatore c1 = new Contatore(); // Oggetto #1 sull'heap
+        final Contatore c2 = new Contatore(); // Oggetto #2 sull'heap (nessuna contesa tra loro)
+
+        final Contatore aliasC1 = c1;         // Stesso oggetto #1 di c1 (stato condiviso)
+        aliasC1.valore++;
+
+        System.out.println("c1.valore = " + c1.valore);           // 1
+        System.out.println("c2.valore = " + c2.valore);           // 0
+        System.out.println("aliasC1.valore = " + aliasC1.valore); // 1
+    }
+}
+
+```
+
+### Spiegazione rapida del codice
+
+- **`Contatore` (`static`):** definisce la struttura dell'oggetto con il campo mutabile `valore`.
+- **Due `new` (`c1`, `c2`):** creano due istanze indipendenti sull'heap; modificare `c2` non tocca `c1`.
+- **Alias (`aliasC1 = c1`):** duplica il riferimento nello stack, non l'oggetto sull'heap: `aliasC1.valore++` è visibile anche tramite `c1.valore`.
+- **Effetto di `final`:** impedisce di riassegnare `aliasC1 = c2;`, ma non protegge `valore` dagli accessi concorrenti.
+
+## Riepilogo
+
+<KeyConcepts>
+- **Stack privato, heap condiviso:** ogni thread ha il proprio stack (frame, variabili locali, riferimenti), mentre l'heap è condiviso nel processo JVM.
+- **Due `new` != alias:** creare due istanze separa lo stato applicativo su due oggetti distinti; copiare un riferimento crea un alias sullo stesso oggetto.
+- **Cosa fa davvero `final`:** impedisce di riassegnare il riferimento nello stack, non rende immutabili i campi mutabili dell'oggetto sull'heap.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-05-stack-heap">
+Se `tA` e `tB` ricevono due istanze separate (`new WorkerTask(...)`), dove si trovano i rispettivi campi?
+
+- [ ] In due stack separati, perché la JVM copia l'intero oggetto per ciascun thread.
+- [x] Nell'heap, ma dentro due oggetti distinti: non c'è sovrapposizione sugli stessi campi di stato.
+  > Corretto: due `new` producono due istanze distinte sull'heap.
+- [ ] In una variabile `final` che impedisce qualsiasi modifica ai campi.
+</Quiz>
+
+<Quiz id="quiz-05-final-riferimento">
+In `final Contatore aliasC1 = c1;`, cosa impedisce esattamente la parola chiave `final`?
+
+- [ ] Impedisce a `aliasC1.valore++` di modificare il campo `valore` sull'heap.
+- [x] Impedisce di riassegnare il riferimento `aliasC1` a un altro oggetto (es. `aliasC1 = c2;`).
+  > Corretto: `final` vincola il riferimento nello stack, non lo stato interno dell'oggetto condiviso.
+- [ ] Crea automaticamente una copia difensiva dell'oggetto `Contatore`.
+</Quiz>
+
+<Quiz id="quiz-05-contesa-origine">
+Qual è la condizione minima perché nasca una contesa su stato applicativo tra due thread?
+
+- [ ] Che i due thread abbiano nomi diversi o pause diverse in `sleep()`.
+- [x] Che due riferimenti raggiungibili da thread diversi puntino allo stesso oggetto mutabile sull'heap e almeno uno lo modifichi.
+  > Corretto: senza stato mutabile condiviso non c'è contesa sui dati del dominio.
+- [ ] Che la classe sia dichiarata `static` all'interno del `main`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>
+
+## Riepilogo
+
+## Verifica dell'Apprendimento

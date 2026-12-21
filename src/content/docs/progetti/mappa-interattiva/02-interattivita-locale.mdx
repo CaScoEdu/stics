@@ -10,6 +10,7 @@ import {
 
 import Mermaid from "@/components/Mermaid.astro";
 import AsideNote from '@/components/AsideNote.astro';
+import AsideCaution from '@/components/AsideCaution.astro';
 import AsideTip from '@/components/AsideTip.astro';
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import ExpectedResults from "@/components/ExpectedResults.astro";
@@ -253,9 +254,10 @@ Per rendere la mappa interattiva nella seconda lezione, modifichiamo il file `in
 <Steps>
 1. #### Inserimento del pannello di controllo con il menu a tendina (`<select>`)
     Aggiungi il pannello di controllo subito prima del tag `<svg>`.
-    :::caution
+    
+    <AsideCaution>
     Inserisci le opzioni (`<option>`) in base agli edifici che hai effettivamente creato nel tuo progetto.
-    :::
+    </AsideCaution>
 
     ```diff lang="html" title="index.html"
     <h1>🗺️ Mappa del Campus Universitario</h1>

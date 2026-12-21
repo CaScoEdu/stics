@@ -1,0 +1,114 @@
+---
+title: 💻🛠️ 0.1 Progetto Java senza Build Tool in VS Code
+description: "Come creare, strutturare ed eseguire un progetto Java semplice in Visual Studio Code senza Maven o Gradle, evitando cartelle annidate."
+sidebar:
+    order: 1
+---
+
+import AsideCaution from '@/components/AsideCaution.astro';
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import { FileTree, Steps } from '@astrojs/starlight/components';
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+
+Per i nostri laboratori sui thread di 4ª TPSI non servono Maven, Gradle o framework complessi: basta un progetto Java standard (*no build tools*) dentro **Visual Studio Code**.
+
+## Introduzione
+
+<ExpectedResults>
+- crei un progetto Java senza build tool in VS Code senza incappare in cartelle annidate;
+- riconosci la differenza tra cartella contenitore (sopracartella) e cartella del singolo progetto;
+- individui `src/`, `bin/` e `App.java` nella struttura generata;
+- compili ed esegui il primo programma con `main()`.
+</ExpectedResults>
+
+<Tools java vscode />
+
+<Prerequisites>
+- **JDK** installato (verifica nel terminale con `java -version` e `javac -version`)
+- estensione **Extension Pack for Java** attiva in VS Code
+</Prerequisites>
+
+<AsideNote title="Perché niente build tool all'inizio?">
+Nelle prime esercitazioni l'obiettivo è concentrarsi su OOP, `Runnable`, eccezioni e primi `Thread`, senza aggiungere file di configurazione o dipendenze esterne.
+</AsideNote>
+
+## Creazione guidata
+
+<Steps>
+1. Apri la Command Palette con `Ctrl + Shift + P` (macOS: `Cmd + Shift + P`) e cerca **`Java: Create Java Project...
+   `** — *in alternativa*, usa il menu in alto **`File` → `New Java Project...`** (o **`File` → `New File...`** e seleziona il modello Java Project se la voce diretta non è visibile).
+2. Scegli **`No build tools`**.
+3. Seleziona la **cartella contenitore** (sopracartella), ad esempio `lab-tpsi/` o `Documenti/Java`: **non** selezionare la cartella del singolo esercizio, perché VS Code creerà automaticamente una nuova sottocartella con il nome indicato al passo successivo.
+4. Inserisci il nome del progetto (es. `tpsi-lab-01-thread`) e premi `Invio`.
+</Steps>
+
+<AsideCaution title="Attenzione alle cartelle annidate">
+Se come destinazione scegli già una cartella chiamata `tpsi-lab-01-thread`, VS Code creerà al suo interno un'altra cartella omonima (`tpsi-lab-01-thread/tpsi-lab-01-thread/src`). Scegli sempre la sopracartella (es. `lab-tpsi/`).
+</AsideCaution>
+
+## <IconInline icon="seti:folder" /> Struttura generata
+
+<FileTree>
+- lab-tpsi/
+  - tpsi-lab-01-thread/
+    - .vscode/
+      - settings.json Configurazione percorsi sorgenti e output
+    - lib/ Eventuali librerie esterne (`.jar`)
+    - src/
+      - **App.java** File sorgente di partenza con `main()`
+    - bin/ File compilati `.class` (generati automaticamente)
+</FileTree>
+
+## Test del codice
+
+<AsideTip title="Esecuzione rapida">
+Apri `src/App.java` e premi **`Run`** sopra `public static void main(String[] args)` (oppure `F5`). Se il codice è in un singolo file e vuoi fare una prova veloce da terminale dentro `src/`, puoi anche usare `java NomeFile.java`.
+</AsideTip>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Sopracartella vs progetto**: la finestra di selezione chiede il contenitore padre, non la cartella finale del laboratorio.
+- **Struttura minima**: i sorgenti vivono in `src/`, i `.class` compilati finiscono in `bin/`.
+- **Zero frizioni iniziali**: `No build tools` evita configurazioni extra mentre si consolida la base Java.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-01-cartella-progetto">
+Stai creando il progetto `tpsi-lab-01-thread` con **`Java: Create Java Project...`** (`No build tools`). Quale cartella devi selezionare quando VS Code chiede la destinazione?
+
+- [ ] La cartella `tpsi-lab-01-thread/src`, così il file `App.java` viene già salvato al posto giusto.
+- [x] La cartella contenitore (sopracartella), ad esempio `lab-tpsi/`, così VS Code crea automaticamente `lab-tpsi/tpsi-lab-01-thread`.
+  > Corretto: selezionare già la cartella del progetto porta a cartelle annidate come `tpsi-lab-01-thread/tpsi-lab-01-thread`.
+- [ ] La cartella `bin/`, perché contiene i percorsi di compilazione del JDK.
+</Quiz>
+
+<Quiz id="quiz-01-struttura-src-bin">
+In un progetto Java `No build tools` in VS Code, qual è la differenza tra `src/` e `bin/`?
+
+- [ ] `src/` contiene i file `.class` compilati, mentre `bin/` contiene i sorgenti `.java`.
+- [x] `src/` contiene i file sorgente `.java`, mentre `bin/` raccoglie i file `.class` generati dalla compilazione.
+  > Corretto: il codice scritto da te vive in `src/`, mentre l'output compilato viene messo in `bin/`.
+- [ ] Sono due copie identiche usate per il backup automatico del progetto.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

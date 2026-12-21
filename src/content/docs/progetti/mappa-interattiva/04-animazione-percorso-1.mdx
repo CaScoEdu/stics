@@ -18,6 +18,8 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import Tools from "@/components/Tools.astro";
 import IconInline from "@/components/IconInline.astro";
+import snodoIncrocio from "@/assets/snodo-incrocio-percorsi.svg";
+import snodiDiramazioni from "@/assets/snodi-diramazioni-ortogonali.svg";
 
 In questa lezione trasformiamo la mappa da
  una semplice rappresentazione grafica a una vera rete di spostamenti:
@@ -206,91 +208,35 @@ definire dei punti (snodi) sui percorsi pedonali, in corrispondenza di:
 
 - ### incroci tra i percorsi:
 
-<div style={{ display: 'flex', justifyContent: 'center', margin: '1.5rem 0' }}>
-  <svg viewBox="0 0 600 280" width="100%" style={{ maxWidth: '600px', borderRadius: '10px', border: '2px solid #334155', background: '#7ec850' }} xmlns="http://www.w3.org/2000/svg">
-    {/* Sfondo Prato */}
-    <rect width="600" height="280" fill="#7ec850" />
-
-    {/* Percorso pedonale orizzontale */}
-    <rect x="0" y="115" width="600" height="50" fill="#d1d5db" />
-
-    {/* Percorso pedonale verticale */}
-    <rect x="275" y="0" width="50" height="280" fill="#d1d5db" />
-
-    {/* Assi centrali tratteggiati dei due percorsi */}
-    <line x1="16" y1="140" x2="584" y2="140" stroke="#64748b" strokeWidth="2" strokeDasharray="6,6" />
-    <line x1="300" y1="16" x2="300" y2="264" stroke="#64748b" strokeWidth="2" strokeDasharray="6,6" />
-
-    {/* Etichette dei due percorsi */}
-    <text x="16" y="128" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#475569" style={{ textAnchor: 'start' }}>Percorso A</text>
-    <text x="334" y="24" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#1e293b" style={{ textAnchor: 'start' }}>Percorso B</text>
-
-    {/* Simbolo angolo retto 90° */}
-    <polyline points="300,124 316,124 316,140" fill="none" stroke="#1e293b" strokeWidth="2" />
-    <text x="334" y="131" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#1e293b" style={{ textAnchor: 'start' }}>90°</text>
-
-    {/* Nodo di Incrocio al punto di intersezione (300, 140) */}
-    <circle cx="300" cy="140" r="8" fill="#dc2626" stroke="#ffffff" strokeWidth="2.5" />
-
-    {/* Badge etichetta snodo centrato */}
-    <rect x="128" y="176" width="144" height="24" rx="4" fill="#1e293b" opacity="0.95" />
-    <text x="200" y="192" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#ffffff" style={{ textAnchor: 'middle' }}>Snodo di Incrocio</text>
-
-    {/* Linea guida sottile dal badge al nodo */}
-    <line x1="272" y1="184" x2="293" y2="147" stroke="#1e293b" strokeWidth="1.5" strokeDasharray="3,3" />
-  </svg>
-</div>
+<img
+  src={snodoIncrocio.src}
+  alt="Schema di uno snodo di incrocio tra due percorsi pedonali perpendicolari a 90 gradi"
+  style={{
+    display: "block",
+    width: "100%",
+    maxWidth: "600px",
+    height: "auto",
+    borderRadius: "10px",
+    border: "2px solid #334155",
+    margin: "1.5rem auto",
+  }}
+/>
 
 - ### diramazioni ortogonali sui percorsi verso i locali: 
 
-<div style={{ display: 'flex', justifyContent: 'center', margin: '1.5rem 0' }}>
-  <svg viewBox="0 0 600 320" width="100%" style={{ maxWidth: '600px', borderRadius: '10px', border: '2px solid #334155', background: '#7ec850' }} xmlns="http://www.w3.org/2000/svg">
-    {/* Sfondo Prato */}
-    <rect width="600" height="320" fill="#7ec850" />
-
-    {/* Percorso pedonale principale (strada orizzontale) */}
-    <rect x="0" y="135" width="600" height="50" fill="#d1d5db" />
-    <text x="16" y="147" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#475569" style={{ textAnchor: 'start' }}>Percorso principale</text>
-
-    {/* Edificio 1 (in alto a sinistra: x=100..260, centro x=180) */}
-    <rect x="100" y="18" width="160" height="80" rx="6" fill="#1e3a8a" />
-    <text x="180" y="38" fontFamily="Verdana, sans-serif" fontSize="13" fontWeight="bold" fill="#ffffff" style={{ textAnchor: 'middle' }}>Edificio A</text>
-
-    {/* Edificio 2 (in basso a destra: x=340..500, centro x=420) */}
-    <rect x="340" y="222" width="160" height="80" rx="6" fill="#ea580c" />
-    <text x="420" y="286" fontFamily="Verdana, sans-serif" fontSize="13" fontWeight="bold" fill="#ffffff" style={{ textAnchor: 'middle' }}>Edificio B</text>
-
-    {/* Asse centrale della strada */}
-    <line x1="16" y1="160" x2="584" y2="160" stroke="#64748b" strokeWidth="2" strokeDasharray="6,6" />
-
-    {/* Diramazione ortogonale 1 */}
-    <line x1="180" y1="160" x2="180" y2="58" stroke="#facc15" strokeWidth="4" />
-    <polyline points="180,144 196,144 196,160" fill="none" stroke="#1e293b" strokeWidth="2" />
-    <text x="202" y="152" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#1e293b" style={{ textAnchor: 'start' }}>90°</text>
-
-    {/* Diramazione ortogonale 2 */}
-    <line x1="420" y1="160" x2="420" y2="262" stroke="#facc15" strokeWidth="4" />
-    <polyline points="420,176 436,176 436,160" fill="none" stroke="#1e293b" strokeWidth="2" />
-    <text x="442" y="175" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#1e293b" style={{ textAnchor: 'start' }}>90°</text>
-
-    {/* Snodo 1 + Etichetta perfettamente centrata nel badge */}
-    <circle cx="180" cy="160" r="7" fill="#dc2626" stroke="#ffffff" strokeWidth="2" />
-    <rect x="112" y="194" width="136" height="24" rx="4" fill="#1e293b" opacity="0.95" />
-    <text x="180" y="210" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#ffffff" style={{ textAnchor: 'middle' }}>Snodo Stradale 1</text>
-
-    {/* Snodo 2 + Etichetta perfettamente centrata nel badge */}
-    <circle cx="420" cy="160" r="7" fill="#dc2626" stroke="#ffffff" strokeWidth="2" />
-    <rect x="352" y="102" width="136" height="24" rx="4" fill="#1e293b" opacity="0.95" />
-    <text x="420" y="118" fontFamily="Verdana, sans-serif" fontSize="11" fontWeight="bold" fill="#ffffff" style={{ textAnchor: 'middle' }}>Snodo Stradale 2</text>
-
-    {/* Nodi destinazione al centro degli edifici */}
-    <circle cx="180" cy="58" r="6" fill="#facc15" stroke="#1e293b" strokeWidth="2" />
-    <text x="180" y="80" fontFamily="Verdana, sans-serif" fontSize="11" fill="#e2e8f0" style={{ textAnchor: 'middle' }}>Centro</text>
-
-    <circle cx="420" cy="262" r="6" fill="#facc15" stroke="#1e293b" strokeWidth="2" />
-    <text x="420" y="244" fontFamily="Verdana, sans-serif" fontSize="11" fill="#ffedd5" style={{ textAnchor: 'middle' }}>Centro</text>
-  </svg>
-</div>
+<img
+  src={snodiDiramazioni.src}
+  alt="Schema delle diramazioni ortogonali a 90 gradi da un percorso principale verso gli edifici"
+  style={{
+    display: "block",
+    width: "100%",
+    maxWidth: "600px",
+    height: "auto",
+    borderRadius: "10px",
+    border: "2px solid #334155",
+    margin: "1.5rem auto",
+  }}
+/>
 
 ### id significativi per i percorsi
 Per facilitare il posizionamento degli snodi, 

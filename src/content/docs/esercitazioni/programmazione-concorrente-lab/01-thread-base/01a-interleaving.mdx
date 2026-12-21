@@ -1,0 +1,281 @@
+---
+title: "💻🔀 01A. Primi Thread e Interleaving"
+description: "Prima esercitazione pratica sui thread in Java: avvio con start() su istanze Runnable distinte, alternanza gestita dallo scheduler e diagrammi UML/stato iniziali."
+sidebar:
+    order: 1
+---
+
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import {
+    FileTree,
+    Steps,
+    TabItem,
+    Tabs
+} from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+In questa prima micro-esercitazione prendi un compito `Runnable` già noto e lo esegui davvero in concorrenza con `Thread.start()`, osservando l'*interleaving* prodotto dallo scheduler senza ancora complicare il codice con `interrupt()`, `join()` o sincronizzazione su monitor.
+## Cosa vogliamo realizzare
+
+Immagina un piccolo cruscotto di laboratorio che avvia in parallelo due attività indipendenti (**Worker-A** e **Worker-B**): ognuna deve annunciare l'inizio, mostrare l'avanzamento passo dopo passo con una breve pausa e dichiarare quando ha finito. Nel frattempo il processo principale (**MAIN**) lancia le due attività e registra che l'avvio è stato richiesto, senza restare fermo ad aspettarle.
+
+Dal punto di vista funzionale il risultato è riuscito se:
+- entrambi i worker completano tutti i passi previsti;
+- l'avvio non congela l'interfaccia/il flusso principale;
+- tra un'esecuzione e l'altra puoi osservare un'alternanza diversa delle righe stampate, pur restando coerenti i messaggi di ciascun worker.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui tra esecuzione sincrona (`run()`) e avvio concorrente (`start()`) su istanze distinte di `Runnable`;
+- inquadri il modello 1:1 tra `Thread` Java e thread nativi della JVM/SO, collegando stack privato e heap condiviso;
+- leggi i diagrammi UML essenziali e il ciclo di vita iniziale (`NEW`, `RUNNABLE`, `TIMED_WAITING`, `TERMINATED`);
+- verifichi in laboratorio che l'ordine di stampa tra `Worker-A` e `Worker-B` non è garantito identico tra un'esecuzione e l'altra.
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- avere completato i moduli `0.1–0.5` (convenzioni, `final`, `Runnable` sincrono, `try/catch`, `InterruptedException` e memoria Stack/Heap)
+- saper compilare ed eseguire una classe Java in VS Code oppure su OneCompiler
+- conoscere i concetti base di processi e scheduling del sistema operativo
+</Prerequisites>
+
+<AsideNote title="Perimetro di 01A">
+<code>tA</code> e <code>tB</code> lavorano su due oggetti <code>WorkerTask</code> distinti (due <code>new</code> separati sull'heap, come visto in <code>0.5</code>), quindi non c'è contesa sui campi di stato del dominio. L'unica risorsa in comune in questa fase è lo <code>stdout</code> (<code>System.out</code>), utile solo per osservare l'alternanza senza ancora introdurre <code>interrupt()</code>, <code>join()</code> o monitor.
+</AsideNote>
+
+## Richiami: OOP, JVM e realizzazione dei thread
+
+- **Classe, oggetto e interfaccia:** la **classe** è il progetto, l'**oggetto** è l'istanza creata in memoria con `new`, l'**interfaccia** (`Runnable`) definisce il contratto (`run()`). Separare compito e esecuzione evita di legare la logica a un singolo thread.
+- **JVM e modello 1:1:** il processo JVM nasce con il thread `main`. I `Thread` Java avviati con `start()` sono in genere mappati 1:1 su thread nativi del SO, quindi lo scheduler decide l'alternanza (*context switch*).
+    <AsideNote title="Cosa sono i thread nativi del SO?">
+    Quando scrivi <code>new Thread(task).start()</code>, non stai solo creando un oggetto Java: la <strong>JVM</strong> chiede al sistema operativo (Windows, Linux, macOS) di attivare un <strong>thread nativo</strong>, cioè l'unità di esecuzione reale che il kernel può assegnare ai core della CPU. Nel modello <strong>1:1</strong>, a ogni <code>Thread</code> Java corrisponde un thread del SO: per questo l'ordine di stampa cambia da un'esecuzione all'altra, perché decide lo scheduler del sistema operativo e non il tuo codice.
+    </AsideNote>
+- **Memoria (rinvio a `0.5`):** l'**heap** è condiviso nel processo JVM, mentre ogni thread ha il proprio **stack**; avere due `new` distinti evita la sovrapposizione sui campi di `WorkerTask`.
+
+
+## Diagrammi UML e stato iniziale
+
+### Diagramma delle classi
+
+<Mermaid chart={`
+classDiagram
+    class Runnable {
+        <<interface>>
+        +run() void
+    }
+
+    class Thread {
+        +Thread(target: Runnable, name: String)
+        +start() void
+        +isAlive() boolean
+        +sleep(ms: long)$ void
+    }
+
+    class WorkerTask {
+        -nome : String
+        -pausaMs : int
+        -passiTotali : int
+        +WorkerTask(nome, pausaMs, passiTotali)
+        +run() void
+    }
+
+    Runnable <|.. WorkerTask : implements
+    Thread o--> Runnable : target (esegue)
+`} />
+
+
+### Diagramma di sequenza
+
+<Mermaid chart={`
+sequenceDiagram
+    participant Main as Thread main
+    participant TA as Thread tA (Worker-A)
+    participant TB as Thread tB (Worker-B)
+
+    Main->>TA: new Thread(taskA) [NEW]
+    Main->>TB: new Thread(taskB) [NEW]
+
+    Main->>TA: start()
+    activate TA
+    Main->>TB: start()
+    activate TB
+
+    Note over Main,TB: Interleaving tra RUNNABLE e TIMED_WAITING
+
+    TA-->>Main: fine run() [TERMINATED]
+    deactivate TA
+    TB-->>Main: fine run() [TERMINATED]
+    deactivate TB
+
+    Main->>Main: stampa fine osservazione
+`} />
+
+<AsideNote title="Cosa significano gli stati nel diagramma">
+In Java ogni <code>Thread</code> espone stati ben precisi (<code>Thread.State</code>). In <strong>01A</strong> ti servono soprattutto questi tre passaggi:
+<ul>
+  <li><strong>NEW:</strong> l'oggetto <code>Thread</code> è stato creato con <code>new</code>, ma il thread nativo non è ancora partito.</li>
+  <li><strong>RUNNABLE:</strong> il thread è pronto o in esecuzione sui core (lo scheduler del SO decide l'alternanza).</li>
+  <li><strong>TIMED_WAITING:</strong> pausa temporanea con scadenza (come <code>Thread.sleep(ms)</code>); al termine torna in <code>RUNNABLE</code>.</li>
+  <li><strong>TERMINATED:</strong> <code>run()</code> è terminato (normalmente o per eccezione) e il thread non può più essere riavviato.</li>
+</ul>
+Gli stati <code>BLOCKED</code> (attesa del monitor) e <code>WAITING</code> (attesa senza tempo limite) entreranno in gioco nei moduli successivi.
+</AsideNote>
+
+### Diagramma di stato (incompleto ma esaustivo per questa esercitazione)
+
+<Mermaid chart={`
+stateDiagram-v2
+    [*] --> NEW : new Thread(task)
+    NEW --> RUNNABLE : start()
+    RUNNABLE --> TIMED_WAITING : sleep(ms)
+    TIMED_WAITING --> RUNNABLE : fine pausa
+    RUNNABLE --> TERMINATED : completamento passi
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+<FileTree>
+- 01-thread-base/
+  - 01a-interleaving/
+    - **Lab01aInterleaving.java** Avvio concorrente di due `WorkerTask`
+</FileTree>
+
+## Codifica
+
+<AsideNote title="Perché una static nested class in 01A?">
+In un progetto reale separare ogni classe nel proprio file <code>.java</code> resta la scelta più pulita. Qui teniamo <code>WorkerTask</code> come classe <code>static</code> interna dentro <code>Lab01aInterleaving</code> per ridurre l'attrito in laboratorio e su OneCompiler (niente <code>package</code> o più schede da sincronizzare); dai moduli in cui il componente diventa riutilizzabile potrai estrarlo in un file autonomo.
+</AsideNote>
+
+<Tabs>
+<TabItem label="Lab01aInterleaving.java" icon="seti:java">
+
+```java
+public class Lab01aInterleaving {
+
+    private static final int PAUSA_WORKER_A_MS = 180;
+    private static final int PAUSA_WORKER_B_MS = 220;
+    private static final int PASSI_WORKER_A = 5;
+    private static final int PASSI_WORKER_B = 5;
+
+    static class WorkerTask implements Runnable {
+        private final String nome;
+        private final int pausaMs;
+        private final int passiTotali;
+
+        public WorkerTask(String nome, int pausaMs, int passiTotali) {
+            this.nome = nome;
+            this.pausaMs = pausaMs;
+            this.passiTotali = passiTotali;
+        }
+
+        @Override
+        public void run() {
+            System.out.println("[" + nome + "] Avvio su " + Thread.currentThread().getName());
+
+            for (int passo = 1; passo <= passiTotali; passo++) {
+                System.out.println("[" + nome + "] Passo " + passo + "/" + passiTotali);
+                try {
+                    Thread.sleep(pausaMs); // -> TIMED_WAITING
+                } catch (InterruptedException e) {
+                    // Ripristino prudente del flag: l'uso esplicito sarà approfondito in 01B/01C
+                    Thread.currentThread().interrupt();
+                    System.out.println("[" + nome + "] Interruzione inattesa: uscita anticipata.");
+                    return;
+                }
+            }
+
+            System.out.println("[" + nome + "] Completato.");
+        }
+    }
+
+    public static void main(String[] args) {
+        final Runnable taskA = new WorkerTask("Worker-A", PAUSA_WORKER_A_MS, PASSI_WORKER_A);
+        final Runnable taskB = new WorkerTask("Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B);
+
+        final Thread tA = new Thread(taskA, "Thread-A"); // NEW
+        final Thread tB = new Thread(taskB, "Thread-B"); // NEW
+
+        tA.start(); // NEW -> RUNNABLE
+        tB.start(); // NEW -> RUNNABLE
+
+        System.out.println("[MAIN] Avvio richiesto per tA e tB.");
+    }
+}
+
+```
+
+</TabItem>
+</Tabs>
+
+### Spiegazione estesa del codice
+
+- **Parametri centralizzati:** le costanti `private static final` (`PAUSA_WORKER_*_MS`, `PASSI_WORKER_*`) isolano durata e ritmo del laboratorio, così puoi variare gli esperimenti senza modificare `run()`.
+- **Incapsulamento in `WorkerTask`:** la `static nested class` separa il compito dal thread che lo esegue e usa campi `final` per impedire riassegnazioni accidentali della configurazione; resta annidata solo per comodità didattica (in progetti più ampi va in un file dedicato).
+- **Esecuzione e `Thread.sleep(ms)`:** `Thread.currentThread().getName()` conferma che il lavoro gira su `Thread-A` e `Thread-B`. A ogni passo `sleep()` porta il thread in `TIMED_WAITING`; alla scadenza torna tra i candidati `RUNNABLE`, non necessariamente subito in esecuzione.
+- **Gestione difensiva di `InterruptedException`:** il ripristino del flag con `Thread.currentThread().interrupt()` seguito da `return` evita di perdere il segnale di interruzione (approfondimento operativo in `01B` e `01C`).
+- **Heap separato e `main` non bloccante:** i due `new WorkerTask(...)` creano due istanze distinte sull'heap (niente contesa sui dati del dominio, resta solo `System.out` in comune). Poiché `main` non si ferma ad attendere il completamento dei worker, la riga `[MAIN] Avvio richiesto per tA e tB.` può intercalarsi liberamente con l'output dei thread.## Svolgimento Guidato in Laboratorio
+
+## Test del codice
+
+* **Prova 1 (non determinismo):** modifica `PAUSA_WORKER_A_MS` e `PAUSA_WORKER_B_MS` rendendoli uguali (es. `150` ms): l'alternanza resta sensibile allo scheduling del SO.
+* **Prova 2 (trappola `run()`):** prova per un attimo a sostituire `tA.start()` con `taskA.run()` e `tB.start()` con `taskB.run()` e nota che il nome del thread corrente torna a essere `main` e l'esecuzione diventa sequenziale.
+
+## Riepilogo
+
+<KeyConcepts>
+- **Obiettivo funzionale:** avviare due attività indipendenti (`Worker-A` e `Worker-B`) senza bloccare `main`, verificando che entrambe completino i passi previsti anche con alternanze diverse.
+- **Avvio concorrente (`start()`):** `new Thread(task).start()` attiva un nuovo thread; `task.run()` resta un'esecuzione sincrona sul thread `main`.
+- **Memoria e contesa (`0.5`):** due `new WorkerTask(...)` separano i campi del dominio sull'heap; l'unica risorsa condivisa in questa fase è `System.out`.
+- **Interleaving e stati:** l'ordine delle stampe riflette lo scheduler del SO tra `RUNNABLE` e `TIMED_WAITING`, senza attendere la fine dei worker in `main`.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-01a-start-vs-run">
+Qual è l'effetto di chiamare `taskA.run()` al posto di `tA.start()`?
+
+- [ ] Avvia comunque un nuovo thread nativo, ma senza nome.
+- [x] Esegue `run()` in modo sincrono sul thread `main`, senza creare un nuovo thread.
+  > Corretto: la nascita del thread avviene solo con `start()`.
+- [ ] Genera un errore di compilazione perché `Runnable` non ha `run()`.
+</Quiz>
+
+<Quiz id="quiz-01a-ordine-stampe">
+Perché in `Lab01aInterleaving` l'ordine tra `Worker-A`, `Worker-B` e `MAIN` può cambiare da un'esecuzione all'altra?
+
+- [ ] Perché `System.out.println` mescola casualmente i caratteri delle stringhe.
+- [x] Perché lo scheduler del SO alterna i thread attivi, gestisce i risvegli da `TIMED_WAITING` e `main` non si ferma ad attendere i worker.
+  > Corretto: la concorrenza non impone un ordine fisso tra le righe stampate.
+- [ ] Perché `taskA` e `taskB` condividono lo stesso contatore di passi.
+</Quiz>
+
+<Quiz id="quiz-01a-stato-condiviso">
+In `01A`, perché non c'è ancora contesa sui campi di `WorkerTask`, pur potendo mescolarsi le righe in console?
+
+- [ ] Perché `final` impedisce qualsiasi modifica alla memoria dell'heap.
+- [x] Perché `taskA` e `taskB` sono due oggetti distinti sull'heap, mentre `System.out` è l'unica risorsa condivisa in questa fase.
+  > Corretto: due `new` separano i dati del dominio, ma lo stdout resta in comune.
+- [ ] Perché Java esegue un solo thread alla volta dentro `TIMED_WAITING`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

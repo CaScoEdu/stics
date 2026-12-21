@@ -20,7 +20,7 @@ import Prerequisites from "@/components/Prerequisites.astro";
 Dalle buste **XML** e dai contratti formali di **SOAP** a un approccio che sfrutta direttamente le regole del **Web** (**URI**, **metodi HTTP** e **codici di stato**) insieme a formati leggeri come **JSON** per costruire **API Web** agili e interoperabili.
 
 <Card>
-**REST** (*Representational State Transfer*) è uno stile architetturale per sistemi distribuiti su **HTTP** che modella il dominio come **risorse** identificate da **URI**, su cui si operano azioni tramite i **metodi HTTP** scambiando rappresentazioni (spesso in **JSON**).
+[**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) (*Representational State Transfer*) è uno stile architetturale per sistemi distribuiti su [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) che modella il dominio come **risorse** identificate da [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier), su cui si operano azioni tramite i **metodi HTTP** scambiando rappresentazioni (spesso in [**JSON**](https://it.wikipedia.org/wiki/JSON)).
 </Card>
 
 ## Introduzione
@@ -44,7 +44,7 @@ In un'architettura **RESTful**, l'attenzione si sposta dall'invocazione di "proc
 * **Risorse e URI:** ogni risorsa è identificata da un **URI** chiaro e coerente (es. `/api/corsi` per la collezione, `/api/corsi/5` per una risorsa specifica).
 * **Metodi HTTP:** l'azione da eseguire è espressa dal verbo **HTTP** (`GET` per leggere, `POST` per creare, `PUT` o `PATCH` per aggiornare, `DELETE` per eliminare), mentre i **codici di stato** (`200`, `201`, `204`, `400`, `404`, `500`) comunicano l'esito in modo standardizzato.
 * **Statelessness:** ogni richiesta contiene le informazioni necessarie a elaborarla, senza che il server dipenda da uno stato di sessione implicito tra una chiamata e la successiva.
-* **Rappresentazioni in JSON:** le risorse vengono scambiate tramite rappresentazioni testuali strutturate, quasi sempre in **JSON** per la sua compattezza, leggibilità e facilità d'uso in JavaScript, frontend Web, app mobile e backend.
+* **Rappresentazioni in [JSON](https://it.wikipedia.org/wiki/JSON):** le risorse vengono scambiate tramite rappresentazioni testuali strutturate, quasi sempre in [**JSON**](https://it.wikipedia.org/wiki/JSON) per la sua compattezza, leggibilità e facilità d'uso in JavaScript, frontend Web, app mobile e backend.
 
 <Mermaid chart={`
 sequenceDiagram
@@ -59,11 +59,11 @@ sequenceDiagram
 `} />
 
 <AsideNote title="REST non è un protocollo, ma uno stile">
-Come **SOA**, anche **REST** è uno **stile architetturale** basato su principi e convenzioni (risorse indirizzabili tramite **URI**, uso coerente dei metodi e dei codici di stato **HTTP**, **statelessness**, cacheabilità). Un servizio che usa **HTTP** e **JSON** senza seguire in modo coerente questi vincoli viene spesso definito *REST-like* o *API Web* generica.
+Come [**SOA**](https://it.wikipedia.org/wiki/Service-oriented_architecture), anche [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) è uno **stile architetturale** basato su principi e convenzioni (risorse indirizzabili tramite [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier), uso coerente dei metodi e dei codici di stato [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol), **statelessness**, [cacheabilità](https://it.wikipedia.org/wiki/Cache)). Un servizio che usa **HTTP** e [**JSON**](https://it.wikipedia.org/wiki/JSON) senza seguire in modo coerente questi vincoli viene spesso definito *REST-like* o *API Web* generica.
 </AsideNote>
 
 <AsideNote title="Perché si chiama Representational State Transfer?">
-Il nome **REST** (*Representational State Transfer*, traducibile come *"trasferimento di rappresentazioni di stato"*) sembra ostico, ma descrive un'idea concreta: il server custodisce lo **stato** delle sue risorse (es. i dati di un corso o di una prenotazione) e, quando il client interagisce tramite **HTTP**, non gli passa la "memoria interna" o l'oggetto in memoria del server, ma gli invia una **rappresentazione** di quello stato (spesso in **JSON**). Il client può così leggere o proporre un nuovo stato della risorsa attraverso richieste **HTTP** indipendenti.
+Il nome [**REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) (*Representational State Transfer*, traducibile come *"trasferimento di rappresentazioni di stato"*) sembra ostico, ma descrive un'idea concreta: il server custodisce lo **stato** delle sue risorse (es. i dati di un corso o di una prenotazione) e, quando il client interagisce tramite [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol), non gli passa la "memoria interna" o l'oggetto in memoria del server, ma gli invia una **rappresentazione** di quello stato (spesso in [**JSON**](https://it.wikipedia.org/wiki/JSON)). Il client può così leggere o proporre un nuovo stato della risorsa attraverso richieste **HTTP** indipendenti.
 </AsideNote>
 
 ## Confronto con SOAP, gestione del carico e limiti sul Web
@@ -72,21 +72,21 @@ Portare le API su **HTTP** e **JSON** ha reso l'integrazione tra sistemi eteroge
 
 * **Semplicità e interoperabilità:** quasi ogni linguaggio e piattaforma gestisce agevolmente richieste **HTTP** e dati **JSON**, riducendo la complessità rispetto a buste **XML** e contratti formali come **WSDL/SOAP**.
 * **Statelessness e crescita del traffico:** quando le richieste sono *stateless* sul server, è più lineare affiancare più istanze o nodi quando cresce il carico, perché ogni nodo può servire qualsiasi richiesta senza dover recuperare in memoria uno stato di sessione legato a una singola connessione precedente.
-* **Limiti del richiesta-risposta puro:** il ciclo **HTTP** *richiesta-risposta* nasce con iniziativa del client. Quando servono aggiornamenti continui in tempo reale o canali bidirezionali persistenti a bassa latenza, il modello **HTTP** classico mostra i suoi limiti e apre la strada ai **WebSocket**.
+* **Limiti del richiesta-risposta puro:** il ciclo [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) *richiesta-risposta* nasce con iniziativa del client. Quando servono aggiornamenti continui in tempo reale o canali bidirezionali persistenti a bassa latenza, il modello **HTTP** classico mostra i suoi limiti e apre la strada ai [**WebSocket**](https://it.wikipedia.org/wiki/WebSocket).
 
 | Aspetto | Web Services SOAP/XML | API REST su HTTP/JSON |
 | :--- | :--- | :--- |
 | **Focus principale** | Messaggi e contratti formali (**WSDL** / **SOAP**) | **Risorse** (**URI**), verbi/stati **HTTP** e **JSON** |
-| **Formato dati tipico** | **XML** (buste strutturate, spesso più verbosie) | **JSON** (compatto, leggibile, nativo nel Web) |
+| **Formato dati tipico** | [**XML**](https://it.wikipedia.org/wiki/XML) (buste strutturate, spesso più verbosie) | [**JSON**](https://it.wikipedia.org/wiki/JSON) (compatto, leggibile, nativo nel Web) |
 | **Stato della sessione** | Spesso gestito tramite estensioni/intestazioni o stato applicativo | Orientato alla **statelessness** tra le richieste |
-| **Adattabilità real-time** | Non pensato per canali bidirezionali persistenti | Limitato dal ciclo *richiesta-risposta* HTTP senza estensioni |
+| **Adattabilità real-time** | Non pensato per canali bidirezionali persistenti | Limitato dal ciclo *richiesta-risposta* [HTTP](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) senza estensioni |
 
 <AsideNote title="Statelessness e crescita del carico">
 Quando il numero di richieste cresce, la **statelessness** evita che il server debba trattenere uno stato di sessione legato alla singola interazione precedente: ogni richiesta porta con sé ciò che serve per essere elaborata, rendendo più lineare affiancare più istanze o nodi quando serve reggere più traffico. La definizione formale di **scalabilità** la raccoglieremo nel **glossario** finale.
 </AsideNote>
 
 <AsideTip title="Dal modello REST alla pratica e al tempo reale">
-Le **API REST** su **HTTP** sono ideali per operazioni su risorse su richiesta del client: prima di passare ai canali bidirezionali in tempo reale dei **WebSocket**, vale la pena consolidare su **REST** la corrispondenza con **CRUD**, i **codici di stato**, la sintassi **JSON** e la progettazione degli **endpoint** nella pagina di approfondimento.
+Le [**API REST**](https://it.wikipedia.org/wiki/Representational_State_Transfer) su [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) sono ideali per operazioni su risorse su richiesta del client: prima di passare ai canali bidirezionali in tempo reale dei [**WebSocket**](https://it.wikipedia.org/wiki/WebSocket), vale la pena consolidare su **REST** la corrispondenza con [**CRUD**](https://it.wikipedia.org/wiki/CRUD), i **codici di stato**, la sintassi [**JSON**](https://it.wikipedia.org/wiki/JSON) e la progettazione degli **endpoint** nella pagina di approfondimento.
 </AsideTip>
 
 ## Riepilogo
@@ -132,7 +132,7 @@ Quale limite del modello **HTTP/REST** classico emerge quando si passa a scenari
 </Quiz>
 
 <Quiz id="quiz-completa-rest">
-Lo stile architetturale basato su risorse, **URI**, metodi e codici di stato **HTTP** è noto come [[REST]].
+Lo stile architetturale basato su risorse, [**URI**](https://it.wikipedia.org/wiki/Uniform_Resource_Identifier), metodi e codici di stato [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) è noto come [[REST]].
 </Quiz>
 
 <QuizResults

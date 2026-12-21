@@ -1,0 +1,86 @@
+---
+title: 💻📏 0.2 Nomi, Costanti e Uso di final in Java
+description: "Linee guida essenziali di leggibilità per il laboratorio: naming convention, eliminazione dei magic number e uso ragionato della parola chiave final."
+sidebar:
+    order: 2
+---
+
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+
+
+Nei programmi concorrenti il codice va letto in fretta per capire chi fa cosa. Rispettare convenzioni condivise riduce gli errori e rende i laboratori più puliti.
+
+## Naming convention standard
+
+| Elemento | Stile | Esempio |
+| --- | --- | --- |
+| **Classi e Interfacce** | `PascalCase` | `WorkerTask`, `SemaforoMutex`, `Runnable` |
+| **Metodi e variabili** | `camelCase` | `passiCompletati`, `avviaWorker()` |
+| **Costanti** | `UPPER_SNAKE_CASE` | `PAUSA_MS`, `MAX_POSTI` |
+| **Package** | tutto minuscolo | `it.stics.concorrenza` |
+
+## Costanti e *magic number*
+
+Evita di spargere numeri "magici" direttamente dentro cicli o chiamate a `Thread.sleep(...)`. Dichiarali in alto nella classe con `static final`:
+
+```java
+// Meglio: significato chiaro e modifica in un solo punto
+private static final int PAUSA_WORKER_MS = 250;
+private static final int NUMERO_TENTATIVI = 5;
+
+```
+
+## Che cosa fa davvero `final`
+
+* **Su una costante (`static final`):** il valore viene fissato una volta per tutte e condiviso da tutta la classe (non serve crearne una copia per ogni oggetto).
+* **Su un attributo (`private final String nome;`):** l'attributo viene inizializzato nel costruttore (o alla dichiarazione) e non può più essere riassegnato. Nei thread aiuta a rendere gli oggetti più sicuri e prevedibili.
+- **Su una variabile locale o un parametro:** impedisce di cambiarne il valore o il riferimento dopo il primo assegnamento. Se punta a un oggetto mutabile (ad esempio una lista o un buffer), il riferimento resta fisso ma lo stato interno dell’oggetto può comunque cambiare. In teoria anche i parametri di un metodo possono essere dichiarati `final`, ma nella pratica si omette spesso perché **appesantisce le firme** (soprattutto nei metodi lunghi o con callback/lambda), **non fa parte del contratto pubblico visibile ai chiamanti** e molti team preferiscono evitarne la riassegnazione per convenzione di stile o con regole di linting/IDE.
+
+<AsideNote title="Cos'è un oggetto mutabile?">
+È un oggetto il cui **stato interno** (i valori dei suoi campi o il contenuto che raccoglie) può essere modificato *dopo* la creazione, senza dover allocare una nuova istanza in memoria. Esempi tipici in Java sono `StringBuilder`, `ArrayList` o una classe con metodi `set...()`. Al contrario, un oggetto **immutabile** (come `String` o `Integer`) non cambia mai dopo la costruzione: ogni modifica produce un nuovo oggetto. Nei programmi concorrenti la mutabilità va tenuta sotto controllo perché più thread che modificano lo stesso stato generano *race condition*.
+</AsideNote>
+
+## Riepilogo
+
+<KeyConcepts>
+- **Naming coerente**: classi e interfacce in `PascalCase`, metodi e variabili in `camelCase`, costanti in `UPPER_SNAKE_CASE`.
+- **Niente magic number**: i tempi di pausa, i limiti e i timeout vanno centralizzati in costanti `static final` leggibili.
+- **Immutabilità mirata**: `final` blocca la riassegnazione di costanti, attributi e variabili locali, non necessariamente lo stato interno di un oggetto mutabile.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser e restano memorizzate tra una visita e l'altra."
+/>
+
+<Quiz id="quiz-02-naming-costanti">
+Quale dichiarazione rispetta meglio le convenzioni del corso per una pausa in millisecondi?
+
+- [ ] `int pausa_worker_ms = 250;`
+- [x] `private static final int PAUSA_WORKER_MS = 250;`
+  > Corretto: è una costante di classe in `UPPER_SNAKE_CASE`, evita i magic number ed è condivisa in un solo punto.
+- [ ] `public final String PausaWorkerMs = "250";`
+</Quiz>
+
+<Quiz id="quiz-02-final-oggetto-mutabile">
+Se dichiari `final StringBuilder buffer = new StringBuilder("A");`, cosa impedisce davvero `final`?
+
+- [ ] Impedisce qualsiasi modifica al testo dentro `buffer` (anche `buffer.append("B")`).
+- [x] Impedisce di riassegnare `buffer` a un altro `StringBuilder` (es. `buffer = new StringBuilder()`), ma non blocca le modifiche interne al suo stato.
+  > Corretto: `final` blocca il riferimento/valore della variabile, non l'eventuale mutabilità dell'oggetto puntato.
+- [ ] Trasforma automaticamente `buffer` in un oggetto thread-safe senza bisogno di sincronizzazione.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

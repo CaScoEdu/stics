@@ -17,10 +17,10 @@ import DistributedSystemsRoadmap from "@/components/DistributedSystemsRoadmap.as
 
 <DistributedSystemsRoadmap currentStep="L7" />
 
-Come superare i limiti del modello **HTTP** *richiesta-risposta* quando servono aggiornamenti immediati e scambi continui tra client e server: dai precursori sul Web (**polling**, **long polling**, **Comet**) fino all'*handshake* e al funzionamento dei **WebSocket**.
+Come superare i limiti del modello [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) *richiesta-risposta* quando servono aggiornamenti immediati e scambi continui tra client e server: dai precursori sul Web (**polling**, **long polling**, **Comet**) fino all'*handshake* e al funzionamento dei [**WebSocket**](https://it.wikipedia.org/wiki/WebSocket).
 
 <Card>
-**WebSocket** è un protocollo che instaura una connessione **persistente** e **bidirezionale full-duplex** su una singola connessione TCP (spesso avviata tramite un *handshake* su **HTTP**), permettendo a client e server di inviarsi messaggi in tempo reale in entrambi i sensi senza ripetere continue richieste HTTP o ricorrere a soluzioni di ripiego come *polling* e *Comet*.
+[**WebSocket**](https://it.wikipedia.org/wiki/WebSocket) è un protocollo che instaura una connessione **persistente** e **bidirezionale** [**full-duplex**](https://it.wikipedia.org/wiki/Duplex#Full-duplex) su una singola connessione [TCP](https://it.wikipedia.org/wiki/Transmission_Control_Protocol) (spesso avviata tramite un *handshake* su [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol)), permettendo a client e server di inviarsi messaggi in tempo reale in entrambi i sensi senza ripetere continue richieste HTTP o ricorrere a soluzioni di ripiego come **polling** e **Comet**.
 </Card>
 
 ## Introduzione
@@ -33,17 +33,17 @@ Come superare i limiti del modello **HTTP** *richiesta-risposta* quando servono 
 </ExpectedResults>
 
 <Prerequisites>
-- Conoscere il modello **HTTP** *richiesta-risposta* e la differenza tra canali *half-duplex* applicativi e **full-duplex** a livello di trasporto (**TCP/UDP**).
-- Avere chiari i concetti di **API Web / REST** e i loro ambiti d'uso più naturali.
+- Conoscere il modello [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) *richiesta-risposta* e la differenza tra canali *half-duplex* applicativi e [**full-duplex**](https://it.wikipedia.org/wiki/Duplex#Full-duplex) a livello di trasporto ([**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol)/[**UDP**](https://it.wikipedia.org/wiki/User_Datagram_Protocol)).
+- Avere chiari i concetti di **API Web / [REST](https://it.wikipedia.org/wiki/Representational_state_transfer)** e i loro ambiti d'uso più naturali.
 </Prerequisites>
 
 ## I precursori sul Web: polling, long polling e Comet
 
 Con **HTTP/REST**, l'iniziativa spetta di norma al client: se sul server accade qualcosa di nuovo (un messaggio in chat, un dato aggiornato, una notifica), il client non viene avvisato "da solo" a meno che non apra o mantenga una forma di attesa. Prima dell'affermazione dei **WebSocket**, gli sviluppatori hanno adottato alcune tecniche per aggirare il vincolo del *richiesta-risposta*:
 
-* **Polling (short polling):** il client invia richieste **HTTP** a intervalli regolari (es. ogni 2 secondi) chiedendo *"ci sono novità?"*. È semplice da implementare, ma se non ci sono eventi genera traffico e carico inutile; se l'intervallo è lungo, aumenta la latenza.
+* **Polling (short polling):** il client invia richieste [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) a intervalli regolari (es. ogni 2 secondi) chiedendo *"ci sono novità?"*. È semplice da implementare, ma se non ci sono eventi genera traffico e carico inutile; se l'intervallo è lungo, aumenta la latenza.
 * **Long polling:** il client invia una richiesta **HTTP**, ma il server la tiene "appesa" finché non ha un nuovo dato da inviare (oppure finché non scade un *timeout*). Appena arriva una risposta o scade il tempo, il client apre subito una nuova richiesta. Riduce le risposte vuote rispetto al *polling* classico, ma resta legato a cicli di richieste/risposte ripetuti e alla gestione di molte connessioni aperte.
-* **Comet:** termine ombrello usato soprattutto negli anni 2000 per indicare tecniche basate su **HTTP** che consentono al server di spingere dati verso il browser senza una nuova richiesta esplicita per ogni evento (ad esempio tramite connessioni HTTP mantenute aperte a lungo o *streaming* su HTTP). Ha aperto la strada alle applicazioni Web interattive, ma comportava complessità su proxy, *timeout*, gestione degli errori e *overhead* del protocollo HTTP.
+* [**Comet**](https://it.wikipedia.org/wiki/Comet_(informatica)): termine ombrello usato soprattutto negli anni 2000 per indicare tecniche basate su **HTTP** che consentono al server di spingere dati verso il browser senza una nuova richiesta esplicita per ogni evento (ad esempio tramite connessioni HTTP mantenute aperte a lungo o *streaming* su HTTP). Ha aperto la strada alle applicazioni Web interattive, ma comportava complessità su proxy, *timeout*, gestione degli errori e *overhead* del protocollo HTTP.
 
 <Mermaid chart={`
 flowchart TD
@@ -83,7 +83,7 @@ sequenceDiagram
 </AsideNote>
 
 <AsideNote title="Stesso livello di trasporto TCP, ma non è TCP">
-**WebSocket** e **HTTP** condividono lo stesso livello di trasporto (**TCP**, che fornisce un flusso ordinato e affidabile di byte), ma **WebSocket** resta un protocollo a **livello applicativo**, non un protocollo di trasporto. Anche **HTTP** (con connessioni persistenti *keep-alive*) può riutilizzare una connessione **TCP** già aperta, ma con **WebSocket** l'*upgrade* (`101 Switching Protocols`) fa evolvere quel canale da scambio *richiesta-risposta* HTTP a flusso bidirezionale persistente di messaggi WebSocket.
+[**WebSocket**](https://it.wikipedia.org/wiki/WebSocket) e [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol) condividono lo stesso livello di trasporto ([**TCP**](https://it.wikipedia.org/wiki/Transmission_Control_Protocol), che fornisce un flusso ordinato e affidabile di byte), ma **WebSocket** resta un protocollo a **livello applicativo**, non un protocollo di trasporto. Anche **HTTP** (con connessioni persistenti *keep-alive*) può riutilizzare una connessione **TCP** già aperta, ma con **WebSocket** l'*upgrade* (`101 Switching Protocols`) fa evolvere quel canale da scambio *richiesta-risposta* HTTP a flusso bidirezionale persistente di messaggi WebSocket.
 
 <Mermaid chart={`
 flowchart TD
@@ -119,7 +119,7 @@ Adottare **WebSocket** non significa sostituire **HTTP/REST** ovunque, ma affian
 | **Scenario ideale** | Operazioni su risorse, CRUD, API standard su richiesta | Ripieghi storici o casi limitati dove non serve un canale nativo | Aggiornamenti *real-time*, chat, eventi continui, bassa latenza |
 
 <AsideTip title="REST e WebSocket insieme nello stesso sistema">
-In molti sistemi distribuiti reali **REST** e **WebSocket** convivono: si usa **REST** (su **HTTP**) per autenticazione, caricamento iniziale di dati o operazioni CRUD strutturate, e **WebSocket** per ricevere aggiornamenti in tempo reale o scambiare eventi continui a bassa latenza.
+In molti sistemi distribuiti reali [**REST**](https://it.wikipedia.org/wiki/Representational_state_transfer) e [**WebSocket**](https://it.wikipedia.org/wiki/WebSocket) convivono: si usa **REST** (su [**HTTP**](https://it.wikipedia.org/wiki/Hypertext_Transfer_Protocol)) per autenticazione, caricamento iniziale di dati o operazioni [CRUD](https://it.wikipedia.org/wiki/CRUD) strutturate, e **WebSocket** per ricevere aggiornamenti in tempo reale o scambiare eventi continui a bassa latenza.
 </AsideTip>
 
 ## Riepilogo

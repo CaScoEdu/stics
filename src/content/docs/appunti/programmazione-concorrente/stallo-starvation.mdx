@@ -16,6 +16,8 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Prerequisites from "@/components/Prerequisites.astro";
 import SimulatorFrame from "@/components/SimulatorFrame.astro";
+import autoStallo from "@/assets/auto-stallo-incrocio.svg";
+import diagrammaHolt from "@/assets/diagramma-holt-deadlock.svg";
 
 Introduzione allo stallo e alla starvation.
 
@@ -41,36 +43,12 @@ sistema a due importanti problematiche critiche:
 
 ## Deadlock (Stallo)
 
-<svg viewBox="0 0 480 320" role="img" aria-labelledby="incrocio-title incrocio-desc" style="display: block; max-width: 100%; height: auto; margin: 1.5rem auto;">
-    <title id="incrocio-title">Rappresentazione semplificata di auto e incrocio</title>
-    <desc id="incrocio-desc">Quattro auto colorate si avvicinano da direzioni diverse a un incrocio formato da due strade.</desc>
-    <rect width="480" height="320" rx="16" fill="#f1f5f9" />
-    <rect x="190" y="0" width="100" height="320" fill="#475569" />
-    <rect x="0" y="110" width="480" height="100" fill="#475569" />
-    <path d="M240 0v110M240 210v110M0 160h190M290 160h190" stroke="#f8fafc" stroke-width="4" stroke-dasharray="12 10" />
-    <g stroke="#0f172a" stroke-width="2">
-        <g transform="translate(215 70) rotate(90)">
-            <rect x="-24" y="-14" width="48" height="28" rx="8" fill="#38bdf8" />
-            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#e0f2fe" />
-            <path d="M-19-15v5M19-15v5M-19 10v5M19 10v5" stroke="#0f172a" stroke-width="4" />
-        </g>
-        <g transform="translate(340 135) rotate(180)">
-            <rect x="-24" y="-14" width="48" height="28" rx="8" fill="#fb923c" />
-            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ffedd5" />
-            <path d="M-19-15v5M19-15v5M-19 10v5M19 10v5" stroke="#0f172a" stroke-width="4" />
-        </g>
-        <g transform="translate(265 250) rotate(-90)">
-            <rect x="-24" y="-14" width="48" height="28" rx="8" fill="#a78bfa" />
-            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ede9fe" />
-            <path d="M-19-15v5M19-15v5M-19 10v5M19 10v5" stroke="#0f172a" stroke-width="4" />
-        </g>
-        <g transform="translate(140 185)">
-            <rect x="-24" y="-14" width="48" height="28" rx="8" fill="#4ade80" />
-            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#dcfce7" />
-            <path d="M-19-15v5M19-15v5M-19 10v5M19 10v5" stroke="#0f172a" stroke-width="4" />
-        </g>
-    </g>
-</svg>
+<img
+  src={autoStallo.src}
+  alt="Quattro auto colorate all'incrocio in attesa circolare e stallo"
+  style={{ display: "block", maxWidth: "100%", height: "auto", margin: "1.5rem auto" }}
+/>
+
 Il [**deadlock**](https://it.wikipedia.org/wiki/Deadlock) si verifica quando due o più processi si **bloccano permanentemente** in attesa di una risorsa che è attualmente trattenuta da un altro processo del gruppo.
 * **Esempio tipico**: Il processo `P1` **possiede** la risorsa `A` e chiede la `B`;
     il processo `P2` possiede la risorsa `B` e chiede la `A`. Nessuno dei due può
@@ -79,56 +57,15 @@ Il [**deadlock**](https://it.wikipedia.org/wiki/Deadlock) si verifica quando due
     non tramite interventi esterni (come il riavvio o l'interruzione forzata dei
     processi).
 
-
 <Card title="Diagramma di Holt">
 Il diagramma mostra due processi e due risorse in un ciclo di attesa: P1 possiede A e richiede B, mentre P2 possiede B e richiede A. Nessun processo può proseguire perché attende una risorsa trattenuta dall'altro: si tratta quindi di un deadlock.
 
-<svg
-    viewBox="0 0 720 360"
-    role="img"
-    aria-labelledby="holt-title holt-description"
-    style="display: block; width: 100%; max-width: 720px; height: auto; margin: 2rem auto;"
->
-    <title id="holt-title">Diagramma di Holt del deadlock</title>
-    <desc id="holt-description">La risorsa A è assegnata a P1, che richiede B. B è assegnata a P2, che richiede A. Le richieste e le assegnazioni formano un ciclo di attesa.</desc>
-    <defs>
-        <marker id="holt-assignment-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2457a7" />
-        </marker>
-        <marker id="holt-request-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#c0392b" />
-        </marker>
-    </defs>
+<img
+  src={diagrammaHolt.src}
+  alt="Diagramma di Holt del deadlock: Risorsa A assegnata a Processo P1 che richiede Risorsa B, e Risorsa B assegnata a Processo P2 che richiede Risorsa A"
+  style={{ display: "block", width: "100%", maxWidth: "720px", height: "auto", margin: "2rem auto" }}
+/>
 
-    <path d="M 402 94 L 518 153" fill="none" stroke="#2457a7" stroke-width="3" marker-end="url(#holt-assignment-arrow)" />
-    <path d="M 518 207 L 402 266" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#holt-request-arrow)" />
-    <path d="M 318 266 L 202 207" fill="none" stroke="#2457a7" stroke-width="3" marker-end="url(#holt-assignment-arrow)" />
-    <path d="M 202 153 L 318 94" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#holt-request-arrow)" />
-
-    <g fill="#172b4d" font-family="Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">
-        <text x="470" y="106">assegnata a</text>
-        <text x="470" y="263" fill="#9c2f25">richiede</text>
-        <text x="250" y="263">assegnata a</text>
-        <text x="250" y="106" fill="#9c2f25">richiede</text>
-    </g>
-
-    <g fill="#e8f1ff" stroke="#2457a7" stroke-width="2">
-        <rect x="310" y="34" width="100" height="72" rx="8" />
-        <rect x="310" y="254" width="100" height="72" rx="8" />
-    </g>
-    <g fill="#fff0d9" stroke="#a65d00" stroke-width="2">
-        <circle cx="565" cy="180" r="50" />
-        <circle cx="155" cy="180" r="50" />
-    </g>
-    <g fill="#172b4d" font-family="Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle">
-        <text x="360" y="64">Risorsa A</text>
-        <text x="360" y="87" font-size="13" font-weight="400">1 istanza</text>
-        <text x="360" y="284">Risorsa B</text>
-        <text x="360" y="307" font-size="13" font-weight="400">1 istanza</text>
-        <text x="565" y="185">Processo P1</text>
-        <text x="155" y="185">Processo P2</text>
-    </g>
-</svg>
 </Card>
 
 ### Il problema dei 5 filosofi
