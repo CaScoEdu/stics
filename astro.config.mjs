@@ -53,44 +53,44 @@ export default defineConfig({
       sidebar: [
         {
           slug: 'iniziamo',
-          label: '🗺️ Iniziamo',
+          label: '🚀 Iniziamo',
           translations: {
-            'en': '🗺️ Get Started',
+            'en': '🚀 Get Started',
           },
         },
         {
           label: '📝 Appunti',
           collapsed: true,
           translations: {
-            'en': '📝Notes',
+            'en': '📝 Notes',
           },
           items: [
             {
-              label: '🕰️ Evoluzione dei Sistemi Informativi e Informatici',
+              label: '🟢 Evoluzione dei Sistemi Informativi e Informatici',
               collapsed: true,
               translations: {
-                en: '🕰️ Evolution of Information & Computing Systems',
+                en: '🟢 Evolution of Information & Computing Systems',
               },
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-informativi-informatici' } }],
             },
             {
-              label: '🕸️ Evoluzione dei Sistemi Distribuiti',
+              label: '🌐 Evoluzione dei Sistemi Distribuiti',
               collapsed: true,
               translations: {
-                en: '🕸️ Evolution of Distributed Systems',
+                en: '🌐 Evolution of Distributed Systems',
               },
               items: [{ autogenerate: { directory: 'appunti/evoluzione-sistemi-distribuiti' } }],
             },
             {
-              label: '📊 UML',
+              label: '🟠 UML',
               collapsed: true,
               items: [{ autogenerate: { directory: 'appunti/uml' } }],
             },
             {
-              label: '🔀 Programmazione Concorrente',
+              label: '🟡 Programmazione Concorrente',
               collapsed: true,
               translations: {
-                en: '🔀 Concurrent Programming',
+                en: '🟡 Concurrent Programming',
               },
               items: [{ autogenerate: { directory: 'appunti/programmazione-concorrente' } }],
             }
@@ -104,35 +104,35 @@ export default defineConfig({
           },
           items: [
             {
-              label: '💻📊 Lab UML',
+              label: '🟠 Lab UML',
               translations: {
-                'en': '💻📊 UML Lab',
+                'en': '🟠 UML Lab',
               },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/uml-lab' } }],
             },
             {
-              label: '💻⚙️ Lab Software Engineering',
+              label: '🟣 Lab Software Engineering',
               translations: {
-                'en': '💻⚙️ Software Engineering Lab',
+                'en': '🟣 Software Engineering Lab',
               },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/software-engineering' } }]
             },
             {
-              label: '💻🔀 Lab Programmazione Concorrente',
+              label: '🟡 Lab Programmazione Concorrente',
               translations: {
-                'en': '💻🔀 Concurrent Programming Lab',
+                'en': '🟡 Concurrent Programming Lab',
               },
               collapsed: true,
               items: [
                 {
-                  label: '💻🔀 00 Java Base',
+                  label: '00 Java Base',
                   collapsed: true,
                   items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/00-java-base' } }]
                 },
                 {
-                  label: '💻🔀 01 Thread Base',
+                  label: '01 Thread Base',
                   collapsed: true,
                   items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/01-thread-base' } }]
                 },
@@ -140,17 +140,17 @@ export default defineConfig({
               ]
             },
             {
-              label: '💻🧱 Lab Web Base',
+              label: '🌐 Lab Web Base',
               translations: {
-                'en': '💻🧱 Web Basics Lab',
+                'en': '🌐 Web Basics Lab',
               },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab-base' } }],
             },
             {
-              label: '💻🌐 Lab Web',
+              label: '🌐 Lab Web',
               translations: {
-                'en': '💻🌐 Web Lab',
+                'en': '🌐 Web Lab',
               },
               collapsed: true,
               items: [{ autogenerate: { directory: 'esercitazioni/web-lab' } }],
@@ -165,10 +165,10 @@ export default defineConfig({
           },
           items: [
             {
-              label: '🧩📍 Mappa Interattiva',
+              label: '📍Mappa Interattiva',
               collapsed: true,
               translations: {
-                en: '🧩📍 Interactive Map',
+                en: '📍Interactive Map',
               },
               items: [{ autogenerate: { directory: 'progetti/mappa-interattiva' } }],
             }
