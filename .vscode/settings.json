@@ -4,5 +4,8 @@
   "mdx.validate.validateFragmentLinks": "hint",
   "mdx.validate.validateMarkdownFileLinkFragments": "hint",
   "mdx.validate.validateReferences": "hint",
-  "mdx.validate.validateUnusedLinkDefinitions": "hint"
+  "mdx.validate.validateUnusedLinkDefinitions": "hint",
+  "[mdx]": {
+    "editor.formatOnSave": false
+  }
 }

@@ -49,7 +49,7 @@ Dal punto di vista funzionale il risultato è riuscito se:
 </Prerequisites>
 
 <AsideNote title="Perimetro di 01A">
-<code>tA</code> e <code>tB</code> lavorano su due oggetti <code>WorkerTask</code> distinti (due <code>new</code> separati sull'heap, come visto in <code>0.5</code>), quindi non c'è contesa sui campi di stato del dominio. L'unica risorsa in comune in questa fase è lo <code>stdout</code> (<code>System.out</code>), utile solo per osservare l'alternanza senza ancora introdurre <code>interrupt()</code>, <code>join()</code> o monitor.
+<code>threadA</code> e <code>threadB</code> lavorano su due oggetti <code>WorkerTask</code> distinti (due <code>new</code> separati sull'heap, come visto in <code>0.5</code>), quindi non c'è contesa sui campi di stato del dominio. L'unica risorsa in comune in questa fase è lo <code>stdout</code> (<code>System.out</code>), utile solo per osservare l'alternanza senza ancora introdurre <code>interrupt()</code>, <code>join()</code> o monitor.
 </AsideNote>
 
 ## Richiami: OOP, JVM e realizzazione dei thread
@@ -77,7 +77,7 @@ classDiagram
         +Thread(target: Runnable, name: String)
         +start() void
         +isAlive() boolean
-        +sleep(ms: long)$ void
+        +sleep(ms: long) void
     }
 
     class WorkerTask {
@@ -98,8 +98,8 @@ classDiagram
 <Mermaid chart={`
 sequenceDiagram
     participant Main as Thread main
-    participant TA as Thread tA (Worker-A)
-    participant TB as Thread tB (Worker-B)
+    participant TA as Thread threadA (Worker-A)
+    participant TB as Thread threadB (Worker-B)
 
     Main->>TA: new Thread(taskA) [NEW]
     Main->>TB: new Thread(taskB) [NEW]
@@ -139,6 +139,7 @@ stateDiagram-v2
     RUNNABLE --> TIMED_WAITING : sleep(ms)
     TIMED_WAITING --> RUNNABLE : fine pausa
     RUNNABLE --> TERMINATED : completamento passi
+    TERMINATED --> [*]
 `} />
 
 ## <IconInline icon="seti:folder" /> Struttura del progetto
@@ -157,14 +158,16 @@ In un progetto reale separare ogni classe nel proprio file <code>.java</code> re
 
 <Tabs>
 <TabItem label="Lab01aInterleaving.java" icon="seti:java">
-
-```java
+<AsideNote title="Completa i TODO prima di eseguire">
+Il file che segue è intenzionalmente incompleto: la parte relativa a <code>Worker-A</code> e <code>threadA</code> funge da modello. Prima di compilare ed eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 5) e aggiungi il codice mancante per <code>Worker-B</code> e <code>threadB</code>.
+</AsideNote>
+```java title="Lab01aInterleaving.java" "// TODO"
 public class Lab01aInterleaving {
 
     private static final int PAUSA_WORKER_A_MS = 180;
-    private static final int PAUSA_WORKER_B_MS = 220;
+    // TODO 1: dichiara PAUSA_WORKER_B_MS (es. 220)
     private static final int PASSI_WORKER_A = 5;
-    private static final int PASSI_WORKER_B = 5;
+    // TODO 2: dichiara PASSI_WORKER_B (es. 5)
 
     static class WorkerTask implements Runnable {
         private final String nome;
@@ -199,15 +202,15 @@ public class Lab01aInterleaving {
 
     public static void main(String[] args) {
         final Runnable taskA = new WorkerTask("Worker-A", PAUSA_WORKER_A_MS, PASSI_WORKER_A);
-        final Runnable taskB = new WorkerTask("Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B);
+        // TODO 3: istanzia taskB passando "Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B
 
-        final Thread tA = new Thread(taskA, "Thread-A"); // NEW
-        final Thread tB = new Thread(taskB, "Thread-B"); // NEW
+        final Thread threadA = new Thread(taskA, "Thread-A"); // NEW
+        // TODO 4: istanzia threadB con taskB e nome "Thread-B"
 
-        tA.start(); // NEW -> RUNNABLE
-        tB.start(); // NEW -> RUNNABLE
+        threadA.start(); // NEW -> RUNNABLE
+        // TODO 5: avvia threadB
 
-        System.out.println("[MAIN] Avvio richiesto per tA e tB.");
+        System.out.println("[MAIN] Avvio richiesto per Thread-A e Thread-B.");
     }
 }
 
@@ -222,12 +225,12 @@ public class Lab01aInterleaving {
 - **Incapsulamento in `WorkerTask`:** la `static nested class` separa il compito dal thread che lo esegue e usa campi `final` per impedire riassegnazioni accidentali della configurazione; resta annidata solo per comodità didattica (in progetti più ampi va in un file dedicato).
 - **Esecuzione e `Thread.sleep(ms)`:** `Thread.currentThread().getName()` conferma che il lavoro gira su `Thread-A` e `Thread-B`. A ogni passo `sleep()` porta il thread in `TIMED_WAITING`; alla scadenza torna tra i candidati `RUNNABLE`, non necessariamente subito in esecuzione.
 - **Gestione difensiva di `InterruptedException`:** il ripristino del flag con `Thread.currentThread().interrupt()` seguito da `return` evita di perdere il segnale di interruzione (approfondimento operativo in `01B` e `01C`).
-- **Heap separato e `main` non bloccante:** i due `new WorkerTask(...)` creano due istanze distinte sull'heap (niente contesa sui dati del dominio, resta solo `System.out` in comune). Poiché `main` non si ferma ad attendere il completamento dei worker, la riga `[MAIN] Avvio richiesto per tA e tB.` può intercalarsi liberamente con l'output dei thread.## Svolgimento Guidato in Laboratorio
+- **Heap separato e `main` non bloccante:** i due `new WorkerTask(...)` creano due istanze distinte sull'heap (niente contesa sui dati del dominio, resta solo `System.out` in comune). Poiché `main` non si ferma ad attendere il completamento dei worker, la riga `[MAIN] Avvio richiesto per threadA e threadB.` può intercalarsi liberamente con l'output dei thread.## Svolgimento Guidato in Laboratorio
 
 ## Test del codice
 
 * **Prova 1 (non determinismo):** modifica `PAUSA_WORKER_A_MS` e `PAUSA_WORKER_B_MS` rendendoli uguali (es. `150` ms): l'alternanza resta sensibile allo scheduling del SO.
-* **Prova 2 (trappola `run()`):** prova per un attimo a sostituire `tA.start()` con `taskA.run()` e `tB.start()` con `taskB.run()` e nota che il nome del thread corrente torna a essere `main` e l'esecuzione diventa sequenziale.
+* **Prova 2 (trappola `run()`):** prova per un attimo a sostituire `threadA.start()` con `taskA.run()` e `threadB.start()` con `taskB.run()` e nota che il nome del thread corrente torna a essere `main` e l'esecuzione diventa sequenziale.
 
 ## Riepilogo
 
@@ -246,7 +249,7 @@ public class Lab01aInterleaving {
 />
 
 <Quiz id="quiz-01a-start-vs-run">
-Qual è l'effetto di chiamare `taskA.run()` al posto di `tA.start()`?
+Qual è l'effetto di chiamare `taskA.run()` al posto di `threadA.start()`?
 
 - [ ] Avvia comunque un nuovo thread nativo, ma senza nome.
 - [x] Esegue `run()` in modo sincrono sul thread `main`, senza creare un nuovo thread.

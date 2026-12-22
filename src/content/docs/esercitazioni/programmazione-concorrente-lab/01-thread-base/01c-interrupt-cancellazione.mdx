@@ -1,0 +1,256 @@
+---
+title: "💻🛑 01C. Cancellazione Cooperativa con interrupt()"
+description: "Terza esercitazione sui thread in Java: richiedere la chiusura di un worker con interrupt(), gestire InterruptedException e il flag di interruzione, poi attendere con join()."
+sidebar:
+  order: 3
+---
+
+import AsideNote from "@/components/AsideNote.astro";
+import AsideCaution from "@/components/AsideCaution.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import { FileTree, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from "starlight-quiz/components";
+
+In **01A** hai osservato l'_interleaving_ e in **01B** hai coordinato la fine con `join()`. In **01C** affrontiamo il caso opposto: fermare in modo pulito un worker in esecuzione tramite **cancellazione cooperativa** (`interrupt()`), combinandola con `join()` per essere certi che la chiusura sia avvenuta.
+
+## Cosa vogliamo realizzare
+
+Immagina un monitoraggio periodico (`Worker-Monitor`) che gira a intervalli regolari. Dopo un breve tempo di osservazione, `main` decide di arrestarlo (`interrupt()`) e aspetta (`join()`) che il worker registri la chiusura prima di stampare il bilancio finale.
+
+Dal punto di vista funzionale il risultato è riuscito se:
+
+- il worker esegue almeno qualche ciclo prima della richiesta di arresto;
+- la chiamata a `interrupt()` sveglia o interrompe il worker in modo controllato (senza lasciare `main` appeso o ignorare il segnale);
+- il messaggio finale di `main` compare **dopo** la conferma di uscita del worker.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui tra richiesta di interruzione (`interrupt()`) e arresto forzato (non previsto in Java moderno);
+- gestisci `InterruptedException` durante `sleep()` ripristinando il flag di interruzione prima di uscire;
+- combini `interrupt()` e `join()` per chiudere un worker in modo verificabile;
+- leggi il passaggio da `TIMED_WAITING` a `RUNNABLE`/`TERMINATED` in seguito a un'interruzione.
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- avere completato `01A` (`start()`, `sleep()`, interleaving) e `01B` (`join()`, stato `WAITING`)
+- saper compilare ed eseguire una classe Java in VS Code oppure su OneCompiler
+</Prerequisites>
+
+<AsideNote title="Perimetro di 01C">
+  Restiamo su un singolo worker con stato locale (nessuna risorsa di dominio condivisa da proteggere con monitor). <code>interrupt()</code> non "uccide" il thread dall'esterno: imposta un segnale che il codice del worker deve controllare e onorare.
+</AsideNote>
+
+## Richiami: perché la cancellazione è cooperativa
+
+- **Segnale, non kill:** `t.interrupt()` alza il flag di interruzione del thread target; se il thread è in `sleep()` o `join()`, viene svegliato con `InterruptedException` e il flag viene ripulito.
+    <AsideCaution title="Perché non esiste un kill() sui thread Java?">
+    In Java non c'è un metodo <code>kill()</code>, e il vecchio <code>Thread.stop()</code> è deprecato (e rimosso nelle versioni più recenti) perché "uccide" il thread dall'esterno in un punto qualunque. Il rischio è lasciare dati condivisi a metà, saltare pulizie o rilasciare lock con invarianti rotte, innescando bug silenziosi o blocchi a catena. A livello di sistema operativo <code>kill</code> agisce sull'intero <strong>processo</strong>, non come arresto sicuro di un singolo thread: in 01C usiamo <code>interrupt()</code> proprio per chiudere in modo cooperativo.
+    </AsideCaution>
+- **Ripristino prudente:** nei blocchi `catch (InterruptedException e)` di questo laboratorio ripristiniamo il flag con `Thread.currentThread().interrupt()` prima di uscire dal ciclo, così l'intenzione di arresto resta esplicita.
+    <AsideNote title="Ripristino prudente del flag di interruzione">
+    Quando <code>Thread.sleep()</code> o <code>join()</code> sollevano <code>InterruptedException</code>, la JVM azzera il flag <code>interrupted</code> del thread. Scrivere <code>Thread.currentThread().interrupt()</code> nel <code>catch</code> (prima di uscire dal ciclo o dal metodo) riallinea il segnale: se in futuro estendi il codice o lo richiami da un livello superiore, l'informazione che il thread era stato interrotto non va persa.
+    </AsideNote>
+
+## Diagrammi UML e stato iniziale
+
+### Diagramma di sequenza
+
+<Mermaid chart={`
+sequenceDiagram
+    participant Main as Thread main
+    participant TW as Thread tWorker
+
+    Main->>TW: start()
+    activate TW
+
+    Note over TW: Cicli con sleep() [TIMED_WAITING]
+
+    Main->>Main: attesa osservazione (es. 550 ms)
+    Main->>TW: interrupt()
+    TW-->>TW: InterruptedException + restore flag
+    TW-->>Main: uscita da run() [TERMINATED]
+    deactivate TW
+
+    Main->>TW: join() [WAITING]
+    Main->>Main: stampa riepilogo arresto
+`} />
+
+### Diagramma di stato (interruzione da pausa)
+
+<Mermaid chart={`
+stateDiagram-v2
+    [*] --> NEW : new Thread(task)
+    NEW --> RUNNABLE : start()
+    RUNNABLE --> TIMED_WAITING : sleep(ms)
+    TIMED_WAITING --> RUNNABLE : interrupt() / fine pausa
+    RUNNABLE --> TERMINATED : uscita dopo interrupt
+    TERMINATED --> [*]
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+<FileTree>
+- 01-thread-base/
+  - 01c-interrupt-cancellazione/
+    - **Lab01cInterrupt.java** Cancellazione cooperativa con interrupt() e join()
+</FileTree>
+
+## Codifica
+
+<Tabs>
+<TabItem label="Lab01cInterrupt.java" icon="seti:java">
+
+<AsideNote title="Completa i TODO prima di eseguire">
+Il file che segue è intenzionalmente incompleto: la struttura di <code>SondaTask</code> e la finestra di osservazione iniziale sono già pronte. Prima di eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 2) e completa la richiesta di arresto cooperativo e l'attesa di chiusura ordinata.
+</AsideNote>
+
+```java title="Lab01cInterrupt.java" "// TODO"
+public class Lab01cInterrupt {
+
+    private static final int INTERVALLO_POLLING_MS = 200;
+    private static final int FINESTRA_OSSERVAZIONE_MS = 550;
+
+    static class SondaTask implements Runnable {
+        private final String nome;
+        private final int intervalloMs;
+
+        public SondaTask(String nome, int intervalloMs) {
+            this.nome = nome;
+            this.intervalloMs = intervalloMs;
+        }
+
+        @Override
+        public void run() {
+            int ciclo = 0;
+            System.out.println("[" + nome + "] Avvio su " + Thread.currentThread().getName());
+
+            while (!Thread.currentThread().isInterrupted()) {
+                ciclo++;
+                System.out.println("[" + nome + "] Controllo #" + ciclo);
+
+                try {
+                    Thread.sleep(intervalloMs);
+                } catch (InterruptedException e) {
+                    // Ripristina il flag azzerato dalla JVM durante l'eccezione
+                    Thread.currentThread().interrupt();
+                    System.out.println("[" + nome + "] Interrotto durante la pausa al ciclo " + ciclo + ".");
+                    break;
+                }
+            }
+
+            System.out.println("[" + nome + "] Chiusura ordinata dopo " + ciclo + " cicli.");
+        }
+    }
+
+    public static void main(String[] args) {
+        final Thread threadSonda = new Thread(
+            new SondaTask("Sonda-1", INTERVALLO_POLLING_MS),
+            "Thread-Sonda"
+        );
+
+        threadSonda.start();
+
+        try {
+            Thread.sleep(FINESTRA_OSSERVAZIONE_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("[MAIN] Attesa iniziale interrotta.");
+            return;
+        }
+
+        System.out.println("[MAIN] Richiesta di arresto inviata a " + threadSonda.getName() + ".");
+        // TODO 1: invia la richiesta di arresto cooperativo a threadSonda con interrupt()
+
+        try {
+            // TODO 2: attendi la chiusura ordinata di threadSonda con join()
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("[MAIN] Attesa di join() interrotta.");
+            return;
+        }
+
+        System.out.println("[MAIN] Arresto confermato, uscita pulita.");
+    }
+}
+
+```
+</TabItem>
+</Tabs>
+
+### Spiegazione del codice
+
+* **Condizione del ciclo (`!isInterrupted()`):** il worker controlla se è stata richiesta una fermata prima di avviare un nuovo giro.
+* **Doppio binario di uscita:** se l'interruzione arriva mentre il thread è sveglio, esce al controllo successivo; se arriva durante `sleep()`, scatta `InterruptedException`, si ripristina il flag e si esce con `break`.
+* **Chiusura verificata:** `tWorker.join()` dopo `tWorker.interrupt()` evita che `main` stampi l'arresto confermato prima che `MonitorTask` abbia finito la riga di chiusura.
+
+## Test del codice
+
+* **Prova 1 (finestra corta vs lunga):** riduci `FINESTRA_OSSERVAZIONE_MS` a `50` ms e osserva che il worker può fermarsi già dopo il primo controllo.
+* **Prova 2 (simulazione di `catch` pigro):** commenta temporaneamente `Thread.currentThread().interrupt()` dentro il `catch` di `MonitorTask` e verifica la differenza concettuale (qui il `break` fa comunque uscire dal ciclo, ma il flag resta `false`).
+## Riepilogo
+
+<KeyConcepts>
+- **Cancellazione cooperativa:** `interrupt()` segnala l'intenzione di arresto; non esiste un `kill()` sicuro per il singolo thread (`stop()` è deprecato/rimosso), quindi è il worker (`SondaTask`) a chiudere in modo ordinato.
+- **Flag e `InterruptedException`:** quando `sleep()` o `join()` sollevano `InterruptedException`, la JVM azzera il flag `interrupted`; il ripristino prudente con `Thread.currentThread().interrupt()` evita di perdere il segnale a valle.
+- **Combinazione `interrupt()` + `join()`:** inviare l'interruzione e poi attendere con `join()` assicura che il chiamante (`main`) stampi il bilancio finale solo dopo l'uscita effettiva del worker.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-01c-effetto-interrupt">
+Cosa succede quando `main` chiama `tWorker.interrupt()` mentre `SondaTask` è in `sleep()`?
+
+- [ ] Il thread nativo viene terminato subito come con `Thread.stop()`.
+- [x] Si solleva `InterruptedException` e il flag di interruzione viene azzerato.
+  > Corretto: la cancellazione resta cooperativa e spetta al codice del worker uscire in modo pulito.
+- [ ] Il worker resta in `WAITING` finché `main` non richiama `join()`.
+</Quiz>
+
+<Quiz id="quiz-01c-restore-flag">
+Perché nel `catch (InterruptedException e)` di `SondaTask` si richiama `Thread.currentThread().interrupt()`?
+
+- [ ] Perché senza quella chiamata il blocco `break` genera un errore di compilazione.
+- [ ] Per forzare una seconda pausa di sicurezza prima di chiudere il ciclo `while`.
+- [x] Per ripristinare il flag ripulito dalla JVM e non perdere il segnale di arresto.
+  > Corretto: così eventuali controlli successivi vedono comunque che il thread è stato interrotto.
+</Quiz>
+
+<Quiz id="quiz-01c-no-kill">
+Perché in Java moderno si evita di "uccidere" un thread dall'esterno con `Thread.stop()`?
+
+- [x] Perché può lasciare dati a metà e rompere invarianti rilasciando i lock in punti arbitrari.
+  > Corretto: un arresto forzato dall'esterno impedisce chiusure ordinate e pulizie delle risorse.
+- [ ] Perché agisce sull'intero processo del sistema operativo come il comando `kill`.
+- [ ] Perché trasforma automaticamente ogni ciclo `while` in una chiamata bloccante.
+</Quiz>
+
+<Quiz id="quiz-01c-interrupt-e-join">
+Qual è lo scopo di chiamare `tWorker.join()` subito dopo `tWorker.interrupt()` in `main`?
+
+- [ ] Far ripartire `SondaTask` da zero dopo la chiusura del ciclo precedente.
+- [x] Attendere che `SondaTask` completi la chiusura prima del bilancio finale.
+  > Corretto: `interrupt()` invia la richiesta, mentre `join()` ne attende il completamento.
+- [ ] Convertire il segnale cooperativo in un'eccezione non controllata di sistema.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

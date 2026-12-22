@@ -1,0 +1,238 @@
+---
+title: "💻🤝 01B. Coordinazione e Attesa con join()"
+description: "Seconda esercitazione sui thread in Java: attendere la terminazione dei worker con join(), gestire InterruptedException in attesa e leggere lo stato WAITING."
+sidebar:
+  order: 2
+---
+
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import { FileTree, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from "starlight-quiz/components";
+
+In **01A** hai osservato l'_interleaving_ senza che `main` attendesse i worker. In **01B** introduciamo `join()` per coordinare la chiusura: il thread `main` resta in attesa finché `Worker-A` e `Worker-B` non hanno terminato, così può stampare un riepilogo finale coerente.
+
+## Cosa vogliamo realizzare
+
+Immagina un piccolo cruscotto di controllo che avvia due verifiche parallele (**Worker-A** e **Worker-B**) e, solo dopo che entrambe hanno concluso, stampa il bilancio finale (`[MAIN] Tutte le verifiche completate.`).
+
+Dal punto di vista funzionale il risultato è riuscito se:
+
+- entrambi i worker eseguono i loro passi in concorrenza (l'ordine interno può ancora variare);
+- il messaggio finale di `main` compare **sempre** dopo il completamento di entrambi i worker;
+- se l'attesa viene interrotta, il programma gestisce `InterruptedException` in modo pulito senza perdere il segnale.
+
+## Introduzione
+
+<ExpectedResults>
+- usi `Thread.join()` per attendere la terminazione di uno o più thread da `main`;
+- gestisci `InterruptedException` durante l'attesa ripristinando il flag di interruzione;
+- distingui `TIMED_WAITING` (`sleep`) da `WAITING` (`join()` senza timeout) nel ciclo di vita del thread;
+- verifichi la differenza tra l'assenza di coordinazione in `01A` e la chiusura ordinata in `01B`.
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- avere completato `01A` (`start()`, `Runnable`, `sleep()`, interleaving) e i moduli `0.4–0.5`
+- saper compilare ed eseguire una classe Java in VS Code oppure su OneCompiler
+</Prerequisites>
+
+<AsideNote title="Perimetro di 01B">
+  Continuiamo a usare due istanze <code>WorkerTask</code> separate sull'heap, quindi non c'è ancora contesa su campi condivisi del dominio. Qui <code>join()</code> serve solo a sincronizzare il <em>tempo di vita</em> (attesa della fine), non a proteggere sezioni critiche.
+</AsideNote>
+
+## Richiami: cosa cambia rispetto a 01A
+
+- **Attesa esplicita:** chiamare `threadA.join()` dal thread `main` fa sì che `main` non prosegua oltre quella riga finché `threadA` non entra in `TERMINATED`.
+- **Stato `WAITING`:** a differenza di `sleep(ms)` (`TIMED_WAITING`), un `join()` senza parametri mette il thread chiamante in `WAITING` fino all'evento atteso (la fine del thread target) o a un'interruzione.
+
+## Diagrammi UML e stato iniziale
+
+### Diagramma di sequenza
+
+<Mermaid chart={`
+sequenceDiagram
+    participant Main as Thread main
+    participant TA as Thread threadA
+    participant TB as Thread threadB
+
+    Main->>TA: start()
+    Main->>TB: start()
+
+    Note over TA,TB: Esecuzione concorrente con interleaving
+
+    Main->>TA: join() [WAITING]
+    TA-->>Main: terminato
+    Main->>TB: join() [WAITING]
+    TB-->>Main: terminato
+
+    Main->>Main: stampa riepilogo finale
+`} />
+
+### Diagramma di stato (aggiunta di WAITING)
+
+<Mermaid chart={`
+stateDiagram-v2
+    [*] --> NEW : new Thread(task)
+    NEW --> RUNNABLE : start()
+    RUNNABLE --> TIMED_WAITING : sleep(ms)
+    TIMED_WAITING --> RUNNABLE : fine pausa
+    RUNNABLE --> WAITING : join() su target attivo
+    WAITING --> RUNNABLE : target TERMINATED
+    RUNNABLE --> TERMINATED : completamento passi
+    TERMINATED --> [*]
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+<FileTree>
+- 01-thread-base/
+  - 01b-join-coordinazione/
+    - **Lab01bJoin.java** Avvio concorrente e attesa con join()
+</FileTree>
+
+## Codifica
+
+<Tabs>
+<TabItem label="Lab01bJoin.java" icon="seti:java">
+
+<AsideNote title="Completa i TODO prima di eseguire">
+Il file che segue è intenzionalmente incompleto: il coordinamento con <code>join()</code> su <code>threadA</code> funge da modello. Prima di eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 3) e aggiungi la parte mancante per <code>threadB</code>.
+</AsideNote>
+
+```java title="Lab01bJoin.java" "// TODO"
+public class Lab01bJoin {
+
+    private static final int PAUSA_WORKER_A_MS = 180;
+    private static final int PAUSA_WORKER_B_MS = 220;
+    private static final int PASSI_WORKER_A = 5;
+    private static final int PASSI_WORKER_B = 5;
+
+    static class WorkerTask implements Runnable {
+        private final String nome;
+        private final int pausaMs;
+        private final int passiTotali;
+
+        public WorkerTask(String nome, int pausaMs, int passiTotali) {
+            this.nome = nome;
+            this.pausaMs = pausaMs;
+            this.passiTotali = passiTotali;
+        }
+
+        @Override
+        public void run() {
+            System.out.println("[" + nome + "] Avvio su " + Thread.currentThread().getName());
+
+            for (int passo = 1; passo <= passiTotali; passo++) {
+                System.out.println("[" + nome + "] Passo " + passo + "/" + passiTotali);
+                try {
+                    Thread.sleep(pausaMs);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    System.out.println("[" + nome + "] Interrotto durante la pausa.");
+                    return;
+                }
+            }
+
+            System.out.println("[" + nome + "] Completato.");
+        }
+    }
+
+    public static void main(String[] args) {
+        final Thread threadA = new Thread(
+            new WorkerTask("Worker-A", PAUSA_WORKER_A_MS, PASSI_WORKER_A),
+            "Thread-A"
+        );
+        // TODO 1: istanzia threadB con WorkerTask("Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B) e nome "Thread-B"
+
+        threadA.start();
+        // TODO 2: avvia threadB con start()
+        System.out.println("[MAIN] Worker avviati, in attesa della conclusione...");
+
+        try {
+            threadA.join(); // main -> WAITING finché threadA non termina
+            // TODO 3: attendi anche threadB con join() prima del messaggio finale
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("[MAIN] Attesa interrotta prima del completamento.");
+            return;
+        }
+
+        System.out.println("[MAIN] Tutte le verifiche completate.");
+    }
+}
+```
+</TabItem>
+</Tabs>
+
+### Spiegazione del codice
+
+* **Avvio e messaggio intermedio:** `threadA.start()` e `threadB.start()` fanno partire i due thread; la stampa intermedia conferma che `main` non si è bloccato *prima* dell'avvio.
+* **Sequenza di `join()`:** `threadA.join()` sospende `main` finché `threadA` non è terminato. Se `threadB` finisce prima di `threadA`, non viene perso nulla: quando il controllo passa a `threadB.join()`, il metodo ritorna subito perché `threadB` è già `TERMINATED`.
+* **Gestione di `InterruptedException` in `main`:** `join()` dichiara `InterruptedException`; ripristinare il flag con `Thread.currentThread().interrupt()` evita di nascondere l'interruzione.
+<AsideTip title="Confronto rapido: join() vs join(millis)">
+<code>join()</code> aspetta senza scadenza (stato <code>WAITING</code>), quindi se un thread si blocca anche <code>main</code> resta fermo. <code>join(millis)</code> imposta un tetto massimo di attesa (stato <code>TIMED_WAITING</code>): allo scadere il metodo ritorna comunque, e spetta a te controllare con <code>threadA.isAlive()</code> se il worker ha davvero finito o sta ancora lavorando. In 01B restiamo su <code>join()</code> semplice; la gestione di timeout e <code>isAlive()</code> torna utile quando introdurrai cancellazione o watchdog nei moduli successivi.
+</AsideTip>
+
+## Test del codice
+
+* **Prova 1 (verifica della barriera):** confronta l'output con `01A`: ora `[MAIN] Tutte le verifiche completate.` deve comparire sempre dopo i messaggi di completamento di `Worker-A` e `Worker-B`.
+* **Prova 2 (durate sbilanciate):** porta `PAUSA_WORKER_A_MS` a `80` e `PAUSA_WORKER_B_MS` a `350` e osserva che `threadA.join()` aspetta comunque `Worker-A` senza impedire a `Worker-B` di proseguire.
+
+## Riepilogo
+
+<KeyConcepts>
+- **Coordinazione temporale:** `join()` allinea la chiusura del thread chiamante (`main`) alla fine dei worker avviati, così il bilancio finale non compare a metà esecuzione.
+- **Stato `WAITING`:** `join()` senza timeout porta il chiamante in `WAITING` finché il thread target non entra in `TERMINATED`; se il target è già terminato, il ritorno è immediato.
+- **`join()` vs `join(millis)`:** l'attesa con scadenza passa da `TIMED_WAITING` e richiede di verificare con `isAlive()` se il lavoro è davvero concluso; in `01B` restiamo su `join()` semplice.
+- **Interruzioni pulite:** anche sull'attesa con `join()` va gestita `InterruptedException` ripristinando il flag con `Thread.currentThread().interrupt()`.
+</KeyConcepts>
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-01b-join-effetto">
+Cosa garantisce `threadA.join()` chiamato dentro `main`?
+
+- [ ] Che `Worker-A` e `Worker-B` vengano eseguiti uno dopo l'altro senza concorrenza.
+- [x] Che `main` non prosegua oltre `threadA.join()` finché `threadA` non ha terminato.
+  > Corretto: `join()` sincronizza l'attesa della fine del thread target.
+- [ ] Che `threadA` venga interrotto automaticamente dopo il primo passo.
+</Quiz>
+
+<Quiz id="quiz-01b-tb-gia-finito">
+Se `Worker-B` finisce prima che `main` arrivi a `threadB.join()`, cosa succede?
+
+- [ ] Viene lanciata un'eccezione perché il thread è già in `TERMINATED`.
+- [x] `threadB.join()` ritorna subito senza bloccare ulteriormente `main`.
+  > Corretto: attendere un thread già terminato non causa errori.
+- [ ] `threadB` viene riavviato per un altro giro.
+</Quiz>
+
+<Quiz id="quiz-01b-join-timeout">
+Qual è la differenza principale tra `join()` e `join(millis)`?
+
+- [ ] `join(millis)` impedisce al thread target di lanciare `InterruptedException`.
+- [x] `join()` attende senza scadenza (`WAITING`), mentre `join(millis)` impone un limite (`TIMED_WAITING`) e richiede di controllare `isAlive()` per sapere se il worker è finito.
+  > Corretto: il ritorno da `join(millis)` non garantisce da solo il completamento del thread.
+- [ ] `join()` funziona solo se il chiamante usa `synchronized`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>
