@@ -24,13 +24,25 @@ import Prerequisites from "@/components/Prerequisites.astro";
 
 Su **STICS**, la navigazione principale è organizzata attorno a tre sezioni fondamentali:
 
-- **📝 Appunti:** lezioni sintetiche, diagrammi e approfondimenti teorici.
-- **💻 Esercizi:** attività pratiche di laboratorio da svolgere passo dopo passo.
-- **🧩 Progetti:** realizzazioni articolate in più fasi da completare nel tempo.
+<CardGrid>
+  <Card title="Appunti" icon="pencil">
+    Lezioni sintetiche, diagrammi e approfondimenti teorici.
+  </Card>
+  <Card title="Esercitazioni" icon="laptop">
+    Attività pratiche di laboratorio da svolgere passo dopo passo.
+  </Card>
+  <Card title="Progetti" icon="puzzle">
+    Realizzazioni articolate in più fasi da completare nel tempo.
+  </Card>
+  
+</CardGrid>
 
+### i Quiz
+
+<Card title="Quiz" icon="approve-check">
 I **Quiz** non hanno una sezione o una cartella separata: sono integrati direttamente all'interno delle pagine così puoi verificare subito la tua comprensione. Ogni volta che una pagina include un quiz, puoi monitorare i tuoi progressi nell'apposito indicatore (ad esempio nella barra superiore su schermi piccoli o nel pannello laterale su schermi più ampi).
+</Card>
 
----
 
 ## L'interfaccia e i pannelli
 
@@ -183,4 +195,4 @@ In fondo alla pagina puoi andare avanti o tornare alla pagina precedente cliccan
 
 ## <IconInline icon="rocket" /> Tutto pronto per il primo passo?
 
-La pagina successiva è già l'inizio del primo modulo: **🗺️🕰️ Apertura**, dedicata all'evoluzione dei **sistemi informativi** e dei **sistemi informatici** (dagli archivi manuali e dal calcolo meccanico fino a Turing, Von Neumann, Unix/C, reti, Web e Cloud).
+La pagina successiva è già l'inizio del primo modulo: **🟠 Apertura**, dedicata all'evoluzione dei **sistemi informativi** e dei **sistemi informatici** (dagli archivi manuali e dal calcolo meccanico fino a Turing, Von Neumann, Unix/C, reti, Web e Cloud).

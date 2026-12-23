@@ -1,0 +1,79 @@
+---
+title: 🌐 Apertura
+description: Panoramica del percorso storico e architetturale dalle prime connessioni TCP/IP alle chiamate remote, fino a SOA, Web, REST, API e WebSocket.
+sidebar:
+  order: 0
+---
+
+import AsideNote from '@/components/AsideNote.astro';
+import AsideTip from '@/components/AsideTip.astro';
+import ExpectedResults from '@/components/ExpectedResults.astro';
+import Mermaid from '@/components/Mermaid.astro';
+import Prerequisites from '@/components/Prerequisites.astro';
+import { Icon, Card, CardGrid } from '@astrojs/starlight/components';
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="notes" /> 
+
+<AsideTip title="Benvenuti nel modulo sui Sistemi Distribuiti!">
+Qui scopriamo come i singoli elaboratori hanno smesso di lavorare in isolamento e hanno imparato a collaborare in rete, trasformando programmi locali in servizi globali e applicazioni in tempo reale.
+</AsideTip>
+
+Questo percorso ripercorre l'evoluzione dei **sistemi distribuiti**, mostrando come l'esigenza di far comunicare macchine eterogenee abbia portato dalle prime connessioni **TCP/IP** alle chiamate remote (**RPC** e **RMI**), fino all'ecosistema del **World Wide Web**, alle architetture a servizi (**SOA**, **SOAP**, **REST**) e alla comunicazione bidirezionale con **WebSocket**.
+
+## Obiettivi del percorso
+
+<ExpectedResults>
+- Comprendere il passaggio dalle prime reti a **TCP/IP** e i concetti fondamentali che definiscono un **sistema distribuito**.
+- Spiegare come un programma possa invocare procedure o oggetti su una macchina remota tramite **RPC** e **RMI**.
+- Confrontare i diversi stili architetturali per l'integrazione dei servizi: **SOA**, **SOAP / Web Services formali** e **REST**.
+- Riconoscere i mattoni del **World Wide Web** (**HTTP**, **HTML**, **URI/URL** e **DNS**) e applicare le buone pratiche **REST** (**CRUD**, codici di stato HTTP, **JSON** e progettazione degli endpoint).
+- Distinguere quando usare il modello richiesta-risposta di **HTTP** e quando ricorrere alla comunicazione bidirezionale e in tempo reale con **WebSocket**.
+</ExpectedResults>
+
+<Prerequisites>
+- conoscenze di base di programmazione e architettura di un computer (processi, client, server)
+- familiarità con il funzionamento generale delle reti e dei protocolli di comunicazione
+</Prerequisites>
+
+## Mappa del Percorso
+
+Le **8 lezioni** del modulo seguono un'evoluzione architetturale suddivisa in quattro fasi, fino al **Glossario** di riferimento finale:
+
+<Mermaid chart={`
+  flowchart LR
+    E1["1. Basi e Chiamate Remote\nTCP/IP, sistemi distribuiti,\nRPC e RMI"] --> E2["2. Servizi e Web\nSOA, HTTP, HTML,\nURI/URL e DNS"]
+    E2 --> E3["3. Web Services e REST\nSOAP, architetture REST,\nCRUD, JSON ed endpoint"]
+    E3 --> E4["4. Real-Time\nWebSocket bidirezionale\nin tempo reale"]
+    E4 --> END["Glossario dei\nSistemi Distribuiti"]
+
+    classDef era fill:#1e40af,stroke:#3b82f6,color:#fff,stroke-width:2px;
+    classDef finish fill:#0f172a,stroke:#334155,color:#fff,stroke-width:2px;
+
+    class E1,E2,E3,E4 era;
+    class END finish;
+`} />
+
+<CardGrid>
+  <Card title="1. Basi e Chiamate Remote" icon="open-book">
+    - **Dalle Prime Connessioni a TCP/IP e alle Basi dei Sistemi Distribuiti**
+    - **Chiamate Remote: RPC e RMI**
+  </Card>
+  <Card title="2. Architetture a Servizi e Web" icon="seti:config">
+    - **Architetture Orientate ai Servizi: SOA**
+    - **Il World Wide Web: HTTP, HTML, URI/URL e DNS**
+  </Card>
+  <Card title="3. Web Services e API REST" icon="seti:code">
+    - **SOAP e Web Services formali**
+    - **Architetture REST e API Web**
+    - **Approfondimenti REST: CRUD, codici HTTP, JSON e progettazione degli endpoint**
+  </Card>
+  <Card title="4. Tempo Reale e Riferimenti" icon="laptop">
+    - **WebSocket: comunicazione bidirezionale e in tempo reale**
+    - **Glossario dei Sistemi Distribuiti**
+  </Card>
+</CardGrid>
+
+<AsideTip title="Come leggere questo modulo">
+Per ogni tecnologia osserva quale **limite della precedente** prova a superare (complessità di integrazione, accoppiamento tra client e server, formato dei dati, latenza della comunicazione) e come cambia il modo in cui le applicazioni si scambiano messaggi in rete.
+</AsideTip>

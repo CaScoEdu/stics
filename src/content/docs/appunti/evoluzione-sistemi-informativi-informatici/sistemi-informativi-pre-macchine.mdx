@@ -1,11 +1,11 @@
 ---
-title: "🟢 I sistemi informativi prima delle macchine"
+title: "🟠 I sistemi informativi prima delle macchine"
 description: "Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori."
 sidebar:
   order: 1
 ---
 
-import { Card } from "@astrojs/starlight/components";
+import { Badge, Card, Icon } from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
 import AsideNote from "@/components/AsideNote.astro";
 import AsideToDo from "@/components/AsideToDo.astro";
@@ -17,9 +17,12 @@ import WikiCard from "@/components/WikiCard.astro";
 import pacioliImg from "@/assets/wiki/pacioli.jpg";
 import quipuImg from "@/assets/wiki/quipu.jpg";
 import clayTablet from "@/assets/wiki/clay-tablet.jpg";
-import HistoryTimeline from "@/components/HistoryTimeline.astro";
+import IconBox from '@/components/IconBox.astro';
 
-<HistoryTimeline currentStep="L1" lang="it" />
+<IconBox variant="notes" /> 
+<Card title="Appunti" icon="pencil">
+</Card>
+<Icon name="pencil" color="goldenrod" size="2rem" />
 
 Dalle tavolette cuneiformi e dai quipu alla contabilità manuale: come nasce l'informazione strutturata prima degli elaboratori.
 

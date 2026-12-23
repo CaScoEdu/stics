@@ -1,0 +1,52 @@
+---
+title: "🌐 Conclusioni"
+description: "Chiusura del percorso sull'evoluzione dei sistemi distribuiti: sintesi delle architetture, dei protocolli e verifica finale di completamento con effetto confetti."
+sidebar:
+  order: 12
+---
+
+import AsideTip from '@/components/AsideTip.astro';
+import KeyConcepts from '@/components/KeyConcepts.astro';
+import { Quiz, QuizResults } from 'starlight-quiz/components';
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="notes" /> 
+Complimenti per aver completato il percorso **Evoluzione dei Sistemi Distribuiti**!
+
+Dalle prime connessioni **TCP/IP** fino a **RPC/RMI**, **SOA**, **Web**, **SOAP**, **REST** e **WebSocket**, hai attraversato le scelte architetturali che hanno reso possibile la collaborazione tra sistemi eterogenei in rete.
+
+## Gli argomenti trattati nel percorso
+
+<KeyConcepts>
+- **Dalle Prime Connessioni a TCP/IP e alle Basi dei Sistemi Distribuiti**: fondamenti della comunicazione in rete, trasparenza, tolleranza ai guasti e coordinamento tra nodi.
+- **Chiamate Remote: RPC e RMI**: invocazione di procedure e oggetti remoti con marshalling/unmarshalling e gestione dell'accoppiamento.
+- **Architetture Orientate ai Servizi: SOA**: composizione di servizi riusabili, contratti espliciti e integrazione aziendale.
+- **Il World Wide Web: HTTP, HTML, URI/URL e DNS**: indirizzamento delle risorse, risoluzione dei nomi, rappresentazione dei contenuti e modello richiesta-risposta.
+- **SOAP e Web Services formali**: messaggistica strutturata in XML, schemi formali e interoperabilità in contesti enterprise.
+- **Architetture REST e API Web**: risorse, uniformità dell'interfaccia, statelessness e integrazione leggera sul Web.
+- **Approfondimenti REST: CRUD, codici HTTP, JSON e progettazione degli endpoint**: semantica dei verbi, codici di stato, scambio dati in JSON e coerenza delle rotte.
+- **WebSocket: comunicazione bidirezionale e in tempo reale**: upgrade da HTTP, canali persistenti full-duplex e push di eventi a bassa latenza.
+- **Glossario dei Sistemi Distribuiti**: vocabolario di riferimento per consolidare termini, protocolli e modelli architetturali.
+</KeyConcepts>
+
+<AsideTip title="Una mappa utile per lo studio e il laboratorio">
+Ogni paradigma di rete nasce per rispondere a un vincolo preciso (latenza, accoppiamento, interoperabilità o bidirezionalità): scegliere il protocollo giusto parte sempre dal dominio del problema, non dalla moda.
+</AsideTip>
+
+## Conferma di Completamento
+
+<Quiz id="quiz-evoluzione-sistemi-distribuiti-completato">
+Hai completato l'intero percorso sull'Evoluzione dei Sistemi Distribuiti?
+
+- [x] Sì, ho completato il percorso sull'Evoluzione dei Sistemi Distribuiti!
+    > Ottimo lavoro! Hai ripercorso le tappe principali da TCP/IP e RPC/RMI fino a SOA, Web, REST e WebSocket.
+</Quiz>
+
+<QuizResults
+titleLabel="Stato di completamento"
+progressLabel="Completamento Percorso"
+answeredLabel="conferma registrata"
+correctLabel="obiettivo raggiunto"
+resetLabel="Reimposta risposta"
+confetti={true}
+/>

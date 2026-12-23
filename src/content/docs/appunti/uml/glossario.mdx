@@ -1,0 +1,32 @@
+---
+title: "📊 Glossario"
+description: "Elenco alfabetico dei principali termini, acronimi e concetti di modellazione UML."
+sidebar:
+  order: 5
+---
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="notes" /> 
+
+Elenco alfabetico dei principali termini, acronimi e concetti incontrati nel percorso su UML.
+
+* **[Aggregazione](https://it.wikipedia.org/wiki/Diagramma_delle_classi#Aggregazione):** relazione strutturale "ha-un" (*whole-part*) tra classi in cui le parti possono esistere anche indipendentemente dal contenitore.
+* **[Artefatto](https://it.wikipedia.org/wiki/Diagramma_di_deployment):** prodotto fisico o digitale (es. eseguibile, file di configurazione, pacchetto) distribuito e gestito su un nodo nel diagramma di deployment.
+* **[Associazione](https://it.wikipedia.org/wiki/Diagramma_delle_classi):** collegamento strutturale tra classi che indica come le istanze si conoscono o collaborano.
+* **[Attore](https://it.wikipedia.org/wiki/Diagramma_dei_casi_d%27uso):** ruolo esterno (persona, sistema o servizio) che interagisce con il sistema per raggiungere un obiettivo.
+* **[Caso d'uso](https://it.wikipedia.org/wiki/Caso_d%27uso):** specifica di una funzionalità o scenario offerto dal sistema dal punto di vista dell'attore.
+* **[Classe](https://it.wikipedia.org/wiki/Classe_(informatica)):** descrittore statico di un insieme di oggetti con stessi attributi, operazioni e vincoli.
+* **[Composizione](https://it.wikipedia.org/wiki/Diagramma_delle_classi#Composizione):** forma forte di aggregazione in cui il ciclo di vita delle parti è legato a quello del contenitore (se viene distrutto l'intero, spariscono anche le parti).
+* **[Diagramma dei casi d'uso](https://it.wikipedia.org/wiki/Diagramma_dei_casi_d%27uso):** vista funzionale che mostra attori, casi d'uso e relazioni come `<<include>>` ed `<<extend>>`.
+* **[Diagramma dei componenti](https://it.wikipedia.org/wiki/Diagramma_dei_componenti):** vista strutturale che rappresenta moduli software, interfacce fornite/richieste e dipendenze.
+* **[Diagramma delle classi](https://it.wikipedia.org/wiki/Diagramma_delle_classi):** vista statica del dominio che modella classi, attributi, metodi, molteplicità ed ereditarietà.
+* **[Diagramma di deployment](https://it.wikipedia.org/wiki/Diagramma_di_deployment):** vista infrastrutturale che mostra nodi hardware/ambienti di esecuzione, connessioni di rete e collocazione degli artefatti.
+* **[Diagramma di sequenza](https://it.wikipedia.org/wiki/Diagramma_di_sequenza):** vista dinamica che ordina nel tempo le interazioni (messaggi sincroni, asincroni, ritorni e frammenti come `alt`) tra partecipanti.
+* **[Ereditarietà](https://it.wikipedia.org/wiki/Ereditariet%C3%A0_(informatica)):** meccanismo di generalizzazione/specializzazione per cui una sottoclasse eredita struttura e comportamento da una superclasse.
+* **[Interfaccia](https://it.wikipedia.org/wiki/Interfaccia_(informatica)):** contratto esplicito di operazioni esposto da una classe o da un componente, separato dall'implementazione.
+* **Molteplicità (cardinalità):** vincolo che indica quante istanze di una classe possono essere associate a un'istanza dell'altra (es. `1`, `0..*`, `1..*`).
+* **[Nodo](https://it.wikipedia.org/wiki/Diagramma_di_deployment):** risorsa computazionale (es. client, server applicativo, database) su cui vengono eseguiti componenti o artefatti.
+* **Requisito funzionale:** ciò che il sistema deve fare in termini di servizi, regole e comportamenti (es. impedire prenotazioni sovrapposte).
+* **Requisito non funzionale:** vincolo di qualità o contesto del sistema (es. disponibilità, sicurezza, latenza, manutenibilità).
+* **Stereotipo (`<<...>>`):** estensione di un elemento UML per precisarne il ruolo o il tipo di relazione (es. `<<include>>`, `<<extend>>`).
+* **[UML (*Unified Modeling Language*)](https://it.wikipedia.org/wiki/Unified_Modeling_Language):** linguaggio grafico standard per specificare, visualizzare e documentare sistemi software da prospettive complementari.

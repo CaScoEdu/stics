@@ -1,0 +1,110 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+export type IconVariant = 'notes' | 'exercises' | 'labs' | 'projects' | 'neutral';
+
+interface Props {
+  name?: string;
+  variant?: IconVariant;
+  size?: string;
+  label?: string;
+  mb?: string;
+}
+
+const VARIANTS: Record<
+  IconVariant,
+  {
+    icon: string;
+    bg: string;
+    border: string;
+    color: string;
+  }
+> = {
+  notes: {
+    icon: 'pencil',
+    bg: '#fde9be',
+    border: '#eab349',
+    color: '#2b2416',
+  },
+  exercises: {
+    icon: 'laptop',
+    bg: '#ead6ff',
+    border: '#a855f7',
+    color: '#2e1065',
+  },
+  labs: {
+    icon: 'laptop',
+    bg: '#ead6ff',
+    border: '#a855f7',
+    color: '#2e1065',
+  },
+  projects: {
+    icon: 'puzzle',
+    bg: '#dcfce7',
+    border: '#4ade80',
+    color: '#14532d',
+  },
+  neutral: {
+    icon: 'document',
+    bg: 'var(--sl-color-gray-6)',
+    border: 'var(--sl-color-hairline)',
+    color: 'var(--sl-color-white)',
+  },
+};
+
+const {
+  name,
+  variant = 'notes',
+  size = '1.15rem',
+  label,
+  mb = '0.5rem',
+} = Astro.props;
+
+const palette = VARIANTS[variant] ?? VARIANTS.notes;
+const iconName = (name ?? palette.icon) as any;
+---
+
+<span
+  class:list={['stics-icon-box', `is-${variant}`]}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  style={`--box-bg: ${palette.bg}; --box-border: ${palette.border}; --box-color: ${palette.color}; --box-mb: ${mb};`}
+>
+  <Icon name={iconName} size={size} />
+</span>
+
+<style>
+  .stics-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.45rem;
+    background: var(--box-bg);
+    border: 1.5px solid var(--box-border);
+    color: var(--box-color);
+    flex-shrink: 0;
+    line-height: 1;
+    margin-bottom: var(--box-mb);
+    vertical-align: middle;
+  }
+
+  /* Adattamento opzionale in dark mode per non "abbagliare" in proiezione */
+  :global([data-theme='dark']) .stics-icon-box.is-notes {
+    background: color-mix(in srgb, #eab349 22%, transparent);
+    color: #fde68a;
+  }
+
+  :global([data-theme='dark']) .stics-icon-box.is-exercises,
+  :global([data-theme='dark']) .stics-icon-box.is-labs {
+    background: color-mix(in srgb, #a855f7 22%, transparent);
+    color: #e9d5ff;
+  }
+
+  :global([data-theme='dark']) .stics-icon-box.is-projects {
+    background: color-mix(in srgb, #4ade80 20%, transparent);
+    color: #bbf7d0;
+  }
+</style>

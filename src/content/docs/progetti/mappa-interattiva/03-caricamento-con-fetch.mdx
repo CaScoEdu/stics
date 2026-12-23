@@ -1,5 +1,5 @@
 ---
-title: "🧩📍 03. Caricamento dinamico Mappa e Dati tramite fetch()"
+title: "📍 03. Caricamento dinamico Mappa e Dati tramite fetch()"
 description: "Progetto Mappa Interattiva Campus - Lezione 3: estrapolazione della grafica in mappa.svg, creazione di locali.json e popolamento dinamico tramite fetch() e async/await."
 ---
 
@@ -19,6 +19,9 @@ import {
     Steps
 } from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="projects" /> 
 
 In questa lezione trasformiamo l'architettura della nostra applicazione: separiamo 
 la grafica vettoriale e i dati strutturati in file esterni dedicati (`mappa.svg` e `locali.json`), 

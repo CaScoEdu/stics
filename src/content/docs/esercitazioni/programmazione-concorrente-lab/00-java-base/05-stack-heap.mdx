@@ -1,5 +1,5 @@
 ---
-title: "💻🧠 0.5 Memoria JVM: Stack, Heap e Riferimenti"
+title: "🔀 0.5 Memoria JVM: Stack, Heap e Riferimenti"
 description: "Distinzione pratica tra stack privato del thread e heap condiviso in Java, per capire subito dove nasce la contesa sullo stato."
 sidebar:
     order: 5
@@ -11,6 +11,9 @@ import ExpectedResults from "@/components/ExpectedResults.astro";
 import KeyConcepts from "@/components/KeyConcepts.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="labs" /> 
 
 Prima di avviare più thread insieme serve una mappa mentale precisa: in Java **non** basta guardare il nome della variabile per capire se due parti del programma stanno toccando lo stesso dato.
 

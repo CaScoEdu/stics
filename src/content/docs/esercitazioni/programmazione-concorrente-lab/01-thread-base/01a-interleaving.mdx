@@ -1,5 +1,5 @@
 ---
-title: "💻🔀 01A. Primi Thread e Interleaving"
+title: "🔀 01A. Primi Thread e Interleaving"
 description: "Prima esercitazione pratica sui thread in Java: avvio con start() su istanze Runnable distinte, alternanza gestita dallo scheduler e diagrammi UML/stato iniziali."
 sidebar:
     order: 1
@@ -20,6 +20,9 @@ import {
     Tabs
 } from "@astrojs/starlight/components";
 import { Quiz, QuizIntro, QuizResults } from 'starlight-quiz/components';
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="labs" /> 
 
 In questa prima micro-esercitazione prendi un compito `Runnable` già noto e lo esegui davvero in concorrenza con `Thread.start()`, osservando l'*interleaving* prodotto dallo scheduler senza ancora complicare il codice con `interrupt()`, `join()` o sincronizzazione su monitor.
 ## Cosa vogliamo realizzare

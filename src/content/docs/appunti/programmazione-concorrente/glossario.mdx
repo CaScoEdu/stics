@@ -1,0 +1,30 @@
+---
+title: "🔀 Glossario"
+description: "Elenco alfabetico dei principali termini, acronimi e concetti della programmazione concorrente."
+sidebar:
+  order: 98
+---
+import IconBox from '@/components/IconBox.astro';
+
+<IconBox variant="notes" /> 
+
+Elenco alfabetico dei principali termini, acronimi e concetti incontrati nel percorso sulla programmazione concorrente.
+
+* **[Attesa attiva (*busy waiting*)](https://it.wikipedia.org/wiki/Busy_waiting):** ciclo in cui un thread o processo verifica ripetutamente una condizione senza rilasciare la CPU, sprecando risorse.
+* **Buffer limitato (*bounded buffer*):** struttura dati condivisa di capacità finita usata per disaccoppiare produttori e consumatori.
+* **[Condizione di gara (*race condition*)](https://it.wikipedia.org/wiki/Condizione_di_corsa):** comportamento dipendente dall'ordine non deterministico con cui più thread accedono o modificano dati condivisi senza adeguata sincronizzazione.
+* **[Concorrenza](https://it.wikipedia.org/wiki/Concorrenza_(informatica)):** composizione di più attività o flussi di esecuzione che progrediscono in intervalli di tempo sovrapposti (anche su un singolo core tramite alternanza).
+* **[Deadlock (stallo)](https://it.wikipedia.org/wiki/Stallo_(informatica)):** situazione in cui due o più thread restano bloccati in modo permanente in attesa reciproca di risorse detenute dagli altri.
+* **Interleaving:** alternanza o intreccio delle istruzioni di thread diversi durante l'esecuzione concorrente.
+* **[Liveness](https://it.wikipedia.org/wiki/Liveness):** proprietà di un sistema concorrente di continuare a fare progressi utili nel tempo (opposta a deadlock, livelock o starvation).
+* **[Monitor](https://it.wikipedia.org/wiki/Monitor_(informatica)):** meccanismo di sincronizzazione ad alto livello che incapsula dati condivisi, mutua esclusione e variabili di condizione (in Java si appoggia a `synchronized`, `wait()` e `notifyAll()`).
+* **[Mutua esclusione](https://it.wikipedia.org/wiki/Mutua_esclusione):** vincolo che impedisce a più di un thread alla volta di eseguire una sezione critica sulla stessa risorsa.
+* **Non determinismo:** impossibilità di prevedere a priori l'esatto ordine di interleaving tra thread senza meccanismi di coordinamento.
+* **[Operazione atomica](https://it.wikipedia.org/wiki/Operazione_atomica):** operazione indivisibile rispetto ad altri thread: o si completa per intero o non risulta osservabile in stati intermedi.
+* **[Parallelismo](https://it.wikipedia.org/wiki/Calcolo_parallelo):** esecuzione simultanea di più computazioni su unità di elaborazione distinte (es. core o CPU multiple).
+* **Poison pill:** valore o messaggio sentinella usato nelle code/buffer per segnalare ai consumatori la fine del flusso di lavoro.
+* **Produttore–Consumatore:** schema di collaborazione in cui uno o più thread generano elementi in un buffer e altri li prelevano, rispettando i vincoli di buffer pieno e vuoto.
+* **[Semaforo](https://it.wikipedia.org/wiki/Semaforo_(informatica)):** variabile di sincronizzazione con operazioni atomiche di acquisizione e rilascio per regolare l'accesso a una o più risorse (mutex o pool).
+* **[Sezione critica](https://it.wikipedia.org/wiki/Sezione_critica):** porzione di codice che accede a risorse condivise e richiede mutua esclusione.
+* **[Starvation (inedia)](https://it.wikipedia.org/wiki/Starvation_(informatica)):** condizione in cui un thread non ottiene mai (o per tempi indefiniti) le risorse o la CPU necessarie per procedere.
+* **[Thread](https://it.wikipedia.org/wiki/Thread_(informatica)):** unità leggera di esecuzione all'interno di un processo, dotata di proprio stack ma con condivisione dell'heap e delle risorse del processo.
