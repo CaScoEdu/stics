@@ -164,13 +164,17 @@ In un progetto reale separare ogni classe nel proprio file <code>.java</code> re
 <AsideNote title="Completa i TODO prima di eseguire">
 Il file che segue è intenzionalmente incompleto: la parte relativa a <code>Worker-A</code> e <code>threadA</code> funge da modello. Prima di compilare ed eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 5) e aggiungi il codice mancante per <code>Worker-B</code> e <code>threadB</code>.
 </AsideNote>
-```java title="Lab01aInterleaving.java" "// TODO"
+```diff lang="java" title="Lab01aInterleaving.java" 
+
 public class Lab01aInterleaving {
 
     private static final int PAUSA_WORKER_A_MS = 180;
-    // TODO 1: dichiara PAUSA_WORKER_B_MS (es. 220)
++    // TODO 1: dichiara PAUSA_WORKER_B_MS (es. 220)
++
+
     private static final int PASSI_WORKER_A = 5;
-    // TODO 2: dichiara PASSI_WORKER_B (es. 5)
++    // TODO 2: dichiara PASSI_WORKER_B (es. 5)
++
 
     static class WorkerTask implements Runnable {
         private final String nome;
@@ -205,13 +209,16 @@ public class Lab01aInterleaving {
 
     public static void main(String[] args) {
         final Runnable taskA = new WorkerTask("Worker-A", PAUSA_WORKER_A_MS, PASSI_WORKER_A);
-        // TODO 3: istanzia taskB passando "Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B
++        // TODO 3: istanzia taskB passando "Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B
++
 
         final Thread threadA = new Thread(taskA, "Thread-A"); // NEW
-        // TODO 4: istanzia threadB con taskB e nome "Thread-B"
++        // TODO 4: istanzia threadB con taskB e nome "Thread-B"
++
 
         threadA.start(); // NEW -> RUNNABLE
-        // TODO 5: avvia threadB
++        // TODO 5: avvia threadB
++
 
         System.out.println("[MAIN] Avvio richiesto per Thread-A e Thread-B.");
     }

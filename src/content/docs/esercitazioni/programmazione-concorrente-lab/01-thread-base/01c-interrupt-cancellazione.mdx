@@ -116,7 +116,7 @@ stateDiagram-v2
 Il file che segue è intenzionalmente incompleto: la struttura di <code>SondaTask</code> e la finestra di osservazione iniziale sono già pronte. Prima di eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 2) e completa la richiesta di arresto cooperativo e l'attesa di chiusura ordinata.
 </AsideNote>
 
-```java title="Lab01cInterrupt.java" "// TODO"
+```diff lang="java" title="Lab01cInterrupt.java" 
 public class Lab01cInterrupt {
 
     private static final int INTERVALLO_POLLING_MS = 200;
@@ -171,10 +171,13 @@ public class Lab01cInterrupt {
         }
 
         System.out.println("[MAIN] Richiesta di arresto inviata a " + threadSonda.getName() + ".");
-        // TODO 1: invia la richiesta di arresto cooperativo a threadSonda con interrupt()
++        // TODO 1: invia la richiesta di arresto cooperativo a threadSonda con interrupt()
++
 
         try {
-            // TODO 2: attendi la chiusura ordinata di threadSonda con join()
++            // TODO 2: attendi la chiusura ordinata di threadSonda con join()
++
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.out.println("[MAIN] Attesa di join() interrotta.");

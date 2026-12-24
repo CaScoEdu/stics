@@ -1,0 +1,81 @@
+---
+title: "🔀 Apertura"
+description: "Panoramica del percorso di laboratorio sulla Programmazione Concorrente in Java: prerequisiti, progressione dai thread base alla sincronizzazione, glossario e chiusura."
+sidebar:
+  order: 0
+  label: "🔀 Apertura"
+---
+
+import { Card, FileTree } from "@astrojs/starlight/components";
+import AsideNote from "@/components/AsideNote.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconBox from "@/components/IconBox.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+
+<IconBox variant="labs" />
+
+<Card>
+Benvenuti nel laboratorio di <strong>Programmazione Concorrente</strong> in Java. Il percorso accompagna passo dopo passo dai fondamenti operativi del progetto fino alla gestione della competizione, della collaborazione e degli stalli tra thread.
+</Card>
+
+## Cosa imparerai
+
+<ExpectedResults>
+- impostare e organizzare progetti Java con convenzioni coerenti, gestione delle eccezioni e modello di memoria stack/heap;
+- osservare e controllare ciclo di vita, <em>interleaving</em>, attesa con <code>join()</code> e cancellazione cooperativa con <code>interrupt()</code>;
+- individuare <em>race condition</em> e sezioni critiche, applicando mutua esclusione incapsulata tramite <code>SemaforoMutex</code> e gestione di risorse limitate;
+- coordinare flussi concorrenti con modelli produttore-consumatore, buffer condivisi e chiusura ordinata;
+- riconoscere e prevenire <em>deadlock</em>, attese circolari e contese complesse.
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- basi di programmazione strutturata e orientata agli oggetti in Java;
+- familiarità con compilazione, esecuzione e debug di base in laboratorio.
+</Prerequisites>
+
+## Mappa del percorso
+
+<FileTree>
+- 00-apertura.mdx
+- 00-java-base/
+  - 0.1-progetto-vsc.mdx
+  - 0.2-convenzioni.mdx
+  - 0.3-interfacce-runnable.mdx
+  - 0.4-gestione-eccezioni.mdx
+  - 0.5-stack-heap.mdx
+- 01-thread-base/
+  - 01a-primi-thread-interleaving.mdx
+  - 01b-join-coordinamento.mdx
+  - 01c-interrupt-cancellazione.mdx
+- 02-competizione/
+  - 02a-race-condition-mutex.mdx
+  - 02b-pool-risorse.mdx
+- 03-collaborazione/
+  - 03a-produttore-consumatore.mdx
+- 04-stallo/
+  - 04a-deadlock-prevenzione.mdx
+  - 04b-cinque-filosofi.mdx
+- 05-glossario.mdx
+- 06-conclusioni.mdx
+</FileTree>
+
+<AsideNote title="Approccio funzionale-first">
+  Ogni esercitazione parte dal comportamento atteso e dal contratto del componente (ad esempio <code>SemaforoMutex</code>) prima di scendere nei dettagli delle primitive, così la lettura resta chiara anche in fase di verifica.
+</AsideNote>
+
+## Come affrontare le schede
+
+<KeyConcepts>
+- **Base operativa (`00-java-base`):** chiarisce strumenti, convenzioni, eccezioni e memoria prima di introdurre i thread[cite: 10].
+- **Progressione incrementale (`01` → `04`):** ogni blocco aggiunge un solo vincolo di coordinamento alla volta, completando i <code>TODO</code> e verificando gli stati del thread.
+- **Consolidamento finale (`05`–`06`):** consulta il glossario per i termini chiave e chiudi con la conferma finale.
+</KeyConcepts>
+
+<AsideTip title="Consiglio per il laboratorio">
+  Esegui sempre più prove sullo stesso esperimento: nella concorrenza un singolo run riuscito non dimostra l'assenza di <em>race condition</em> o stalli.
+</AsideTip>

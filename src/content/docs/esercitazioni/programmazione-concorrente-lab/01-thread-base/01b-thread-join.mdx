@@ -110,7 +110,7 @@ stateDiagram-v2
 Il file che segue è intenzionalmente incompleto: il coordinamento con <code>join()</code> su <code>threadA</code> funge da modello. Prima di eseguire il programma, cerca i commenti evidenziati <code>// TODO</code> (da 1 a 3) e aggiungi la parte mancante per <code>threadB</code>.
 </AsideNote>
 
-```java title="Lab01bJoin.java" "// TODO"
+```diff lang="java" title="Lab01bJoin.java" 
 public class Lab01bJoin {
 
     private static final int PAUSA_WORKER_A_MS = 180;
@@ -153,15 +153,20 @@ public class Lab01bJoin {
             new WorkerTask("Worker-A", PAUSA_WORKER_A_MS, PASSI_WORKER_A),
             "Thread-A"
         );
-        // TODO 1: istanzia threadB con WorkerTask("Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B) e nome "Thread-B"
++        // TODO 1: istanzia threadB con WorkerTask("Worker-B", PAUSA_WORKER_B_MS, PASSI_WORKER_B) e nome "Thread-B"
++
 
         threadA.start();
-        // TODO 2: avvia threadB con start()
++        // TODO 2: avvia threadB con start()
++
+
         System.out.println("[MAIN] Worker avviati, in attesa della conclusione...");
 
         try {
             threadA.join(); // main -> WAITING finché threadA non termina
-            // TODO 3: attendi anche threadB con join() prima del messaggio finale
++            // TODO 3: attendi anche threadB con join() prima del messaggio finale
++
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.out.println("[MAIN] Attesa interrotta prima del completamento.");

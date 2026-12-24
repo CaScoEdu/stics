@@ -1,0 +1,493 @@
+---
+title: "🏊 02B. Pool di Risorse e Semaforo Contatore"
+description: "Terza esercitazione sulla programmazione concorrente in Java: estendere il mutex binario a K permessi con il semaforo di Dijkstra PoolRisorse, monitor, guardia while e rilascio difensivo."
+sidebar:
+  order: 2
+---
+
+import AsideNote from "@/components/AsideNote.astro";
+import AsideCaution from "@/components/AsideCaution.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import { FileTree, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from "starlight-quiz/components";
+import IconBox from "@/components/IconBox.astro";
+
+<IconBox variant="labs" />
+
+In **02A** hai affrontato la mutua esclusione su una risorsa singola con `SemaforoMutex` (`0` o `1` permesso).
+
+In **02B** restiamo nella **competizione**, ma alziamo la soglia: più worker competono per un **pool di `K` risorse equivalenti** (ad esempio `K` connessioni, slot di stampa o postazioni di laboratorio), coordinato tramite il **semaforo contatore (semaforo di Dijkstra)** con `PoolRisorse`.
+
+## Cosa vogliamo realizzare
+
+Immagina un pool con `K` risorse disponibili (es. `K = 2`) condiviso da `N` worker (es. `N = 6`) che eseguono ciascuno `C` cicli di lavoro sulla risorsa acquisita.
+- Senza coordinamento sul pool (o con rilascio non controllato), il numero di accessi simultanei può superare `K` oppure il contatore delle risorse disponibili si disallinea.
+- Con `PoolRisorse` viene garantito che al massimo `K` worker usino contemporaneamente una risorsa e che l'invariante `0 <= disponibili <= capacita` resti valido.
+
+Dal punto di vista funzionale il risultato è riuscito se:
+
+- durante l'esecuzione, il numero di worker contemporaneamente dentro la sezione di uso non supera mai `K`;
+- dopo `join()` di tutti i worker, il contatore delle risorse disponibili torna esattamente a `K`;
+- le interruzioni durante l'attesa vengono gestite senza lasciare il pool bloccato o alterare la capacità.
+
+## Introduzione
+
+<ExpectedResults>
+- distingui tra **mutex binario** (`0..1`, caso particolare) e **semaforo di Dijkstra / semaforo contatore** (`0..K`);
+- proteggi l'accesso a un insieme finito di risorse tramite il semaforo di Dijkstra `PoolRisorse` (`acquire()` / `release()`) senza esporre `wait()` e `notify()` nel `main`;
+- applichi il pattern difensivo `boolean acquisito` + `try / finally` per preservare l'invariante del pool;
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- avere completato `02A` (`synchronized`, `wait()`, `notify()`, `InterruptedException`, `join()`)
+- saper compilare ed eseguire classi Java in VS Code oppure su OneCompiler
+</Prerequisites>
+
+## Richiami: dal mutex binario al semaforo di Dijkstra
+
+- **Caso particolare e caso generale:** il mutex binario di **02A** è il caso particolare (`0` o `1` permesso) del **semaforo di Dijkstra** (semaforo contatore). Con `PoolRisorse` partiamo da `K` risorse disponibili e ammettiamo fino a `K` accessi simultanei.
+    <AsideNote title="Esempio minimo: K = 2 risorse, 3 worker">
+    Partenza: <code>disponibili = 2</code>. Massimo simultaneo atteso: <strong>2</strong>.
+    <ol>
+        <li><strong>W1</strong> chiama <code>acquire()</code> → ottiene una risorsa (<code>disponibili = 1</code>).</li>
+        <li><strong>W2</strong> chiama <code>acquire()</code> → ottiene la seconda risorsa (<code>disponibili = 0</code>).</li>
+        <li><strong>W3</strong> chiama <code>acquire()</code> → trova <code>disponibili == 0</code> e attende in <code>WAITING</code>.</li>
+        <li><strong>W1</strong> rilascia (<code>disponibili = 1</code>, <code>notify()</code>) → <strong>W3</strong> si riattiva, acquisisce (<code>disponibili = 0</code>) e prosegue.</li>
+    </ol>
+    A fine lavoro, dopo i rilasci: <strong>disponibili = 2</strong>.
+    </AsideNote>
+
+- **Invariante e controlli:** la variabile `disponibili` deve restare sempre nell'intervallo `[0, capacita]`, e la restituzione deve avvenire solo per risorse effettivamente acquisite.
+    <AsideTip title="Collegamento con 02A">
+    La logica del monitor resta la stessa: guardia <code>while</code> prima di <code>wait()</code>, rilascio del lock durante l'attesa e notifica al termine del cambio di stato. Qui in più esplicitiamo il controllo di soglia superiore in <code>release()</code>.
+    </AsideTip>
+
+## Osservabilità dell'esperimento: `TelemetriaPool`
+
+A differenza di `Contatore` in **02A** (dove il valore finale bastava a rivelare una *lost update*), in un pool di capacità `K` un totale finale corretto non basta a dimostrare che non ci siano stati picchi eccessivi. `TelemetriaPool` serve proprio a misurare l'esecuzione: traccia quanti thread sono contemporaneamente in uso, registra il picco massimo raggiunto e conta le eventuali violazioni della capacità.
+
+## Diagrammi UML e stato iniziale
+
+### Diagramma di sequenza (acquisizione e rilascio su pool)
+
+<Mermaid chart={`
+sequenceDiagram
+    participant W1 as Worker-1
+    participant W3 as Worker-3
+    participant P as PoolRisorse
+
+    W1->>P: acquire()
+    P-->>W1: risorsa assegnata (disponibili--)
+    Note over W1: Uso risorsa (sezione limitata)
+    W3->>P: acquire()
+    Note over W3: Se disponibili == 0, wait()
+    W1->>P: release()
+    P-->>W3: notify() e risveglio
+`} />
+
+### Diagramma di stato (contesa sul pool)
+
+<Mermaid chart={`
+stateDiagram-v2
+    [*] --> RUNNABLE : start()
+    RUNNABLE --> WAITING : acquire() su disponibili == 0
+    WAITING --> RUNNABLE : release() / notifica
+    RUNNABLE --> TERMINATED : fine cicli
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+<FileTree>
+- 02-competizione/
+  - 02b-pool-risorse/
+    - **PoolRisorse.java** Semaforo di Dijkstra con contatore `0..capacita`, `acquire()` e `release()`
+    - **TelemetriaPool.java** Rilevatore di accessi simultanei, picco massimo e violazioni
+    - **Worker.java** Task `Runnable` con sezione di uso e rilascio difensivo
+    - **Lab02bPoolRisorse.java** Esperimento con `N` worker, `join()` e verifica finale
+</FileTree>
+
+## Codifica
+
+## Fase 1 — Baseline senza controllo di capacità (over-allocation)
+
+In questa prima fase il pool non blocca i thread quando `disponibili == 0` e non verifica l'eccesso in rilascio: serve a far emergere il difetto.
+
+### 1. `TelemetriaPool.java`
+
+```java title="TelemetriaPool.java"
+public class TelemetriaPool {
+    private final int capacita;
+    private int attivi = 0;
+    private int piccoMassimo = 0;
+    private int violazioniCapacita = 0;
+
+    public TelemetriaPool(int capacita) {
+        if (capacita <= 0) {
+            throw new IllegalArgumentException("La capacità deve essere positiva");
+        }
+        this.capacita = capacita;
+    }
+
+    public synchronized void entra() {
+        attivi++;
+        if (attivi > piccoMassimo) {
+            piccoMassimo = attivi;
+        }
+        if (attivi > capacita) {
+            violazioniCapacita++;
+        }
+    }
+
+    public synchronized void esce() {
+        attivi--;
+    }
+
+    public synchronized int getPiccoMassimo() {
+        return piccoMassimo;
+    }
+
+    public synchronized int getViolazioniCapacita() {
+        return violazioniCapacita;
+    }
+}
+
+```
+
+* Riceve `capacita` nel costruttore e incapsula i contatori di osservabilità (`attivi`, `piccoMassimo`, `violazioniCapacita`) così il test può misurare l'affidabilità del pool.
+
+### 2. `Worker.java` (versione iniziale)
+
+```java title="Worker.java" {13,14,15}
+public class Worker implements Runnable {
+    private final TelemetriaPool telemetria;
+    private final int cicli;
+
+    public Worker(TelemetriaPool telemetria, int cicli) {
+        this.telemetria = telemetria;
+        this.cicli = cicli;
+    }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < cicli; i++) {
+            telemetria.entra();
+            // uso non coordinato della risorsa
+            telemetria.esce();
+        }
+    }
+}
+
+```
+
+* **Criticità:** manca il controllo di disponibilità prima dell'uso della risorsa.
+* **Nota sul perimetro di misura:** qui non possiamo inserire istruzioni applicative arbitrarie tra `entra()` e `esce()` (a differenza di `Contatore.incrementa()` in **02A**, dove l'incremento avveniva dentro un'unica chiamata): `entra()` e `esce()` delimitano solo la finestra di osservazione della telemetria, non una sezione critica autonoma.
+
+### 3. `Lab02bPoolRisorse.java` (versione iniziale)
+
+```java title="Lab02bPoolRisorse.java"
+public class Lab02bPoolRisorse {
+
+    private static final int CAPACITA_POOL = 2;
+    private static final int NUM_WORKER = 6;
+    private static final int CICLI_PER_WORKER = 20_000;
+
+    public static void main(String[] args) throws InterruptedException {
+        TelemetriaPool telemetria = new TelemetriaPool(CAPACITA_POOL);
+        Thread[] workers = new Thread[NUM_WORKER];
+
+        for (int i = 0; i < NUM_WORKER; i++) {
+            Runnable task = new Worker(telemetria, CICLI_PER_WORKER);
+            workers[i] = new Thread(task, "Worker-" + (i + 1));
+            workers[i].start();
+        }
+
+        for (int i = 0; i < NUM_WORKER; i++) {
+            workers[i].join();
+        }
+
+        System.out.println("Capacita pool: " + CAPACITA_POOL);
+        System.out.println("Picco simultaneo: " + telemetria.getPiccoMassimo());
+        System.out.println("Violazioni capacita: " + telemetria.getViolazioniCapacita());
+    }
+}
+
+```
+
+---
+
+## Fase 2 — Primo test e osservazione del difetto
+
+```text
+Capacita pool: 2
+Picco simultaneo: 6
+Violazioni capacita: 84312
+
+```
+
+* Senza una coda di attesa sul monitor, i thread non vengono trattenuti quando il pool è saturo: il **picco massimo può arrivare a coincidere con il numero di worker** (`NUM_WORKER`, qui `6`) quando tutti riescono a sovrapporsi nella finestra `entra()`–`esce()`.
+* Il conteggio delle violazioni cresce rapidamente a ogni ciclo in cui `attivi` supera `CAPACITA_POOL`.
+
+---
+
+## Fase 3 — Introduzione di `PoolRisorse` e adeguamento delle classi
+
+### Nuova classe: `PoolRisorse.java`
+
+```java title="PoolRisorse.java"
+public class PoolRisorse {
+    private final int capacita;
+    private int disponibili;
+
+    public PoolRisorse(int capacita) {
+        if (capacita <= 0) {
+            throw new IllegalArgumentException("La capacità deve essere positiva");
+        }
+        this.capacita = capacita;
+        this.disponibili = capacita;
+    }
+
+    public synchronized void acquire() throws InterruptedException {
+        while (disponibili == 0) {
+            wait();
+        }
+        disponibili--;
+    }
+
+    public synchronized void release() {
+        // Controllo di invarianza difensivo: in condizioni normali non dovrebbe
+        // mai scattare perché ogni release corrisponde a un acquire riuscito.
+        if (disponibili >= capacita) {
+            throw new IllegalStateException("Capacità del pool superata");
+        }
+        disponibili++;
+        notify();
+    }
+
+    public synchronized int getDisponibili() {
+        return disponibili;
+    }
+}
+
+```
+
+### Come funziona `PoolRisorse`
+
+1. **Cos'è un monitor**
+Ogni istanza di `PoolRisorse` possiede un monitor intrinseco che protegge lo stato `disponibili` e coordina i thread in attesa.
+2. **Cos'è un lock implicito**
+L'accesso a metodi `synchronized` richiede il possesso esclusivo del monitor dell'istanza; viene rilasciato all'uscita o temporaneamente durante `wait()`.
+3. **Effetto di `synchronized`, `wait()` e `notify()`**
+
+* **`synchronized`**: serializza `acquire()`, `release()` e `getDisponibili()` sullo stesso monitor.
+* **`wait()`**: sospende il thread quando `disponibili == 0` e cede il lock per permettere ad altri di rilasciare risorse.
+* **`notify()`**: risveglia un thread in attesa senza cedere subito il monitor fino all'uscita dal metodo.
+
+4. **Controlli di invarianza, `acquire()` e `release()`**
+
+* **`acquire()`**: attende con `while (disponibili == 0)` e decrementa `disponibili`.
+* **`release()`**: include un controllo di invarianza (`disponibili >= capacita`); in condizioni normali non dovrebbe mai essere possibile superare la capacità perché ogni rilascio bilancia un'acquisizione valida, ma l'eccezione intercetta subito bug o usi impropri.
+
+5. **`throws InterruptedException`**
+Segnala esplicitamente che `acquire()` può essere interrotta mentre attende una risorsa libera.
+
+### Modifiche a `Worker.java`
+
+```diff lang="java" title="Worker.java"
+ public class Worker implements Runnable {
+     private final TelemetriaPool telemetria;
++    private final PoolRisorse pool;
+     private final int cicli;
+ 
+-    public Worker(TelemetriaPool telemetria, int cicli) {
++    public Worker(TelemetriaPool telemetria, PoolRisorse pool, int cicli) {
+         this.telemetria = telemetria;
++        this.pool = pool;
+         this.cicli = cicli;
+     }
+ 
+     @Override
+     public void run() {
+         for (int i = 0; i < cicli; i++) {
+-            telemetria.entra();
+-            // uso non coordinato della risorsa
+-            telemetria.esce();
++            boolean acquisito = false;
++            try {
++                pool.acquire();
++                acquisito = true;
++
++                telemetria.entra();
++                // uso coordinato della risorsa
++                telemetria.esce();
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++                return;
++            } finally {
++                if (acquisito) {
++                    pool.release();
++                }
++            }
+         }
+     }
+ }
+
+```
+
+#### Come funziona `finally` (e perché lo usiamo qui)
+
+Il blocco `finally` viene eseguito al termine di `try` (o `catch`) anche in presenza di eccezioni o `return` anticipati, garantendo la restituzione della risorsa al pool. Con `boolean acquisito` evitiamo di rilasciare una risorsa mai ottenuta se `pool.acquire()` viene interrotto.
+
+### Modifiche a `Lab02bPoolRisorse.java`
+
+```diff lang="java" title="Lab02bPoolRisorse.java"
+     public static void main(String[] args) throws InterruptedException {
+-        TelemetriaPool telemetria = new TelemetriaPool(CAPACITA_POOL);
++        TelemetriaPool telemetria = new TelemetriaPool(CAPACITA_POOL);
++        PoolRisorse pool = new PoolRisorse(CAPACITA_POOL);
+         Thread[] workers = new Thread[NUM_WORKER];
+ 
+         for (int i = 0; i < NUM_WORKER; i++) {
+-            Runnable task = new Worker(telemetria, CICLI_PER_WORKER);
++            Runnable task = new Worker(telemetria, pool, CICLI_PER_WORKER);
+             workers[i] = new Thread(task, "Worker-" + (i + 1));
+             workers[i].start();
+         }
+
+```
+
+---
+
+## Fase 4 — Secondo test e controprova
+
+```text
+Capacita pool: 2
+Picco simultaneo: 2
+Violazioni capacita: 0
+
+```
+
+* Il picco simultaneo resta vincolato a `CAPACITA_POOL` e le violazioni scendono a `0`.
+
+---
+
+## Riepilogo
+
+<KeyConcepts>
+- **Semaforo di Dijkstra e invariante:** `PoolRisorse` generalizza il mutex binario di `02A` a `K` risorse equivalenti (`0 <= disponibili <= capacita`), con guardia `while (disponibili == 0)` su `wait()` e controllo di soglia superiore in `release()`.
+- **Osservabilità e separazione dei ruoli:** `TelemetriaPool` misura accessi simultanei, picco massimo e violazioni senza mescolare la logica del pool; `Worker` esegue il ciclo di uso sulla risorsa e `Lab02bPoolRisorse` coordina avvio e `join()`.
+- **Monitor e rilascio difensivo:** `synchronized` protegge lo stato interno del monitor, mentre `boolean acquisito` + `try / finally` e il ripristino del flag di interruzione evitano rilasci indebiti su `InterruptedException`.
+</KeyConcepts>
+
+---
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-02b-dijkstra-mutex">
+In che rapporto sta il semaforo di Dijkstra (`PoolRisorse`) con il mutex binario di `02A` (`SemaforoMutex`)?
+
+- [x] Il mutex binario è il caso particolare (`0` o `1` permesso) del semaforo contatore (`0..K`).
+  > Corretto: estendendo la capacità a `K` risorse equivalenti, il monitor ammette fino a `K` accessi simultanei.
+- [ ] Il semaforo di Dijkstra non può usare `synchronized`, `wait()` e `notify()`.
+- [ ] `PoolRisorse` impedisce sempre l'esecuzione contemporanea di più di un thread.
+</Quiz>
+
+<Quiz id="quiz-02b-invariante-pool">
+Qual è l'invariante di `PoolRisorse` per una capacità `K`?
+
+- [ ] `disponibili == 1` in ogni istante.
+- [x] `0 <= disponibili <= capacita`.
+  > Corretto: il numero di risorse libere non può mai scendere sotto `0` né superare la capacità iniziale.
+- [ ] `disponibili >= capacita` dopo ogni `acquire()`.
+</Quiz>
+
+<Quiz id="quiz-02b-guardia-while-pool">
+In `PoolRisorse.acquire()`, perché si usa `while (disponibili == 0)` e non `if (disponibili == 0)`?
+
+- [ ] Per evitare che `release()` debba chiamare `notify()`.
+- [x] Per ricontrollare la disponibilità al risveglio ed evitare di decrementare sotto zero.
+  > Corretto: protegge da risvegli spuri o contesa quando più thread si contendono l'ultima risorsa libera.
+- [ ] Perché `wait()` funziona solo dentro un ciclo `while`.
+</Quiz>
+
+<Quiz id="quiz-02b-release-invarianza">
+Qual è il significato del controllo `if (disponibili >= capacita)` in `PoolRisorse.release()`?
+
+- [ ] È una condizione di attesa ordinaria che sostituisce `wait()`.
+- [x] È un controllo di invarianza difensivo: in condizioni normali non dovrebbe mai scattare, ma intercetta rilasci in eccesso.
+  > Corretto: ogni `release()` dovrebbe bilanciare un `acquire()` riuscito; se scatta, segnala un bug di protocollo.
+- [ ] Serve a svuotare il pool quando tutti i worker hanno terminato.
+</Quiz>
+
+<Quiz id="quiz-02b-telemetria-ruolo">
+Perché in `02B` si affianca `TelemetriaPool` al test del pool?
+
+- [ ] Perché `PoolRisorse` non può esporre alcun metodo di controllo.
+- [x] Per osservare accessi simultanei, picco massimo e violazioni senza mescolare la logica di misura con il semaforo.
+  > Corretto: un totale finale coerente non basta a escludere picchi oltre `K` durante la finestra di uso.
+- [ ] Per sostituire `join()` nel `main` di `Lab02bPoolRisorse`.
+</Quiz>
+
+<Quiz id="quiz-02b-telemetria-costruttore">
+Quale progettazione è coerente per `TelemetriaPool` e `entra()`?
+
+- [x] Passare `capacita` al costruttore `TelemetriaPool(int capacita)` e lasciare `entra()` senza parametro `capacita`.
+  > Corretto: la capacità è un vincolo fisso dell'esperimento, non un dato da ripetere a ogni ingresso.
+- [ ] Passare `capacita` a `entra()` a ogni iterazione e omettere il costruttore.
+- [ ] Rendere `attivi` e `piccoMassimo` campi `public` modificabili dal `main`.
+</Quiz>
+
+<Quiz id="quiz-02b-finestra-entra-esce">
+Perché tra `telemetria.entra()` e `telemetria.esce()` in `Worker.run()` non conviene inserire istruzioni applicative arbitrarie?
+
+- [ ] Perché il compilatore Java vieta chiamate tra `entra()` e `esce()`.
+- [x] Perché `entra()` e `esce()` delimitano solo la finestra di osservazione della telemetria, non una sezione critica autonoma.
+  > Corretto: il coordinamento sul pool avviene tramite `pool.acquire()` e `pool.release()`.
+- [ ] Perché `esce()` azzera il flag di interruzione del thread.
+</Quiz>
+
+<Quiz id="quiz-02b-acquisito-finally">
+In `Worker.run()`, cosa evita il pattern `boolean acquisito` + `if (acquisito)` nel blocco `finally`?
+
+- [ ] Il blocco del thread sul `join()` finale.
+- [x] Il rilascio di una risorsa mai ottenuta (con `IllegalStateException` o rottura dell'invariante) se `acquire()` viene interrotto.
+  > Corretto: `acquisito` diventa `true` solo dopo il ritorno valido di `pool.acquire()`.
+- [ ] La necessità di gestire `InterruptedException` nel `catch`.
+</Quiz>
+
+<Quiz id="quiz-02b-picco-baseline">
+Nella Fase 1 (senza `PoolRisorse`), quale valore può raggiungere il picco simultaneo osservato da `TelemetriaPool`?
+
+- [ ] Al massimo `1`, indipendentemente dal numero di worker.
+- [x] Fino al numero totale di worker (`NUM_WORKER`), se tutti riescono a sovrapporsi nella finestra `entra()`–`esce()`.
+  > Corretto: senza attesa sul monitor, la concorrenza non è limitata a `CAPACITA_POOL`.
+- [ ] Sempre esattamente `0`.
+</Quiz>
+
+<Quiz id="quiz-02b-semaphore-standard">
+Quale classe della libreria standard Java corrisponde al ruolo concettuale di `PoolRisorse` nei progetti reali?
+
+- [ ] `java.lang.ThreadLocal`.
+- [x] `java.util.concurrent.Semaphore` (inizializzato con `capacita`).
+  > Corretto: in `02B` il monitor esplicito serve a consolidare invarianti e contatori, mentre in produzione si preferisce la libreria standard.
+- [ ] `java.util.Scanner`.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

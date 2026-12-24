@@ -1,6 +1,6 @@
 ---
 title: "🔀 Realizzazione della Mutua Esclusione con i Semafori"
-description: "Introduzione ai semafori di Dijkstra, alle primitive wait e signal basate su variabile intera S, e alla risoluzione della mutua esclusione."
+description: "Introduzione ai semafori di Dijkstra, alle primitive acquire e release basate su variabile intera S, e alla risoluzione della mutua esclusione."
 sidebar:
     order: 20
 ---
@@ -20,14 +20,14 @@ import IconBox from '@/components/IconBox.astro';
 
 <IconBox variant="notes" /> 
 
-Introduzione ai semafori di Dijkstra, alle primitive wait e signal basate su variabile intera S, e alla risoluzione della mutua esclusione.
+Introduzione ai semafori di Dijkstra, alle primitive acquire e release basate su variabile intera S, e alla risoluzione della mutua esclusione.
 
 ## Introduzione
 
 <ExpectedResults>
-- Descrivere il funzionamento dei [semafori](https://it.wikipedia.org/wiki/Semaforo_(informatica)) e delle primitive `wait(S)` e `signal(S)`.
+- Descrivere il funzionamento dei [semafori](https://it.wikipedia.org/wiki/Semaforo_(informatica)) e delle primitive `acquire(S)` e `release(S)`.
 - Distinguere un semaforo generico da un semaforo binario usato come [mutex](https://it.wikipedia.org/wiki/Mutua_esclusione).
-- Spiegare perché `wait(S)` deve essere atomica e come un semaforo binario protegge una sezione critica.
+- Spiegare perché `acquire(S)` deve essere atomica e come un semaforo binario protegge una sezione critica.
 - Applicare il protocollo acquisizione–uso–rilascio per prevenire le [race condition](https://it.wikipedia.org/wiki/Race_condition).
 </ExpectedResults>
 
@@ -38,7 +38,7 @@ Introduzione ai semafori di Dijkstra, alle primitive wait e signal basate su var
 </Prerequisites>
 
 ## I Semafori e la Variabile Intera `S`
-Nel 1968, [**Edsger W. Dijkstra**](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) propose l'utilizzo di due primitive fondamentali per risolvere qualsiasi problema di interazione e sincronizzazione fra processi: **`wait`** e **`signal`**.
+Nel 1968, [**Edsger W. Dijkstra**](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) propose l'utilizzo di due primitive fondamentali per risolvere qualsiasi problema di interazione e sincronizzazione fra processi: **`acquire`** e **`release`**.
 
 Queste primitive operano su una **variabile intera non negativa `S`** (chiamata [*semaforo*](https://it.wikipedia.org/wiki/Semaforo_(informatica))):
 - **`S = 0`**: semaforo rosso, cioè risorsa occupata o non disponibile.
@@ -58,23 +58,23 @@ Quando il semaforo viene utilizzato specificamente per la [**mutua esclusione**]
   biographyUrl="https://en.wikipedia.org/wiki/Edsger_W._Dijkstra"
   biographyLabel="Leggi la biografia completa su Wikipedia"
 >
-  Informatico e matematico olandese, Dijkstra è stato una delle figure più influenti nello sviluppo della scienza informatica moderna. Oltre ad aver introdotto i <strong>semafori</strong> e le primitive <code>wait</code> e <code>signal</code> per la programmazione concorrente, è celebre per l'omonimo algoritmo dei cammini minimi (algoritmo di Dijkstra).
+  Informatico e matematico olandese, Dijkstra è stato una delle figure più influenti nello sviluppo della scienza informatica moderna. Oltre ad aver introdotto i <strong>semafori</strong> e le primitive <code>acquire</code> e <code>release</code> per la programmazione concorrente, è celebre per l'omonimo algoritmo dei cammini minimi (algoritmo di Dijkstra).
 </WikiCard>
 
-## Le Primitive `wait(S)` e `signal(S)`
+## Le Primitive `acquire(S)` e `release(S)`
 Per gestire l'accesso alla risorsa condivisa `R`, i processi invocano le due operazioni sulla variabile intera `S`:
 
-* **`wait(S)`** (detta anche operazione di acquisizione): controlla lo stato di `S`. Se **`S < 1`**, il processo si blocca o attende. Se **`S >= 1`**, il processo decrementa la variabile (`S--`) e accede alla [**sezione critica**](https://it.wikipedia.org/wiki/Sezione_critica).
-* **`signal(S)`** (detta anche operazione di rilascio): incrementa la variabile del semaforo (`S++`) per liberare la risorsa o sbloccare eventuali processi in attesa.
+* **`acquire(S)`** (chiamata originalmente **wait**): controlla lo stato di `S`. Se **`S < 1`**, il processo si blocca o attende. Se **`S >= 1`**, il processo decrementa la variabile (`S--`) e accede alla [**sezione critica**](https://it.wikipedia.org/wiki/Sezione_critica).
+* **`release(S)`** (chiamata originalmente **signal**): incrementa la variabile del semaforo (`S++`) per liberare la risorsa o sbloccare eventuali processi in attesa.
 
 ### Diagrammi di Flusso delle Primitive
 
 <Mermaid chart={`
 flowchart TD
-    subgraph Signal ["signal(S) - Rilascio"]
+    subgraph Signal ["release(S) - Rilascio"]
         S_START([Inizio]) --> S_INC["S++ (Libero)"] --> S_WAKE["Sblocca processo in coda (se presente)"] --> S_END([Fine])
     end
-    subgraph Wait ["wait(S) - Acquisizione"]
+    subgraph Wait ["acquire(S) - Acquisizione"]
         W_START([Inizio]) --> W_CHECK{"S < 1 ?"}
         W_CHECK -- Sì --> W_WAIT["Attesa / Sospensione"] --> W_CHECK
         W_CHECK -- No --> W_DEC["S-- (Occupato)"] --> W_END([Fine])
@@ -85,9 +85,9 @@ flowchart TD
 ## Il Protocollo Classico della Mutua Esclusione
 Per proteggere una risorsa condivisa e garantire che un solo processo alla volta possa accedervi, ogni processo che intende utilizzarla deve seguire rigorosamente un protocollo standard composto da tre fasi sequenziali:
 <Steps>
-1. **Richiesta della risorsa (`wait`)**: il processo invoca la primitiva `wait(SR)` per testare lo stato del semaforo e acquisire l'accesso.
+1. **Acquisizione della risorsa (`acquire`)**: il processo invoca la primitiva `acquire(SR)` per testare lo stato del semaforo e acquisire l'accesso.
 2. **Utilizzo della risorsa**: il processo entra nella propria **sezione critica** ed esegue le operazioni necessarie sulla risorsa condivisa `R`.
-3. **Rilascio della risorsa (`signal`)**: al termine delle operazioni, il processo invoca la primitiva `signal(SR)` per ripristinare lo stato libero e consentire ad altri processi eventualmente in attesa di procedere.
+3. **Rilascio della risorsa (`release`)**: al termine delle operazioni, il processo invoca la primitiva `release(SR)` per ripristinare lo stato libero e consentire ad altri processi eventualmente in attesa di procedere.
 </Steps>
 
 ## Simulatore Interattivo e Test dell'Atomicità
@@ -104,17 +104,17 @@ Puoi testare direttamente il comportamento del semaforo e l'interazione dei proc
 <SimulatorFrame src="/simulatore-mutex.html" lang="it" title="mutex" />
 
 ## Attesa Attiva vs Attesa Passiva
-Nelle prime implementazioni teoriche, la `wait` veniva eseguita tramite un ciclo continuo (es. `while (S < 1) { }`), sprecando cicli di CPU ([**attesa attiva**](https://it.wikipedia.org/wiki/Attesa_attiva)).
+Nelle prime implementazioni teoriche, la `acquire` veniva eseguita tramite un ciclo continuo (es. `while (S < 1) { }`), sprecando cicli di CPU ([**attesa attiva**](https://it.wikipedia.org/wiki/Attesa_attiva)).
 
 Nei sistemi operativi moderni l'attesa viene gestita in modo **passivo**:
 <Steps>
 1. Al semaforo viene associata una **coda di attesa `Qs`**.
-2. Se un processo esegue `wait(S)` e trova `S < 1`, il sistema operativo lo **sospende** spostandolo dallo stato di *Esecuzione* a quello di *Attesa* e inserisce il suo descrittore nella coda `Qs`.
-3. Quando un altro processo esegue `signal(S)`, il sistema rimuove un processo dalla coda `Qs` e lo porta nello stato di *Pronto*, evitando qualsiasi spreco di risorse di calcolo.
+2. Se un processo esegue `acquire(S)` e trova `S < 1`, il sistema operativo lo **sospende** spostandolo dallo stato di *Esecuzione* a quello di *Attesa* e inserisce il suo descrittore nella coda `Qs`.
+3. Quando un altro processo esegue `release(S)`, il sistema rimuove un processo dalla coda `Qs` e lo porta nello stato di *Pronto*, evitando qualsiasi spreco di risorse di calcolo.
 </Steps>
 
-## Il Problema dell'Atomicità nella Sezione Critica della wait
-Per comprendere a fondo il funzionamento di un semaforo, bisogna analizzare cosa accade internamente all'operazione `wait(S)`. L'acquisizione di una risorsa tramite `wait` richiede di compiere due azioni distinte in sequenza:
+## Il Problema dell'Atomicità nella Sezione Critica della acquire
+Per comprendere a fondo il funzionamento di un semaforo, bisogna analizzare cosa accade internamente all'operazione `acquire(S)`. L'acquisizione di una risorsa tramite `acquire` richiede di compiere due azioni distinte in sequenza:
 <Steps>
 1. Controllare lo stato del semaforo (verificare se `S >= 1`).
 2. Aggiornare il semaforo (decrementarlo o sospendere il processo se `S < 1`).
@@ -145,22 +145,22 @@ SR = 1;
 
 // Esecuzione concorrente dei processi Q1 e Q2
 // --- Processo Q1 ---
-wait(SR);
+acquire(SR);
   // === INIZIO SEZIONE CRITICA (Uso di R) ===
   // ... operazioni sulla risorsa ...
   // === FINE SEZIONE CRITICA ===
-signal(SR);
+release(SR);
 
 // --- Processo Q2 ---
-wait(SR);
+acquire(SR);
   // === INIZIO SEZIONE CRITICA (Uso di R) ===
   // ... operazioni sulla risorsa ...
   // === FINE SEZIONE CRITICA ===
-signal(SR);
+release(SR);
 ```
 
 <AsideNote title="Proprietà fondamentale">
-Mentre il processo `Q1` possiede la risorsa (ha eseguito `wait` e non ha ancora fatto `signal`), il processo `Q2` che tenta di accedere troverà **`SR < 1`** e verrà bloccato, garantendo la **mutua esclusione**.
+Mentre il processo `Q1` possiede la risorsa (ha eseguito `acquire` e non ha ancora fatto `release`), il processo `Q2` che tenta di accedere troverà **`SR < 1`** e verrà bloccato, garantendo la **mutua esclusione**.
 </AsideNote>
 
 ## Riepilogo
@@ -169,8 +169,8 @@ Mentre il processo `Q1` possiede la risorsa (ha eseguito `wait` e non ha ancora 
 - [Semaforo](https://it.wikipedia.org/wiki/Semaforo_(informatica)): variabile di sincronizzazione che rappresenta la disponibilità di una risorsa o di un evento.
 - [Mutua esclusione](https://it.wikipedia.org/wiki/Mutua_esclusione): proprietà che permette l'accesso alla sezione critica a un solo processo alla volta.
 - [Mutex](https://it.wikipedia.org/wiki/Mutua_esclusione): semaforo binario inizializzato a `1`, usato per proteggere una risorsa condivisa.
-- [`wait(S)`](https://it.wikipedia.org/wiki/Semaforo_(informatica)): operazione atomica che acquisisce il semaforo, decrementandolo o bloccando il processo se non è disponibile.
-- [`signal(S)`](https://it.wikipedia.org/wiki/Semaforo_(informatica)): operazione atomica che rilascia il semaforo e incrementa il suo valore.
+- [`acquire(S)`](https://it.wikipedia.org/wiki/Semaforo_(informatica)): operazione atomica che acquisisce il semaforo, decrementandolo o bloccando il processo se non è disponibile.
+- [`release(S)`](https://it.wikipedia.org/wiki/Semaforo_(informatica)): operazione atomica che rilascia il semaforo e incrementa il suo valore.
 - [Sezione critica](https://it.wikipedia.org/wiki/Sezione_critica): parte di codice che accede alla risorsa protetta dal semaforo.
 - [Attesa attiva e attesa passiva](https://it.wikipedia.org/wiki/Attesa_attiva): il processo può controllare ripetutamente il semaforo oppure essere sospeso nella coda di attesa.
 </KeyConcepts>
@@ -200,26 +200,26 @@ Con quale valore viene inizializzato un semaforo binario usato come mutex?
 - [ ] Un valore negativo, perché l'attesa è già iniziata.
 </Quiz>
 
-<Quiz id="quiz-wait-signal">
-Qual è il ruolo delle primitive `wait(S)` e `signal(S)`?
+<Quiz id="quiz-acquire-release">
+Qual è il ruolo delle primitive `acquire(S)` e `release(S)`?
 
-- [ ] `wait(S)` incrementa il semaforo e `signal(S)` lo decrementa.
+- [ ] `acquire(S)` incrementa il semaforo e `release(S)` lo decrementa.
 - [ ] Entrambe controllano soltanto lo stato della CPU senza modificare `S`.
-- [x] `wait(S)` acquisisce il semaforo decrementandolo o sospendendo il processo, mentre `signal(S)` lo rilascia incrementandolo.
-    > Esatto: `wait` serve ad acquisire una risorsa; `signal` serve a rilasciarla.
+- [x] `acquire(S)` acquisisce il semaforo decrementandolo o sospendendo il processo, mentre `release(S)` lo rilascia incrementandolo.
+    > Esatto: `acquire` serve ad acquisire una risorsa; `release` serve a rilasciarla.
 </Quiz>
 
 <Quiz id="quiz-protocollo-mutua-esclusione">
 Qual è il protocollo corretto per proteggere una risorsa condivisa?
 
-- [ ] Sezione critica, `wait(S)`, `signal(S)`.
-- [ ] `signal(S)`, utilizzo della risorsa, `wait(S)`.
-- [x] `wait(S)`, sezione critica, `signal(S)`.
+- [ ] Sezione critica, `acquire(S)`, `release(S)`.
+- [ ] `release(S)`, utilizzo della risorsa, `acquire(S)`.
+- [x] `acquire(S)`, sezione critica, `release(S)`.
     > Esatto: il processo acquisisce il mutex, usa la risorsa nella sezione critica e infine lo rilascia.
 </Quiz>
 
-<Quiz id="quiz-atomicita-wait">
-Perché il controllo e il decremento di `S` dentro `wait(S)` devono essere atomici?
+<Quiz id="quiz-atomicita-acquire">
+Perché il controllo e il decremento di `S` dentro `acquire(S)` devono essere atomici?
 
 - [ ] Per evitare che il semaforo possa assumere valori maggiori di `1`.
 - [x] Per impedire a due processi di leggere contemporaneamente `S = 1` e entrare entrambi nella sezione critica.

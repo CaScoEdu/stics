@@ -101,14 +101,14 @@ In ogni istante, al massimo **un solo processo** può trovarsi nella propria
     **sezione critica** e utilizzare la **risorsa condivisa**.
 </AsideCaution>
 
-## Il Protocollo di Accesso (Richiedi - Utilizza - Rilascia)
+## Il Protocollo di Accesso (Acquisisci - Utilizza - Rilascia)
 Per garantire la **mutua esclusione** e fare in modo che ogni processo ottenga
 l'accesso in **tempi finiti**, l'accesso a una risorsa deve seguire rigorosamente
 un **protocollo standard** strutturato in tre fasi:
 
 <Card>
 <Steps>
-1. **Richiesta della risorsa**: Il processo chiede l'accesso esclusivo alla
+1. **Acquisizione della risorsa**: Il processo chiede l'accesso esclusivo alla
     risorsa (se è occupata, dovrà attendere).
 2. **Utilizzo della risorsa**: Il processo entra nella sezione critica ed
     esegue le operazioni necessarie sulla risorsa.
@@ -117,7 +117,7 @@ un **protocollo standard** strutturato in tre fasi:
 </Steps>
 </Card>
 
-## Esempio Pratico: La [Pila](https://it.wikipedia.org/wiki/Pila_(informatica)) (Stack)
+## Esempio Pratico di risorsa condivisa: La [Pila](https://it.wikipedia.org/wiki/Pila_(informatica)) (Stack)
 
 Un esempio classico di **struttura dati condivisa** soggetta a competizione è la
 **pila (`stack`)**, gestita tramite un **vettore** e un **puntatore di testa**
@@ -162,6 +162,10 @@ IL simulatore non permette di eseguire più processi "push" o "pop"
 - [**Risorsa condivisa**](https://it.wikipedia.org/wiki/Concorrenza_(informatica)): risorsa utilizzabile da più processi.
 - [**Sezione critica**](https://it.wikipedia.org/wiki/Sezione_critica): parte di codice che accede a una risorsa condivisa.
 - [**Mutua esclusione**](https://it.wikipedia.org/wiki/Mutua_esclusione): consente a un solo processo alla volta di accedere alla risorsa condivisa.
+- **Protocollo di Accesso**: il protocollo di accesso in mutua esclusione a una risorsa condivisa è costituito da 3 fasi:
+    - **acquisizione**
+    - **utilizzo**
+    - **rilascio**
 - [**Race condition**](https://it.wikipedia.org/wiki/Race_condition): situazione in cui il risultato dipende dall'ordine delle operazioni concorrenti.
 </KeyConcepts>
 

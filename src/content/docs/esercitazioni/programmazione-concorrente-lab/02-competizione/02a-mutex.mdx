@@ -1,0 +1,503 @@
+---
+title: "🔀 02A. Mutua Esclusione"
+description: "Seconda esercitazione sulla programmazione concorrente in Java: osservare una race condition su un contatore condiviso e proteggere la sezione critica incapsulando sincronizzazione in SemaforoMutex."
+sidebar:
+  order: 1
+---
+
+import AsideNote from "@/components/AsideNote.astro";
+import AsideCaution from "@/components/AsideCaution.astro";
+import AsideTip from "@/components/AsideTip.astro";
+import ExpectedResults from "@/components/ExpectedResults.astro";
+import IconInline from "@/components/IconInline.astro";
+import KeyConcepts from "@/components/KeyConcepts.astro";
+import Mermaid from "@/components/Mermaid.astro";
+import Prerequisites from "@/components/Prerequisites.astro";
+import Tools from "@/components/Tools.astro";
+import { FileTree, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Quiz, QuizIntro, QuizResults } from "starlight-quiz/components";
+import IconBox from "@/components/IconBox.astro";
+
+<IconBox variant="labs" />
+
+In **01A–01C** hai gestito ciclo di vita, `join()` e cancellazione cooperativa di un singolo worker. 
+
+In **02A** entriamo nella **competizione su stato condiviso**: nella nostra esercitazione, più thread incrementano lo stesso contatore e scopriamo perché la mutua esclusione è indispensabile.
+
+## Cosa vogliamo realizzare
+
+Immagina un contatore (`Contatore`) condiviso da `N` worker che eseguono ciascuno `K` incrementi. 
+- Senza protezione, dimostreremo che alcuni incrementi vanno persi (*lost update*).
+- Con `SemaforoMutex` viene garantito l'accesso in **mutua esclusione** alla **sezione critica** e tutti gli incrementi verranno eseguiti correttamente.
+
+Dal punto di vista funzionale il risultato è riuscito se:
+
+- nella prima esecuzione (senza mutex) si osserva quasi sempre un totale inferiore a `N * K` (o comunque non deterministico);
+- dopo aver introdotto `SemaforoMutex`, il valore finale è **sempre** esattamente `N * K`;
+- tutti i worker terminano senza deadlock e 
+    il bilancio finale viene stampato dopo `join()`, una volta che tutti i worker hanno terminato.
+
+## Introduzione
+
+<ExpectedResults>
+- riproduci una *race condition* su un'operazione non atomica (`valore++`);
+- distingui tra **sezione critica** e **mutex** (mutua esclusione);
+- proteggi una risorsa condivisa tramite `SemaforoMutex` (`acquire()` / `release()`) senza esporre primitive Java di basso livello (`wait()`, `notify()`) nel `main`;
+</ExpectedResults>
+
+<Tools java vscode git github />
+
+<Prerequisites>
+- avere completato `01A`, `01B` e `01C` (`start()`, `join()`, `interrupt()`)
+- saper compilare ed eseguire classi Java in VS Code oppure su OneCompiler
+</Prerequisites>
+
+## Richiami: perché `contatore++` non basta
+
+- **Operazione composta:** `valore++` equivale in pratica a 
+
+    *leggi valore* → *incrementa* → *scrivi*.
+    
+    Se due thread si sovrappongono in mezzo (*overlapping* su multicore o *interleaving* logico), uno sovrascrive l'altro.
+    <AsideNote title="Esempio minimo: due thread, un incremento ciascuno">
+    Partenza: <code>valore = 0</code>. Atteso dopo <code>T1</code> e <code>T2</code>: <strong>2</strong>.
+    <ol>
+        <li><strong>T1</strong> legge <code>valore</code> → ottiene <code>0</code>.</li>
+        <li><strong>T2</strong> legge <code>valore</code> → ottiene <code>0</code> (<em>interleaving</em> o <em>overlapping</em> su multicore).</li>
+        <li><strong>T1</strong> calcola <code>0 + 1 = 1</code> e scrive <code>valore = 1</code>.</li>
+        <li><strong>T2</strong> calcola <code>0 + 1 = 1</code> e scrive <code>valore = 1</code> (sovrascrive la scrittura di <code>T1</code>).</li>
+    </ol>
+    Risultato finale: <strong>1</strong> invece di <strong>2</strong> (un incremento è andato perso).
+    </AsideNote>
+  
+- **Contratto del mutex:** un mutex binario (contatore iniziale `1`) ammette un solo thread alla volta nella sezione critica.
+    <AsideTip title="Stesso esempio con mutua esclusione: due thread, un incremento ciascuno">
+    Partenza: <code>valore = 0</code>, <code>permessi = 1</code>. Atteso dopo <code>T1</code> e <code>T2</code>: <strong>2</strong>.
+    <ol>
+        <li><strong>T1</strong> chiama <code>acquire()</code> → ottiene il permesso (<code>permessi = 0</code>).</li>
+        <li><strong>T2</strong> chiama <code>acquire()</code> → trova <code>permessi == 0</code> e attende in <code>WAITING</code> (<em>T1</em> e <em>T2</em> non si sovrappongono nella sezione critica).</li>
+        <li><strong>T1</strong> legge <code>0</code>, calcola <code>0 + 1 = 1</code>, scrive <code>valore = 1</code> e chiama <code>release()</code> (<code>permessi = 1</code>, notifica).</li>
+        <li><strong>T2</strong> si riattiva, verifica <code>permessi == 1</code> → acquisisce (<code>permessi = 0</code>), legge <code>1</code>, scrive <code>valore = 2</code> e chiama <code>release()</code> (<code>permessi = 1</code>).</li>
+    </ol>
+    Risultato finale: <strong>2</strong> (nessun incremento perso, indipendentemente da quale thread entri per primo).
+    </AsideTip>
+
+## Diagrammi UML e stato iniziale
+
+### Diagramma di sequenza (accesso protetto)
+
+<Mermaid chart={`
+sequenceDiagram
+    participant W1 as Worker-1
+    participant M as SemaforoMutex
+    participant C as Contatore
+
+    W1->>M: acquire()
+    M-->>W1: permesso concesso
+    W1->>C: valore++ (sezione critica)
+    W1->>M: release()
+
+    Note over W1,C: Se W2 chiama acquire() mentre occupato, attende il rilascio
+`} />
+
+### Diagramma di stato (contesa sul mutex)
+
+<Mermaid chart={`
+stateDiagram-v2
+    [*] --> RUNNABLE : start()
+    RUNNABLE --> WAITING : acquire() su mutex occupato
+    WAITING --> RUNNABLE : release() / notifica
+    RUNNABLE --> TERMINATED : fine cicli
+`} />
+
+## <IconInline icon="seti:folder" /> Struttura del progetto
+
+<FileTree>
+- 02-competizione/
+  - 02a-race-condition-mutex/
+    - **Contatore.java** Stato condiviso con `incrementa()` e `getValore()`
+    - **Worker.java** Task `Runnable` dedicato con sezioni `TODO` per il mutex
+    - **SemaforoMutex.java** Mutex binario con `acquire()` e `release()`
+    - **Lab02aRaceCondition.java** Esperimento race condition e controprova con mutex
+</FileTree>
+
+## Codifica
+
+## Fase 1 — Baseline senza sincronizzazione (race condition)
+
+In questa prima fase il progetto non include ancora `SemaforoMutex`: serve a evidenziare il problema prima di introdurre la protezione.
+
+### 1. `Contatore.java`
+
+```java title="Contatore.java"
+public class Contatore {
+    private int valore = 0;
+
+    public void incrementa() {
+        valore++;
+    }
+
+    public int getValore() {
+        return valore;
+    }
+}
+
+```
+
+* Incapsula l'attributo privato `valore` e i metodi pubblici `incrementa()` e `getValore()`.
+* Nota bene: `valore++` è un'**operazione composta** (lettura, somma, scrittura). Abbiamo visto nel precedente paragrafo "Richiami: perché contatore++ non basta" che può portare a race condition.
+
+### 2. `Worker.java` (versione iniziale)
+
+```java title="Worker.java" {13,14}
+public class Worker implements Runnable {
+    private final Contatore contatore;
+    private final int incrementi;
+
+    public Worker(Contatore contatore, int incrementi) {
+        this.contatore = contatore;
+        this.incrementi = incrementi;
+    }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < incrementi; i++) {
+            // sezione critica
+            contatore.incrementa();
+        }
+    }
+}
+
+```
+
+* Implementa `Runnable` tramite classe dedicata.
+* **Criticità:** Lavora su un'istanza condivisa di `Contatore` senza il protocollo di accesso in mutua esclusione (richiedi, utilizza, rilascia).
+
+### 3. `Lab02aRaceCondition.java` (versione iniziale)
+
+```java title="Lab02aRaceCondition.java"
+public class Lab02aRaceCondition {
+
+    private static final int NUM_WORKER = 4;
+    private static final int INCREMENTI_PER_WORKER = 50_000;
+
+    public static void main(String[] args) throws InterruptedException {
+        Contatore contatore = new Contatore();
+        Thread[] workers = new Thread[NUM_WORKER];
+
+        for (int i = 0; i < NUM_WORKER; i++) {
+            Runnable task = new Worker(contatore, INCREMENTI_PER_WORKER);
+            workers[i] = new Thread(task, "Worker-" + (i + 1));
+            workers[i].start();
+        }
+
+        for (int i = 0; i < NUM_WORKER; i++) {
+            workers[i].join();
+        }
+
+        int atteso = NUM_WORKER * INCREMENTI_PER_WORKER;
+        System.out.println("Valore atteso: " + atteso);
+        System.out.println("Valore finale: " + contatore.getValore());
+    }
+}
+
+```
+
+* Avvia tutti i thread dell'array `workers` con `start()` 
+e attende la fine di ciascuno con `join()` 
+prima di verificare se  `atteso` e `getValore()` hanno lo stesso valore.
+
+---
+
+## Fase 2 — Primo test e osservazione del difetto
+
+Esegui il programma più volte consecutivamente:
+
+```text
+Valore atteso: 200000
+Valore finale: 164812
+
+```
+
+* Il valore finale risulta quasi sempre inferiore a `200000` e cambia da un'esecuzione all'altra.
+* L'assenza di mutua esclusione fa perdere gli aggiornamenti sovrapposti durante l'*interleaving* (e l'*overlapping* su multicore) dei thread.
+
+---
+
+## Fase 3 — Introduzione di `SemaforoMutex` e adeguamento delle classi
+
+### Nuova classe: `SemaforoMutex.java`
+
+```java title="SemaforoMutex.java"
+public class SemaforoMutex {
+    private int permessi = 1;
+
+    public synchronized void acquire() throws InterruptedException {
+        while (permessi == 0) {
+            wait();
+        }
+        permessi--;
+    }
+
+    public synchronized void release() {
+        permessi++;
+        notify();
+    }
+}
+
+```
+
+### Come funziona `SemaforoMutex`
+
+1. **Cos'è un monitor**
+In Java ogni oggetto ha associato un **monitor**, cioè un meccanismo di coordinamento intrinseco che combina due cose: l'esclusione reciproca nell'accesso a sezioni di codice protette e una coda di attesa per le condizioni. Non è una classe da importare, ma una proprietà strutturale dell'istanza (in questo caso dell'oggetto `SemaforoMutex`).
+2. **Cos'è un lock implicito**
+Il **lock implicito** (o *intrinsic lock*) è il possesso esclusivo di quel monitor da parte di un solo thread alla volta. Finché un thread lo detiene, nessun altro thread può entrare in codice vincolato allo stesso monitor; quando il thread esce dal blocco o dal metodo protetto, il lock viene rilasciato.
+3. **Effetto di `synchronized`, `wait()` e `notify()`**
+* **`synchronized`**: vincola l'esecuzione del metodo al monitor dell'istanza (`this`), facendo acquisire il lock implicito all'ingresso e rilasciarlo all'uscita.
+* **`wait()`**: sospende il thread corrente (portandolo in attesa sul monitor) e **rilascia temporaneamente** il lock implicito, così altri thread possono entrare nel monitor; al risveglio il thread deve riacquisire il lock prima di continuare.
+* **`notify()`**: sveglia uno dei thread in attesa sul monitor, ma **non** rilascia subito il lock implicito: il thread notifi­cante lo conserva finché non esce dal metodo `synchronized`.
+
+
+4. **`acquire()` e `release()`**
+* **`acquire()`**: entra nel monitor, verifica in un ciclo `while (permessi == 0)` se il permesso è disponibile (attendendo con `wait()` se occupato) e, appena può, decrementa `permessi` (`1` → `0`).
+* **`release()`**: entra nel monitor, ripristina il permesso (`permessi++`) e chiama `notify()` per segnalare a un eventuale thread in attesa che la condizione è cambiata.
+
+
+5. **`throws InterruptedException`**
+`acquire()` dichiara `throws InterruptedException` perché `wait()` è un'operazione bloccante sensibile all'interruzione. Se il thread viene interrotto mentre aspetta nel `while`, `wait()` lancia l'eccezione e il contratto impone al chiamante di gestirla o propagarla in modo esplicito (senza fingere che il permesso sia stato acquisito).
+
+### Modifiche a `Worker.java`
+
+#### 1. Versione semplificata provvisoria
+
+```diff lang="java" title="Worker.java"
+ public class Worker implements Runnable {
+     private final Contatore contatore;
++    private final SemaforoMutex mutex;
+     private final int incrementi;
+ 
+-    public Worker(Contatore contatore, int incrementi) {
++    public Worker(Contatore contatore, SemaforoMutex mutex, int incrementi) {
+         this.contatore = contatore;
++        this.mutex = mutex;
+         this.incrementi = incrementi;
+     }
+ 
+     @Override
+     public void run() {
+         for (int i = 0; i < incrementi; i++) {
+-            contatore.incrementa();
++            try {
++                mutex.acquire();
++                // --- INIZIO SEZIONE CRITICA ---
++                contatore.incrementa();
++                // --- FINE SEZIONE CRITICA ---
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++                return;
++            } finally {
++                mutex.release();
++            }
+         }
+     }
+ }
+
+```
+
+* **Lettura immediata:** il ciclo rispecchia parola per parola il protocollo teorico del mutex (`acquire` → sezione critica → `release`).
+* **Gestione di `InterruptedException`:** se il thread viene interrotto durante l'attesa, il `catch` ripristina il flag di interruzione e interrompe il ciclo con `return`.
+
+#### Come funziona `finally` (e perché lo usiamo qui)
+
+Per chi incontra `finally` per la prima volta, la regola pratica è che il blocco viene eseguito al termine di `try` (o `catch`) anche in presenza di eccezioni o `return` anticipati. In questo laboratorio serve a **garantire la restituzione del mutex** qualora dentro la sezione critica si verificasse un errore.
+
+#### 2. Versione definitiva con `boolean acquisito` (rispetto alla variante didattica)
+
+```diff lang="java" title="Worker.java"
+     @Override
+     public void run() {
+         for (int i = 0; i < incrementi; i++) {
++            boolean acquisito = false;
+             try {
+                 mutex.acquire();
++                acquisito = true;
++
+                 // --- INIZIO SEZIONE CRITICA ---
+                 contatore.incrementa();
+                 // --- FINE SEZIONE CRITICA ---
+             } catch (InterruptedException e) {
+                 Thread.currentThread().interrupt();
+                 return;
+             } finally {
+-                mutex.release();
++                if (acquisito) {
++                    mutex.release();
++                }
+             }
+         }
+     }
+
+```
+
+* **`acquisito`:** traccia se `mutex.acquire()` è andato a buon fine prima di entrare nella sezione critica.
+* **Rilascio difensivo:** `if (acquisito)` evita di chiamare `mutex.release()` su un permesso mai acquisito, mantenendo l'integrità del mutex.
+
+
+### Modifiche a `Lab02aRaceCondition.java`
+
+```diff lang="java" title="Lab02aRaceCondition.java"
+ public class Lab02aRaceCondition {
+ 
+     private static final int NUM_WORKER = 4;
+     private static final int INCREMENTI_PER_WORKER = 50_000;
+ 
+     public static void main(String[] args) throws InterruptedException {
+         Contatore contatore = new Contatore();
++        SemaforoMutex mutex = new SemaforoMutex();
+         Thread[] workers = new Thread[NUM_WORKER];
+ 
+         for (int i = 0; i < NUM_WORKER; i++) {
+-            Runnable task = new Worker(contatore, INCREMENTI_PER_WORKER);
++            Runnable task = new Worker(contatore, mutex, INCREMENTI_PER_WORKER);
+             workers[i] = new Thread(task, "Worker-" + (i + 1));
+             workers[i].start();
+         }
+
+```
+
+---
+
+## Fase 4 — Secondo test e controprova
+
+Dopo aver completato i `TODO` in `Worker.java` e ricompilato il progetto:
+
+```text
+Valore atteso: 200000
+Valore finale: 200000
+
+```
+
+* Il valore finale coincide con `NUM_WORKER * INCREMENTI_PER_WORKER` su esecuzioni ripetute.
+* Per confrontare di nuovo la baseline senza mutex puoi conservare o rieseguire la versione della Fase 1 (oppure rimuovere temporaneamente l'uso di `mutex` in una copia di prova).
+
+---
+
+## Riepilogo
+
+<KeyConcepts>
+- **Diagnosi della *race condition*:** `valore++` è un'operazione composta (lettura, incremento, scrittura); senza mutua esclusione l'*interleaving* e l'*overlapping* dei thread causano perdite di aggiornamenti.
+- **Separazione dei ruoli:** `Contatore` incapsula lo stato (`incrementa()`, `getValore()`), `Worker` implementa `Runnable` come classe dedicata e racchiude l'accesso al contatore nella sezione critica, mentre `Lab02aRaceCondition` coordina l'array `workers` con `start()` e `join()`.
+- **Monitor intrinseco:** `synchronized` garantisce accesso esclusivo al monitor dell'istanza; `wait()` sospende il thread rilasciando temporaneamente il lock; `notify()` risveglia un thread in attesa senza cedere subito il monitor.
+- **Contratto e robustezza:** `acquire()` dichiara `throws InterruptedException` per propagare l'interruzione; la guardia `while` protegge da risvegli spuri o contesa; `acquisito` + `try / finally` in `Worker` garantiscono il rilascio solo se il permesso è stato effettivamente acquisito.
+</KeyConcepts>
+
+<AsideNote title="Nella libreria standard: java.util.concurrent.Semaphore">
+  In questo laboratorio hai costruito <code>SemaforoMutex</code> a mano per studiare il monitor e il contratto del mutex. In codice reale, però, la JDK offre già <code>java.util.concurrent.Semaphore</code> (con metodi come <code>acquire()</code> e <code>release()</code>): ha senso conoscerla come riferimento per i progetti futuri, pur restando fedele in <strong>02A</strong> alle primitive di base del corso.
+</AsideNote>
+---
+
+## Verifica dell'Apprendimento
+
+<QuizIntro
+  resetLabel="Reimposta tutte le risposte"
+  textLabel="Le risposte ai quiz di questa pagina vengono salvate nella memoria locale (local storage) del tuo browser."
+/>
+
+<Quiz id="quiz-02a-overlapping-incremento">
+In una esecuzione concorrente su `Contatore` con `valore++`, due thread `T1` e `T2` partono da `valore = 0` ed eseguono un incremento ciascuno. Quale sequenza produce `valore = 1` per *overlapping* su multicore?
+
+- [x] Letture parallele di `0`, scritture successive di `1`.
+  > Corretto: entrambi leggono `0` prima che l'altro scriva, quindi il secondo `1` sovrascrive il primo.
+- [ ] Scrittura immediata di `2` seguita da un reset a `1`.
+- [ ] Blocco del secondo thread fino alla terminazione del primo.
+</Quiz>
+
+<Quiz id="quiz-02a-incapsulamento-thread-safety">
+Quale affermazione descrive correttamente la relazione tra incapsulamento e *thread-safety* in `Contatore`?
+
+- [x] Garantisce solo l'isolamento sintattico dell'API, non la *thread-safety*.
+  > Corretto: attributi `private` e metodi pubblici non aggiungono mutua esclusione né visibilità concorrente.
+- [ ] Rende automaticamente `incrementa()` atomico su architetture multicore.
+- [ ] Impedisce a due thread di invocare `incrementa()` sulla stessa istanza.
+</Quiz>
+
+<Quiz id="quiz-02a-stato-monitor-notify">
+In `SemaforoMutex`, qual è lo stato del monitor intrinseco subito dopo che un thread esegue `notify()` dentro `release()`?
+
+- [ ] Rilasciato immediatamente a un thread in attesa prima del `return`.
+- [x] Ancora trattenuto dal thread che ha chiamato `release()` fino all'uscita dal metodo `synchronized`.
+  > Corretto: `notify()` sveglia un thread in attesa, ma il lock implicito resta al thread notificante finché non esce dal monitor.
+- [ ] Distrutto e ricreato al risveglio del thread in `acquire()`.
+</Quiz>
+
+<Quiz id="quiz-02a-guardia-while">
+In `SemaforoMutex.acquire()`, quale difetto si introduce sostituendo `while (permessi == 0)` con `if (permessi == 0)`?
+
+- [ ] Un errore di compilazione perché `wait()` richiede un ciclo.
+- [x] Il possibile decremento di `permessi` sotto zero in caso di risvegli spuri o contesa.
+  > Corretto: la guardia `while` ricontrolla la condizione al risveglio prima di decrementare `permessi`.
+- [ ] La terminazione automatica del thread al primo `notify()`.
+</Quiz>
+
+<Quiz id="quiz-02a-invariante-finally">
+Quale scenario rompe l'invariante del mutex binario (`0 <= permessi <= 1`) nella variante didattica di `Worker.run()` senza `acquisito`?
+
+- [ ] Il completamento normale del ciclo `for` con un solo thread.
+- [x] Un'interruzione in `acquire()` seguita da `release()` incondizionato nel `finally`.
+  > Corretto: `finally` viene eseguito anche dopo il `return` nel `catch`, portando `permessi` oltre `1`.
+- [ ] L'uso di `getValore()` dopo il `join()` nel `main`.
+</Quiz>
+
+<Quiz id="quiz-02a-flag-acquisito">
+In `Worker.run()` con il flag `boolean acquisito`, perché l'assegnazione `acquisito = true` va posta subito dopo `mutex.acquire()` e non prima?
+
+- [ ] Per evitare che il compilatore segnali una variabile non inizializzata.
+- [x] Per registrare il possesso solo a permesso effettivamente ottenuto.
+  > Corretto: se `acquire()` lancia `InterruptedException`, `acquisito` resta `false` e il `finally` non rilascia un permesso mai preso.
+- [ ] Per forzare `notify()` sul monitor di `Contatore`.
+</Quiz>
+
+<Quiz id="quiz-02a-ripristino-interrupt">
+Quale effetto ha il ripristino `Thread.currentThread().interrupt()` dentro il `catch (InterruptedException e)` di `Worker.run()`?
+
+- [x] Ripristina il flag d'interruzione azzerato dalla JVM quando `wait()` solleva l'eccezione.
+  > Corretto: così il segnale di interruzione non va perso dopo la gestione locale dell'eccezione.
+- [ ] Annulla l'esecuzione del blocco `finally`.
+- [ ] Rilascia automaticamente il mutex senza passare da `release()`.
+</Quiz>
+
+<Quiz id="quiz-02a-istanza-condivisa">
+Quale errore di progettazione si verifica se ogni istanza di `Worker` riceve un proprio `new SemaforoMutex()` anziché condividere la stessa istanza?
+
+- [ ] Deadlock immediato alla prima iterazione del ciclo `for`.
+- [x] Mutua esclusione assente perché i thread si sincronizzano su monitor distinti.
+  > Corretto: senza un `SemaforoMutex` condiviso, ogni worker ha il proprio permesso e può entrare in sezione critica in parallelo.
+- [ ] Impossibilità di compilare `Lab02aRaceCondition`.
+</Quiz>
+
+<Quiz id="quiz-02a-semaphore-standard">
+Quale differenza qualitativa distingue l'uso di `SemaforoMutex` in `02A` dall'impiego di `java.util.concurrent.Semaphore` in produzione?
+
+- [ ] `Semaphore` non supporta il metodo `acquire()`.
+- [ ] `SemaforoMutex` è più veloce perché bypassa la JVM.
+- [x] Finalità didattica sul monitor contro garanzie, opzioni e maturità di una libreria standard.
+  > Corretto: `SemaforoMutex` serve a capire il meccanismo base; in codice reale si preferisce `java.util.concurrent.Semaphore`.
+</Quiz>
+
+<Quiz id="quiz-02a-join-bilancio">
+Nel `main` di `Lab02aRaceCondition`, perché la stampa del bilancio finale deve avvenire dopo il ciclo di `join()`?
+
+- [ ] Perché `getValore()` azzera il contatore alla prima lettura.
+- [x] Per osservare lo stato definitivo solo dopo che tutti i worker hanno terminato.
+  > Corretto: senza `join()`, il `main` potrebbe leggere `valore` mentre i thread stanno ancora eseguendo gli incrementi.
+- [ ] Per liberare il monitor di `SemaforoMutex` prima della stampa.
+</Quiz>
+
+<QuizResults
+  titleLabel="Il tuo punteggio"
+  progressLabel="Avanzamento Quiz"
+  answeredLabel="domande risposte"
+  correctLabel="risposte corrette"
+  resetLabel="Reimposta tutte le risposte"
+/>

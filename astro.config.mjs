@@ -127,6 +127,13 @@ export default defineConfig({
               collapsed: true,
               items: [
                 {
+                  slug: 'esercitazioni/programmazione-concorrente-lab/00-apertura',
+                  label: '🔀 Apertura',
+                  translations: {
+                    'en': '🔀 Opening',
+                  },
+                },
+                {
                   label: 'Prerequisiti di Java',
                   translations: {
                     'en': 'Java prerequistes',
@@ -142,6 +149,15 @@ export default defineConfig({
                   collapsed: true,
                   items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/01-thread-base' } }]
                 },
+                {
+                  label: 'Competizione',
+                  translations: {
+                    'en': 'Contention',
+                  },
+                  collapsed: true,
+                  items: [{ autogenerate: { directory: 'esercitazioni/programmazione-concorrente-lab/02-competizione' } }]
+                },
+
 
               ]
             },
